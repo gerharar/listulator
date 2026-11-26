@@ -7,6 +7,10 @@
  *    items and time (128, 80 and 80px, 16px between, 8px at the sides); a row is 32px, flat, 16px: the name `ink`, the numbers `ink2`, right-aligned, the highlight on hover.
  * The row's status tag and "In My Lists" are the tags of 51.6. Quantum is as it was: every rule is under `html.theme-exzed`.
  */
+/* The body is the window less 24px each side and 24px under it, as the board has it (57.12c, VT1): a category starts 24px in (its words 40) and the column's rule stops short of the window's edge. */
+html.theme-exzed .q-vb-body {
+  margin: 0 24px 24px;
+}
 html.theme-exzed .q-vb-column {
   padding: 8px 0;
   border-right: 2px solid var(--zx-frame);
@@ -53,7 +57,7 @@ html.theme-exzed .q-vb-cat.on .q-vb-count {
 }
 
 html.theme-exzed .q-vb-pane {
-  padding: 16px 24px 0;
+  padding: 16px 0 0 24px;
 }
 html.theme-exzed .q-vb-caption {
   margin: 0 8px 8px;
@@ -68,9 +72,18 @@ html.theme-exzed .q-vb-grid {
   grid-template-columns: minmax(0, 1fr) 128px 80px 80px;
   column-gap: 16px;
 }
+/* The rows start 8px under the head rule (the board's `padding-top:8px`, VT2). */
 html.theme-exzed .q-vb-headrow {
+  margin-bottom: 8px;
   padding: 0 8px;
   border-bottom: 2px solid var(--zx-frame);
+}
+/* The sort arrow is 8px from its word (D65, answer 2). */
+html.theme-exzed .q-vb-colhead.number .q-vb-arrow {
+  margin-right: 8px;
+}
+html.theme-exzed .q-vb-colhead:not(.number) .q-vb-arrow {
+  margin-left: 8px;
 }
 html.theme-exzed .q-vb-sort {
   height: 32px;
@@ -130,4 +143,12 @@ html.theme-exzed .q-vb-unknown {
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink2);
+}
+
+/* The empty, loading and out-of-reach panes (D65, answer 2; VT3): the headline is 16px `ink` on 24px lines (exzed-type.css), the words 8px under it and capped at 960px. */
+html.theme-exzed .q-vb-message {
+  gap: 8px;
+}
+html.theme-exzed .q-vb-empty-line {
+  max-width: 960px;
 }

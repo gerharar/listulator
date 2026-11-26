@@ -66,11 +66,11 @@ async function steady(page: Page, skin: string, skinKey: string, seed: Readonly<
 const QUIET_MS = 700
 
 /** Nothing moving, fonts in, two frames drawn: the page the person would be looking at once it has come to rest. */
-async function settle(page: Page) {
+async function settle(page: Page, networkIdle = true) {
   // Each evaluation is serialised alone, so neither can use a helper defined outside it. A finished animation that holds its last frame
   // (fill: both) is still listed by getAnimations(); only one that is playing counts.
   // What the screen asked for has come back (the picker's counts arrive after the screen is drawn) before the page is judged quiet.
-  await page.waitForLoadState('networkidle')
+  if (networkIdle) await page.waitForLoadState('networkidle')
   // Some classes come off on a timer (a layer's `enter`): a quiet stretch with no change to the page at all, before anything is read.
   await page.evaluate(
     (quiet) =>
@@ -157,7 +157,7 @@ for (const [themeName, theme] of themes) {
         const undo = await state.setup(page)
         try {
           if (state.keepPointer !== true) await page.mouse.move(0, 0)
-          await settle(page)
+          await settle(page, state.pending !== true)
           const picture = await page.screenshot({ caret: 'hide', animations: 'allow' })
           const dump = await dumpPage(page)
 

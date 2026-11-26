@@ -39,6 +39,8 @@ export interface IdentityState {
   viewport?: { width: number; height: number }
   /** Leave the pointer where the setup put it (a hover, a drag); every other state parks it in the corner so nothing is hovered. */
   keepPointer?: boolean
+  /** A request is meant to stay unanswered (a screen's Loading): the page is never "network idle", so that wait is skipped. */
+  pending?: boolean
   /** Brings the app to the state. May return a function that undoes what it wrote. */
   setup(page: Page): Promise<(() => Promise<void>) | void>
 }
@@ -121,6 +123,40 @@ export const STATES: readonly IdentityState[] = [
       await page.getByRole('button', { name: q.home.newList }).click()
       await page.getByRole('button', { name: q.vaultShelf.browse }).click()
       await page.locator('.q-vb-cat').first().waitFor()
+    },
+  },
+  {
+    // 57.12c: a category picked: the column and the pane with the caption, the head row and the rows, which `vault` above (nothing picked) does not reach.
+    id: 'vault-category',
+    setup: async (page) => {
+      await home(page)
+      await page.getByRole('button', { name: q.home.newList }).click()
+      await page.getByRole('button', { name: q.vaultShelf.browse }).click()
+      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: /^Movies/ }).click()
+      await page.locator('.q-vb-row').first().waitFor()
+    },
+  },
+  {
+    // 57.12c: the Vault while the library has not answered (the request never does): the door, the headline and "Loading".
+    id: 'vault-loading',
+    pending: true,
+    setup: async (page) => {
+      await page.route('**/api/library', () => new Promise<void>(() => undefined))
+      await home(page)
+      await page.getByRole('button', { name: q.home.newList }).click()
+      await page.getByRole('button', { name: q.vaultShelf.browse }).click()
+      await page.locator('.q-vb-empty-title').waitFor()
+    },
+  },
+  {
+    // 57.12c: the Vault out of reach: the door, the headline, the offline line and [Try Again].
+    id: 'vault-out',
+    setup: async (page) => {
+      await page.route('**/api/library', (route) => route.fulfill({ json: { entries: [], reachable: false } }))
+      await home(page)
+      await page.getByRole('button', { name: q.home.newList }).click()
+      await page.getByRole('button', { name: q.vaultShelf.browse }).click()
+      await page.getByRole('button', { name: q.vaultBrowser.tryAgain }).waitFor()
     },
   },
   {
