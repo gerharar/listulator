@@ -206,6 +206,19 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    // Hold My Beer after the spin (57.12a): the curated star, the name, the meta line and the buttons, which `sheet` above does not reach.
+    id: 'sheet-settled',
+    setup: async (page) => {
+      await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [{ externalRef: 'canonical:lists/book/lotr.yaml', title: 'The Lord of the Rings', category: 'book', itemCount: 3, description: 'Three volumes.', status: 'complete' }], reachable: true } }))
+      await home(page)
+      await page.getByRole('button', { name: 'Surprise Me' }).click()
+      await page.locator('.q-sheet').waitFor()
+      await page.getByRole('button', { name: 'Spin To Win!' }).click()
+      await page.locator('.q-digit.on').nth(2).waitFor()
+      await page.locator('.q-reel-name .q-curated').waitFor()
+    },
+  },
+  {
     id: 'item-edit-popover',
     setup: async (page) => {
       await openList(page, SEED.saga)

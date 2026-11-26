@@ -2,7 +2,7 @@
  * eX-Zed's tags, marks and chips (Phase 51, 51.6, X-007; design's Tag and Mark cards, the Choose Your Fighter board, answer 4), drawn on Quantum's own classes:
  *  - a status tag (`.q-status` Complete and Ongoing, `.q-new`) is a 20px block of its fixed Spectrum colour (`ok` for Complete, `info` for Ongoing and NEW) with `chip-ink` text and a 2px
  *    `chip-ink` ring outside it (an outline, so it takes no room), 16px capitals, `0 2px` of padding inside its 2px border, in every skin; a tag and a mark keep 2px each side outside their box, so the ring does not eat the gap to the words beside it;
- *  - a mark (the curated star, the by-hand and added-by-hand hand, the complete and ongoing marks on My Lists) is the Icons board's 8x8 drawing in its colour (`star`, `ink2`, `ok`, `info`) on a 16px
+ *  - a mark (the curated star, also the one beside Hold My Beer's picked name (`.q-curated`, 57.12a), the by-hand and added-by-hand hand, the complete and ongoing marks on My Lists) is the Icons board's 8x8 drawing in its colour (`star`, `ink2`, `ok`, `info`) on a 16px
  *    `chip-ink` cell with the same 2px ring, on Lotus too (an attribute cell is black, not ink); the drawing is a mask on a pseudo-element and the stock icon in the DOM is hidden;
  *  - the medium tag (`.q-tag`, in a list row and in Preview) and the platform chip (`.q-plat`) are the Tag card's `medium`: a 20px box with a 2px `ink2` outline, no fill, centred text; a column
  *    is as wide as the longest (the list gives its characters as `--kind-ch` and `--plat-ch`; each is that many advances plus the 8px of padding and border). A platform chip is a button, so its
@@ -71,6 +71,7 @@ html.theme-exzed .q-key-pill.unreachable {
 
 /* A mark: the board's 8x8 drawing, 16px, in its colour on a black cell with a 2px ring. */
 html.theme-exzed .q-star,
+html.theme-exzed .q-curated,
 html.theme-exzed .q-byhand,
 html.theme-exzed .q-manual,
 html.theme-exzed .q-status-mark {
@@ -88,12 +89,14 @@ html.theme-exzed .q-status-mark {
   outline-offset: 0;
 }
 html.theme-exzed .q-star > svg,
+html.theme-exzed .q-curated > svg,
 html.theme-exzed .q-byhand > svg,
 html.theme-exzed .q-manual > svg,
 html.theme-exzed .q-status-mark > svg {
   display: none;
 }
 html.theme-exzed .q-star::before,
+html.theme-exzed .q-curated::before,
 html.theme-exzed .q-byhand::before,
 html.theme-exzed .q-manual::before,
 html.theme-exzed .q-status-mark::before {
@@ -104,7 +107,8 @@ html.theme-exzed .q-status-mark::before {
   -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat;
   mask: var(--icon) 0 0 / 100% 100% no-repeat;
 }
-html.theme-exzed .q-star {
+html.theme-exzed .q-star,
+html.theme-exzed .q-curated {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v2H3zM0 2h8v1H0zM1 3h6v1H1zM2 4h4v1H2zM1 5h6v1H1zM1 6h2v1H1zM5 6h2v1H5z'/%3E%3C/svg%3E");
 }
 html.theme-exzed .q-byhand,

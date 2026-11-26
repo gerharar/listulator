@@ -9,6 +9,7 @@ import { decodePng, type Pixels } from './pngPixels.js'
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 type Rgb = [number, number, number]
+const STAR = 'M3 0h2v2H3zM0 2h8v1H0zM1 3h6v1H1zM2 4h4v1H2zM1 5h6v1H1zM1 6h2v1H1zM5 6h2v1H5z'
 const CLOSE = 'M0 0h2v1H0zM6 0h2v1H6zM1 1h2v1H1zM5 1h2v1H5zM2 2h4v1H2zM3 3h2v2H3zM2 5h4v1H2zM1 6h2v1H1zM5 6h2v1H5zM0 7h2v1H0zM6 7h2v1H6z'
 
 const base = { description: null, externalRef: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
@@ -35,7 +36,7 @@ const css = (c: Rgb) => `rgb(${c.join(', ')})`
 const box = async (locator: Locator) => (await locator.boundingBox())!
 
 async function roles(page: Page) {
-  const names = ['paper', 'ink', 'ink2', 'ctl', 'lab', 'frame', 'frame-hi', 'chip-ink', 'acc', 'acc-ink', 'info-line'] as const
+  const names = ['paper', 'ink', 'ink2', 'ctl', 'lab', 'frame', 'frame-hi', 'chip-ink', 'acc', 'acc-ink', 'info-line', 'star'] as const
   const found = await Promise.all(names.map((n) => token(page, `--zx-${n}`)))
 
   return Object.fromEntries(names.map((n, i) => [n, rgbOf(found[i]!)])) as Record<(typeof names)[number], Rgb>
@@ -285,6 +286,52 @@ for (const skin of SKINS) {
       for (const at of [0, 5]) {
         const d = await box(page.locator('.q-digit').nth(at))
         expect([d.width, d.height], `dial ${at}`).toEqual([32, 32])
+      }
+    })
+
+    test('the NEED HELP? label ends on the 2px grid and the first helper stands 8px after it (HM1: no 3px of Quantum’s margin left over)', async ({ page }) => {
+      await openHelper(page, skin, 'Finalizer')
+      const row = await box(page.locator('.q-help-row'))
+      const label = page.locator('.q-help-row .q-kicker').first()
+      const k = await box(label)
+      const first = await box(page.locator('.q-help-row .q-btn').first())
+      expect((await style(label, ['margin-right']))['margin-right']).toBe('0px')
+      expect(first.x - (k.x + k.width), 'the gap from the label to the first helper').toBe(8)
+      expect((first.x - row.x) % 2, `the first helper starts ${first.x - row.x}px into the row: on the 2px grid`).toBe(0)
+    })
+
+    test('Hold My Beer, settled: 16px from the dials to the name and 16px from the last line of the pick to its buttons (HM3; the Sheet card’s 16px)', async ({ page }) => {
+      await openHelper(page, skin, 'Surprise Me')
+      await page.getByRole('button', { name: 'Spin To Win!' }).click()
+      await expect(page.locator('.q-digit.on')).toHaveCount(3)
+      await expect(page.locator('.q-reel-name')).toContainText('Breaking Bad')
+      const dials = await box(page.locator('.q-dials'))
+      const name = await box(page.locator('.q-reel-name'))
+      expect(name.y - (dials.y + dials.height), 'dials to name').toBe(16)
+      const last = await box(page.locator('.q-reel-result > :last-child'))
+      const actions = await box(page.locator('.q-reel .q-pick-actions'))
+      expect(actions.y - (last.y + last.height), 'the last line of the pick to the buttons').toBe(16)
+    })
+
+    test('Hold My Beer, settled: the curated star is the Mark card’s 8x8 pixel star on a black 16px cell with its 2px ring, not a drawn icon (HM4)', async ({ page }) => {
+      await openHelper(page, skin, 'Surprise Me')
+      const r = await roles(page)
+      await page.getByRole('button', { name: 'Spin To Win!' }).click()
+      await expect(page.locator('.q-digit.on')).toHaveCount(3)
+      const star = page.locator('.q-reel-name .q-curated')
+      await expect(star).toBeVisible()
+      await page.mouse.move(0, 0)
+      const b = await box(star)
+      expect([b.width, b.height], 'a 16px cell').toEqual([16, 16])
+      const pixels = decodePng(await page.screenshot({ clip: { x: b.x, y: b.y, width: 16, height: 16 } }))
+      const scale = pixels.width / 16
+      expect(at(pixels, scale, 0.5, 10), 'the ring, left').toEqual(r['chip-ink'])
+      expect(at(pixels, scale, 10, 0.5), 'the ring, above').toEqual(r['chip-ink'])
+      const filled = cells(STAR)
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          expect(at(pixels, scale, x * 2 + 1, y * 2 + 1), `cell ${x},${y}`).toEqual(filled.has(`${x},${y}`) ? r.star : r['chip-ink'])
+        }
       }
     })
   })

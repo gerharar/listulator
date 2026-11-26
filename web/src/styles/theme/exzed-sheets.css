@@ -16,6 +16,10 @@ html.theme-exzed .q-help-row {
   padding: 8px 0;
   border-bottom: 2px solid var(--zx-frame);
 }
+/* Quantum's 3px after the label (`Home.css`) is not drawn: the label ends on the 2px grid and the first helper stands the row's 8px gap after it (the board; 57.12a, HM1). */
+html.theme-exzed .q-help-row .q-kicker {
+  margin-right: 0;
+}
 html.theme-exzed .q-home > .q-banner {
   margin: 8px 24px 0;
 }
@@ -207,7 +211,7 @@ html.theme-exzed .q-digit.ticking {
 }
 html.theme-exzed .q-reel-result {
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 16px;
   min-height: 0;
 }
 html.theme-exzed .q-reel-name {
@@ -227,5 +231,5 @@ html.theme-exzed .q-reel-desc {
   color: var(--zx-ink2);
 }
 html.theme-exzed .q-reel .q-pick-actions {
-  margin-top: 8px;
+  margin-top: 16px;
 }
