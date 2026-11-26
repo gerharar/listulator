@@ -50,9 +50,10 @@ const cells = (path: string) => {
   return filled
 }
 const box = async (locator: Locator) => (await locator.boundingBox())!
+const LIST_MENU = { block: '4px', inline: '0px' }
 
-/** What a popover is, whichever opened it. */
-async function checkPopover(page: Page, opener: Locator, label: string) {
+/** What a popover is, whichever opened it. The list ⋯ menu is the Menu card's: `4px 0`, its rows edge to edge (57.12e, LS2). */
+async function checkPopover(page: Page, opener: Locator, label: string, padding = { block: '16px', inline: '16px' }) {
   const [frameHi, paper, acc] = (await Promise.all(['--zx-frame-hi', '--zx-paper', '--zx-acc'].map((n) => token(page, n)))).map((hex) => rgbOf(hex)) as [Rgb, Rgb, Rgb]
   const pop = page.locator('.q-pop')
   await expect(pop, label).toHaveCount(1)
@@ -60,15 +61,15 @@ async function checkPopover(page: Page, opener: Locator, label: string) {
   await page.mouse.move(0, 0)
 
   const s = await style(pop, ['border-top-width', 'border-top-style', 'border-top-color', 'border-left-width', 'padding-top', 'padding-left', 'padding-right', 'padding-bottom', 'box-shadow'])
-  expect(s, `${label}: 2px frame-hi border, 16px padding`).toMatchObject({
+  expect(s, `${label}: 2px frame-hi border, ${padding.block} ${padding.inline} padding`).toMatchObject({
     'border-top-width': '2px',
     'border-top-style': 'solid',
     'border-top-color': css(frameHi),
     'border-left-width': '2px',
-    'padding-top': '16px',
-    'padding-left': '16px',
-    'padding-right': '16px',
-    'padding-bottom': '16px',
+    'padding-top': padding.block,
+    'padding-left': padding.inline,
+    'padding-right': padding.inline,
+    'padding-bottom': padding.block,
   })
   expect(s['box-shadow'], `${label}: the 4px paper ring`).toContain(`${css(paper)} 0px 0px 0px 4px`)
 
@@ -109,7 +110,7 @@ for (const skin of SKINS) {
     await page.locator('.q-item').first().waitFor()
     const more = page.getByRole('button', { name: 'More', exact: true })
     await more.click()
-    await checkPopover(page, more, 'the list menu')
+    await checkPopover(page, more, 'the list menu', LIST_MENU)
     expect(parseFloat((await style(page.locator('.q-pop'), ['width'])).width ?? '0'), 'the list menu is the card’s 240px, wider when a row needs it (51.13)').toBeGreaterThanOrEqual(240)
   })
 }
@@ -267,7 +268,7 @@ for (const skin of SKINS) {
 
       const more = page.getByRole('button', { name: 'More', exact: true })
       await more.click()
-      await checkPopover(page, more, 'the list menu, from the list’s header')
+      await checkPopover(page, more, 'the list menu, from the list’s header', LIST_MENU)
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }
