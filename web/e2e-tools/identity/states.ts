@@ -263,6 +263,22 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    id: 'item-notes-card',
+    setup: async (page) => {
+      const yaml = ['title: Identity Notes', 'category: movie', 'items:', '  - { title: "Note 1", minutes: 30, notes: "A note from the curator, long enough to wrap onto a second line of the card." }', '  - { title: "Note 2", minutes: 30 }', ''].join('\n')
+      const made = await page.request.post('/api/lists/from-file', { data: { yaml } })
+      const { id } = (await made.json()) as { id: string }
+      ownedIds(page).add(id)
+      const { items } = (await (await page.request.get(`/api/lists/${id}`)).json()) as { items: { id: string; title: string }[] }
+      await page.request.patch(`/api/lists/${id}/items/${items.find((item) => item.title === 'Note 1')!.id}`, { data: { userNote: 'My own note.\nA second line.' } })
+      await openList(page, 'Identity Notes')
+      await page.locator('.q-item', { hasText: 'Note 1' }).first().hover()
+      await page.getByRole('button', { name: q.list.itemActions.noteFor(q.list.itemActions.notes, 'Note 1') }).click()
+      await page.locator('.q-pop .q-info').waitFor()
+      return async () => void (await page.request.delete(`/api/lists/${id}`))
+    },
+  },
+  {
     id: 'list-edit-popover',
     setup: async (page) => {
       await openList(page, SEED.saga)

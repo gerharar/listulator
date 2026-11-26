@@ -14,6 +14,59 @@ html.theme-exzed .q-pop {
 html.theme-exzed .q-pop-scroll {
   gap: 16px;
 }
+/*
+ * The item notes card (ⓘ, 57.12g, LS5; the List-Popovers board, the Popover card): its parts are 16px apart; the item's title and the notes are 16px on 24px lines, regular, in `ink` (Quantum's
+ * 15px/600 and 14px); a rule is the 2px `frame` line of the card's drawing, never a 1px hairline (under the title, and between the curator's note and the user's); a kicker, or the "Your note" head, is
+ * 8px over its note (the gap's 16 less a margin of -8: the notes are siblings in the column, as in Quantum); the ✎ on "Your note" is the row's 32x32 pencil, `ctl`, the pixel drawing as a mask in place
+ * of the stock icon, the highlight on hover (Quantum's 28px, `ink3`, and its own hover colour).
+ */
+html.theme-exzed .q-info {
+  gap: 16px;
+}
+html.theme-exzed .q-info-title,
+html.theme-exzed .q-info-text {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-info hr {
+  height: 2px;
+  margin: 0;
+  border: 0;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-info > .q-kicker,
+html.theme-exzed .q-info-head {
+  margin-bottom: -8px;
+}
+html.theme-exzed .q-info-head {
+  min-height: 32px;
+}
+html.theme-exzed .q-info-head .q-icon-btn {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border: 0;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-info-head .q-icon-btn > svg {
+  display: none;
+}
+html.theme-exzed .q-info-head .q-icon-btn::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v1H6zM5 1h1v1H5zM7 1h1v1H7zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM3 5h1v1H3zM0 6h1v2H0zM2 6h1v1H2zM1 7h1v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v1H6zM5 1h1v1H5zM7 1h1v1H7zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM3 5h1v1H3zM0 6h1v2H0zM2 6h1v1H2zM1 7h1v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-info-head .q-icon-btn:not(:disabled):hover {
+  color: var(--zx-acc-ink);
+}
+
 /* The edit popovers (the item's and the list's, 57.12d, LS1; the List-Popovers board): a column of parts 16px apart as the Popover card says (Quantum's 10px), Year and Duration 16px apart, and
    the actions row 16px under the last field with no margin of its own (Quantum's 4px). The kicker 8px over its field is the Field's. */
 html.theme-exzed .q-edit {
