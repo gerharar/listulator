@@ -460,12 +460,17 @@ html.theme-exzed .q-tiles {
     grid-auto-rows: 184px;
   }
 }
+/* The board's tile: 14px of padding inside the 2px border, so the plates start 16px in (57.12b, PK1); `frame-hi` when the category holds lists, `frame` when it holds none (PK2), before the hover rule so the highlight still wins. */
 html.theme-exzed .q-tile {
   min-height: 0;
+  padding: 14px;
+}
+html.theme-exzed .q-tile.used {
+  border-color: var(--zx-frame-hi);
 }
 html.theme-exzed .q-tile-name {
   flex-wrap: wrap;
-  row-gap: 4px;
+  gap: 4px 8px;
 }
 html.theme-exzed .q-tile-name b {
   min-width: 0;

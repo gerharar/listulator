@@ -77,6 +77,11 @@ html.theme-exzed .q-layer-tab > span {
   letter-spacing: 0;
 }
 
+/* A tile's name is a 16px line, so its plate is 20px (24px with the count chip) and on the 2px grid (the Pick-Category board; Quantum's 1.15 gave 22.39px). */
+html.theme-exzed .q-tile-name b {
+  line-height: 16px;
+}
+
 html.theme-exzed .q-vb-empty-title {
   font-size: 24px;
   font-weight: 400;
