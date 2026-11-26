@@ -14,6 +14,17 @@ html.theme-exzed .q-pop {
 html.theme-exzed .q-pop-scroll {
   gap: 16px;
 }
+/* The edit popovers (the item's and the list's, 57.12d, LS1; the List-Popovers board): a column of parts 16px apart as the Popover card says (Quantum's 10px), Year and Duration 16px apart, and
+   the actions row 16px under the last field with no margin of its own (Quantum's 4px). The kicker 8px over its field is the Field's. */
+html.theme-exzed .q-edit {
+  gap: 16px;
+}
+html.theme-exzed .q-edit-pair {
+  gap: 16px;
+}
+html.theme-exzed .q-edit-actions {
+  margin-top: 0;
+}
 html.theme-exzed .q-pop-q {
   font-size: 16px;
   font-weight: 400;

@@ -141,18 +141,38 @@ html.theme-exzed .q-input[aria-expanded='true'] {
   border-color: var(--zx-acc);
 }
 
-/* The reveal button inside a key field and the ✕ inside the filter field: inside the 2px border. */
-html.theme-exzed .q-key button,
-html.theme-exzed .q-filter-clear {
+/* The reveal button inside a key field: inside the 2px border. */
+html.theme-exzed .q-key button {
   top: 2px;
   right: 2px;
   bottom: 2px;
   width: 36px;
   color: var(--zx-ctl);
 }
-html.theme-exzed .q-key button:hover,
-html.theme-exzed .q-filter-clear:hover {
+html.theme-exzed .q-key button:hover {
   color: var(--zx-ink);
+}
+
+/* The ✕ inside the filter field (57.12d, LS7; the List-Popovers board): 32x32, 4px in from the field's top, right and bottom edge (2px inside its border), `ctl`; hover is the highlight block. */
+html.theme-exzed .q-filter-clear {
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-filter-clear:hover {
+  background: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+
+/* The add-item form under the rows (57.12d, LS6; the List-Popovers board): its 2px rule directly under the rows, 16px above and below its fields, 8px between them. */
+html.theme-exzed .q-add-item {
+  margin-top: 0;
+  padding: 16px 0;
+}
+html.theme-exzed .q-add-item-row {
+  gap: 8px;
 }
 
 /* The dropdown fields that are buttons: their value in the field's type. */

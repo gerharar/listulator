@@ -263,6 +263,23 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    id: 'list-edit-popover',
+    setup: async (page) => {
+      await openList(page, SEED.saga)
+      await page.getByRole('button', { name: 'More', exact: true }).click()
+      await page.getByRole('button', { name: 'Edit List', exact: true }).click()
+      await page.locator('.q-pop .q-edit').waitFor()
+    },
+  },
+  {
+    id: 'list-filter-clear',
+    setup: async (page) => {
+      await openList(page, SEED.saga)
+      await page.locator('.q-filter-input').fill('Saga')
+      await page.locator('.q-filter-clear').waitFor()
+    },
+  },
+  {
     id: 'group-combobox',
     setup: async (page) => {
       await openList(page, SEED.saga)
