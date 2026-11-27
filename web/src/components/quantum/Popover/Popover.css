@@ -55,6 +55,10 @@
 .q-pop.w480 {
   width: 480px;
 }
+/* eX-Zed's API-key explanation (D65 answer b, the Popover card: 560, not the board's 720): ApiKeysSection asks for it under that theme only. */
+.q-pop.w560 {
+  width: 560px;
+}
 
 /* The tail is one SVG (popoverTail.ts): the `rule` triangle for the outline and the `card` one 1px further in, in one coordinate system.
    It was two CSS triangles whose positions snapped to device pixels differently, and on a 125% display one slanted side lost its rim. The

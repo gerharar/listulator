@@ -170,6 +170,7 @@ export function ApiKeysSection({
   const [values, setValues] = useState<LocalSettings | null>(null)
   const [status, setStatus] = useState<Partial<Record<KeySource, Status>>>({})
   const [popover, setPopover] = useState<OpenPopover | null>(null)
+  const exzed = useTheme() === 'exzed'
   /** Bumped by every edit, so a slow test for an earlier value cannot label a newer one. */
   const edits = useRef<Partial<Record<KeySource, number>>>({})
 
@@ -228,7 +229,7 @@ export function ApiKeysSection({
         open={open !== null}
         anchorEl={open?.anchor ?? null}
         onDismiss={() => setPopover(null)}
-        width={300}
+        width={exzed ? 560 : 300}
       >
         {open && openSource && (
           <div className="q-key-pop">

@@ -51,3 +51,25 @@ html.theme-exzed .q-key-row[data-wrapped] > .q-btn:not(.quiet),
 html.theme-exzed .q-key-row[data-wrapped] > .q-key-pill {
   margin-left: auto;
 }
+
+/*
+ * A key's (?) popover (57.12q, ST5, D65 answer b; the Settings board, lines 99-103): 560px (`w560`: the board's 720 is not one of the Popover card's widths; Quantum's is 300px), a column of 12px gaps
+ * (Quantum 7px) in 16px type on 24px lines at weight 400 (12.5px on 1.5; the name 14px): the source's name and what it is used for in `ink`, the two notes under them in `ink2` (the board's `dim`).
+ * The app's other mode of this popover (the numbered steps and the host) is not reached from any control since "How?" became a link, and has no rule here; **revisit when it comes back**.
+ */
+html.theme-exzed .q-key-pop {
+  gap: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-key-pop strong {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-key-pop .dim {
+  color: var(--zx-ink2);
+}
