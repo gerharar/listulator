@@ -108,9 +108,9 @@ html.theme-exzed .q-input[aria-invalid='true'] {
 html.theme-exzed .q-input.key[aria-invalid='true'] {
   padding-right: 72px;
 }
-/* The sentence under the field: the same icon before it in `ink2`, in place of the stock alert icon. */
+/* The sentence under the field: the same icon before it in `ink2`, in place of the stock alert icon. A sentence of several lines keeps the icon on its first (57.12k, NL18: design's D65, answer 4): at the top of the row and 4px down, which centres 16px on a 24px line, so one line looks as it did. */
 html.theme-exzed .q-field-msg {
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 0;
   color: var(--zx-ink2);
@@ -123,6 +123,7 @@ html.theme-exzed .q-field-msg svg {
 html.theme-exzed .q-field-msg::before {
   content: '';
   flex: none;
+  margin-top: 4px;
   width: 16px;
   height: 16px;
   background: var(--zx-ink2);
@@ -289,4 +290,29 @@ html.theme-exzed .q-search-form > .q-btn {
  */
 html.theme-exzed .q-hand {
   max-width: 980px;
+}
+
+/*
+ * Use Hands and Import against their boards (57.12k, NL15 to NL18; NewList-Hand and NewList-Import): each tab is a column of parts 24px apart (Quantum's 14px), Use Hands' help text 8px under
+ * its box (Quantum 6px; the Items block's `margin-top`) and Create List 24px before its count; Import's column stops at 1100px (Quantum 640px; Use Hands' 980px is D37's and stays), its hint and
+ * Import share a centre line 24px apart at the two ends of the row, and the pull-up that put the hint 6px under the box in Quantum is gone: the column's gap is the whole space. The pick row's
+ * own 12px gap is not drawn by the board (it has the button alone; the read-out beside it is the app's) and stays. The read-out's type is in `exzed-type.css`.
+ */
+html.theme-exzed .q-hand,
+html.theme-exzed .q-import {
+  gap: 24px;
+}
+html.theme-exzed .q-hand-hint {
+  margin-top: 8px;
+}
+html.theme-exzed .q-hand-actions {
+  gap: 24px;
+}
+html.theme-exzed .q-import {
+  max-width: 1100px;
+}
+html.theme-exzed .q-import-actions {
+  align-items: center;
+  gap: 24px;
+  margin-top: 0;
 }

@@ -117,6 +117,16 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    // 57.12k: the Import tab after a file is picked: the read-out beside [Choose File…] (NL17: 16px dim on a 24px line).
+    id: 'new-list-import-readout',
+    setup: async (page) => {
+      await newList(page, 'Movies')
+      await page.getByRole('tab', { name: q.createList.importTab }).click()
+      await page.locator('.q-import input[type="file"]').setInputFiles({ name: 'drinks.yaml', mimeType: 'text/yaml', buffer: Buffer.from('title: Drinks\ncategory: movie\nitems:\n  - { title: A }\n') })
+      await page.locator('.q-import-readout').waitFor()
+    },
+  },
+  {
     id: 'vault',
     setup: async (page) => {
       await home(page)
