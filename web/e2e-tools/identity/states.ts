@@ -345,6 +345,16 @@ export const STATES: readonly IdentityState[] = [
       await page.getByRole('button', { name: 'About', exact: true }).click()
     },
   },
+  {
+    // 57.12i: About with TMDB's notice shut: the toggle's chevron a quarter turn to the right, and no notice under the row.
+    id: 'about-tmdb-shut',
+    setup: async (page) => {
+      await home(page)
+      await page.getByRole('button', { name: 'About', exact: true }).click()
+      await page.locator('.q-about-toggle').click()
+      await page.locator('.q-about-toggle[aria-expanded="false"]').waitFor()
+    },
+  },
   { id: 'list', setup: (page) => openList(page, SEED.saga) },
   { id: 'list-2560', viewport: { width: 2560, height: 1200 }, setup: (page) => openList(page, SEED.saga) },
   { id: 'list-3440', viewport: { width: 3440, height: 1200 }, setup: (page) => openList(page, SEED.saga) },

@@ -38,3 +38,25 @@ html.theme-exzed .q-about-tmdb:not(.open):hover .q-about-source-name,
 html.theme-exzed .q-about-tmdb:not(.open):hover .q-about-source-powers {
   color: var(--zx-hl-ink);
 }
+
+/*
+ * About's TMDB toggle (57.12i, X2; the About board, line 84): a 40px ghost button, the pixel chevron in a 16px box, 8px, the name (the chevron and its gap are the 24px the other names are to be indented
+ * by, AB1, slice r), with a 2px border that is not drawn at rest. It is `ink` like the other names. Quantum's 12px column with its lifted baseline and its 160ms turn are Quantum's: the chevron is the
+ * theme's one (`exzed-triangles.css`, which draws the quarter turn when the notice is shut) and nothing animates. The row is 10px taller than the others until slice r gives them the board's geometry.
+ */
+html.theme-exzed .q-about-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 0;
+  border: 2px solid transparent;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-about-chevron {
+  align-items: center;
+  width: 16px;
+  height: 16px;
+  top: 0;
+  color: inherit;
+}
