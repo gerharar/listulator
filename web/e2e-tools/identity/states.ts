@@ -127,6 +127,59 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    // 57.12l: Games' search with no key: the key card (two fields for IGDB, Save, the link) over the search form. The page stands in for the desktop app (the card is drawn only there).
+    id: 'new-list-search-nokey',
+    setup: async (page) => {
+      await page.route('**/api/media-types', async (route) => {
+        const response = await route.fetch()
+        const types = (await response.json()) as Array<{ key: string; searchAvailable: boolean; keySource?: string }>
+        for (const type of types) {
+          if (type.key === 'game') {
+            type.searchAvailable = false
+            type.keySource = 'igdb'
+          }
+        }
+        await route.fulfill({ json: types })
+      })
+      await home(page)
+      await page.evaluate(() => {
+        Object.assign(window, {
+          __TAURI_INTERNALS__: {
+            invoke: async (command: string) => (command === 'plugin:store|load' ? 1 : command === 'plugin:store|get' ? [null, false] : null),
+            transformCallback: () => 0,
+            metadata: { currentWindow: { label: 'main' }, currentWebview: { windowLabel: 'main', label: 'main' } },
+          },
+        })
+      })
+      await page.getByRole('button', { name: q.home.newList }).click()
+      await page.locator('.q-tile', { hasText: /^Games/ }).click()
+      await page.locator('.q-keycard').waitFor()
+    },
+  },
+  {
+    // 57.12l: a search that has not answered: the progress line, no box.
+    id: 'new-list-search-searching',
+    pending: true,
+    setup: async (page) => {
+      await page.route('**/api/media-types/music/search**', () => new Promise<void>(() => undefined))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-search-progress').waitFor()
+    },
+  },
+  {
+    // 57.12l: a search the source refuses: the error block, capped at 800px.
+    id: 'new-list-search-error',
+    setup: async (page) => {
+      await page.route('**/api/media-types/music/search**', (route) => route.fulfill({ status: 409, json: { code: 'search.unavailableOffline', params: { category: 'Music' } } }))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-error-block').waitFor()
+    },
+  },
+  {
     id: 'vault',
     setup: async (page) => {
       await home(page)

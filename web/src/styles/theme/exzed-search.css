@@ -110,3 +110,62 @@ html.theme-exzed .q-result-more .unavailable {
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
+
+/*
+ * The no-key card, the progress line and the error block of the Search tab against their boards (57.12l, NL1 to NL4; NewList-Search-NoKey and NewList-Search-Books). The card is a 2px `frame` box on the
+ * paper, 16px of padding and 8px between its parts (Quantum: a 1px `rule` box on `fill`, 14px 16px and 12), the title and the words 16px on 24px lines in `ink` and `ink2` (600 15px and 13.5px). Its row
+ * stands 16px under the words (the gap and 8px more, as the board's `margin-top:8px`), its fields share the row's width (Quantum: 200px each, 300px for one) from a 344px basis, the room "Your Client Secret" needs at 16px with the eye (Quantum's 200px
+ * cut it off), so a row that cannot hold them wraps rather than squeezing them, 16px apart, and Save is 40px (Quantum's `calc(18px + 16.8px + 2px)`). The link stays in the row, where the app has it (structure is
+ * the app's, DESIGN.md section 1); the board draws it on a line of its own, and at the window's usual widths it wraps to one 16px under the row, because the two fields and Save fill the row first. The card is 24px above the search form: the column's 14px gap and 10px of margin; slice m (NL5) replaces that gap with the board's margins and this
+ * becomes 24px.
+ * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line; its 32px under
+ * the facets is NL5's. The search's error block stops at 800px, as the board's does; the Preview's own cap is PV4's, so the rule is the Search tab's.
+ */
+html.theme-exzed .q-keycard {
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 16px;
+  border: 2px solid var(--zx-frame);
+  background: var(--zx-paper);
+}
+html.theme-exzed .q-keycard-title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-keycard-body {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-keycard-row {
+  gap: 16px;
+  margin-top: 8px;
+}
+html.theme-exzed .q-keycard-field,
+html.theme-exzed .q-keycard-field.one {
+  flex: 1 1 344px;
+  width: auto;
+  min-width: 0;
+}
+html.theme-exzed .q-keycard-row > .q-btn {
+  height: 40px;
+}
+
+html.theme-exzed .q-search-progress {
+  gap: 8px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+html.theme-exzed .q-search .q-error-block {
+  max-width: 800px;
+}
