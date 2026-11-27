@@ -62,6 +62,29 @@ const newList = async (page: Page, category: string) => {
   await page.locator('.q-tile', { hasText: new RegExp(`^${category}`) }).click()
 }
 
+/** The Music search and expansion answers a Preview needs; `items=true` is answered as asked (the default `preview` state has its own routes). */
+const previewRoutes = async (page: Page, answer: 'pending' | 'fail' | 'empty') => {
+  await page.route('**/api/media-types/music/search**', (route) =>
+    route.fulfill({ json: { sources: [{ externalRef: 'identity-1', title: 'Identity source', detail: 'Group · XX', itemCount: previewItems.length }] } }),
+  )
+  await page.route('**/api/media-types/music/expansion**', (route) => {
+    if (!route.request().url().includes('items=true')) return route.fulfill({ json: { itemCount: previewItems.length } })
+    if (answer === 'pending') return new Promise<void>(() => undefined)
+    if (answer === 'fail') return route.fulfill({ status: 500, json: { message: 'List Vault took too long to answer' } })
+
+    return route.fulfill({ json: { itemCount: 0, status: 'complete', items: [] } })
+  })
+}
+
+const openPreviewOf = async (page: Page) => {
+  await newList(page, 'Music')
+  await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.locator('.q-result').first().click()
+  await page.getByRole('button', { name: 'Preview', exact: true }).first().click()
+  await page.locator('.q-preview-head').waitFor()
+}
+
 const owned = new WeakMap<Page, Set<string>>()
 
 /** The ids of the lists a state wrote on this page: Home shows them beside the seed lists and shows no one else's. */
@@ -515,6 +538,34 @@ export const STATES: readonly IdentityState[] = [
       await page.locator('.q-banner').first().waitFor()
 
       return async () => void (await page.evaluate(() => localStorage.removeItem('updates:pending')))
+    },
+  },
+  {
+    // 57.12o: the Preview while its items are still being fetched: the loading line (a 24px spinner, its words in ctl) under the head.
+    id: 'preview-loading',
+    pending: true,
+    setup: async (page) => {
+      await previewRoutes(page, 'pending')
+      await openPreviewOf(page)
+      await page.locator('.q-preview-progress').waitFor()
+    },
+  },
+  {
+    // 57.12o: the Preview when the items could not be fetched: the error block (720px at most, 24px from every side) with [Retry] under its words.
+    id: 'preview-error',
+    setup: async (page) => {
+      await previewRoutes(page, 'fail')
+      await openPreviewOf(page)
+      await page.locator('.q-preview-body > .q-error-block').waitFor()
+    },
+  },
+  {
+    // 57.12o: the Preview of a source with nothing to add: the empty block.
+    id: 'preview-empty',
+    setup: async (page) => {
+      await previewRoutes(page, 'empty')
+      await openPreviewOf(page)
+      await page.locator('.q-preview-body > .q-error-block').waitFor()
     },
   },
   {

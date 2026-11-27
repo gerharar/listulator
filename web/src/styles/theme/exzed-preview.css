@@ -65,3 +65,53 @@ html.theme-exzed .q-preview-group:where(:not(:disabled)):hover {
 html.theme-exzed .q-preview-group:where(:not(:disabled)):hover .count {
   color: var(--zx-hl-ink);
 }
+
+/*
+ * The Preview's head, footer, loading line and messages against the Preview board (57.12o, PV1 to PV4 and D65 answer 7; board lines 69-93 and 174-175). The head's rule and the footer's are their own
+ * 2px `frame` lines, inset 24px from the window by the paddings `exzed-layer-gutters.css` sets (a border runs the window's full width; Quantum's are borders): the head is `24px 24px 16px` (its top
+ * row's 16px of padding, then the rule), the footer a rule, 12px, its words, 16px. The title row has 24px between the titles and the buttons, the buttons 8px apart (Quantum 16 and 10), and the kicker
+ * stands 8px over the title (`exzed-titles.css`). The loading line has no box and no minimum height: a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, as at
+ * 57.12l) in `ctl` (the board's `dim ctlc`) on a 24px line, 24px from every side. A message (an error, nothing to add) stops at 720px and is 24px from every side, its [Retry] 16px under its words (the
+ * block's 8px gap and 8px more).
+ */
+html.theme-exzed .q-preview-head {
+  border-bottom: 0;
+}
+html.theme-exzed .q-preview-head::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-preview-top {
+  gap: 24px;
+  padding-bottom: 16px;
+}
+html.theme-exzed .q-preview-actions {
+  gap: 8px;
+}
+html.theme-exzed .q-preview-footer {
+  border-top: 0;
+}
+html.theme-exzed .q-preview-footer::before {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-bottom: 12px;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-preview-progress {
+  gap: 8px;
+  min-height: 0;
+  margin: 24px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-preview-body > .q-error-block {
+  max-width: 720px;
+  margin: 24px;
+}
+html.theme-exzed .q-preview-body > .q-error-block .q-btn {
+  margin-top: 8px;
+}

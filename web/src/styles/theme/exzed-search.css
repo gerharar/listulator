@@ -117,7 +117,7 @@ html.theme-exzed .q-result-more .unavailable {
  * stands 16px under the words (the gap and 8px more, as the board's `margin-top:8px`), its fields share the row's width (Quantum: 200px each, 300px for one) from a 344px basis, the room "Your Client Secret" needs at 16px with the eye (Quantum's 200px
  * cut it off), so a row that cannot hold them wraps rather than squeezing them, 16px apart, and Save is 40px (Quantum's `calc(18px + 16.8px + 2px)`). The link stays in the row, where the app has it (structure is
  * the app's, DESIGN.md section 1); the board draws it on a line of its own, and at the window's usual widths it wraps to one 16px under the row, because the two fields and Save fill the row first. The card is 24px above the search form (its own margin since 57.12m, which replaced the column's 14px gap with the board's margins).
- * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line; its 32px under
+ * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line, in `ctl` (the board's `dim ctlc`; it was `ink2` until 57.12o); its 32px under
  * the facets is the column's (57.12m). The search's error block stops at 800px, as the board's does; the Preview's own cap is PV4's, so the rule is the Search tab's.
  */
 html.theme-exzed .q-keycard {
@@ -165,6 +165,7 @@ html.theme-exzed .q-search-progress {
   background: transparent;
   font-size: 16px;
   line-height: 24px;
+  color: var(--zx-ctl);
 }
 
 html.theme-exzed .q-search .q-error-block {

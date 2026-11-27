@@ -4,7 +4,7 @@ import { q } from './fixtures.js'
 /**
  * The smaller layers' gutters under eX-Zed (57.7c, design's D57 and D58): Choose Your Fighter's body, Settings' body and the Preview's head, rows' area and footer are 24px in from the
  * window's border on each side (the Window card's `space-3`; Quantum's 26px and 22px are not on the theme's 8px steps), the Choose Your Fighter body 24px above and none below (its
- * scene sits on the window's bottom edge), Settings' 24px all round, the Preview's head 24px above, its footer 12px above and below (a row's own air: D58). The picker's scene takes
+ * scene sits on the window's bottom edge), Settings' 24px all round, the Preview's head 24px above, its footer 24px at the sides and 16px below, under its own rule and 12px (57.12o; it was 12px above and below, a row's own air, D58). The picker's scene takes
  * the body's side padding back, so it still runs the scroll area's full width. In both engines, six skins at 1440 for the picker and Settings; the Preview in Lode and Lotus.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
@@ -85,6 +85,7 @@ for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
 
     expect(await paddings(page, '.q-preview-head'), 'the head: 24px above and at the sides').toEqual(['24px', '24px', '0px', '24px'])
     expect(await paddings(page, '.q-preview-body'), 'the rows’ area: 24px at the sides').toEqual(['0px', '24px', '0px', '24px'])
-    expect(await paddings(page, '.q-preview-footer'), 'the footer: 12px above and below, 24px at the sides').toEqual(['12px', '24px', '12px', '24px'])
+    // 57.12o: the board's footer is a rule inset 24px, then 12px (the rule's own margin: theme-exzed-preview-head.spec.ts), the words, and 16px.
+    expect(await paddings(page, '.q-preview-footer'), 'the footer: 24px at the sides, 16px below').toEqual(['0px', '24px', '16px', '24px'])
   })
 }

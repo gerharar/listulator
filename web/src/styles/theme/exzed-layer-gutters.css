@@ -15,9 +15,6 @@ html.theme-exzed .q-preview-head {
 html.theme-exzed .q-preview-body {
   padding: 0 24px;
 }
-html.theme-exzed .q-preview-body > .q-error-block {
-  margin-top: 24px;
-}
 html.theme-exzed .q-preview-footer {
-  padding: 12px 24px;
+  padding: 0 24px 16px;
 }
