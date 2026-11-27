@@ -119,6 +119,15 @@ describe('the sweep’s rules', () => {
     expect(rules({ path: '>div:0>button.q-help:0>svg.lucide:0', rect: [0, 0, 16, 16], style: stroked }), 'the (?) of Settings is a line icon like any other').toEqual(['icon'])
   })
 
+  it('names a filled triangle (H-027, 57.12h): a path drawn inside an svg.q-triangle; a hidden one, another svg’s path and the svg itself pass', () => {
+    const triangle = '>div:0>button.q-skin-btn:0>svg.q-triangle.q-skin-caret:1'
+    const filled = { fill: 'rgb(255, 255, 255)', stroke: 'none' }
+    expect(rules({ path: `${triangle}>path:0`, rect: [0, 0, 6, 5], style: filled }), 'the stock path, drawn').toEqual(['triangle'])
+    expect(rules({ path: `${triangle}>path:0`, rect: [0, 0, 6, 5], style: { ...filled, display: 'none' } }), 'hidden by the theme').toEqual([])
+    expect(rules({ path: triangle, rect: [0, 0, 16, 16], style: filled }), 'the svg itself, which carries the mask').toEqual([])
+    expect(rules({ path: '>div:0>button:0>svg.pixel-icon:0>path:0', rect: [0, 0, 16, 16], style: filled }), 'a pixel icon’s path').toEqual([])
+  })
+
   it('names a drawn border thinner than 2px on any side (design’s D59 and D61, 57.9c: eX-Zed draws no 1px line); 2px, none and a hidden style pass', () => {
     const side = (name: string, width: string, style = 'solid') => ({ [`border-${name}-width`]: width, [`border-${name}-style`]: style })
     for (const name of ['top', 'right', 'bottom', 'left']) expect(rules({ style: side(name, '1px') }), `a 1px ${name} border`).toEqual(['line'])

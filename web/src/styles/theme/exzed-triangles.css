@@ -1,0 +1,19 @@
+/*
+ * eX-Zed's triangles (57.12h, X1, canvas H-027): every `Triangle` (`Triangle.tsx`: the skin button's caret, the facet dropdowns', the add form's platform picker, the tag choice, the "I'm tired of
+ * going through" picker, the List Vault's sort arrow, About's data-source toggle) is the board's one pixel chevron, 16px, in the text's colour, instead of Quantum's filled 14 x 12, 8 x 8 or 6 x 5
+ * triangle. The board draws it once (VaultBrowser:147, About:84, List-Popovers-Games:255: an 8 x 8 drawing of single cells at 16px, pointing down); a turn is the component's own inline `transform`
+ * (right: a quarter turn, up: a half), and a 16px box turns about its centre onto whole pixels, as the row fold's 8 x 8 box does in Quantum. The stock path is hidden, so the element is the mask over
+ * `currentColor` and takes the colour of whatever text it stands by (`ctl` in a picker, the highlight's `ink` under the pointer). The group head's and the search row's chevrons are their own rules
+ * (`exzed-rows.css`, `exzed-search.css`) and hide this one. A turn does not animate: the theme has no motion of that kind. Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-triangle {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  transition: none;
+}
+html.theme-exzed .q-triangle > * {
+  display: none;
+}

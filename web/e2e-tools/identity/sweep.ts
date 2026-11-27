@@ -12,6 +12,8 @@ import type { PageDump } from './dump.js'
  *    row in each step passes);
  *  - **no line icon** (design's D46, 57.9): an `svg` drawn as a stroke on no fill, as Quantum's `lucide` icons are, is not drawn on any screen; the theme's icons are pixel cells filled in `currentColor`
  *    (`PixelIcon`), or a CSS mask. Only the `svg` itself is named (the strokes of its shapes are its own), and one that is hidden is not on the screen;
+ *  - **no filled triangle** (H-027, 57.12h): the shape inside a `Triangle` (`svg.q-triangle`) is hidden under this theme, which draws the pixel chevron as a mask over the svg; a drawn path in one is
+ *    Quantum's 14 x 12, 8 x 8 or 6 x 5 triangle. The component's own shapes that the group head and the search row hide for their own chevrons are not drawn and are not looked at;
  *  - **no 1px line** (design's D59 and D61, 57.9c, X-004): a border that is drawn (a style other than `none` and `hidden`) on a side is at least 2px wide; the theme's rules and boxes are 2px
  *    cells, so a thinner one is off the grid. Read from the computed border of each side, so a rule drawn as a border is found wherever it is, and one drawn as a background (the dotted link rule) is the theme's own;
  *  - **type that sits on the pixel grid:** every element that draws text sets it at 16, 24 or 32px, at weight 400, with no letter-spacing, so a glyph's stem is a whole number of device pixels at 100%
@@ -23,7 +25,7 @@ import type { PageDump } from './dump.js'
 export interface Violation {
   /** The element, as the identity tool names it. */
   path: string
-  rule: 'radius' | 'shadow' | 'filter' | 'opacity' | 'alpha' | 'size' | 'weight' | 'spacing' | 'control' | 'icon' | 'line'
+  rule: 'radius' | 'shadow' | 'filter' | 'opacity' | 'alpha' | 'size' | 'weight' | 'spacing' | 'control' | 'icon' | 'line' | 'triangle'
   detail: string
 }
 
@@ -84,6 +86,13 @@ export function sweepDump(dump: PageDump): Violation[] {
     // A line icon: the svg's own drawing is a stroke on no fill (D46, 57.9). Its shapes inherit that and are not named again.
     if (get('fill') === 'none' && get('stroke') !== 'none' && !/::\w+$/.test(element.path) && tagOf(element.path.split('>').filter((segment) => segment !== '').pop()!) === 'svg' && !notDrawn(get, element.rect)) {
       add('icon', `stroke ${get('stroke')} ${get('stroke-width')}`)
+    }
+
+    // A filled triangle: the path inside a `Triangle` that is drawn (57.12h). The theme draws the chevron as a mask over the svg and hides the path.
+    {
+      const segments = element.path.split('>').filter((segment) => segment !== '')
+      const parent = segments.at(-2) ?? ''
+      if (tagOf(segments.at(-1) ?? '') === 'path' && tagOf(parent) === 'svg' && /\.q-triangle(?:[.:]|$)/.test(parent) && !notDrawn(get, element.rect)) add('triangle', 'a filled triangle path is drawn')
     }
 
     // A line: a border drawn thinner than the theme's 2px cell (57.9c).

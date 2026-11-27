@@ -37,6 +37,8 @@ import './styles/theme/exzed-buttons.css'
 import './styles/theme/exzed-chips.css'
 // eX-Zed's fields and listboxes (51.4, X-007).
 import './styles/theme/exzed-fields.css'
+// eX-Zed's triangles: one pixel chevron at every site (57.12h, X1).
+import './styles/theme/exzed-triangles.css'
 // eX-Zed's checkbox and links (51.5, X-007).
 import './styles/theme/exzed-checkbox-links.css'
 // eX-Zed's tags, marks and chips (51.6, X-007).
