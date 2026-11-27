@@ -230,3 +230,112 @@ html.theme-exzed .q-result-more .desc {
 html.theme-exzed .q-result-more .actions {
   margin-top: 0;
 }
+
+/*
+ * The Mega best-bet group, the end-of-results block and the "preview unavailable" line against the NewList-Search board (57.12n, NL11 to NL14). The group (`.q-hint-group`: the row and, open, its block) is closed by a
+ * 4px checker band, 8px under it and 16px above what follows (the band's own padding, so the open block's 8px margin does not collapse into it: 16px under an open block); its open block is `padding:0 16px 8px` (Quantum:
+ * the result block's `8px 16px 16px`) with its lists `padding:8px 0`, a 16px gap to a 40px [Open], no line between them, the title and the dim line 16px on 24px lines 8px apart (Quantum: 10px, 12px, 500 14px,
+ * 13px, 3px, and 1px lines), [See all] with 8px over it and no line; the title is regular (4A's 600 is Quantum's) and the icon the board's 16px pixel icon in `ink` (a stroke icon at 14px; NL12). The end-of-results
+ * block is a 2px `ink` rule 16px under the last row, its parts 16px under it and 12px apart, the caption a 16px `lab` line of 24px, the note 16px dim on 24px (Quantum: 1px `rule`, 14px 6px 4px, 10px, 500 11px
+ * mono, 13.5px; NL13). The "preview unavailable" line is a 16px pixel (!) and the sentence in `ctl`, 8px apart (plain text in `ink2`; NL14; the mark is the field message's).
+ */
+html.theme-exzed .q-hint-group::after {
+  content: '';
+  display: block;
+  box-sizing: content-box;
+  height: 4px;
+  padding: 8px 0 16px;
+  background: repeating-conic-gradient(var(--zx-frame) 0 25%, var(--zx-paper) 0 50%) 0 0 / 4px 4px;
+  background-origin: content-box;
+  background-clip: content-box;
+}
+html.theme-exzed .q-result.q-hint .title {
+  font-weight: 400;
+}
+html.theme-exzed .q-hint-icon {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM4 1h1v1H4zM7 1h1v1H7zM2 2h4v1H2zM7 2h1v1H7zM2 3h1v1H2zM5 3h3v1H5zM0 4h4v1H0zM5 4h1v1H5zM0 5h6v1H0zM0 6h4v2H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM4 1h1v1H4zM7 1h1v1H7zM2 2h4v1H2zM7 2h1v1H7zM2 3h1v1H2zM5 3h3v1H5zM0 4h4v1H0zM5 4h1v1H5zM0 5h6v1H0zM0 6h4v2H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-hint-icon > * {
+  display: none;
+}
+html.theme-exzed .q-hint-more {
+  gap: 0;
+  padding: 0 16px 8px;
+}
+html.theme-exzed .q-hint-list {
+  gap: 16px;
+  padding: 8px 0;
+}
+html.theme-exzed .q-hint-list + .q-hint-list {
+  border-top: 0;
+}
+html.theme-exzed .q-hint-list .info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.theme-exzed .q-hint-line {
+  gap: 8px;
+}
+html.theme-exzed .q-hint-list .title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-hint-list .sub {
+  margin-top: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-hint-all {
+  padding-top: 8px;
+  border-top: 0;
+}
+
+html.theme-exzed .q-search-stop {
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border-top: 2px solid var(--zx-ink);
+  line-height: 24px;
+}
+html.theme-exzed .q-search-stop-caption {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: var(--zx-lab);
+}
+html.theme-exzed .q-search-stop-note {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--zx-ink2);
+}
+
+html.theme-exzed .q-result-more .unavailable {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-result-more .unavailable::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}

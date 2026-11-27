@@ -1,3 +1,8 @@
+/* The group (the row and, open, its block) in one element, so a theme can close it with a band of its own; it takes no part in the layout. */
+.q-hint-group {
+  display: contents;
+}
+
 /*
  * The best-bet row above a search's results (design `search-mega-promo`, 4A). It is a result row: the row, its
  * chevron, its open block and its type come from SearchResultRow.css. What it adds is small: an ink icon after the

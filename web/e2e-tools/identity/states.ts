@@ -218,6 +218,67 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    // 57.12n: Music's search over a Mega group: the group's row opened (its block, its lists, [See all]), the band that closes it, and the first results under it.
+    id: 'new-list-search-mega',
+    setup: async (page) => {
+      await page.route('**/api/media-types/music/search**', (route) =>
+        route.fulfill({ json: { sources: [{ externalRef: 'identity-1', title: 'Identity source one', detail: 'Group · XX', itemCount: 5 }, { externalRef: 'identity-2', title: 'Identity source two', detail: 'Group · YY', itemCount: 7 }] } }),
+      )
+      await page.route('**/api/media-types/mega/search**', (route) =>
+        route.fulfill({
+          json: {
+            sources: [
+              { externalRef: 'canonical:lists/mega/identity-1.yaml', title: 'Identity saga complete', itemCount: 34, description: 'Every film, in story order' },
+              { externalRef: 'canonical:lists/mega/identity-2.yaml', title: 'Identity saga animated', itemCount: 12, description: 'The animated ones' },
+              { externalRef: 'canonical:lists/mega/identity-3.yaml', title: 'Identity saga extras', itemCount: 4, description: 'The rest' },
+            ],
+          },
+        }),
+      )
+      await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-hint').click()
+      await page.locator('.q-hint-more').waitFor()
+    },
+  },
+  {
+    // 57.12n: a search with more to show: the "end of the first 20" block under the last row.
+    id: 'new-list-search-stop',
+    setup: async (page) => {
+      await page.route('**/api/media-types/music/search**', (route) =>
+        route.fulfill({ json: { hasMore: true, total: 30, sources: [{ externalRef: 'identity-1', title: 'Identity source one', detail: 'Group · XX', itemCount: 5 }, { externalRef: 'identity-2', title: 'Identity source two', detail: 'Group · YY', itemCount: 7 }] } }),
+      )
+      await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-search-stop').waitFor()
+    },
+  },
+  {
+    // 57.12n: an open row whose source cannot be previewed: the "preview unavailable" line with its (!) mark.
+    id: 'new-list-search-unavailable',
+    setup: async (page) => {
+      await page.route('**/api/media-types', async (route) => {
+        const response = await route.fetch()
+        const types = (await response.json()) as Array<{ key: string; previewable?: boolean }>
+        for (const type of types) if (type.key === 'music') type.previewable = false
+        await route.fulfill({ json: types })
+      })
+      await page.route('**/api/media-types/music/search**', (route) =>
+        route.fulfill({ json: { sources: [{ externalRef: 'identity-1', title: 'Identity source one', detail: 'Group · XX', itemCount: 5 }, { externalRef: 'identity-2', title: 'Identity source two', detail: 'Group · YY', itemCount: 7 }] } }),
+      )
+      await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-result').first().click()
+      await page.locator('.q-result-more .unavailable').waitFor()
+    },
+  },
+  {
     id: 'vault',
     setup: async (page) => {
       await home(page)
