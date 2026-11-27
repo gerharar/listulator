@@ -234,16 +234,17 @@ html.theme-exzed .q-pop-actions {
  * About's Data sources (51.2d, found by the owner at Checkpoint G1: "MusicBrainz" and "Wikipedia" ran into the description beside them, "Open Library" and "Comic Vine" broke in
  * two). Quantum's 120px name column was measured in its font, which this one is about 2.1 times as wide as: the widest name ("Open Library", about 180px) sits on one line in a 200px
  * column, the same in every row, so the descriptions stay in one column. The narrow layer's two-column form keeps the same name column. e2e/theme-exzed-about-sources.spec.ts.
+ * Since 57.12r every name is indented 24px (the About board's, AB1) inside its cell, so the cell is 224px: the owner's 200px stays what the name has.
  */
 html.theme-exzed .q-about-source {
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 224px) minmax(0, 1fr) auto;
 }
 html.theme-exzed .q-about-source-name {
   white-space: nowrap;
 }
 @container (max-width: 560px) {
   html.theme-exzed .q-about-source {
-    grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 224px) minmax(0, 1fr);
   }
 }
 

@@ -171,7 +171,7 @@ for (const skin of SKINS) {
     expect((await style(border, ['background-color']))['background-color'], 'no hover on a disabled row').toBe('rgba(0, 0, 0, 0)')
   })
 
-  test(`${skin}: About's links are the surrounding colour with a dotted 2px underline, the highlight on hover, and end with the pixel ↗`, async ({ page }) => {
+  test(`${skin}: About's links (the credits': the surrounding colour; a source's host: ctl) have a dotted 2px underline, the highlight on hover, and end with the pixel ↗`, async ({ page }) => {
     await boot(page, skin)
     await page.goto('/')
     await page.getByRole('button', { name: 'About', exact: true }).click()
@@ -187,7 +187,8 @@ for (const skin of SKINS) {
 
         return { color: css.color, parent: parent.color, line: css.textDecorationLine, padding: css.paddingBottom, image: css.backgroundImage.includes('repeating-linear-gradient'), size: css.backgroundSize }
       })
-      expect(own.color, `${selector}: the surrounding colour`).toBe(own.parent)
+      // A data source's host is `ctl` (57.12r, AB2: design's answer 8), where the credits' links are the sentence's colour.
+      expect(own.color, selector === '.q-about-link' ? `${selector}: ctl` : `${selector}: the surrounding colour`).toBe(selector === '.q-about-link' ? css((await token(page, '--zx-ctl'))!) : own.parent)
       expect([own.line, own.padding, own.image, own.size], `${selector}: no underline of the browser's, a dotted 2px one drawn`).toEqual(['none', '4px', true, '100% 2px'])
 
       const icon = link.locator('> span[aria-hidden="true"]')

@@ -4,13 +4,17 @@
  * column widths are 51.2d's. Quantum is as it was: every rule is under `html.theme-exzed`.
  */
 html.theme-exzed .q-about-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
   border-bottom: 0;
 }
 html.theme-exzed .q-about-source {
   min-height: 40px;
   align-items: center;
   column-gap: 16px;
-  padding: 8px 16px;
+  padding: 0;
   border-top: 0;
 }
 html.theme-exzed .q-about-source-name {
@@ -42,7 +46,8 @@ html.theme-exzed .q-about-tmdb:not(.open):hover .q-about-source-powers {
 /*
  * About's TMDB toggle (57.12i, X2; the About board, line 84): a 40px ghost button, the pixel chevron in a 16px box, 8px, the name (the chevron and its gap are the 24px the other names are to be indented
  * by, AB1, slice r), with a 2px border that is not drawn at rest. It is `ink` like the other names. Quantum's 12px column with its lifted baseline and its 160ms turn are Quantum's: the chevron is the
- * theme's one (`exzed-triangles.css`, which draws the quarter turn when the notice is shut) and nothing animates. The row is 10px taller than the others until slice r gives them the board's geometry.
+ * theme's one (`exzed-triangles.css`, which draws the quarter turn when the notice is shut) and nothing animates. Its border is pulled out by 2px so that the chevron's box starts where the list does
+ * and its name where the other names do (below).
  */
 html.theme-exzed .q-about-toggle {
   display: flex;
@@ -59,4 +64,27 @@ html.theme-exzed .q-about-chevron {
   height: 16px;
   top: 0;
   color: inherit;
+}
+html.theme-exzed .q-about-toggle {
+  margin-left: -2px;
+}
+
+/*
+ * The data-source rows against the About board (57.12r, AB1, and AB2 from D65 answer 8; board line 84): the list is 16px under its kicker (12px), its rows are 40px high and 8px apart (a flat list of
+ * rows with a 1px rule between them and 8px of padding above and below, 46px), and every name starts 24px in from the list's edge: the other names by their own padding, TMDB's by its chevron and the 8px
+ * after it. The rows have no side padding any more (16px each side), so the list is flush with its kicker and the host stands at the column's right edge, as the board draws them. The 200px name column
+ * is the owner's (exzed.css, DECISIONS 2772): the name keeps its 200px and the cell is 224px with the indent. A source's host is a link in `ctl` (design's answer: the board's `inherit` would be `ink2`), its dotted rule and its arrow following; under the
+ * pointer it is the highlight, and in TMDB's shut row, while that row is lit, the row's ink.
+ */
+html.theme-exzed .q-about-source-name:not(.q-about-toggle) {
+  padding-left: 24px;
+}
+html.theme-exzed .q-about-source .q-about-link {
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-about-source .q-about-link:where(:not(:disabled)):hover {
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-about-tmdb:not(.open):hover .q-about-link {
+  color: var(--zx-hl-ink);
 }
