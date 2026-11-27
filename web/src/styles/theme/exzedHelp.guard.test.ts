@@ -49,12 +49,12 @@ describe('the (?) buttons in eX-Zed: Settings options and API keys', () => {
     expect(of("html.theme-exzed .q-key-row[data-wrapped] > .q-key-pill")).toMatchObject({ 'margin-left': 'auto' })
   })
 
-  it('a setting with its (?) keeps its own line: the label and the (?) share the 4px above them, and the line under the theme chips (the Spectrum border) takes the board’s 16px itself and gives neither of them any', () => {
+  it('a setting with its (?) keeps its own line: the label and the (?) have no margin above them (57.12p: the rows are 4px apart by the line’s own margin, and the (?) is 8px after the label), and the line under the theme chips (the Spectrum border) takes the board’s 16px itself', () => {
     const rules = declarations(read('styles/theme/exzed-checkbox-links.css'))
     const margin = (selector: string) => rules.find((d) => d.property === 'margin-top' && d.selector === selector)?.value
     expect(margin('html.theme-exzed .q-settings-row + .q-settings-line')).toBe('16px')
     expect(margin('html.theme-exzed .q-settings-row + .q-settings-line > .q-settings-check')).toBe('0')
-    expect(of('html.theme-exzed .q-settings-line > .q-help')).toMatchObject({ 'margin-top': '4px' })
-    expect(of('html.theme-exzed .q-settings-row + .q-settings-line > .q-help')).toMatchObject({ 'margin-top': '0' })
+    expect(of('html.theme-exzed .q-settings-line > .q-help')).toMatchObject({ 'margin-top': '0' })
+    expect(of('html.theme-exzed .q-settings-line')).toMatchObject({ gap: '8px' })
   })
 })

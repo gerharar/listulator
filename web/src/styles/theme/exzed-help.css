@@ -17,10 +17,11 @@ html.theme-exzed .q-key-info {
   background: transparent;
   color: var(--zx-ctl);
 }
-html.theme-exzed .q-settings-line > .q-help {
-  margin-top: 4px;
+/* A setting's (?) is 8px after its label (57.12p, ST3: it was 4px) and on its centre line: the label has no margin above it any more, so the (?) needs none either. */
+html.theme-exzed .q-settings-line {
+  gap: 8px;
 }
-html.theme-exzed .q-settings-row + .q-settings-line > .q-help {
+html.theme-exzed .q-settings-line > .q-help {
   margin-top: 0;
 }
 html.theme-exzed .q-help:hover,

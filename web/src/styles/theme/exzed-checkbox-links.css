@@ -49,11 +49,32 @@ html.theme-exzed .q-item.is-done .title {
 
 /* Settings' checkboxes. */
 html.theme-exzed .q-settings-check {
-  margin: 4px 0 0 -8px;
+  margin: 0 0 0 -8px;
   padding: 8px;
   gap: 16px;
   color: var(--zx-ink);
   font-size: 16px;
+  line-height: 16px;
+}
+/*
+ * Settings' rhythm against the Settings board (57.12p, ST1, ST2, ST4, ST6; board lines 69-98): a section's kicker is 16px over what it heads; a check row is 32px (8px, a 16px line, 8px: the
+ * label's own line-height was Quantum's 1.5, 39px), and the rows follow each other 4px apart, so the pitch is 36 (Quantum: an 11px margin above each row and 4px more from the label).
+ */
+html.theme-exzed .q-settings-sections > section > .q-kicker {
+  display: block;
+  margin-bottom: 16px;
+}
+html.theme-exzed .q-settings-sections > section > .q-kicker + * {
+  margin-top: 0;
+}
+html.theme-exzed .q-settings-check + .q-settings-check,
+html.theme-exzed .q-settings-check + .q-settings-line,
+html.theme-exzed .q-settings-line + .q-settings-check,
+html.theme-exzed .q-settings-line + .q-settings-line {
+  margin-top: 4px;
+}
+html.theme-exzed .q-settings-line {
+  margin-top: 0;
 }
 html.theme-exzed .q-settings-check input[type='checkbox'] {
   -webkit-appearance: none;

@@ -121,3 +121,11 @@ html.theme-exzed .q-tabs button[aria-selected='true']:where(:not(:disabled)):hov
   border-bottom: 0;
   color: var(--zx-hl-ink);
 }
+
+
+/* Settings' chip rows (the theme, the skin and the language) are 8px apart (57.12p, ST4: the language row had Quantum's 6px) and start 16px under their kicker, which the kicker's own margin gives. */
+html.theme-exzed .q-settings-row,
+html.theme-exzed .q-settings-row.tight {
+  gap: 8px;
+  margin-top: 0;
+}
