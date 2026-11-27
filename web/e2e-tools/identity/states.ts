@@ -103,6 +103,18 @@ const ownList = async (page: Page, title: string, items: number) => {
   return { id, remove: async () => void (await page.request.delete(`/api/lists/${id}`)) }
 }
 
+/** A game list whose items carry platforms, so the list screen has a facet bar; removed by the returned function. */
+const facetList = async (page: Page, title: string) => {
+  const made = await (await page.request.post('/api/lists', { data: { title, mediaType: 'game' } })).json()
+  const { id } = made as { id: string }
+  const items = ['PS3', 'X360', 'PC', 'NDS'].map((tag, n) => ({ title: `Facet game ${n + 1}`, timeToConsumeMinutes: 60, group: 'Main', tags: [tag] }))
+  await page.request.post(`/api/lists/${id}/items/import`, { data: { source: 'manual', items } })
+  ownedIds(page).add(id)
+
+  return { id, remove: async () => void (await page.request.delete(`/api/lists/${id}`)) }
+}
+
+
 export const STATES: readonly IdentityState[] = [
   { id: 'home', setup: home },
   {
@@ -299,6 +311,43 @@ export const STATES: readonly IdentityState[] = [
       await page.getByRole('button', { name: 'Search', exact: true }).click()
       await page.locator('.q-result').first().click()
       await page.locator('.q-result-more .unavailable').waitFor()
+    },
+  },
+  {
+    // 57.12j: the list screen's facet bar, a dropdown at rest: a Field (40px, 2px frame on paper, a ctl chevron).
+    id: 'list-facet',
+    setup: async (page) => {
+      const own = await facetList(page, 'Identity Facets')
+      await home(page)
+      await page.locator('.q-home-row', { hasText: 'Identity Facets' }).click()
+      await page.locator('.q-filterbar .q-facet-summary').first().waitFor()
+      return own.remove
+    },
+  },
+  {
+    // 57.12j: the same dropdown open: lit with an acc border, its 480px popover from the button's left edge with the tail centred.
+    id: 'list-facet-open',
+    setup: async (page) => {
+      const own = await facetList(page, 'Identity Facets')
+      await home(page)
+      await page.locator('.q-home-row', { hasText: 'Identity Facets' }).click()
+      await page.locator('.q-filterbar .q-facet-summary').first().click()
+      await page.locator('.q-pop').waitFor()
+      return own.remove
+    },
+  },
+  {
+    // 57.12j: a pick made and the popover closed: the dropdown is the highlight block with the pick's name.
+    id: 'list-facet-picked',
+    setup: async (page) => {
+      const own = await facetList(page, 'Identity Facets')
+      await home(page)
+      await page.locator('.q-home-row', { hasText: 'Identity Facets' }).click()
+      await page.locator('.q-filterbar .q-facet-summary').first().click()
+      await page.getByRole('dialog').getByRole('button', { name: 'PS3', exact: true }).click()
+      await page.keyboard.press('Escape')
+      await page.locator('.q-pop').waitFor({ state: 'detached' })
+      return own.remove
     },
   },
   {

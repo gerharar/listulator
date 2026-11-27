@@ -67,7 +67,31 @@ html.theme-exzed .q-facet-seg {
   gap: 8px;
   padding: 0;
 }
+/*
+ * A facet dropdown's button is a Field, not a chip (57.12j, D65 answer 3, X-012; it reverses 51.3's chip look): a 40px box with a 2px `frame` border on the `paper`, its label `ink` and its chevron `ctl`,
+ * `0 8px` of padding and 8px between them; under the pointer and when something is picked it is the highlight block (the chevron follows the ink); open and unpicked it is lit by an `acc` border.
+ * It stops at 320px (20 characters) and the label is cut with an ellipsis before the chevron (Quantum: a chip, 180px). The popover's own chips are the chips above.
+ */
+html.theme-exzed .q-facet .q-facet-summary {
+  gap: 8px;
+  max-width: 320px;
+  padding: 0 8px;
+  background: var(--zx-paper);
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-facet .q-facet-summary:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-facet .q-facet-summary[aria-expanded='true']:not([data-on='true']):where(:not(:disabled)):not(:hover) {
+  border-color: var(--zx-acc);
+}
 html.theme-exzed .q-facet-summary svg {
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-facet .q-facet-summary:where(:not(:disabled)):hover svg,
+html.theme-exzed .q-facet .q-facet-summary[data-on='true'] svg {
   color: inherit;
 }
 

@@ -44,8 +44,10 @@ export interface PopoverProps {
   /**
    * Where under eX-Zed it opens (the Popover card, D29): from a button in a row (an item's ✎ and ⓘ, a group's bin) `row` puts it beside the row, as the app opens it, so it never covers the rows
    * under it; from anywhere else (the header, a list's header, a field) it is below its opener. Quantum places by `side` and does not read this.
+   * `edge` (a facet dropdown, D65 answer 3): below its opener with its left edge on the opener's, the tail still centred on it, and on the opener's right edge instead when there is no room to
+   * the right.
    */
-  from?: 'row'
+  from?: 'row' | 'edge'
   /** The dialog's accessible name, when its content does not give one. */
   label?: string
   children: ReactNode
@@ -68,16 +70,25 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
   // Under eX-Zed the popover's edge is 8px from the opener (the card: the staircase tail's tip then touches it); Quantum's is 12.
   const exzed = useTheme() === 'exzed'
   const exzedBeside = exzed && from === 'row'
+  const exzedEdge = exzed && from === 'edge'
 
   const { refs, floatingStyles, placement, middlewareData, isPositioned } = useFloating({
     open,
     // eX-Zed (the Popover card, D29): below its opener, centred on it (the tail is), and above it when there is no room below; from a button in a row, beside it as Quantum does.
-    placement: exzedBeside ? 'right-start' : exzed ? 'bottom' : side === 'below' ? 'bottom-start' : 'right-start',
+    placement: exzedBeside ? 'right-start' : exzedEdge ? 'bottom-start' : exzed ? 'bottom' : side === 'below' ? 'bottom-start' : 'right-start',
     elements: { reference: anchorEl },
     middleware: [
       offset(exzed ? 8 : 12),
       flip({
-        fallbackPlacements: exzedBeside ? ['left-start', 'right-end', 'left-end'] : exzed ? ['top'] : side === 'below' ? ['top-start'] : ['left-start', 'right-end', 'left-end'],
+        fallbackPlacements: exzedBeside
+          ? ['left-start', 'right-end', 'left-end']
+          : exzedEdge
+            ? ['bottom-end', 'top-start', 'top-end']
+            : exzed
+              ? ['top']
+              : side === 'below'
+                ? ['top-start']
+                : ['left-start', 'right-end', 'left-end'],
       }),
       shift({ padding: 8 }),
       // Taller than the room left (a short window, a long picker): stop at the screen's edge and

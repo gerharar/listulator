@@ -4,6 +4,7 @@ import { copy } from '../../../locale/index.js'
 import { Popover } from '../Popover/Popover.js'
 import { FacetToggle, type FacetOption } from './FacetToggle.js'
 import { Tip } from '../Tooltip/Tip.js'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
 
 /** How many picks the closed dropdown names before it only counts them. */
 const NAMED_PICKS = 2
@@ -40,6 +41,7 @@ export function FacetDropdown({
   coversAll = true,
 }: FacetDropdownProps) {
   const t = copy.quantum.list.filter
+  const exzed = useTheme() === 'exzed'
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const summary = facetSummary(options, selected)
   const picked = options.filter((option) => selected.has(option.key))
@@ -61,7 +63,7 @@ export function FacetDropdown({
         <span className="q-facet-summary-text">{summary}</span>
         <Triangle kind="picker" />
       </Tip>
-      <Popover open={anchor !== null} anchorEl={anchor} onDismiss={() => setAnchor(null)} width={360} side="below">
+      <Popover open={anchor !== null} anchorEl={anchor} onDismiss={() => setAnchor(null)} width={exzed ? 480 : 360} side="below" from="edge">
         <div className="q-pop-head">
           <span className="q-kicker">{t.facetCount(label, options.length)}</span>
         </div>

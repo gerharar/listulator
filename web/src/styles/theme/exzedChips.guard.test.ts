@@ -46,7 +46,7 @@ describe('eX-Zed’s chips and tabs', () => {
   it('uses no shadow but none, no alpha, radius, opacity, filter or literal colour, and only the cards’ sizes', () => {
     expect(css).not.toMatch(/border-radius|opacity|filter|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
     for (const [, value] of css.matchAll(/box-shadow:\s*([^;]+);/g)) expect(value).toBe('none')
-    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '8', '12', '16', '40']).toContain(size)
+    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '8', '12', '16', '40', '320']).toContain(size)
   })
 })
 
