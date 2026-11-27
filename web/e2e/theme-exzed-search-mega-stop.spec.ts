@@ -138,6 +138,7 @@ for (const skin of SKINS) {
       return {
         size: [own.width, own.height],
         background: style.backgroundColor,
+        stroke: style.stroke,
         mask: style.webkitMaskImage || style.maskImage,
         inner: [...node.children].map((child) => getComputedStyle(child).display),
         toTitle: next.left - own.right,
@@ -147,6 +148,7 @@ for (const skin of SKINS) {
     expect(at.size, 'a 16px icon').toEqual([16, 16])
     expect(at.background, 'in ink').toBe(ink)
     expect(at.mask, 'drawn from a pixel mask, not a stroke').toContain('svg+xml')
+    expect(at.stroke, 'no stroke of its own: the sweep names a stroked svg a line icon (D46)').toBe('none')
     expect(at.inner.every((display) => display === 'none'), 'the stock drawing is hidden').toBe(true)
     near(at.toTitle, 8, 'the icon to the title')
     expect(await page.locator('.q-hint .title').evaluate((node) => getComputedStyle(node).fontWeight), 'the title is regular, as the board draws it').toBe('400')

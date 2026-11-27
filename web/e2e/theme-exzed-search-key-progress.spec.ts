@@ -100,6 +100,8 @@ for (const skin of SKINS) {
     })
     expect(await style(card.locator('.q-keycard-title'), ['color', 'font-size', 'font-weight', 'line-height'])).toEqual({ color: ink, 'font-size': '16px', 'font-weight': '400', 'line-height': '24px' })
     expect(await style(card.locator('.q-keycard-body'), ['color', 'font-size', 'font-weight', 'line-height', 'margin-top'])).toEqual({ color: ink2, 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', 'margin-top': '0px' })
+    // The link takes the card's type: 16px on a 24px line (the sweep found it at 15px, which is off the theme's 16 / 24 / 32).
+    expect(await style(card.locator('.q-keycard-link'), ['font-size', 'line-height'])).toEqual({ 'font-size': '16px', 'line-height': '24px' })
   })
 
   test(`${skin}: the key row has two 40px fields of one width 16px apart, then a 40px Save 16px after them, 16px under the words, and the card is 24px above the search form (NL2)`, async ({ page }) => {
