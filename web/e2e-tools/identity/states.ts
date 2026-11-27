@@ -180,6 +180,44 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
+    // 57.12m: Music's results: the facets, the head with its dither, the rows 2px apart and the first one open (its description, provenance and actions).
+    id: 'new-list-search-results',
+    setup: async (page) => {
+      await page.route('**/api/media-types/music/search**', (route) =>
+        route.fulfill({
+          json: {
+            sources: [
+              { externalRef: 'identity-1', title: 'Identity source one', detail: 'Group · XX', itemCount: 5, description: 'A description long enough to be read as prose in the open row, which stops at 960px: it says what the list holds, in what order, and who made it, so that the line wraps at least once at this width.' },
+              { externalRef: 'identity-2', title: 'Identity source two', detail: 'Group · YY', itemCount: 7 },
+              { externalRef: 'identity-3', title: 'Identity source three', detail: 'Group · ZZ', itemCount: 9 },
+            ],
+          },
+        }),
+      )
+      await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-result').first().click()
+      await page.locator('.q-result-more').waitFor()
+    },
+  },
+  {
+    // 57.12m: results with a notice over them (the List Vault could not be reached): the strip 24px under the facets and 24px over the head.
+    id: 'new-list-search-strip',
+    setup: async (page) => {
+      await page.route('**/api/media-types/music/search**', (route) =>
+        route.fulfill({ json: { libraryUnreachable: true, sources: [{ externalRef: 'identity-1', title: 'Identity source one', detail: 'Group · XX', itemCount: 5 }, { externalRef: 'identity-2', title: 'Identity source two', detail: 'Group · YY', itemCount: 7 }] } }),
+      )
+      await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
+      await newList(page, 'Music')
+      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
+      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.locator('.q-error-strip').waitFor()
+      await page.locator('.q-result').first().waitFor()
+    },
+  },
+  {
     id: 'vault',
     setup: async (page) => {
       await home(page)

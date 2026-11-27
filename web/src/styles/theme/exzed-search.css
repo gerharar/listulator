@@ -88,7 +88,7 @@ html.theme-exzed .q-result .n .q-kicker {
 
 html.theme-exzed .q-result-more {
   gap: 12px;
-  margin: 0 0 8px 32px;
+  margin: 2px 0 8px 32px;
   padding: 8px 16px 16px;
   border-bottom: 0;
   border-left: 2px solid var(--zx-frame);
@@ -116,14 +116,13 @@ html.theme-exzed .q-result-more .unavailable {
  * paper, 16px of padding and 8px between its parts (Quantum: a 1px `rule` box on `fill`, 14px 16px and 12), the title and the words 16px on 24px lines in `ink` and `ink2` (600 15px and 13.5px). Its row
  * stands 16px under the words (the gap and 8px more, as the board's `margin-top:8px`), its fields share the row's width (Quantum: 200px each, 300px for one) from a 344px basis, the room "Your Client Secret" needs at 16px with the eye (Quantum's 200px
  * cut it off), so a row that cannot hold them wraps rather than squeezing them, 16px apart, and Save is 40px (Quantum's `calc(18px + 16.8px + 2px)`). The link stays in the row, where the app has it (structure is
- * the app's, DESIGN.md section 1); the board draws it on a line of its own, and at the window's usual widths it wraps to one 16px under the row, because the two fields and Save fill the row first. The card is 24px above the search form: the column's 14px gap and 10px of margin; slice m (NL5) replaces that gap with the board's margins and this
- * becomes 24px.
+ * the app's, DESIGN.md section 1); the board draws it on a line of its own, and at the window's usual widths it wraps to one 16px under the row, because the two fields and Save fill the row first. The card is 24px above the search form (its own margin since 57.12m, which replaced the column's 14px gap with the board's margins).
  * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line; its 32px under
- * the facets is NL5's. The search's error block stops at 800px, as the board's does; the Preview's own cap is PV4's, so the rule is the Search tab's.
+ * the facets is the column's (57.12m). The search's error block stops at 800px, as the board's does; the Preview's own cap is PV4's, so the rule is the Search tab's.
  */
 html.theme-exzed .q-keycard {
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 24px;
   padding: 16px;
   border: 2px solid var(--zx-frame);
   background: var(--zx-paper);
@@ -168,4 +167,66 @@ html.theme-exzed .q-search-progress {
 
 html.theme-exzed .q-search .q-error-block {
   max-width: 800px;
+}
+
+/*
+ * The Search tab's rhythm and parts against the boards (57.12m, NL5 to NL10; NewList-Search, -Books, -Music). Quantum's tab is one 14px-gap column; the boards draw margins, so here the column has no gap and
+ * each part has its own above it: the facets 16px under the form, the progress line 32px under the facets and a notice (an error block or a strip) 24px, the results 32px under whatever comes before
+ * them and 24px under a notice; the head 8px above the first row (NL5). The sentence under the query field, which the board does not draw, is 8px under the form. The form's field is 16px from Search
+ * (NL6, was 10) and the facets' kicker 16px from the first chip (NL10, was 12: 4px of margin and the row's 8px gap, now 8 and 8). The results head is the `lab` kicker and, to its right, the 4px checker
+ * dither the Home's category head has, 16px apart, with no line under it (NL7; Quantum: a solid 2px rule). Rows are 2px apart and 2px from their details, which keep their 8px under them (NL8); an open row's
+ * actions are 12px under its provenance line (Quantum's 2px margin on top of the details' gap) and its description stops at 960px (NL9). The Mega group's own spacing and the stop block's are NL11 and NL13.
+ */
+html.theme-exzed .q-search {
+  gap: 0;
+}
+html.theme-exzed .q-search > .q-field-msg {
+  margin-top: 8px;
+}
+html.theme-exzed .q-search-form {
+  gap: 16px;
+}
+html.theme-exzed .q-search-facet {
+  margin-top: 16px;
+}
+html.theme-exzed .q-search-facet .q-kicker {
+  margin-right: 8px;
+}
+html.theme-exzed .q-search-slot {
+  margin-top: 24px;
+}
+html.theme-exzed .q-search-slot:has(.q-search-progress) {
+  margin-top: 32px;
+}
+html.theme-exzed .q-search-results {
+  margin-top: 32px;
+}
+html.theme-exzed .q-search-slot:not(:empty) + .q-search-results {
+  margin-top: 24px;
+}
+html.theme-exzed .q-search-results-head {
+  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+  padding: 0;
+  border-bottom: 0;
+}
+html.theme-exzed .q-search-results-head::after {
+  content: '';
+  flex: 1;
+  height: 4px;
+  background: repeating-conic-gradient(var(--zx-frame) 0 25%, var(--zx-paper) 0 50%) 0 0 / 4px 4px;
+}
+html.theme-exzed .q-result + .q-result {
+  margin-top: 2px;
+}
+/* The board's list is a flex column: its 2px gap and the details' 8px margin add up to 10px. This column is a block, where adjoining margins collapse (the larger wins), so the 10px is written out. */
+html.theme-exzed .q-result-more + .q-result {
+  margin-top: 10px;
+}
+html.theme-exzed .q-result-more .desc {
+  max-width: 960px;
+}
+html.theme-exzed .q-result-more .actions {
+  margin-top: 0;
 }
