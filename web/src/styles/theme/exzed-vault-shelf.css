@@ -1,0 +1,68 @@
+/*
+ * eX-Zed's List Vault section, on New List and on the first run (task 57.15b; design's X-014 and the VaultShelf card). Its structure, order and copy are Quantum's H-033 (a heading, the description,
+ * the buttons on a lane of their own, a caption over the cards; built in 57.15a); this file only draws it, on Quantum's own classes, all under `html.theme-exzed`:
+ *  - the section opens with a 2px `frame` rule across the window body (inside its 24px gutters), 32px under the tile grid, and 24px of space after it;
+ *  - "List Vault" is an `h2` at 24px (the `list-name` size: above the 16px tile names, below the 32px screen title), plain `ink`: not a kicker, not the title gradient;
+ *  - the description is 16px on 24px lines in `ink2`, 16px under the heading, at most 960px wide (about 60 characters);
+ *  - the lane is 16px under it: the bracketed secondaries (`ctl`, drawn by the buttons' own rules) 8px apart on the gutter, wrapping when the window is narrow; a sentence that says the sample failed
+ *    stays under them, as Quantum has it, in the theme's 16px type;
+ *  - the caption is 24px under the lane and 8px above the cards, 16px on 24px lines in `ink2` (Quantum's `ink3` maps to `ink2`), not italic: it is not a stand-in;
+ *  - the cards are in `repeat(auto-fit, minmax(360px, 1fr))` with 16px gaps: three across from a 1112px body, one per row in a narrow window (the theme's text is about 2.1 times Quantum's width,
+ *    hence 360 for Quantum's 300).
+ * Quantum is as it was: nothing here applies without `theme-exzed`.
+ */
+html.theme-exzed .q-vault {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 2px solid var(--zx-frame);
+}
+html.theme-exzed .q-vault-label {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-vault-line {
+  margin-top: 16px;
+  max-width: 960px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-vault-actions {
+  gap: 8px;
+  margin-top: 16px;
+}
+html.theme-exzed .q-vault-failed {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 24px;
+}
+html.theme-exzed .q-vault-caption {
+  margin-top: 24px;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-vault-cards {
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+/* A card is a 2px `frame` box (X-004: no 1px line anywhere; Quantum's is 1px) with its 14px and 16px of padding inside it and 8px between its two lines (Quantum's 6 is off the 2px grid). */
+html.theme-exzed .q-vault-card {
+  gap: 8px;
+  border: 2px solid var(--zx-frame);
+}
+/* A card's title and its line are 16px on 24px at weight 400 (X-004; Quantum's are 15px at 600 and 12px mono); the title stays `ink` and the line `ink2`, as the card draws them. */
+html.theme-exzed .q-vault-title,
+html.theme-exzed .q-vault-meta {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}

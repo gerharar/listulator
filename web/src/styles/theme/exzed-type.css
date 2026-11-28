@@ -15,7 +15,6 @@ html.theme-exzed strong {
 }
 
 html.theme-exzed .q-kicker,
-html.theme-exzed .q-vault-label,
 html.theme-exzed .q-platpanel-kicker,
 html.theme-exzed .q-platpanel-section {
   font-size: 16px;
@@ -27,7 +26,6 @@ html.theme-exzed .q-platpanel-section {
 html.theme-exzed .q-home-summary,
 html.theme-exzed .q-list-description,
 html.theme-exzed .q-picker-sub,
-html.theme-exzed .q-vault-line,
 html.theme-exzed .q-vb-sub,
 html.theme-exzed .q-vb-empty-line,
 html.theme-exzed .t-small,

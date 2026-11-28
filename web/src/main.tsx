@@ -72,6 +72,8 @@ import './styles/theme/exzed-motion.css'
 import './styles/theme/exzed-sheets.css'
 // eX-Zed's type, swept: 16, 24 or 32px at weight 400 everywhere (51.12, X-007).
 import './styles/theme/exzed-type.css'
+// The List Vault section under the tiles (57.15b, design's X-014 and the VaultShelf card).
+import './styles/theme/exzed-vault-shelf.css'
 // eX-Zed's skin art (Phase 50): each skin's pictures under its own `data-theme`, so only the active skin's files are requested.
 import './styles/theme/exzed-art.css'
 // What the owner found at his first look (51.13, X-007): hovers eX-Zed had not drawn, a caret, Lotus' focus and a source line.
