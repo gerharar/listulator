@@ -479,6 +479,7 @@ export const ru: Locale = {
       browseTip: 'Посмотреть все списки из List Vault, отсортированные по категориям',
       trySample: 'Глянуть Пример Списка',
       sampleFailed: 'Не удалось добавить пример списка. Попробуй ещё раз',
+      samplesCaption: 'Случайная хрень, вперёд! Глянь на эти случайные списки из List Vault',
     },
     vaultBrowser: {
       tab: 'List Vault',

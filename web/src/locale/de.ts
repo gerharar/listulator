@@ -472,6 +472,7 @@ export const de: Locale = {
       browseTip: 'Alle Listen des List Vault durchstöbern, nach Kategorie sortiert',
       trySample: 'Beispielliste ausprobieren',
       sampleFailed: 'Die Beispielliste konnte nicht hinzugefügt werden. Versuche es noch einmal',
+      samplesCaption: 'Zufälliger Mist, los geht’s! Schau dir diese zufälligen Listen aus dem List Vault an',
     },
     vaultBrowser: {
       tab: 'List Vault',

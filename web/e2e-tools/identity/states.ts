@@ -85,6 +85,18 @@ const openPreviewOf = async (page: Page) => {
   await page.locator('.q-preview-head').waitFor()
 }
 
+/** The library List Vault answers with: three lists in three categories, so the shelf's three cards do not depend on the random pick. */
+const vaultLibrary = async (page: Page) => {
+  const entries = [
+    { externalRef: 'canonical:lists/movie/identity-vault-1.yaml', title: 'Identity Vault Movies', category: 'movie', itemCount: 11 },
+    { externalRef: 'canonical:lists/tv/identity-vault-2.yaml', title: 'Identity Vault Series', category: 'tv', itemCount: 24 },
+    { externalRef: 'canonical:lists/book/identity-vault-3.yaml', title: 'Identity Vault Books', category: 'book', itemCount: 41 },
+  ]
+  await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries, reachable: true } }))
+  // The shelf shuffles its picks: fixed, so a capture and a compare draw the cards in the same order (only these two states run it).
+  await page.addInitScript(() => (Math.random = () => 0.1))
+}
+
 const owned = new WeakMap<Page, Set<string>>()
 
 /** The ids of the lists a state wrote on this page: Home shows them beside the seed lists and shows no one else's. */
@@ -123,6 +135,26 @@ export const STATES: readonly IdentityState[] = [
       await home(page)
       await page.getByRole('button', { name: q.home.newList }).click()
       await page.locator('.q-tile').first().waitFor()
+    },
+  },
+  // The List Vault section (H-033, X-014): the library answered with fixed lists (one in each of three categories, so the three cards are the same whatever the order), on New List and on the first run
+  // (no lists: the list request is answered empty, and nothing is written).
+  {
+    id: 'picker-vault',
+    setup: async (page) => {
+      await vaultLibrary(page)
+      await home(page)
+      await page.getByRole('button', { name: q.home.newList }).click()
+      await page.locator('.q-vault-card').nth(2).waitFor()
+    },
+  },
+  {
+    id: 'first-run-vault',
+    setup: async (page) => {
+      await vaultLibrary(page)
+      await page.route('**/api/lists', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: [] }) : route.abort()))
+      await page.goto('/')
+      await page.locator('.q-vault-card').nth(2).waitFor()
     },
   },
   { id: 'new-list-search', setup: (page) => newList(page, 'Movies') },

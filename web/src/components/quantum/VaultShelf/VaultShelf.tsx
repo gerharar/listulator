@@ -1,5 +1,5 @@
 import './VaultShelf.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { LibraryEntry } from '../../../../../server/src/ingestion/customLists.js'
 import { api, type MediaType } from '../../../lib/api.js'
 import { previewPath } from '../../../lib/preview.js'
@@ -23,7 +23,7 @@ export interface VaultShelfProps {
 type Shelf = { phase: 'loading' } | { phase: 'offline' } | { phase: 'ready'; picks: LibraryEntry[]; entries: LibraryEntry[] }
 
 /**
- * "Or browse List Vault" (H-018): under the tiles of the first run and, since 2026-10-26, of New List (one screen), up to three canonical lists a
+ * "Or browse List Vault" (H-018), a section of its own since H-033 (heading, description, the buttons' lane, a caption over the cards): under the tiles of the first run and, since 2026-10-26, of New List (one screen), up to three canonical lists a
  * person can open without a key. A card opens the Preview the search rows open and adds nothing: the list is only built by Add This List there.
  * The three are picked once, when the library has answered, and stay while the screen stays open. With no connection the shelf says so instead of showing cards.
  */
@@ -34,6 +34,7 @@ export function VaultShelf({ mediaTypes, sample, random = Math.random }: VaultSh
   const [adding, setAdding] = useState(false)
   const [failed, setFailed] = useState(false)
   const working = useRef(false)
+  const headingId = useId()
   // Read once, when the library answers: a new random source later must not shuffle the shelf the reader is looking at.
   const pick = useRef(random)
 
@@ -100,29 +101,27 @@ export function VaultShelf({ mediaTypes, sample, random = Math.random }: VaultSh
   }
 
   return (
-    <section className="q-vault">
-      <div className="q-vault-head">
-        <div className="q-vault-intro">
-          <span className="q-vault-label">{text.label}</span>
-          <p className="q-vault-line">{shelf.phase === 'offline' ? text.offline : text.line}</p>
-        </div>
-        <div className="q-vault-actions">
-          {/* Enabled before the library answers and when it cannot be reached: the browser has its own loading and Try Again. */}
-          <Button title={text.browseTip} onClick={browse}>
-            {text.browse}
+    <section className="q-vault" aria-labelledby={headingId}>
+      <h2 id={headingId} className="q-vault-label">
+        {text.label}
+      </h2>
+      <p className="q-vault-line">{shelf.phase === 'offline' ? text.offline : text.line}</p>
+      {/* The buttons' own lane (H-033). Enabled before the library answers and when it cannot be reached: the browser has its own loading and Try Again. */}
+      <div className="q-vault-actions">
+        <Button title={text.browseTip} onClick={browse}>
+          {text.browse}
+        </Button>
+        {sample && (
+          <Button
+            className="q-vault-sample"
+            disabled={shelf.phase !== 'ready' || shelf.entries.length === 0 || adding}
+            // Offline, the line beside it says why; the button says it too, to a screen reader and on hover (design, H-018).
+            {...(shelf.phase === 'offline' ? { title: text.needsConnectionTip } : {})}
+            onClick={() => void trySample()}
+          >
+            {text.trySample}
           </Button>
-          {sample && (
-            <Button
-              className="q-vault-sample"
-              disabled={shelf.phase !== 'ready' || shelf.entries.length === 0 || adding}
-              // Offline, the line beside it says why; the button says it too, to a screen reader and on hover (design, H-018).
-              {...(shelf.phase === 'offline' ? { title: text.needsConnectionTip } : {})}
-              onClick={() => void trySample()}
-            >
-              {text.trySample}
-            </Button>
-          )}
-        </div>
+        )}
       </div>
       {sample && failed && (
         <p className="q-vault-failed" role="alert">
@@ -130,16 +129,20 @@ export function VaultShelf({ mediaTypes, sample, random = Math.random }: VaultSh
         </p>
       )}
       {shelf.phase === 'ready' && shelf.picks.length > 0 && (
-        <div className="q-vault-cards">
-          {shelf.picks.map((entry) => (
-            <button key={entry.externalRef} type="button" className="q-vault-card" onClick={() => open(entry)}>
-              <span className="q-vault-title">{entry.title}</span>
-              <span className="q-vault-meta">
-                {entry.itemCount === undefined ? nameOf(entry.category) : `${nameOf(entry.category)} · ${text.items(entry.itemCount)}`}
-              </span>
-            </button>
-          ))}
-        </div>
+        <>
+          {/* Says the cards are random samples; there only with them: not while loading, not offline (the description says so), not with no picks. */}
+          <p className="q-vault-caption">{text.samplesCaption}</p>
+          <div className="q-vault-cards">
+            {shelf.picks.map((entry) => (
+              <button key={entry.externalRef} type="button" className="q-vault-card" onClick={() => open(entry)}>
+                <span className="q-vault-title">{entry.title}</span>
+                <span className="q-vault-meta">
+                  {entry.itemCount === undefined ? nameOf(entry.category) : `${nameOf(entry.category)} · ${text.items(entry.itemCount)}`}
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </section>
   )

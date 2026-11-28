@@ -530,6 +530,8 @@ export const en = {
       browseTip: 'Browse all List Vault lists, sorted by category',
       trySample: 'Try A Sample List',
       sampleFailed: 'The sample list could not be added. Try again',
+      /** Over the cards, only when they show (H-033; the owner's own copy). */
+      samplesCaption: 'Random bullshit go! Check out these random lists from List Vault',
     },
     /** The List Vault browser (H-020): a category column beside the lists of the one picked. */
     vaultBrowser: {
