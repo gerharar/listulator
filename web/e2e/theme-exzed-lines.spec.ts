@@ -120,6 +120,28 @@ test('the list toolbar draws no 1px line: the filter bar is 2px frame and 66px, 
   }
 })
 
+/** 57.12s: the disabled half takes no hover. At the top of a long list To Top is disabled and To Bottom live; the live one lights, so the disabled one staying flat is not a hover that never worked. */
+test('a disabled To Top half takes no hover, and the live To Bottom half beside it does', async ({ page }) => {
+  const { id, title } = await makeList(page, 'movie', 'ends-hover', 300)
+  try {
+    await boot(page)
+    await openList(page, title)
+    const [ink2, hlBg, hlInk] = await colours(page, ['--zx-ink2', '--zx-hl-bg', '--zx-hl-ink'])
+    const top = page.getByRole('button', { name: 'Scroll to the top of the list' })
+    const bottom = page.getByRole('button', { name: 'Scroll to the bottom of the list' })
+    await expect(top).toBeDisabled()
+    await expect(bottom).toBeEnabled()
+
+    await bottom.hover()
+    expect(await style(bottom, ['background-color', 'color']), 'the live half lights').toEqual({ 'background-color': hlBg, color: hlInk })
+
+    await top.hover({ force: true })
+    expect(await style(top, ['background-color', 'color']), 'the disabled half stays flat: no fill, ink2').toEqual({ 'background-color': TRANSPARENT, color: ink2 })
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})
+
 test('the tooltip is a 2px frame-hi box on paper, with no shadow', async ({ page }) => {
   const { id, title } = await makeList(page, 'movie', 'tooltip', 40)
   try {
