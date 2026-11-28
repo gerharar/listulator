@@ -5,7 +5,7 @@ import { q } from './fixtures.js'
  * eX-Zed's no-key card, the search's progress line and its error block against the NewList-Search-NoKey and NewList-Search-Books boards (57.12l: NL1 to NL4), on the real screen, in both
  * engines and all six skins. **The key card is a 2px `frame` box on the paper, 16px of padding and 8px between its parts, its title 16px `ink` and its words 16px `ink2` on 24px lines (NL1);
  * its fields are 40px high, share the row's width equally and stand 16px apart and 16px before Save, the row 16px under the words (the gap and 8px more), the card 24px above the search form
- * (NL2); the progress line has no box: a 24px spinner and the words 8px after it (the Spinner card's gap, not the board's 16: DECISIONS 57.12.0) in 16px `ctl` (the board's `dim ctlc`: 57.12o) on a 24px line (NL3); the
+ * (NL2); the progress line has no box: a 24px spinner and the words 8px after it (the Spinner card's gap, not the board's 16: DECISIONS 57.12.0) in 16px `ink2` (57.12o drew it `ctl` from the board's `dim ctlc`; D66, 2026-11-29: it only informs, so `ink2`) on a 24px line (NL3); the
  * search's error block stops at 800px (NL4).** The progress line's 32px under the facets and the column's other gaps are NL5 (slice m). Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
@@ -134,11 +134,11 @@ for (const skin of SKINS) {
     near(at.cardToForm, 24, 'the card above the search form')
   })
 
-  test(`${skin}: the progress line has no box: a 24px spinner and its words 8px after, 16px ctl on a 24px line (NL3)`, async ({ page }) => {
+  test(`${skin}: the progress line has no box: a 24px spinner and its words 8px after, 16px ink2 on a 24px line (NL3)`, async ({ page }) => {
     await openMusic(page, skin, () => new Promise<void>(() => undefined))
     const line = page.locator('.q-search-progress')
     await expect(line).toBeVisible()
-    const ctl = await token(page, '--zx-ctl')
+    const ink2 = await token(page, '--zx-ink2')
 
     expect(await style(line, ['border-top-width', 'border-bottom-width', 'border-left-width', 'background-color', 'padding-top', 'padding-left', 'min-height', 'column-gap', 'font-size', 'font-weight', 'line-height', 'color'])).toEqual({
       'border-top-width': '0px',
@@ -152,7 +152,7 @@ for (const skin of SKINS) {
       'font-size': '16px',
       'font-weight': '400',
       'line-height': '24px',
-      color: ctl,
+      color: ink2,
     })
     const spinner = (await line.locator('.q-spinner').boundingBox())!
     expect([spinner.width, spinner.height], 'the spinner is 24px').toEqual([24, 24])

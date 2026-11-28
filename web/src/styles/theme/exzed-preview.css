@@ -71,7 +71,7 @@ html.theme-exzed .q-preview-group:where(:not(:disabled)):hover .count {
  * 2px `frame` lines, inset 24px from the window by the paddings `exzed-layer-gutters.css` sets (a border runs the window's full width; Quantum's are borders): the head is `24px 24px 16px` (its top
  * row's 16px of padding, then the rule), the footer a rule, 12px, its words, 16px. The title row has 24px between the titles and the buttons, the buttons 8px apart (Quantum 16 and 10), and the kicker
  * stands 8px over the title (`exzed-titles.css`). The loading line has no box and no minimum height: a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, as at
- * 57.12l) in `ctl` (the board's `dim ctlc`) on a 24px line, 24px from every side. A message (an error, nothing to add) stops at 720px and is 24px from every side, its [Retry] 16px under its words (the
+ * 57.12l) in `ink2` (it only informs: D47; 57.12o drew it `ctl` from the board's `dim ctlc`, which design called its own error in D66, 2026-11-29) on a 24px line, 24px from every side. A message (an error, nothing to add) stops at 720px and is 24px from every side, its [Retry] 16px under its words (the
  * block's 8px gap and 8px more).
  */
 html.theme-exzed .q-preview-head {
@@ -106,7 +106,7 @@ html.theme-exzed .q-preview-progress {
   margin: 24px;
   font-size: 16px;
   line-height: 24px;
-  color: var(--zx-ctl);
+  color: var(--zx-ink2);
 }
 html.theme-exzed .q-preview-body > .q-error-block {
   max-width: 720px;

@@ -117,7 +117,7 @@ html.theme-exzed .q-result-more .unavailable {
  * stands 16px under the words (the gap and 8px more, as the board's `margin-top:8px`), its fields share the row's width (Quantum: 200px each, 300px for one) from a 344px basis, the room "Your Client Secret" needs at 16px with the eye (Quantum's 200px
  * cut it off), so a row that cannot hold them wraps rather than squeezing them, 16px apart, and Save is 40px (Quantum's `calc(18px + 16.8px + 2px)`). The link stays in the row, where the app has it (structure is
  * the app's, DESIGN.md section 1); the board draws it on a line of its own, and at the window's usual widths it wraps to one 16px under the row, because the two fields and Save fill the row first. The card is 24px above the search form (its own margin since 57.12m, which replaced the column's 14px gap with the board's margins).
- * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line, in `ctl` (the board's `dim ctlc`; it was `ink2` until 57.12o); its 32px under
+ * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line, in `ink2` (it only informs: D47; `ctl` from 57.12o until D66, 2026-11-29, which called the board's `dim ctlc` its error); its 32px under
  * the facets is the column's (57.12m). The search's error block stops at 800px, as the board's does; the Preview's own cap is PV4's, so the rule is the Search tab's.
  */
 html.theme-exzed .q-keycard {
@@ -165,7 +165,7 @@ html.theme-exzed .q-search-progress {
   background: transparent;
   font-size: 16px;
   line-height: 24px;
-  color: var(--zx-ctl);
+  color: var(--zx-ink2);
 }
 
 html.theme-exzed .q-search .q-error-block {
@@ -240,7 +240,7 @@ html.theme-exzed .q-result-more .actions {
  * the result block's `8px 16px 16px`) with its lists `padding:8px 0`, a 16px gap to a 40px [Open], no line between them, the title and the dim line 16px on 24px lines 8px apart (Quantum: 10px, 12px, 500 14px,
  * 13px, 3px, and 1px lines), [See all] with 8px over it and no line; the title is regular (4A's 600 is Quantum's) and the icon the board's 16px pixel icon in `ink` (a stroke icon at 14px; NL12). The end-of-results
  * block is a 2px `ink` rule 16px under the last row, its parts 16px under it and 12px apart, the caption a 16px `lab` line of 24px, the note 16px dim on 24px (Quantum: 1px `rule`, 14px 6px 4px, 10px, 500 11px
- * mono, 13.5px; NL13). The "preview unavailable" line is a 16px pixel (!) and the sentence in `ctl`, 8px apart (plain text in `ink2`; NL14; the mark is the field message's).
+ * mono, 13.5px; NL13). The "preview unavailable" line is a 16px pixel (!) and the sentence in `ink2` (`ctl` from 57.12n until D66, 2026-11-29: it only informs), 8px apart (NL14; the mark is the field message's).
  */
 html.theme-exzed .q-hint-group::after {
   content: '';
@@ -332,7 +332,7 @@ html.theme-exzed .q-result-more .unavailable {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--zx-ctl);
+  color: var(--zx-ink2);
 }
 html.theme-exzed .q-result-more .unavailable::before {
   content: '';

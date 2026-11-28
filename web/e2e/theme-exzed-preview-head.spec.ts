@@ -4,8 +4,8 @@ import { q } from './fixtures.js'
 /**
  * eX-Zed's Preview against the Preview board (57.12o: PV1 to PV4, D65 answer 7), on the real screen, in both engines and all six skins. **The head's rule and the footer's are 2px `frame` lines inset 24px
  * from the window (not the window's full width) (PV1); the head is `24px 24px 16px` with the kicker 8px over the title, 8px of gap between its buttons and 24px between them and the titles (PV2);
- * the loading line is a 24px spinner and its words 8px after it in `ctl` on a 24px line, 24px from every side (PV3); the error block and the empty block stop at 720px, 24px from every side, and
- * [Retry] is 16px under their words (PV4).** The Search tab's progress line is `ctl` too (57.12l left it `ink2`; the board's `dim ctlc` is `ctl`). Quantum is not touched.
+ * the loading line is a 24px spinner and its words 8px after it in `ink2` on a 24px line, 24px from every side (PV3); the error block and the empty block stop at 720px, 24px from every side, and
+ * [Retry] is 16px under their words (PV4).** The Search tab's progress line is `ink2` too. (57.12o drew both in `ctl` from the board's `dim ctlc`; D66, 2026-11-29: `ctlc` was design's error on the boards, what only informs is `ink2`.) Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
@@ -113,11 +113,11 @@ for (const skin of SKINS) {
     expect(at.toTitles, 'the buttons are 24px or more from the titles').toBeGreaterThanOrEqual(24)
   })
 
-  test(`${skin}: the loading line is a 24px spinner and its words 8px after it in ctl on a 24px line, 24px from every side (PV3)`, async ({ page }) => {
+  test(`${skin}: the loading line is a 24px spinner and its words 8px after it in ink2 on a 24px line, 24px from every side (PV3)`, async ({ page }) => {
     await openPreview(page, skin, 'pending')
     const line = page.locator('.q-preview-progress')
     await line.waitFor()
-    const ctl = await token(page, '--zx-ctl')
+    const ink2 = await token(page, '--zx-ink2')
     const at = await line.evaluate((node) => {
       const style = getComputedStyle(node)
       const spinner = node.querySelector('.q-spinner')!.getBoundingClientRect()
@@ -139,7 +139,7 @@ for (const skin of SKINS) {
     expect(at.margin, '24px from every side').toEqual(['24px', '24px', '24px', '24px'])
     expect(at.gap, '8px between the spinner and its words (the Spinner card’s)').toBe('8px')
     expect(at.minHeight, 'no minimum height of its own').toBe('0px')
-    expect(at.colour, 'ctl, the board’s dim ctlc').toBe(ctl)
+    expect(at.colour, 'ink2: it only informs (D47, D66)').toBe(ink2)
     expect(at.font, '16px on a 24px line').toEqual(['16px', '24px'])
     expect(at.spinner, 'a 24px spinner').toEqual([24, 24])
     near(at.toWords, 8, 'the spinner to its words')

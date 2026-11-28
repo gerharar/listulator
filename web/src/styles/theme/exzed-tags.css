@@ -175,6 +175,12 @@ html.theme-exzed button.q-tag-add.q-tag-add::before {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v3H3zM0 3h8v2H0zM3 5h2v3H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v3H3zM0 3h8v2H0zM3 5h2v3H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
+/* A platform chip that is a button (a click opens the platform list) is a control, so its outline and text are `ctl`, not the `ink2` of a tag that only informs (D47; D66, 2026-11-29, BL-188). The read-only chip
+   (Preview's, no `onOpen`) and the empty slot are not buttons and stay `ink2`; the add chip is its own rule above. Hover is the `acc` block below, which is more specific than this. */
+html.theme-exzed button.q-plat:where(:not(.q-tag-add)) {
+  border-color: var(--zx-ctl);
+  color: var(--zx-ctl);
+}
 html.theme-exzed .q-plat:where(:not(:disabled):not(.readonly)):hover,
 html.theme-exzed button.q-tag-add.q-tag-add:where(:not(:disabled)):hover {
   background: var(--zx-hl-bg);

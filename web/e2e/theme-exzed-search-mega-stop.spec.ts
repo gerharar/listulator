@@ -7,7 +7,7 @@ import { q } from './fixtures.js'
  * what follows; an open block is `padding:0 16px 8px` under a 2px rule on its left, its lists 8px apart from top and bottom with 16px between a list and its 40px [Open], the title and the dim
  * line 16px on 24px lines 8px apart, no line between lists, [See all] 8px under the last (NL11); the group's icon is the board's 16px pixel icon in `ink` (NL12); the stop block is a 2px `ink` rule
  * 16px above and 16px over its parts, 12px apart, a 16px `lab` caption, a 16px dim note on 24px lines and two 40px buttons (NL13); the "preview unavailable" line is a 16px pixel (!) and the
- * sentence in `ctl`, 8px apart (NL14).** Quantum is not touched.
+ * sentence in `ink2` (57.12n drew it `ctl`; D66, 2026-11-29: it only informs), 8px apart (NL14).** Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
@@ -183,14 +183,14 @@ for (const skin of SKINS) {
     near((await box(stop)).y - (last.y + last.height), 16, 'the last row to the rule')
   })
 
-  test(`${skin}: the "preview unavailable" line is a 16px pixel (!) and the sentence in ctl, 8px apart (NL14)`, async ({ page }) => {
+  test(`${skin}: the "preview unavailable" line is a 16px pixel (!) and the sentence in ink2, 8px apart (NL14)`, async ({ page }) => {
     await open(page, skin, { previewable: false })
     await page.locator('.q-result:not(.q-hint)').first().click()
     const line = page.locator('.q-result-more .unavailable')
     await line.waitFor()
-    const ctl = await token(page, '--zx-ctl')
+    const ink2 = await token(page, '--zx-ink2')
 
-    expect(await style(line, ['display', 'align-items', 'column-gap', 'color', 'font-size', 'line-height'])).toEqual({ display: 'flex', 'align-items': 'center', 'column-gap': '8px', color: ctl, 'font-size': '16px', 'line-height': '24px' })
+    expect(await style(line, ['display', 'align-items', 'column-gap', 'color', 'font-size', 'line-height'])).toEqual({ display: 'flex', 'align-items': 'center', 'column-gap': '8px', color: ink2, 'font-size': '16px', 'line-height': '24px' })
     const mark = await line.evaluate((node) => {
       const before = getComputedStyle(node, '::before')
 
@@ -198,7 +198,7 @@ for (const skin of SKINS) {
     })
     expect(mark.size, 'a 16px mark').toEqual(['16px', '16px'])
     expect(mark.mask, 'a pixel mask').toContain('svg+xml')
-    expect(mark.background, 'in the sentence’s colour').toBe(ctl)
+    expect(mark.background, 'in the sentence’s colour').toBe(ink2)
   })
 }
 

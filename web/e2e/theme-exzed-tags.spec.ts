@@ -90,7 +90,7 @@ const css = (c: Rgb) => `rgb(${c.join(', ')})`
 const style = (locator: Locator, props: string[]) => locator.evaluate((element, names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(element).getPropertyValue(name)])), props)
 
 async function roles(page: Page) {
-  const names = ['paper', 'ink', 'ink2', 'frame', 'chip-ink', 'info', 'ok', 'warn', 'star', 'hand', 'acc', 'acc-ink'] as const
+  const names = ['paper', 'ink', 'ink2', 'ctl', 'frame', 'chip-ink', 'info', 'ok', 'warn', 'star', 'hand', 'acc', 'acc-ink'] as const
   const found = await Promise.all(names.map((n) => token(page, `--zx-${n}`)))
 
   return Object.fromEntries(names.map((n, i) => [n, rgbOf(found[i]!)])) as Record<(typeof names)[number], Rgb>
@@ -177,7 +177,8 @@ for (const skin of SKINS) {
     await readTag(page, page.locator('.q-list-title .q-status'), r.info, r, 'the Ongoing tag')
     await readTag(page, page.locator('.q-item .q-new').first(), r.info, r, 'the NEW tag')
 
-    // The platform tags: a 2px `ink2` outline on nothing, centred text, one width for the column (five characters, the card's `0 2px` and the 2px border).
+    // The platform tags: a 2px `ctl` outline on nothing, centred text, one width for the column (five characters, the card's `0 2px` and the 2px border). They are buttons (a click opens the
+    // platform list), so `ctl`, not the `ink2` of a tag that only informs (D66, 2026-11-29, BL-188).
     const chips = page.locator('.q-item .q-plat:not(.q-tag-add)')
     await expect(chips).toHaveCount(4)
     // One advance of the chip's own font (`1ch`), measured inside the chip so it is the chip's size that counts.
@@ -196,13 +197,14 @@ for (const skin of SKINS) {
     else expect(ch, 'the font’s advance at 16px').toBe(16)
     for (let n = 0; n < 4; n++) {
       const chip = chips.nth(n)
+      expect(await chip.evaluate((node) => node.tagName), `platform tag ${n} is a button`).toBe('BUTTON')
       expect(await style(chip, ['height', 'border-top-width', 'border-top-style', 'border-top-color', 'background-color', 'color', 'text-align', 'box-shadow']), `platform tag ${n}`).toMatchObject({
         height: '20px',
         'border-top-width': '2px',
         'border-top-style': 'solid',
-        'border-top-color': css(r.ink2),
+        'border-top-color': css(r.ctl),
         'background-color': 'rgba(0, 0, 0, 0)',
-        color: css(r.ink2),
+        color: css(r.ctl),
         'text-align': 'center',
         'box-shadow': 'none',
       })
