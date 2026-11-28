@@ -62,13 +62,9 @@ const NO_CAP: readonly (readonly [string, string])[] = [
   ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-sub'],
   ['components/quantum/ErrorBlock/ErrorBlock.css', '.q-error-block p'],
   ['components/quantum/HelperSheet/HelperSheet.css', '.q-reel-note'],
+  // H-033: the List Vault description in its own section. Design capped it at 720px and took it back on 2026-11-29 (its mistake; H-021 has no exceptions).
+  ['components/quantum/VaultShelf/VaultShelf.css', '.q-vault-line'],
 ]
-
-/**
- * Text that wraps like the entry's but keeps a measure on purpose. The List Vault description is held to 720px by H-033 (the owner, 2026-11-23), which came after H-021's rule that
- * text runs to the edge of its box; the section's heading, lane and caption sit in a column, so a short measure reads better than a 1080px line.
- */
-const CAPPED_TEXT: readonly (readonly [string, string])[] = [['components/quantum/VaultShelf/VaultShelf.css', '.q-vault-line']]
 
 /** What sizes a container and stays (the entry's keep list), with its value. */
 const KEPT: readonly (readonly [string, string, string])[] = [
@@ -86,8 +82,6 @@ const KEPT: readonly (readonly [string, string, string])[] = [
   ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-column', '300px'],
   // The one line of text that keeps a short measure: centred text needs one.
   ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-empty-line', '440px'],
-  // H-033 (the owner, 2026-11-23): the List Vault description, in its own section under the tiles.
-  ['components/quantum/VaultShelf/VaultShelf.css', '.q-vault-line', '720px'],
 ]
 
 describe('text inside a card runs to the edge of its box (H-021)', () => {
@@ -136,7 +130,7 @@ const declares = (source: string, selector: string, property: string, value: Reg
 
 describe('how that text wraps (H-021: it wraps only when it is longer than its box, and no one-word last line)', () => {
   /** The text boxes of the entry, plus the browser's centred line that keeps its measure. */
-  const PRETTY: readonly (readonly [string, string])[] = [...NO_CAP, ...CAPPED_TEXT, ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-empty-line']]
+  const PRETTY: readonly (readonly [string, string])[] = [...NO_CAP, ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-empty-line']]
 
   // Through `--q-text-wrap`, which WebKit alone turns to `wrap` (BL-161, textWrap.guard.test.ts): `pretty` is still the value everywhere else.
   it.each(PRETTY)('%s: %s wraps with text-wrap: pretty', (file, selector) => {
@@ -145,7 +139,7 @@ describe('how that text wraps (H-021: it wraps only when it is longer than its b
 
   // An unbreakable run (a long address in a description) would otherwise sit over the header's buttons: the entry's own test is that no header
   // text overlaps or pushes them, and `min-width: 0` alone does not stop a word from overflowing its box (an engineering addition, owner 2026-10-27).
-  it.each([...NO_CAP, ...CAPPED_TEXT])('%s: %s breaks a word that does not fit (overflow-wrap: anywhere)', (file, selector) => {
+  it.each(NO_CAP)('%s: %s breaks a word that does not fit (overflow-wrap: anywhere)', (file, selector) => {
     expect(declares(css(file), selector, 'overflow-wrap', /anywhere/), `${selector} in ${file}`).toBe(true)
   })
 
