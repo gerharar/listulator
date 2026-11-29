@@ -3,7 +3,7 @@
  * the buttons on a lane of their own, a caption over the cards; built in 57.15a); this file only draws it, on Quantum's own classes, all under `html.theme-exzed`:
  *  - the section opens with a 2px `frame` rule across the window body (inside its 24px gutters), 32px under the tile grid, and 24px of space after it;
  *  - "List Vault" is an `h2` at 24px (the `list-name` size: above the 16px tile names, below the 32px screen title), plain `ink`: not a kicker, not the title gradient;
- *  - the description is 16px on 24px lines in `ink2`, 16px under the heading, at most 960px wide (about 60 characters);
+ *  - the description is 16px on 24px lines in `ink2`, 16px under the heading, with no width cap (D67: H-021, text inside a card is not capped, in every theme), running to the section's edges and wrapping;
  *  - the lane is 16px under it: the bracketed secondaries (`ctl`, drawn by the buttons' own rules) 8px apart on the gutter, wrapping when the window is narrow; a sentence that says the sample failed
  *    stays under them, as Quantum has it, in the theme's 16px type;
  *  - the caption is 24px under the lane and 8px above the cards, 16px on 24px lines in `ink2` (Quantum's `ink3` maps to `ink2`), not italic: it is not a stand-in;
@@ -26,7 +26,6 @@ html.theme-exzed .q-vault-label {
 }
 html.theme-exzed .q-vault-line {
   margin-top: 16px;
-  max-width: 960px;
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;

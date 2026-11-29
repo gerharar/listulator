@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { DUMP_PROPS, type DumpedElement, type PageDump } from '../../../e2e-tools/identity/dump.js'
-import { summarise, sweepDump } from '../../../e2e-tools/identity/sweep.js'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { MARK_CLASSES, summarise, sweepDump } from '../../../e2e-tools/identity/sweep.js'
 import { declarations, read, stylesheets } from './cssGuard.js'
 
 /**
@@ -179,6 +181,32 @@ describe('the sweep’s rules', () => {
       expect(found({ path: '>div:0>button.q-chip.none:1', text: 'Mega', style: { ...live, color: GREY } }), 'a shelf with no lists is dimmed (D10)').toEqual([])
       expect(found({ path: '>div:0>a.q-link:1', text: 'Docs', style: { ...live, color: GREY } }), 'a link takes its sentence’s colour').toEqual([])
       expect(found({ path: '>div:0>button.q-result:1>span.meta:0', text: '2 items', style: { ...live, color: GREY } })).toEqual([])
+    })
+  })
+
+  describe('a mark that only informs is never a control (design’s D68, BL-188: a `role="img"` mark with a tooltip and no press)', () => {
+    const GREY = 'rgb(144, 144, 144)'
+    const found = (element: Parameters<typeof dumpOf>[0]) => sweepDump(dumpOf({ rect: BOX, ...element })).map((v) => v.rule)
+
+    it('leaves the by-hand mark, drawn as a pseudo-element or an icon inside a clickable Home row, in its own colour', () => {
+      const style = { cursor: 'pointer', color: GREY }
+      expect(found({ path: '>div:0>button.q-home-row:1>span.q-byhand:0::before', style: { ...style, content: '""' } })).toEqual([])
+      expect(found({ path: '>div:0>button.q-home-row:1>span.q-byhand:0>svg:0', style })).toEqual([])
+      expect(found({ path: '>div:0>button.q-home-row:1>span.q-star:0>svg:0', style })).toEqual([])
+    })
+
+    it('still names a control next to the mark: the same button’s platform chip', () => {
+      expect(found({ path: '>div:0>button.q-home-row:1>span.q-byhand:0>svg:1>button.q-plat:0', text: 'PC', style: { cursor: 'pointer', color: GREY } })).toEqual(['control'])
+      expect(found({ path: '>div:0>button.q-home-row:1>button.q-plat:0', text: 'PC', style: { cursor: 'pointer', color: GREY } })).toEqual(['control'])
+    })
+
+    it('knows every class the app gives a `role="img"` Tip (Marks.tsx, the Surprise sheet): a new mark must be added to the sweep', () => {
+      const SRC = join(import.meta.dirname, '..', '..')
+      const files = (readdirSync(SRC, { recursive: true }) as string[]).filter((path) => path.endsWith('.tsx') && !/\.test\.tsx$/.test(path))
+      const tips = files.flatMap((path) => [...readFileSync(join(SRC, path), 'utf8').matchAll(/<Tip\s+className="([\w-]+)"[^>]*role="img"/g)].map((match) => match[1]!))
+
+      expect(tips.length, 'the scan finds the marks').toBeGreaterThanOrEqual(4)
+      expect([...MARK_CLASSES].sort()).toEqual([...new Set(tips)].sort())
     })
   })
 

@@ -32,6 +32,13 @@ describe('a platform chip that is a button is a control (D66, BL-188)', () => {
     expect(props('html.theme-exzed button.q-plat:where(:not(.q-tag-add))')).toEqual({ 'border-color': 'var(--zx-ctl)', color: 'var(--zx-ctl)' })
   })
 
+  it('gives the add chip (a button that opens the platform list) a ctl outline and ctl text, a solid 2px one (D68)', () => {
+    const rule = props('html.theme-exzed button.q-tag-add.q-tag-add')
+
+    expect(rule).toMatchObject({ border: '2px solid var(--zx-ctl)', color: 'var(--zx-ctl)' })
+    expect(rule.border).not.toMatch(/dotted|dashed/)
+  })
+
   it('leaves the read-only chip, the empty slot and the medium tag in ink2: none of their rules sets ctl', () => {
     const named = (part: string) => (d: { selector: string }) => d.selector.split(',').map((x) => x.trim()).some((x) => x === `html.theme-exzed ${part}`)
     const ctl = (d: { property: string; value: string }) => ['color', 'border-color', 'border'].includes(d.property) && d.value.includes('--zx-ctl')

@@ -35,6 +35,13 @@ const SIZES = new Set(['16px', '24px', '32px'])
 const RING = /^rgb\(\d+, \d+, \d+\) 0px 0px 0px \d+px$/
 const INK2_OF_THE_DARK_SKINS = 'rgb(144, 144, 144)'
 
+/**
+ * The classes of the marks the app draws as `role="img"` with a tooltip and no press (`Tip` in `Marks.tsx`, `SurpriseSheet.tsx`): they inform, so they are never a control, whatever they sit inside
+ * (the by-hand mark is a span in a Home row's button; design's D68, BL-188). The dump names an element by its classes, not its role, so the list is here, and a guard reads the app's sources to keep it whole.
+ */
+export const MARK_CLASSES: readonly string[] = ['q-star', 'q-byhand', 'q-manual', 'q-curated']
+const MARK = new RegExp(`\\.(?:${MARK_CLASSES.join('|')})(?:[.:]|$)`)
+
 /** The tag of a path's segment: `button.q-chip:2` is `button`. */
 const tagOf = (segment: string): string => /^([a-z][a-z0-9-]*)/.exec(segment)?.[1] ?? ''
 
@@ -47,6 +54,9 @@ function controlPart(path: string, text: string | undefined): boolean {
   const tags = segments.map(tagOf)
   const own = tags[tags.length - 1]!
   if (own === 'button') return text !== undefined || pseudo
+  // From the last button down: a mark (or anything inside one) between the button and this element informs.
+  const lastButton = tags.lastIndexOf('button')
+  if (lastButton >= 0 && segments.slice(lastButton + 1).some((segment) => MARK.test(segment))) return false
   const inside = tags.slice(0, -1).includes('button')
 
   return inside && (pseudo || own === 'svg' || own === 'path')

@@ -150,13 +150,24 @@ for (const skin of SKINS) {
     near(next!.y - (more!.y + more!.height), 10, 'the details to the next row (their 8px margin and the 2px between)')
   })
 
-  test(`${skin}: an open row's actions are 12px under its provenance line, and its description stops at 960px (NL9)`, async ({ page }) => {
+  test(`${skin}: an open row's actions are 12px under its provenance line, and its description has no width cap (D67 and H-021: it runs to the details' edge, as Quantum's does)`, async ({ page }) => {
     await open(page, skin, found)
     await page.locator('.q-result').first().click()
     await page.locator('.q-result-more').waitFor()
 
     near(await between(page, '.q-result-more .prov', '.q-result-more .actions'), 12, 'the provenance line to the actions')
-    near((await page.locator('.q-result-more .desc').boundingBox())!.width, 960, 'the description')
-    expect(await page.locator('.q-result-more .desc').evaluate((node) => getComputedStyle(node).maxWidth), 'a cap, not a width').toBe('960px')
+    const desc = page.locator('.q-result-more .desc')
+    expect(await desc.evaluate((node) => getComputedStyle(node).maxWidth), 'no cap').toBe('none')
+    // The description fills its parent's content box: the same width as the provenance line's block, whatever the window.
+    const [text, room] = await Promise.all([
+      desc.evaluate((node) => node.getBoundingClientRect().width),
+      desc.evaluate((node) => {
+        const parent = node.parentElement!
+        const style = getComputedStyle(parent)
+
+        return parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      }),
+    ])
+    near(text, room, 'the description fills the details')
   })
 }

@@ -211,16 +211,16 @@ for (const skin of SKINS) {
       expect((await chip.boundingBox())!.width, `platform tag ${n}: five characters and 8px`).toBeCloseTo(5 * ch + 8, 0)
     }
 
-    // The add-tag chip an untagged row shows (answer D17): the medium tag's box, the column's width, the `add` pixel icon centred in `ink2`; hover is the highlight.
+    // The add-tag chip an untagged row shows (answer D17): the medium tag's box, the column's width, the `add` pixel icon centred in `ctl` (a button that opens the platform list: D68, 2026-11-29); hover is the highlight.
     const add = page.locator('.q-item .q-plat.q-tag-add')
     await expect(add).toHaveCount(1)
     expect(await style(add, ['height', 'border-top-width', 'border-top-style', 'border-top-color', 'background-color', 'color'])).toMatchObject({
       height: '20px',
       'border-top-width': '2px',
       'border-top-style': 'solid',
-      'border-top-color': css(r.ink2),
+      'border-top-color': css(r.ctl),
       'background-color': 'rgba(0, 0, 0, 0)',
-      color: css(r.ink2),
+      color: css(r.ctl),
     })
     await page.mouse.move(0, 0)
     const box = (await add.boundingBox())!
@@ -230,7 +230,7 @@ for (const skin of SKINS) {
     const filled = cells(ICONS.add)
     for (let y = 0; y < 8; y++) {
       for (let x = 0; x < 8; x++) {
-        if (filled.has(`${x},${y}`)) expect(at(shot.pixels, shot.scale, left + x * 2 + 1, 2 + y * 2 + 1), `the add icon: cell ${x},${y} in ink2`).toEqual(r.ink2)
+        if (filled.has(`${x},${y}`)) expect(at(shot.pixels, shot.scale, left + x * 2 + 1, 2 + y * 2 + 1), `the add icon: cell ${x},${y} in ctl`).toEqual(r.ctl)
       }
     }
     await add.hover()

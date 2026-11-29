@@ -76,13 +76,15 @@ for (const skin of SKINS) {
       })
     })
 
-    test('the description is 16px on 24px lines in ink2, 16px under the heading, at most 960px wide', async ({ page }) => {
+    test('the description is 16px on 24px lines in ink2, 16px under the heading, and runs to the section’s edges (no cap: D67, H-021)', async ({ page }) => {
       await firstRun(page, skin)
-      const [heading, line] = await Promise.all([box(page.locator('.q-vault-label')), box(page.locator('.q-vault-line'))])
+      const [heading, line, section] = await Promise.all([box(page.locator('.q-vault-label')), box(page.locator('.q-vault-line')), box(page.locator('.q-vault'))])
 
       expect(await style(page.locator('.q-vault-line'), ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: await colour(page, '--zx-ink2') })
       expect(line.top - heading.bottom).toBe(16)
-      expect(line.width).toBeLessThanOrEqual(960)
+      expect(await page.locator('.q-vault-line').evaluate((node) => getComputedStyle(node).maxWidth), 'no cap').toBe('none')
+      expect(line.width, 'the section’s full width').toBeCloseTo(section.width, 0)
+      expect(line.width, 'a window wide enough that a 960px cap would have shown').toBeGreaterThan(960)
     })
 
     test('the lane is 16px under the description: [Browse List Vault] then [Try A Sample List], bracketed secondaries in ctl, 8px apart, the first on the gutter', async ({ page }) => {
@@ -126,6 +128,20 @@ for (const skin of SKINS) {
       expect(await style(cards.first(), ['padding-top', 'padding-left', 'row-gap']), 'the card’s 14px and 16px of padding inside the frame, 8px between its two lines').toEqual({ 'padding-top': '14px', 'padding-left': '16px', 'row-gap': '8px' })
       expect(await style(cards.first().locator('.q-vault-title'), ['color', 'font-size', 'font-weight'])).toEqual({ color: await colour(page, '--zx-ink'), 'font-size': '16px', 'font-weight': '400' })
       expect(await style(cards.first().locator('.q-vault-meta'), ['color', 'font-size', 'font-weight'])).toEqual({ color: await colour(page, '--zx-ink2'), 'font-size': '16px', 'font-weight': '400' })
+    })
+
+    test('a card whose title wraps (never cut) makes its row of cards as tall as it is (D66)', async ({ page }) => {
+      await firstRun(page, skin)
+      const cards = page.locator('.q-vault-card')
+      const before = (await box(cards.nth(1))).height
+      await cards.first().locator('.q-vault-title').evaluate((node) => {
+        node.textContent = 'A list name that is long enough to wrap onto a second and a third line in a card of this width, because a name is the answer'
+      })
+      const [a, b, c] = await Promise.all([box(cards.nth(0)), box(cards.nth(1)), box(cards.nth(2))])
+
+      expect(a.height, 'the title wraps, so the card grows').toBeGreaterThan(before)
+      expect([b.height, c.height], 'the others in the row stretch to it').toEqual([a.height, a.height])
+      expect(await style(cards.first().locator('.q-vault-title'), ['white-space', 'text-overflow']), 'wrapped, not cut').toMatchObject({ 'white-space': 'normal', 'text-overflow': 'clip' })
     })
 
     test('the sentence that says the sample failed stays under the lane, in the theme’s 16px on 24px, in ink', async ({ page }) => {

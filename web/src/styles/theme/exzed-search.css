@@ -183,7 +183,7 @@ html.theme-exzed .q-search .q-error-block {
  * them and 24px under a notice; the head 8px above the first row (NL5). The sentence under the query field, which the board does not draw, is 8px under the form. The form's field is 16px from Search
  * (NL6, was 10) and the facets' kicker 16px from the first chip (NL10, was 12: 4px of margin and the row's 8px gap, now 8 and 8). The results head is the `lab` kicker and, to its right, the 4px checker
  * dither the Home's category head has, 16px apart, with no line under it (NL7; Quantum: a solid 2px rule). Rows are 2px apart and 2px from their details, which keep their 8px under them (NL8); an open row's
- * actions are 12px under its provenance line (Quantum's 2px margin on top of the details' gap) and its description stops at 960px (NL9). The Mega group's own spacing and the stop block's are NL11 and NL13.
+ * actions are 12px under its provenance line (Quantum's 2px margin on top of the details' gap) and its description has no width cap (NL9 had 960px; D67 took it off, as in Quantum). The Mega group's own spacing and the stop block's are NL11 and NL13.
  */
 html.theme-exzed .q-search {
   gap: 0;
@@ -231,9 +231,6 @@ html.theme-exzed .q-result + .q-result {
 /* The board's list is a flex column: its 2px gap and the details' 8px margin add up to 10px. This column is a block, where adjoining margins collapse (the larger wins), so the 10px is written out. */
 html.theme-exzed .q-result-more + .q-result {
   margin-top: 10px;
-}
-html.theme-exzed .q-result-more .desc {
-  max-width: 960px;
 }
 html.theme-exzed .q-result-more .actions {
   margin-top: 0;

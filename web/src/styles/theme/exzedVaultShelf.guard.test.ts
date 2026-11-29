@@ -19,8 +19,8 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
     expect(rule('.q-vault-label')).toEqual({ 'font-size': '24px', 'font-weight': '400', 'line-height': '24px', 'letter-spacing': 'normal', 'text-transform': 'none', color: 'var(--zx-ink)' })
   })
 
-  it('has a description of 16px on 24px in ink2, 16px under the heading, at most 960px', () => {
-    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', 'max-width': '960px', 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', color: 'var(--zx-ink2)' })
+  it('has a description of 16px on 24px in ink2, 16px under the heading, with no width cap (D67: H-021 holds in every theme)', () => {
+    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', color: 'var(--zx-ink2)' })
   })
 
   it('has a lane 16px under the description with 8px between its buttons', () => {
