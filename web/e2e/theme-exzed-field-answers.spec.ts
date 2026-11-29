@@ -4,8 +4,7 @@ import { decodePng } from './pngPixels.js'
 
 /**
  * Design's answers D10, D12, D13 and D14 (canvas `HANDOFF.md` 1794518537-79cc, 2026-11-12), on the real screens, in both engines and all six skins:
- * **D10** Hold My Beer's shelf chips: a shelf with candidates has its label in `ink`, one with none keeps the chip at rest in `ink2`, still a chip (hover and picked as usual, no dotted
- * outline); **D12** a multi-line field is as tall inside its border as its lines x 24 + 16 (the item note's 2 lines 64px, the list's description 3 lines 88px) and grows with its content;
+ * **D10** Hold My Beer's shelf chips: a shelf with candidates has its label in `ink`; one with none was `ink2` and still a chip, and has been D52's disabled chip (the dotted outline, no hover) since 57.14; **D12** a multi-line field is as tall inside its border as its lines x 24 + 16 (the item note's 2 lines 64px, the list's description 3 lines 88px) and grows with its content;
  * **D13** the Group listbox marks an option with the ▶ pointer only when the typed value matches it exactly; **D14** an invalid field keeps the `ink` border and gains the refusal icon at its
  * right end in `ink`, and the same icon before the sentence under it in `ink2`, never red.
  */
@@ -57,31 +56,33 @@ async function openItemEdit(page: Page, listTitle: string) {
 }
 
 for (const skin of SKINS) {
-  test(`${skin}: D10 a shelf with candidates is ink, one with none is ink2 at rest, still a chip to the eye (hover acc-dim, not dotted) but disabled since 2026-11-20: a click picks nothing`, async ({ page }) => {
+  test(`${skin}: D10 a shelf with candidates is ink; one with none is D52's disabled chip (ink2, the dotted outline, no hover) and a click picks nothing`, async ({ page }) => {
     await boot(page, skin)
     await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: ENTRIES, reachable: true } }))
     await page.goto('/')
     await page.getByRole('button', { name: 'Surprise Me' }).click()
     await page.locator('.q-shelves .q-chip').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
-    const [ink, ink2, accDim, accInk] = await Promise.all(['--zx-ink', '--zx-ink2', '--zx-acc-dim', '--zx-acc-ink'].map((n) => token(page, n)))
+    const [ink, ink2] = await Promise.all(['--zx-ink', '--zx-ink2'].map((n) => token(page, n)))
 
     const books = page.locator('.q-shelves .q-chip', { hasText: 'Books' })
     const none = page.locator('.q-shelves .q-chip.none').first()
     expect(await none.count(), 'a shelf with no results is on screen').toBe(1)
     await page.mouse.move(0, 0)
     expect((await style(books, ['color'])).color, 'with candidates: ink').toBe(css(ink!))
-    expect(await style(none, ['color', 'background-image']), 'with none: ink2, no dotted outline').toEqual({ color: css(ink2!), 'background-image': 'none' })
+    const rest = await style(none, ['color', 'background-color', 'background-image'])
+    expect(rest.color, 'with none: ink2').toBe(css(ink2!))
+    expect(rest['background-image'], 'with none: the dotted outline (D52, which supersedes D10 and D48: no longer a live chip), drawn in full by theme-exzed-empty-shelf').toContain('repeating-linear-gradient')
 
     await none.hover()
-    expect(await style(none, ['background-color', 'color']), 'a shelf with none still takes the hover').toEqual({ 'background-color': css(accDim!), color: css(accInk!) })
+    expect(await style(none, ['color', 'background-color', 'background-image']), 'a shelf with none takes no hover').toEqual(rest)
     await page.mouse.move(0, 0)
     // Design's rule of 2026-11-20, the same in every theme (`DESIGN.md` section 2: behaviour is not a theme's): a shelf with none is a disabled chip, `aria-disabled`, and cannot be picked.
     await expect(none).toHaveAttribute('aria-disabled', 'true')
     await none.click({ force: true })
     await expect(none).toHaveAttribute('aria-pressed', 'false')
     await page.mouse.move(0, 0)
-    expect(await style(none, ['background-color', 'color']), 'and a click picks nothing').toEqual({ 'background-color': 'rgba(0, 0, 0, 0)', color: css(ink2!) })
+    expect(await style(none, ['color', 'background-color', 'background-image']), 'and a click picks nothing').toEqual(rest)
   })
 
   test(`${skin}: D12 the item note is 2 lines (64px inside its border) and the list description 3 lines (88px), both growing with what is typed`, async ({ page }) => {

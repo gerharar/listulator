@@ -256,6 +256,8 @@ for (const skin of SKINS) {
       const none = page.locator('.q-shelves .q-chip.none').first()
       expect(await style(withLists, ['height', 'padding-left', 'color', 'opacity'])).toEqual({ height: '32px', 'padding-left': '8px', color: css(r.ink), opacity: '1' })
       expect(await style(none, ['height', 'color', 'opacity'])).toEqual({ height: '32px', color: css(r.ink2), opacity: '1' })
+      // D52 (57.14): the empty shelf chip is the disabled look, the dotted outline in place of the solid frame (all of it is in `theme-exzed-empty-shelf`).
+      expect((await style(none, ['border-top-color', 'background-image']))['border-top-color']).toBe('rgba(0, 0, 0, 0)')
       const any = page.locator('.q-shelves .q-chip', { hasText: 'Any' })
       expect(await style(any, ['background-color', 'color'])).toEqual({ 'background-color': css(r.acc), color: css(r['acc-ink']) })
       expect(await chips.count()).toBeGreaterThan(5)

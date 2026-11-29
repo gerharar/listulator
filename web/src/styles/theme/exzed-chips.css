@@ -6,7 +6,7 @@
  *  - the skin chip keeps its half-bucket swatch (49.8) and is the same chip, picked = the `acc` block (the rule in SettingsScreen.css);
  *  - a tab (`.q-tabs button`, New List's strip) is the same box without its bottom border, 8px from the next; the active tab is the `acc` block, hover on an inactive one `acc-dim`; the
  *    strip's rule and the head's own rule under it are Quantum's (the `frame` here); the hover underline Quantum draws is not drawn;
- *  - a disabled chip is the dotted 2px `ink2` outline (`--zx-dotted`) with no hover, as a disabled button is (51.2a).
+ *  - a disabled chip is the dotted 2px `ink2` outline (`--zx-dotted`) with no hover, as a disabled button is (51.2a); so is a shelf chip with nothing in it (`aria-disabled`, D52).
  * A hover rule keeps `:where(:not(:disabled))` (the disabled-hover guard). Quantum is as it was: every rule is under `html.theme-exzed`.
  */
 html.theme-exzed .q-chip,
@@ -95,21 +95,19 @@ html.theme-exzed .q-facet .q-facet-summary[data-on='true'] svg {
   color: inherit;
 }
 
-html.theme-exzed .q-chip:disabled {
+/* D52 (design, 2026-11-20): a shelf with nothing in it (`aria-disabled`, not `disabled`: it stays in the tab order and keeps its tooltip) is a disabled chip as a `disabled` one is: the dotted outline,
+   `ink2`, no hover (these come after the hover rules and are as specific, so they win under the pointer too), `not-allowed` (exzed-components.css), the 2px `acc` focus ring and its tooltip on Tab as any control has. */
+html.theme-exzed .q-chip:disabled,
+html.theme-exzed .q-chip[aria-disabled='true'] {
   background: var(--zx-dotted);
   background-origin: border-box;
   border-color: transparent;
   color: var(--zx-ink2);
 }
 
-/* D10 (design, 2026-11-12): a Hold My Beer shelf with candidates has its label in `ink`; one with none keeps the chip at rest in `ink2` (bright = content, normal = nothing there).
-   It stays a chip: clickable, hover and picked as usual, and no dotted outline (that means disabled). */
+/* D10 (design, 2026-11-12): a Hold My Beer shelf with candidates has its label in `ink`, bright = content. One with none is a disabled chip (D52, above), which supersedes D10 and D48 for it. */
 html.theme-exzed .q-shelves .q-chip:not(.none):not([aria-pressed='true']):where(:not(:disabled)):not(:hover) {
   color: var(--zx-ink);
-}
-/* D47 (controls at rest are `ctl`) leaves D10 as it was: a shelf with none is dimmed as a disabled control is, `ink2`, so it still reads as nothing there beside a shelf in `ink`. */
-html.theme-exzed .q-shelves .q-chip.none:not([aria-pressed='true']):where(:not(:disabled)):not(:hover) {
-  color: var(--zx-ink2);
 }
 
 /* Tabs. */
