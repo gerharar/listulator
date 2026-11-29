@@ -115,3 +115,33 @@ test('the Edit window’s Platform field ends in the 6 x 5 triangle in the value
     await page.request.delete(`/api/lists/${id}`)
   }
 })
+
+test('the add form’s platform picker is as tall as the inputs beside it, with "None" and with platforms picked (BL-190)', async ({ page }) => {
+  const title = `e2e triangle-pickers add ${Date.now()}`
+  const id = await makeList(page.request, title, 'game', [{ title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3'] }])
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    const picker = page.locator('.q-add-item .q-add-plat')
+    await picker.waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const neighbour = await page.locator('.q-add-item input.q-input.sm').first().evaluate((node) => node.getBoundingClientRect().height)
+
+    // An input's line is rounded by the screen's density, so "as tall" is within half a pixel.
+    expect((await picker.boundingBox())!.height, 'None: sans 14px, as tall as an input').toBeCloseTo(neighbour, 0)
+
+    await picker.click()
+    const panel = page.getByRole('dialog', { name: 'Choose platforms' })
+    await panel.waitFor()
+    await panel.locator('.q-platpanel-row', { hasText: 'PS3' }).first().click()
+    await page.keyboard.press('Escape')
+    await expect(picker.locator('.q-add-plat-value')).toHaveText('PS3')
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+
+    expect((await picker.boundingBox())!.height, 'with a pick: mono 13px, still as tall as an input').toBeCloseTo(neighbour, 0)
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})

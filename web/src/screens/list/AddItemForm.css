@@ -55,13 +55,14 @@
   border-color: var(--rule);
 }
 .q-add-plat-value {
-  /* The small inputs' line box (14px × 1.2), so this field is exactly as tall as its neighbours. */
-  line-height: 16.8px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font: 500 13px/1.2 var(--font-mono);
+  /* The small inputs' line box (14px × 1.2), so this field is exactly as tall as its neighbours. After the `font` shorthand, which resets the line height: before it, the picks'
+     mono line was 15.6px and the field 1.2px shorter than its inputs (BL-190). */
+  line-height: 16.8px;
   letter-spacing: 0.04em;
 }
 .q-add-plat-value.empty {
