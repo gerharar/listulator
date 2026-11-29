@@ -168,6 +168,11 @@ html.theme-exzed .q-search-progress {
   color: var(--zx-ink2);
 }
 
+/* The list's own loading line (a spinner and its words) is 8px apart too, the Spinner card's gap (D66, 2026-11-29; Quantum's is 10px). Its padding is `exzed-list-gutters.css`, which is padding only. */
+html.theme-exzed .q-list-progress {
+  gap: 8px;
+}
+
 html.theme-exzed .q-search .q-error-block {
   max-width: 800px;
 }

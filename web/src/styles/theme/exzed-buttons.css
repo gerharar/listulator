@@ -149,15 +149,15 @@ html.theme-exzed .q-pop-note + .q-pop-menu .q-btn {
 }
 /*
  * The ⋯ menu is the Menu card's `.zx-menu` (57.12e, LS2): `padding:4px 0` inside its 2px border, its rows edge to edge, their words 16px in (the row has no border here and its 16px of padding;
- * the highlight is its background, so it runs the card's whole inside width). The "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): it keeps the place it had, 16px in from the
- * border and from the card's top (4px of the card's padding, 8px of its own margin and 4px of its padding), and the rows stay 16px under it (the popover's own gap).
+ * the highlight is its background, so it runs the card's whole inside width). The "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): 16px in from the
+ * border like the rows' words, 12px from the card's top (4px of the card's padding and 8px of its own margin) and the first row 8px under it (the popover's 16px gap less a margin of -8; D66, 2026-11-29: it had been 16 and 16).
  */
 html.theme-exzed .q-pop.w240:has(.q-kicker + .q-pop-menu) {
   padding: 4px 0;
 }
 html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker:has(+ .q-pop-menu) {
-  margin-top: 8px;
-  padding: 4px 16px 0;
+  margin: 8px 0 -8px;
+  padding: 0 16px;
 }
 html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker + .q-pop-menu .q-btn {
   border-width: 0;

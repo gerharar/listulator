@@ -312,6 +312,14 @@ for (const skin of SKINS) {
         const toast = page.locator('.q-toast')
         await expect(toast).toHaveText('Resetting the list…')
         await expect(toast.locator('.q-spinner rect')).toHaveCount(8)
+        // The Spinner card's gap: 8px from the spinner to its words (D66, 2026-11-29; it was the toast's 16).
+        const toWords = await toast.evaluate((node) => {
+          const range = document.createRange()
+          range.selectNodeContents(node.querySelector('span:not(.q-spinner)')!)
+
+          return range.getBoundingClientRect().left - node.querySelector('.q-spinner')!.getBoundingClientRect().right
+        })
+        expect(Math.abs(toWords - 8), `spinner to words ${toWords}`).toBeLessThanOrEqual(0.75)
 
         release()
         await expect(body).not.toHaveAttribute('inert', '')

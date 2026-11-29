@@ -5,7 +5,7 @@ import { q } from './fixtures.js'
  * eX-Zed's triangles (57.12h: X1, H-027), on the real screens, in both engines and all six skins. **Every `Triangle` the app draws is the board's one 16px pixel chevron in the colour of its text,
  * drawn from a mask over `currentColor`, the stock path hidden (Quantum's filled 14x12, 8x8 and 6x5 triangles are Quantum's): the skin button's caret, the facet dropdowns', the add form's platform
  * picker's, the "I'm tired of going through" picker's and the List Vault's sort arrow; down is the drawing, a turn (an ascending sort, an open menu) is a half turn of the 16px box, so it lands on whole
- * pixels.** The About toggle (57.12i, X2) is a 40px ghost button: the chevron, 8px, the name; the item edit's Platform field draws its `›` / `‹` (57.12i, X1) as the same chevron turned right while shut and left while open. Quantum is not touched.
+ * pixels.** The About toggle (57.12i, X2) is a 40px ghost button: the chevron, 8px, the name; the item edit's Platform field draws its caret (57.12i, X1) as the same chevron, pointing down like every picker while shut and turned a half turn (up) while open (D66, 2026-11-29: the board's quarter turns were a slip). Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
@@ -215,7 +215,7 @@ for (const skin of SKINS) {
     near(shut.toName, 8, 'the chevron to the name, shut')
   })
 
-  test(`${skin}: the item edit's Platform field draws its caret as the pixel chevron, to the right while shut and to the left while its panel is open (X1)`, async ({ page }) => {
+  test(`${skin}: the item edit's Platform field draws its caret as the pixel chevron, down while shut and a half turn (up) while its panel is open (X1, D66)`, async ({ page }) => {
     await seed(page, skin)
     const title = `e2e triangles platform ${skin} ${test.info().project.name} ${Date.now()}`
     const id = await makeList(page.request, title, 'game', [{ title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3'] }])
@@ -239,13 +239,13 @@ for (const skin of SKINS) {
       expect(shut.font, 'the text glyph is not drawn').toBe('0px')
       expect(shut.mask, 'a pixel mask').toContain('svg+xml')
       expect(shut.background, 'in the text colour').toBe(shut.colour)
-      expect(shut.transform, 'shut: pointing right (the picker chevron, a quarter turn)').toBe('matrix(0, -1, 1, 0, 0, 0)')
+      expect(shut.transform, 'shut: pointing down, the drawing as it is, like every picker').toBe('none')
 
       await field.click()
       await expect(field).toHaveAttribute('aria-expanded', 'true')
       const open = await caret()
       expect(open.size, 'still 16px').toEqual([16, 16])
-      expect(open.transform, 'open: pointing left, as the board turns it 90 degrees').toBe('matrix(0, 1, -1, 0, 0, 0)')
+      expect(open.transform, 'open: a half turn, pointing up').toBe('matrix(-1, 0, 0, -1, 0, 0)')
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }

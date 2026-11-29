@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import './Field.css'
 import { copy } from '../../../locale/index.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 
 /** design-system/components/Field — a text input, always under a visible kicker label. */
 export interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
@@ -147,7 +148,7 @@ export function MaskedKey({ value, onChange, ...rest }: MaskedKeyProps) {
         {...rest}
       />
       <Tip as="button" type="button" aria-label={label} text={label} onClick={() => setRevealed((current) => !current)}>
-        {revealed ? <EyeOff size={15} /> : <Eye size={15} />}
+        {revealed ? <ThemedIcon name="hide-done" fallback={<EyeOff size={15} />} /> : <ThemedIcon name="show-done" fallback={<Eye size={15} />} />}
       </Tip>
     </span>
   )

@@ -95,6 +95,8 @@ test('the progress row, while a list loads, is 24px all round', async ({ page })
     await page.locator('.q-list-progress').waitFor({ timeout: 4000 })
 
     expect(await paddings(page, '.q-list-progress')).toEqual(['24px', '24px', '24px', '24px'])
+    // The Spinner card's gap between the spinner and its words (D66, 2026-11-29; it was 10).
+    expect(await page.locator('.q-list-progress').evaluate((node) => getComputedStyle(node).columnGap), 'the spinner is 8px from its words').toBe('8px')
   } finally {
     await page.request.delete(`/api/lists/${id}`)
   }

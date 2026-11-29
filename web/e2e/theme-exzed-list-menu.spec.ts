@@ -4,7 +4,7 @@ import { q } from './fixtures.js'
 /**
  * eX-Zed's list ⋯ menu against the List-Popovers board (57.12e: LS2; the Menu card's `.zx-menu`), on the real screen, in both engines and all six skins. **The card is `padding:4px 0`: its rows
  * are 40px high and run edge to edge, from the inside of the 2px border on one side to the inside on the other, with their words 16px in; the menu has no padding at the sides. The
- * "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): 16px in from the border and from the card's top, and the rows 16px under it as they were.** Quantum is not touched.
+ * "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): 16px in from the border like the rows' words, 12px from the card's top (D66, 2026-11-29: it had been 16), and the first row 8px under it (it had been 16).** Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
@@ -37,7 +37,7 @@ async function openMenu(page: Page, skin: string) {
 }
 
 for (const skin of SKINS) {
-  test(`${skin}: the ⋯ menu's rows run edge to edge inside a 4px 0 card, 40px high, their words 16px in; the kicker keeps its place (LS2)`, async ({ page }) => {
+  test(`${skin}: the ⋯ menu's rows run edge to edge inside a 4px 0 card, 40px high, their words 16px in; the kicker is 12px from the top and the first row 8px under it (LS2, D66)`, async ({ page }) => {
     const id = await openMenu(page, skin)
     try {
       const pop = page.locator('.q-pop').first()
@@ -73,8 +73,8 @@ for (const skin of SKINS) {
       }
       for (let i = 1; i < geometry.rows.length; i++) expect(geometry.rows[i]!.top, `row ${i} touches the one above`).toBe(geometry.rows[i - 1]!.bottom)
       expect(geometry.kicker.x - inner.left, 'the kicker is 16px in').toBe(16)
-      expect(geometry.kicker.y - inner.top, 'the kicker is 16px under the card’s top').toBe(16)
-      expect(geometry.rows[0]!.top - geometry.kicker.bottom, 'the rows are 16px under the kicker').toBe(16)
+      expect(geometry.kicker.y - inner.top, 'the kicker is 12px under the card’s top').toBe(12)
+      expect(geometry.rows[0]!.top - geometry.kicker.bottom, 'the first row is 8px under the kicker').toBe(8)
       expect(inner.bottom - geometry.rows[geometry.rows.length - 1]!.bottom, 'the last row is 4px above the card’s bottom').toBe(4)
       expect(geometry.card.width, 'at least the card’s 240px, at most 400 (D45)').toBeGreaterThanOrEqual(240)
     } finally {

@@ -142,16 +142,33 @@ html.theme-exzed .q-input[aria-expanded='true'] {
   border-color: var(--zx-acc);
 }
 
-/* The reveal button inside a key field: inside the 2px border. */
+/* The reveal button inside a key field (D66, 2026-11-29; BL-187): the 32x32 block of the other icon buttons in a field, 4px from its top, right and bottom edge (2px inside the border), `ctl`, the highlight
+   on hover. Its icon is design's pixel eye (`show-done` while the key is masked, `hide-done`, the eye with the slash, while it is shown), the same 16px drawing as the row buttons. */
 html.theme-exzed .q-key button {
-  top: 2px;
-  right: 2px;
-  bottom: 2px;
-  width: 36px;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
   color: var(--zx-ctl);
 }
-html.theme-exzed .q-key button:hover {
-  color: var(--zx-ink);
+html.theme-exzed .q-key button:where(:not(:disabled)):hover {
+  background: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+
+/* "CLICK TO EDIT" in a read-only box (D66, 2026-11-29; BL-186): the kicker's style, 16px capitals in `lab`, inside the box 8px from its top-right corner, on the `paper`, with no box round it. */
+html.theme-exzed .q-buffer-hint {
+  top: 8px;
+  right: 8px;
+  bottom: auto;
+  padding: 0;
+  border: 0;
+  background: var(--zx-paper);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--zx-lab);
 }
 
 /* The ✕ inside the filter field (57.12d, LS7; the List-Popovers board): 32x32, 4px in from the field's top, right and bottom edge (2px inside its border), `ctl`; hover is the highlight block. */

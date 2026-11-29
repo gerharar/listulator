@@ -23,6 +23,10 @@ html.theme-exzed .q-toast {
   font-weight: 400;
   line-height: 24px;
 }
+/* The waiting message's spinner is 8px from its words, the Spinner card's gap (D66, 2026-11-29): the toast's 16px between its parts less a margin of -8. */
+html.theme-exzed .q-toast > .q-spinner {
+  margin-right: -8px;
+}
 html.theme-exzed .q-toast:not(:has(.q-btn)) {
   padding-right: 16px;
 }

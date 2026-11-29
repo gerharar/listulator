@@ -20,8 +20,9 @@ html.theme-exzed .q-triangle > * {
 
 /*
  * The item edit's Platform field (57.12i, X1): its caret was the text glyph `›` shut and `‹` open (the board, List-Popovers-Games:255, draws the pixel chevron turned 90 degrees while the field is
- * open, border `acc`). Under this theme the span is the same chevron as a mask over `currentColor`, its glyph not drawn (`font-size:0`; the span keeps its text for Quantum, which draws it), turned
- * a quarter to the right while the panel is shut and a quarter to the left while it is open: the board's two turns, onto whole pixels in the 16px box. It keeps `ctl` (`exzed-fields.css`).
+ * open, border `acc`). Under this theme the span is the same chevron as a mask over `currentColor`, its glyph not drawn (`font-size:0`; the span keeps its text for Quantum, which draws it), pointing
+ * down while the panel is shut, like every picker, and a half turn (up) while it is open, onto whole pixels in the 16px box (D66, 2026-11-29: the board's quarter turns were a slip; 57.12i had drawn
+ * them). It keeps `ctl` (`exzed-fields.css`).
  */
 html.theme-exzed .q-platfield .q-platfield-caret {
   flex: none;
@@ -31,8 +32,7 @@ html.theme-exzed .q-platfield .q-platfield-caret {
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  transform: rotate(-90deg);
 }
 html.theme-exzed .q-platfield.open .q-platfield-caret {
-  transform: rotate(90deg);
+  transform: rotate(180deg);
 }

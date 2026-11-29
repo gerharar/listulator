@@ -65,7 +65,7 @@ for (const skin of SKINS) {
           gap: s(info).rowGap,
           title: { size: s(info.querySelector('.q-info-title')!).fontSize, weight: s(info.querySelector('.q-info-title')!).fontWeight, line: s(info.querySelector('.q-info-title')!).lineHeight, color: s(info.querySelector('.q-info-title')!).color },
           texts: texts.map((t) => ({ size: s(t).fontSize, weight: s(t).fontWeight, line: s(t).lineHeight, color: s(t).color })),
-          rules: [...info.querySelectorAll('hr')].map((h) => ({ height: r(h).height, border: s(h).borderTopWidth, bg: s(h).backgroundColor })),
+          rules: [...info.querySelectorAll('hr')].map((h) => ({ height: r(h).height, border: s(h).borderTopWidth, bg: s(h).backgroundColor, inset: [r(h).left - r(pop).left, r(pop).right - r(h).right] })),
           kickers: kickers.map((k) => ({ size: s(k).fontSize, line: s(k).lineHeight, color: s(k).color })),
           // The kicker (or the "Your note" head) to its note.
           curatorGap: r(texts[0]!).top - r(kickers[0]!).bottom,
@@ -79,7 +79,7 @@ for (const skin of SKINS) {
       expect(read.title, 'the title is plain 16px on 24px lines in ink').toEqual({ size: '16px', weight: '400', line: '24px', color: ink })
       for (const t of read.texts) expect(t, 'a note is 16px on 24px lines in ink').toEqual({ size: '16px', weight: '400', line: '24px', color: ink })
       expect(read.rules.length, 'a rule under the title and one between the notes').toBe(2)
-      for (const rule of read.rules) expect(rule, 'a rule is a 2px frame line, no hairline').toEqual({ height: 2, border: '0px', bg: frame })
+      for (const rule of read.rules) expect(rule, 'a rule is a 2px frame line, no hairline, inset 16px + the 2px border each side like the one under the title (D66)').toEqual({ height: 2, border: '0px', bg: frame, inset: [18, 18] })
       for (const k of read.kickers) expect(k, 'a kicker is 16px on a 16px line in lab').toEqual({ size: '16px', line: '16px', color: lab })
       expect(read.curatorGap, 'the curator’s note is 8px under its kicker').toBe(8)
       expect(read.yourGap, 'your note is 8px under its head').toBe(8)

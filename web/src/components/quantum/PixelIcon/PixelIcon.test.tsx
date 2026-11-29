@@ -83,6 +83,20 @@ describe('PixelIcon', () => {
     expect([...expand].sort()).toEqual([...turned].sort())
     expect(PIXEL_ICONS['expand-all']).not.toBe(PIXEL_ICONS['collapse-all'])
   })
+
+  /**
+   * `show-done` (a key field's show toggle, D66, 2026-11-29) is the Icons group's; ours is read from `hide-done`, whose slash runs behind the eye: the eye is every cell but the four of the slash. Until design
+   * confirms the file's own cells this pins what we drew from.
+   */
+  it('draws show-done as hide-done without its slash: the eye alone, none of the corner cells', () => {
+    const cells = (d: string) => new Set([...d.matchAll(/M(\d+) (\d+)h(\d+)v1H\d+z/g)].flatMap((m) => Array.from({ length: Number(m[3]) }, (_, n) => `${Number(m[1]) + n},${m[2]}`)))
+    const hide = cells(PIXEL_ICONS['hide-done'])
+    const show = cells(PIXEL_ICONS['show-done'])
+    const slash = ['0,0', '1,1', '6,6', '7,7']
+
+    expect([...show].sort()).toEqual([...hide].filter((cell) => !slash.includes(cell)).sort())
+    expect(show.size).toBe(hide.size - 4)
+  })
 })
 
 describe('ThemedIcon', () => {
