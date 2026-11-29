@@ -64,3 +64,54 @@ test('the "I’m tired of going through" picker ends in the 6 x 5 triangle, on t
     for (const id of ids) await page.request.delete(`/api/lists/${id}`)
   }
 })
+
+test('the Edit window’s Platform field ends in the 6 x 5 triangle in the value’s colour, on the value’s cap middle, down shut and up open, in both placements of its panel', async ({ page }) => {
+  const title = `e2e triangle-pickers edit ${Date.now()}`
+  const id = await makeList(page.request, title, 'game', [
+    { title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3'] },
+    { title: 'Unity', timeToConsumeMinutes: 900 },
+  ])
+  const placements = new Set<string>()
+
+  try {
+    // Two windows: the panel opens beside the Edit window on its right where there is room and flips to its left where there is none (`PlatformPanel`, `flip`).
+    for (const width of [1400, 760]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      await page.locator('.q-home-row', { hasText: title }).click()
+      for (const [item, colour] of [['Assassin’s Creed', 'ink'], ['Unity', 'ink3']] as const) {
+        await page.getByRole('button', { name: `Edit ${item}` }).click()
+        const field = page.locator('.q-platfield')
+        await field.waitFor()
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForFunction(() => document.getAnimations().length === 0)
+        const caret = field.locator('.q-platfield-caret')
+
+        expect(await caret.evaluate((node) => node.tagName.toLowerCase()), `${item}: the caret is the triangle's svg, not a glyph`).toBe('svg')
+        expect(await sizeOf(page, '.q-platfield svg'), `${item}: 6 x 5`).toEqual([6, 5])
+        const value = await field.locator('.q-platfield-value').evaluate((node) => getComputedStyle(node).color)
+        expect(await caret.evaluate((node) => getComputedStyle(node).color), `${item}: the value's colour (${colour})`).toBe(value)
+        expect(Math.abs((await readInk(page, { row: '.q-platfield', triangle: 'svg', text: '.q-platfield-value' })).delta), `${item}: on the value's cap middle`).toBeLessThanOrEqual(0.5)
+        expect(await caret.evaluate((node) => getComputedStyle(node).transform), `${item}: shut, pointing down`).toBe('none')
+        const neighbour = await page.locator('.q-edit input.q-input.sm').first().evaluate((node) => node.getBoundingClientRect().height)
+        expect((await field.boundingBox())!.height, `${item}: as tall as the inputs beside it, within half a pixel (an input's line is rounded by the screen's density; the 17px glyph no longer holds this field up)`).toBeCloseTo(neighbour, 0)
+
+        await field.click()
+        await expect(field).toHaveAttribute('aria-expanded', 'true')
+        const panel = page.getByRole('dialog', { name: 'Choose platforms' })
+        await panel.waitFor()
+        await page.waitForFunction(() => document.getAnimations().length === 0)
+        const [fieldBox, panelBox] = await Promise.all([field.boundingBox(), panel.boundingBox()])
+        placements.add(panelBox!.x >= fieldBox!.x ? 'right' : 'left')
+        expect(await caret.evaluate((node) => getComputedStyle(node).transform), `${item}: open, a half turn, pointing up`).toBe('matrix(-1, 0, 0, -1, 0, 0)')
+        expect(Math.abs((await readInk(page, { row: '.q-platfield', triangle: 'svg', text: '.q-platfield-value' })).delta), `${item}: still on the cap middle, open`).toBeLessThanOrEqual(0.5)
+        await page.keyboard.press('Escape')
+        await page.keyboard.press('Escape')
+        await expect(field).toHaveCount(0)
+      }
+    }
+    expect([...placements].sort(), 'the panel was seen on both sides of the window').toEqual(['left', 'right'])
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})

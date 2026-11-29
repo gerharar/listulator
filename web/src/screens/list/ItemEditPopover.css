@@ -55,13 +55,14 @@
   border-color: var(--rule);
 }
 .q-platfield-value {
-  /* The small inputs' line box (14px × 1.2), so this field is exactly as tall as its neighbours. */
-  line-height: 16.8px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font: 500 13px/1.2 var(--font-mono);
+  /* The small inputs' line box (14px × 1.2), so this field is exactly as tall as its neighbours. It comes after the `font` shorthand, which sets the line height to 1.2 of 13px: before 57.17b the
+     17px text caret held the field at 37px, and without it the field was 1.2px short. */
+  line-height: 16.8px;
   letter-spacing: 0.04em;
   color: var(--ink);
 }
@@ -72,10 +73,20 @@
   letter-spacing: 0;
   color: var(--ink3);
 }
+/* The 6 x 5 picker triangle (H-027), in the value's colour: `ink`, and `ink3` while the value reads "Not set". Its middle is on the middle of the value's capitals (within 0.5px, design's rule):
+   the field's items sit on one baseline and the triangle (whose baseline is its bottom border edge, so a margin would not move it) is lifted by half of what the capitals are taller than it,
+   so wherever an engine puts the baseline, the triangle moves with it (centring the boxes was 1.1px off for this 13px mono value). The capitals are 0.73em of JetBrains Mono at 13px, or the sans at 14px for the italic "Not set", which also sits 0.375px higher: measured, its caps are off by 0.5px shut and 0.75px open (the
+   turned triangle lands a quarter pixel lower), and this puts both inside the 0.5px (`triangle-pickers.spec.ts`, both engines). */
+.q-platfield {
+  align-items: baseline;
+}
 .q-platfield-caret {
-  flex: none;
-  font-size: 17px;
-  line-height: 1;
+  position: relative;
+  top: calc((0.73 * 13px - 5px) / -2);
+  color: var(--ink);
+}
+.q-platfield-caret.empty {
+  top: calc((0.73 * 14px - 5px) / -2 - 0.375px);
   color: var(--ink3);
 }
 .q-tagchoice-value {

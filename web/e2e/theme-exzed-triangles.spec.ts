@@ -215,7 +215,7 @@ for (const skin of SKINS) {
     near(shut.toName, 8, 'the chevron to the name, shut')
   })
 
-  test(`${skin}: the item edit's Platform field draws its caret as the pixel chevron, down while shut and a half turn (up) while its panel is open (X1, D66)`, async ({ page }) => {
+  test(`${skin}: the item edit's Platform field draws its caret as the pixel chevron (the Triangle, as every picker), down while shut and a half turn (up) while its panel is open (X1, D66; 57.17b)`, async ({ page }) => {
     await seed(page, skin)
     const title = `e2e triangles platform ${skin} ${test.info().project.name} ${Date.now()}`
     const id = await makeList(page.request, title, 'game', [{ title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3'] }])
@@ -236,7 +236,7 @@ for (const skin of SKINS) {
 
       const shut = await caret()
       expect(shut.size, 'a 16px chevron').toEqual([16, 16])
-      expect(shut.font, 'the text glyph is not drawn').toBe('0px')
+      expect(shut.text, 'a Triangle (an svg), no text glyph: the same element every picker has (57.17b, H-027)').toBe('')
       expect(shut.mask, 'a pixel mask').toContain('svg+xml')
       expect(shut.background, 'in the text colour').toBe(shut.colour)
       expect(shut.transform, 'shut: pointing down, the drawing as it is, like every picker').toBe('none')

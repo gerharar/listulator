@@ -97,6 +97,28 @@ describe('ItemEditPopover — Platform (U5)', () => {
     expect(field().textContent).toContain('Not set')
   })
 
+  it('ends in the 6 x 5 picker triangle, never a text glyph (H-027): down while the panel is shut, the same element turned half while it is open', () => {
+    renderEdit({ item: { ...GAME, tags: ['PS3'] } })
+    const caret = () => field().querySelector('.q-platfield-caret')!
+
+    expect(field().textContent, 'no › or ‹ in the field').not.toMatch(/[‹›]/)
+    expect(caret().tagName.toLowerCase()).toBe('svg')
+    expect(caret().classList.contains('q-triangle')).toBe(true)
+    expect([caret().getAttribute('width'), caret().getAttribute('height')], 'the 6 x 5 picker triangle').toEqual(['6', '5'])
+    expect(field().getAttribute('aria-expanded')).toBe('false')
+    expect((caret() as SVGElement).style.transform, 'shut: pointing down, as drawn').toBe('')
+
+    const shut = caret()
+    fireEvent.click(field())
+    expect(field().getAttribute('aria-expanded')).toBe('true')
+    expect(field().textContent, 'no › or ‹ while open either').not.toMatch(/[‹›]/)
+    expect(caret(), 'one element, turned: not another one drawn').toBe(shut)
+    expect((caret() as SVGElement).style.transform, 'open: a half turn, pointing up').toBe('rotate(180deg)')
+
+    fireEvent.click(field())
+    expect((caret() as SVGElement).style.transform, 'shut again').toBe('')
+  })
+
   it('opens the panel beside the window; a pick joins the draft, and Save writes the platforms in the table’s order', () => {
     const props = renderEdit()
     fireEvent.click(field())

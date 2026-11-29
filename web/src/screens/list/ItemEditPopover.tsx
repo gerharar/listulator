@@ -12,6 +12,7 @@ import { Field, FieldTextArea } from '../../components/quantum/Field/Field.js'
 import { useFieldValidation } from '../../components/quantum/Field/useFieldValidation.js'
 import { Popover } from '../../components/quantum/Popover/Popover.js'
 import { PlatformPanel } from '../../components/quantum/PlatformPanel/PlatformPanel.js'
+import { Triangle } from '../../components/quantum/Triangle/Triangle.js'
 import { platformDraft } from '../../components/quantum/PlatformPanel/platformPicks.js'
 import { GroupCombobox } from './GroupCombobox.js'
 import {
@@ -278,9 +279,7 @@ export function ItemEditPopover({
               <span className={platforms.length > 0 ? 'q-platfield-value' : 'q-platfield-value empty'}>
                 {platformValue}
               </span>
-              <span className="q-platfield-caret" aria-hidden="true">
-                {panelOpen ? '‹' : '›'}
-              </span>
+              <Triangle kind="picker" direction={panelOpen ? 'up' : 'down'} className={platforms.length > 0 ? 'q-platfield-caret' : 'q-platfield-caret empty'} />
             </Tip>
           </div>
         )}
