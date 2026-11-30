@@ -121,6 +121,9 @@ export function UpdateBlock({ state, current, next, onCheck, onDownload, platfor
   const text = copy.quantum.about
   // No action while a check or the update itself runs, or where there is no updater to ask.
   const disabled = state === 'checking' || state === 'unavailable' || inProgress(state)
+  // Something is running (a check, or the update itself): the button says so. `unavailable` has nothing to wait for, so it is disabled and not busy. The attribute is read by eX-Zed,
+  // which draws a busy button as the role's own look with the progress cursor (its board); Quantum has no rule on it and keeps the About update block's designed dimmed disabled button (57.16).
+  const busy = state === 'checking' || inProgress(state)
   // The version line shows the update's version from the offer on, and keeps it after a failed install.
   const showsNext = state === 'available' || state === 'installError' || state === 'installStuck' || inProgress(state)
 
@@ -159,6 +162,7 @@ export function UpdateBlock({ state, current, next, onCheck, onDownload, platfor
         variant="primary"
         size="sm"
         disabled={disabled}
+        {...(busy ? { 'aria-busy': true } : {})}
         {...(state === 'unavailable' ? { title: text.updatesLater } : {})}
         onClick={state === 'available' ? onDownload : onCheck}
       >

@@ -53,6 +53,17 @@ describe('the update-status block, in English', () => {
     expect(button.disabled).toBe(expected.disabled)
   })
 
+  // 57.16 AB-busy: the button says it is busy while the check or the update itself runs (eX-Zed draws that as the primary's own look with the progress cursor, the
+  // eX-Zed board's busy button; Quantum has no rule on the attribute and keeps the designed dimmed disabled button of the About update block, 1b). `unavailable`
+  // has no updater to wait for: it is disabled, not busy.
+  it.each(cases)('marks the button busy only while something runs: %s', (state, expected) => {
+    renderBlock(state, { next: '1.1.0' })
+
+    const button = screen.getByRole('button', { name: expected.button })
+    const running = state === 'checking' || state === 'downloading' || state === 'installing' || state === 'restarting'
+    expect(button.getAttribute('aria-busy')).toBe(running ? 'true' : null)
+  })
+
   it('puts the status and the version in one status region, so a reader hears them together', () => {
     renderBlock('latest')
 

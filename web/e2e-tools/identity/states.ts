@@ -459,6 +459,22 @@ export const STATES: readonly IdentityState[] = [
       await page.locator('.q-about-toggle[aria-expanded="false"]').waitFor()
     },
   },
+  {
+    // 57.16 AB-busy: About's update button while the update runs, read where the development checker stops (Restarting…, which stays): busy, not disabled. The offer's notice row is in the card.
+    id: 'about-update-busy',
+    setup: async (page) => {
+      await page.goto('/?aboutUpdate=available')
+      await page.locator('.q-home-row').first().waitFor()
+      await page.getByRole('button', { name: 'About', exact: true }).click()
+      const button = page.locator('.q-about-update-block .q-btn')
+      await page.waitForFunction(() => document.querySelector('.q-about-update-block .q-btn:not(:disabled)') !== null)
+      await button.click()
+      await page.waitForFunction(() => {
+        const stack = document.querySelector('.q-about-update-block .q-btn .q-about-stack')
+        return stack !== null && [...stack.children].some((variant) => variant.getAttribute('aria-hidden') !== 'true' && variant.textContent === 'Restarting…')
+      })
+    },
+  },
   { id: 'list', setup: (page) => openList(page, SEED.saga) },
   { id: 'list-2560', viewport: { width: 2560, height: 1200 }, setup: (page) => openList(page, SEED.saga) },
   { id: 'list-3440', viewport: { width: 3440, height: 1200 }, setup: (page) => openList(page, SEED.saga) },
