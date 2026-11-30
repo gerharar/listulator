@@ -28,8 +28,8 @@ async function makeList(request: APIRequestContext, title: string, mediaType: st
   return list.id as string
 }
 
-/** Two language facet values whose names, joined, are longer than a 320px button holds in this font. */
-const LONG = ['Portuguese', 'Norwegian']
+/** One facet value whose name is longer than a 320px button holds in this font. A second pick is counted ("2 of 3", H-034), so the cap is reached by one long name, as it is meant to be. */
+const LONG = ['Portuguese Brazilian European subtitled']
 const gameItems = (tags: string[]) => tags.map((tag, n) => ({ title: `Game ${n}`, timeToConsumeMinutes: 60, group: 'Main', tags: [tag] }))
 const musicItems = [['Album'], ['Mini'], ['Compilation'], ['Album', 'Live']].map((tags, n) => ({ title: `Track ${n}`, timeToConsumeMinutes: 4, group: 'Side', tags }))
 

@@ -169,15 +169,19 @@ describe('FilterBar', () => {
     for (const name of ['All', 'PS3', 'PC', '(unknown)']) expect(pop.getByRole('button', { name })).toBeTruthy()
   })
 
-  it('says what is picked on the button: names for one or two, a count for more', () => {
+  it('says what is picked on the button: the name for one, a count for two or more (H-034)', () => {
     const type: FacetGroup = {
       key: 'type',
       label: 'Medium',
       options: ['Book', 'Game', 'TV', 'Movie'].map((label) => ({ key: label.toLowerCase(), label })),
       keepOrder: true,
     }
+    bar({ facets: [type], selection: { type: new Set(['book']) } })
+    expect(screen.getByRole('button', { name: 'Category: Book' }).textContent).toBe('Book')
+    cleanup()
+
     bar({ facets: [type], selection: { type: new Set(['book', 'tv']) } })
-    expect(screen.getByRole('button', { name: 'Category: Book, TV' }).textContent).toBe('Book, TV')
+    expect(screen.getByRole('button', { name: 'Category: Book, TV' }).textContent).toBe('2 of 4')
     cleanup()
 
     bar({ facets: [type], selection: { type: new Set(['book', 'game', 'tv']) } })

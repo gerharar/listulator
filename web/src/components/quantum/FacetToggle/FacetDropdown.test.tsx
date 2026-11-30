@@ -8,6 +8,7 @@ import { FacetDropdown, facetSummary } from './FacetDropdown.js'
 import type { FacetOption } from './FacetToggle.js'
 import { hoverTooltip } from '../Tooltip/hoverTooltip.js'
 import { en } from '../../../locale/en.js'
+import { setActiveLanguage } from '../../../locale/index.js'
 
 afterEach(cleanup)
 
@@ -22,14 +23,30 @@ describe('facetSummary (H-023)', () => {
     expect(facetSummary(OPTIONS, new Set())).toBe('All')
   })
 
-  it('names one or two picks in the options’ order', () => {
+  it('names one pick', () => {
     expect(facetSummary(OPTIONS, new Set(['win']))).toBe('WIN')
-    expect(facetSummary(OPTIONS, new Set(['win', 'ps4']))).toBe('PS4, WIN')
   })
 
-  it('counts three or more as “n of total”, the total being the facet’s options', () => {
+  // H-034 (2026-11-30, revising H-023): two names made the button jump wide on a single click, so two or more are counted.
+  it('counts two or more as “n of total”, the total being the facet’s options', () => {
+    expect(facetSummary(OPTIONS, new Set(['win', 'ps4']))).toBe('2 of 6')
     expect(facetSummary(OPTIONS, new Set(['x360', 'win', 'ps4']))).toBe('3 of 6')
     expect(facetSummary(OPTIONS, new Set(['xone', 'x360', 'win', 'ps4', 'and']))).toBe('5 of 6')
+  })
+
+  it.each([
+    ['en', 'WIN', '2 of 6', '3 of 6'],
+    ['ru', 'WIN', '2 из 6', '3 из 6'],
+    ['de', 'WIN', '2 von 6', '3 von 6'],
+  ] as const)('says it the same way in %s: a name for one pick, a count for two and three', (language, one, two, three) => {
+    setActiveLanguage(language)
+    try {
+      expect(facetSummary(OPTIONS, new Set(['win']))).toBe(one)
+      expect(facetSummary(OPTIONS, new Set(['win', 'ps4']))).toBe(two)
+      expect(facetSummary(OPTIONS, new Set(['x360', 'win', 'ps4']))).toBe(three)
+    } finally {
+      setActiveLanguage('en')
+    }
   })
 })
 
@@ -90,6 +107,14 @@ describe('FacetDropdown’s names (H-023)', () => {
     renderDropdown(new Set(['xone', 'x360', 'win', 'ps4', 'and']))
 
     expect(summaryButton().getAttribute('aria-label')).toBe('Platform: AND, PS4, WIN, X360, XONE')
+  })
+
+  it('still spells out both picks when two are picked and the button counts them (H-034)', async () => {
+    renderDropdown(new Set(['win', 'ps4']))
+
+    expect(summaryButton().textContent).toBe('2 of 6')
+    expect(summaryButton().getAttribute('aria-label')).toBe('Platform: PS4, WIN')
+    expect(await hoverTooltip(summaryButton())).toBe('PS4 in full, WIN in full')
   })
 
   it('names All when nothing is picked, and offers the choice as its hint', async () => {

@@ -390,7 +390,7 @@ test('many platforms: the dropdown keeps the bar one row, and names the picks (U
     await pop.getByRole('button', { name: 'WIN', exact: true }).click()
     await pop.getByRole('button', { name: 'PS4', exact: true }).click()
     await pop.getByRole('button', { name: 'X360', exact: true }).click()
-    // Three or more are counted on the button (H-023) and spelled out in its accessible name.
+    // Two or more are counted on the button (H-023, H-034) and spelled out in its accessible name.
     await expect(facetBar(page).getByRole('button', { name: 'Platform: PS4, WIN, X360' })).toHaveText('3 of 20')
     expect((await facetBar(page).locator('.q-facet-summary').boundingBox())!.width).toBeLessThanOrEqual(180)
     const after = (await pop.boundingBox())!
@@ -403,6 +403,8 @@ test('many platforms: the dropdown keeps the bar one row, and names the picks (U
 
     const picked = facetBar(page).getByRole('button', { name: 'Platform: PS4, WIN' })
     await expect(picked).toHaveAttribute('data-on', 'true')
+    // Two picks are counted, not named (H-034): a second name made the button jump wide on one click. The accessible name and the tooltip below still spell both out.
+    await expect(picked).toHaveText(/^2 of \d+$/)
     // The full names are in the app's tooltip on hover (11.20), not a native title.
     await picked.hover()
     await expect(page.getByRole('tooltip')).toHaveText('PlayStation 4, Windows')
