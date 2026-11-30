@@ -84,3 +84,54 @@ html.theme-exzed .q-about-attribution {
   border-top: 0;
   background: repeating-linear-gradient(90deg, var(--zx-frame) 0 2px, transparent 2px 4px) 0 0 / 100% 2px no-repeat;
 }
+
+/*
+ * D71 (2026-11-30, the owner: the list toolbar wraps and doubles its height). The 16px-per-character face makes the toolbar longer than the 1080 window's body, so it climbs a ladder, each step only
+ * when the one before is not enough (the hook measures: `data-fit` on the bar, the field's width in `--q-field-w`; Quantum's proportional face fits and is not touched):
+ * the field shrinks from 250px, never under 160px (`field`); then Hide Done and Collapse / Expand drop their words and are 40x40 icon blocks, both at once (`icons`), the word being the tooltip and
+ * the accessible name. If even that does not fit, the right-hand group (the count, Hide Done, Collapse, the arrows) goes to the next line whole, right-aligned: it is one box, so no line starts or ends
+ * with a divider (the count, which has none, opens the group; the dividers sit between its parts).
+ */
+html.theme-exzed .q-filterbar {
+  --q-field-w: 250px;
+}
+
+html.theme-exzed .q-filter-field {
+  width: var(--q-field-w);
+}
+
+html.theme-exzed .q-filter-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+html.theme-exzed .q-filter-right .q-filter-note {
+  margin-left: 0;
+}
+
+/* While the hook asks whether the bar is one line, it must not wrap, and nothing in it may shrink to make room (a facet's label can, by its ellipsis): the answer is what the boxes need. */
+html.theme-exzed .q-filterbar[data-measuring] {
+  flex-wrap: nowrap;
+}
+
+html.theme-exzed .q-filterbar[data-measuring] > * {
+  flex-shrink: 0;
+}
+
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-hide-done,
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-fold {
+  box-sizing: border-box;
+  width: 40px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-btn-word,
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-steady {
+  display: none;
+}
+

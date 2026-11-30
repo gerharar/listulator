@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { ChevronsDownUp, ChevronsUpDown, EyeOff, X } from 'lucide-react'
 import { REST, UNTAGGED, type FacetGroup, type FacetKey, type FacetSelection } from '../../../../server/src/catalog/facets.js'
 import { own } from '../../../../server/src/catalog/own.js'
@@ -9,6 +9,8 @@ import { platformFullName } from '../../components/quantum/PlatformChip/Platform
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
 import { EndsButton, type EndsButtonProps } from './EndsButton.js'
 import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
+import { useToolbarFit } from './useToolbarFit.js'
 
 export interface FilterBarProps {
   text: string
@@ -62,6 +64,10 @@ function facetOptions(facet: FacetGroup): FacetOption[] {
 export function FilterBar({ text, onText, onClear, facets, selection, onSelect, fold, hideDone, ends, note, noteRoom }: FilterBarProps) {
   const t = copy.quantum.list.filter
   const inputRef = useRef<HTMLInputElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  // D71: eX-Zed's toolbar climbs a ladder by measuring (a shorter field, then icons for Hide Done and Collapse); Quantum's face fits and keeps its words.
+  const { fit, field } = useToolbarFit(barRef, useTheme() === 'exzed')
+  const iconsOnly = fit === 'icons'
 
   const facetProps = (facet: FacetGroup) => ({
     label: t.facetLabels[facet.label] ?? facet.label,
@@ -72,7 +78,12 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
   })
 
   return (
-    <div className="q-filterbar">
+    <div
+      ref={barRef}
+      className="q-filterbar"
+      {...(fit === 'words' ? {} : { 'data-fit': fit })}
+      {...(fit === 'field' || fit === 'icons' ? { style: { '--q-field-w': `${field}px` } as CSSProperties } : {})}
+    >
       {/* The room for the ✕ is the input's own right padding, so the text never shifts when it appears (H-008). */}
       <span className="q-filter-field">
         <input
@@ -108,6 +119,8 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
       {facets.map((facet) => (
         <FacetDropdown key={facet.key} {...facetProps(facet)} />
       ))}
+      {/* The right-hand group: the count, Hide Done, Collapse and the arrows. One box (in Quantum it takes no box of its own), so that if eX-Zed's bar must wrap it goes to the next line whole, never split (D71). */}
+      <div className="q-filter-right">
       {/* Before the buttons, which keep to the right edge: a count that changes length moves nothing (owner, 2026-10-05). */}
       <span className="q-filter-note" style={{ minWidth: `${noteRoom.length}ch` }}>
         {note}
@@ -118,12 +131,13 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
           type="button"
           className="q-hide-done"
           aria-pressed={hideDone.on}
-          text={hideDone.on ? t.hideDoneTip : undefined}
-          describe
+          {...(iconsOnly ? { 'aria-label': t.hideDone, ...(hideDone.on ? { 'aria-description': t.hideDoneTip } : {}) } : {})}
+          text={iconsOnly ? t.hideDone : hideDone.on ? t.hideDoneTip : undefined}
+          describe={!iconsOnly}
           onClick={hideDone.onToggle}
         >
           <ThemedIcon name="hide-done" fallback={<EyeOff width={13} height={13} strokeWidth={2} aria-hidden="true" />} />
-          {t.hideDone}
+          <span className="q-btn-word">{t.hideDone}</span>
         </Tip>
       )}
       {fold && (
@@ -131,8 +145,9 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
           as="button"
           type="button"
           className="q-fold"
-          text={fold.collapse ? t.collapseAllTip : t.expandAllTip}
-          describe
+          {...(iconsOnly ? { 'aria-label': fold.collapse ? t.collapseAll : t.expandAll, 'aria-description': fold.collapse ? t.collapseAllTip : t.expandAllTip } : {})}
+          text={iconsOnly ? (fold.collapse ? t.collapseAll : t.expandAll) : fold.collapse ? t.collapseAllTip : t.expandAllTip}
+          describe={!iconsOnly}
           onClick={fold.onToggle}
         >
           {fold.collapse ? (
@@ -147,7 +162,7 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
         </Tip>
       )}
       {ends && <EndsButton {...ends} />}
-
+      </div>
     </div>
   )
 }

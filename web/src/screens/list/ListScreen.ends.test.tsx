@@ -116,7 +116,8 @@ describe('the split Up / Down button (32.4)', () => {
     await open(5000)
 
     expect(group()).not.toBeNull()
-    const bar = document.querySelector('.q-filterbar')!
+    // The last part of the toolbar's right-hand group (D71: one box, so eX-Zed's bar can wrap it whole).
+    const bar = document.querySelector('.q-filterbar > .q-filter-right')!
     expect(bar.lastElementChild).toBe(group())
     expect(group()!.previousElementSibling!.classList.contains('q-hide-done')).toBe(true)
   })

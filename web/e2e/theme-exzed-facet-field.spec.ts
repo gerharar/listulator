@@ -168,12 +168,12 @@ for (const skin of SKINS) {
   })
 
   test(`${skin}: with no room to the right the popover is flipped to the button's right edge (D65 3)`, async ({ page }) => {
-    await seed(page, skin, 1128)
+    await seed(page, skin, 840)
     const title = `e2e facet flip ${skin} ${test.info().project.name} ${Date.now()}`
     const id = await makeList(page.request, title, 'music', musicItems)
     try {
       await openList(page, id, title)
-      // The first facet's picks widen its button and push the last one right, so the popover of the last has no room to its right at the narrowest window.
+      // A window narrow enough that the last facet's 480px popover has no room to its right. (At the 1080 minimum it has room since D71 and H-034: the field shrinks, two picks are counted, not named, and the first facet's button no longer grows.)
       await page.locator('.q-filterbar .q-facet-summary').first().click()
       for (const name of ['Compilation', 'Mini']) await page.getByRole('dialog').getByRole('button', { name, exact: true }).click()
       await page.keyboard.press('Escape')
@@ -191,7 +191,7 @@ for (const skin of SKINS) {
         return { button: [b.left, b.right], pop: [pop.left, pop.right, pop.width], tailCentre: tail.left + tail.width / 2, viewport: window.innerWidth }
       })
 
-      expect(at.button[0]! + 480, 'there is no room to the right of the last facet at the narrowest window').toBeGreaterThan(at.viewport - 8)
+      expect(at.button[0]! + 480, 'there is no room to the right of the last facet in a window this narrow').toBeGreaterThan(at.viewport - 8)
       near(at.pop[2]!, 480, 'the popover')
       expect(at.pop[0], 'inside the window, left').toBeGreaterThanOrEqual(0)
       expect(at.pop[1], 'inside the window, right').toBeLessThanOrEqual(at.viewport)

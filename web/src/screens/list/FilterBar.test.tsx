@@ -303,7 +303,8 @@ describe('the split Up / Down button in the bar (H-019)', () => {
   it('comes last, after Hide Completed and Collapse, and only when it is given', () => {
     bar({ fold: { collapse: true, onToggle: vi.fn() }, hideDone: { on: false, onToggle: vi.fn() }, ends: { atTop: true, atBottom: false, inView: false, onGo: vi.fn() } })
 
-    const parts = [...document.querySelectorAll('.q-filterbar > *')]
+    // The right-hand group's parts (D71: the group is one box in the bar).
+    const parts = [...document.querySelectorAll('.q-filterbar > .q-filter-right > *')]
     expect(parts.at(-1)).toBe(screen.getByRole('group', { name: 'Jump to an end of the list' }))
     expect(parts.at(-2)!.classList.contains('q-fold')).toBe(true)
   })

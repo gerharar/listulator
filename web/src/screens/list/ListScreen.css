@@ -116,6 +116,8 @@
   /* The prototype's 1px line under the toolbar (H-019 relies on it: the outside rail's top border lies over it). */
   border-bottom: 1px solid var(--line);
 }
+/* The right-hand group (the count, Hide Done, Collapse, the arrows) is one box in the markup so that eX-Zed's bar can wrap it whole (D71); Quantum draws it as before: no box of its own. */
+.q-filter-right { display: contents; }
 .q-filter-field {
   position: relative;
   flex: none;

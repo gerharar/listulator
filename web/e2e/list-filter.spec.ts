@@ -90,7 +90,7 @@ test('Hide Completed hides done items, keeps one ticked meanwhile, moves nothing
     expect(await places()).toEqual(before)
     await facetBar(page).getByRole('button', { name: q.list.filter.expandAll }).click()
     const middle = async (part: string) => {
-      const box = (await facetBar(page).locator(`:scope > ${part}`).boundingBox())!
+      const box = (await facetBar(page).locator(`:scope > ${part}, :scope > .q-filter-right > ${part}`).boundingBox())!
       return box.y + box.height / 2
     }
     expect(Math.abs((await middle('.q-filter-note')) - (await middle('.q-hide-done')))).toBeLessThan(2)
@@ -370,7 +370,7 @@ test('many platforms: the dropdown keeps the bar one row, and names the picks (U
     await expect(facets(page).locator('.q-facet-seg')).toHaveCount(0)
     const tops = await Promise.all(
       ['.q-filter-field', '.q-facet-summary', '.q-hide-done', '.q-fold', '.q-filter-note'].map(
-        async (part) => (await facetBar(page).locator(`:scope > ${part}, :scope > .q-facet > ${part}`).boundingBox())!,
+        async (part) => (await facetBar(page).locator(`:scope > ${part}, :scope > .q-filter-right > ${part}, :scope > .q-facet > ${part}`).boundingBox())!,
       ),
     )
     const middles = tops.map((box) => box.y + box.height / 2)
