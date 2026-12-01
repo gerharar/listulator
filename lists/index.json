@@ -358,6 +358,16 @@
     "status": "ongoing"
   },
   {
+    "path": "lists/game/dmc-games.yaml",
+    "title": "Devil May Cry franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 24,
+    "totalMinutes": 13320,
+    "minutesEstimated": true,
+    "description": "All officially released standalone Devil May Cry video games, including mobile spin-offs, grouped by type; excludes compilations, gambling-machine adaptations and crossovers",
+    "status": "ongoing"
+  },
+  {
     "path": "lists/game/fromsoftware-games.yaml",
     "title": "FromSoftware games catalog",
     "category": "game",
@@ -375,6 +385,26 @@
     "totalMinutes": 11400,
     "minutesEstimated": true,
     "description": "All officially released playable Grand Theft Auto games, including expansions, handheld spin-offs and remakes; excludes compilation collections and discontinued companion apps",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/lego-tt-games.yaml",
+    "title": "LEGO TT Games",
+    "category": "game",
+    "itemCount": 32,
+    "totalMinutes": 19200,
+    "minutesEstimated": true,
+    "description": "LEGO video games developed or co-developed by Traveller's Tales, TT Games and TT Fusion; excludes handheld titles, games published by TT but developed by other studios, and compilation-only releases.",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/mario-games.yaml",
+    "title": "Mario franchise games (Nintendo; grouped by type)",
+    "category": "game",
+    "itemCount": 223,
+    "totalMinutes": 134400,
+    "minutesEstimated": true,
+    "description": "Official Mario franchise games (Nintendo), including major spin-off series and non-platformer games, grouped by type; excludes unrelated franchise spin-offs, non-remaster compilations, and cameo appearances",
     "status": "ongoing"
   },
   {
@@ -405,6 +435,16 @@
     "totalMinutes": 1980,
     "minutesEstimated": false,
     "description": "All games in the Spy Hunter franchise; excludes compilation appearances"
+  },
+  {
+    "path": "lists/game/super-mario-platformers.yaml",
+    "title": "Super Mario main games (Nintendo)",
+    "category": "game",
+    "itemCount": 42,
+    "totalMinutes": 25080,
+    "minutesEstimated": true,
+    "description": "Main games (platformers) in the Super Mario franchise (Nintendo); excludes non-platformers, unrelated franchise spin-offs, non-remaster compilations, and cameo appearances.",
+    "status": "ongoing"
   },
   {
     "path": "lists/game/the-legend-of-zelda-games.yaml",
@@ -1063,8 +1103,8 @@
     "path": "lists/wrestling/wwe-all-ppv.yaml",
     "title": "WWE (ex-WWF) PPVs",
     "category": "wrestling",
-    "itemCount": 483,
-    "totalMinutes": 79470,
+    "itemCount": 489,
+    "totalMinutes": 80520,
     "minutesEstimated": false,
     "description": "All WWE (ex-WWF) Pay-Per-Views, PLEs, and specials; NXT & AAA events are excluded",
     "status": "ongoing"

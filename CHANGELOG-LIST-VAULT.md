@@ -2,6 +2,21 @@
 
 This changelog tracks changes in the List Vault, since canonical lists are updated separately from Listulator app itself
 
+## 01 December 2026
+
+### New lists
+
+- [game] Devil May Cry franchise games (grouped by type)
+- [game] LEGO TT Games
+- [game] Super Mario main games (Nintendo)
+- [game] Mario franchise games (Nintendo; grouped by type)
+
+### Updated lists
+
+- [game] The Legend of Zelda franchise games (grouped by type): updated notes
+- [wrestling] WWE (ex-WWF) PPVs: added new PPVs (and a couple of AAA PPVs with explicit WWE stars participation)
+
+
 ## 21 November 2026
 
 ### New lists

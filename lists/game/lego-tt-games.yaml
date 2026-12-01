@@ -1,0 +1,37 @@
+title: LEGO TT Games
+description: LEGO video games developed or co-developed by Traveller's Tales, TT Games and TT Fusion; excludes handheld titles, games published by TT but developed by other studios, and compilation-only releases.
+category: game
+status: ongoing
+items:
+- { title: "LEGO Star Wars: The Video Game", year: 2005, tags: [WIN, MAC, PS2, XBOX, GCN, GBA] }
+- { title: "LEGO Star Wars II: The Original Trilogy", year: 2006, tags: [WIN, MAC, PS2, XBOX, GCN, GBA, DS, PSP, X360, PS4, PS5] }
+- { title: "Bionicle Heroes", year: 2006, tags: [WIN, PS2, GCN, DS, GBA, X360, WII] }
+- { title: "LEGO Star Wars: The Complete Saga", year: 2007, tags: [WIN, MAC, PS3, X360, WII, DS, IOS, AND] }
+- { title: "LEGO Indiana Jones: The Original Adventures", year: 2008, tags: [WIN, MAC, PS2, PS3, PSP, X360, WII, DS] }
+- { title: "LEGO Batman: The Videogame", year: 2008, tags: [WIN, MAC, PS2, PS3, PSP, X360, WII, DS, BBOS] }
+- { title: "LEGO Rock Band", year: 2009, notes: "Co-developed by TT Fusion and Harmonix; DS version involved Backbone Entertainment", tags: [PS3, X360, WII, DS] }
+- { title: "LEGO Indiana Jones 2: The Adventure Continues", year: 2009, tags: [WIN, MAC, PS3, PSP, X360, WII, DS] }
+- { title: "LEGO Harry Potter: Years 1-4", year: 2010, tags: [WIN, MAC, PS2, PS3, PSP, X360, WII, DS, IOS] }
+- { title: "LEGO Star Wars III: The Clone Wars", year: 2011, tags: [WIN, MAC, PS3, PSP, X360, WII, DS, 3DS] }
+- { title: "LEGO Pirates of the Caribbean: The Video Game", year: 2011, tags: [WIN, MAC, PS3, PSP, X360, WII, DS, 3DS] }
+- { title: "LEGO Harry Potter: Years 5-7", year: 2011, tags: [WIN, MAC, PS3, PSP, X360, WII, DS, 3DS, VITA, IOS] }
+- { title: "LEGO Batman 2: DC Super Heroes", year: 2012, tags: [WIN, MAC, PS3, X360, WII, WIIU, DS, 3DS, VITA, IOS, AND] }
+- { title: "LEGO The Lord of the Rings", year: 2012, tags: [WIN, MAC, PS3, X360, WII, WIIU, DS, 3DS, VITA, IOS, AND] }
+- { title: "LEGO City Undercover", year: 2013, tags: [WIIU, WIN, PS4, XONE, NSW] }
+- { title: "LEGO Marvel Super Heroes", year: 2013, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, DS, 3DS, VITA, NSW] }
+- { title: "The LEGO Movie Videogame", year: 2014, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, 3DS, VITA, IOS] }
+- { title: "LEGO The Hobbit", year: 2014, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, 3DS, VITA] }
+- { title: "LEGO Batman 3: Beyond Gotham", year: 2014, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, 3DS, VITA, IOS] }
+- { title: "LEGO Jurassic World", year: 2015, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, 3DS, VITA, NSW, IOS, AND] }
+- { title: "LEGO Dimensions", year: 2015, tags: [PS3, PS4, X360, XONE, WIIU] }
+- { title: "LEGO Marvel's Avengers", year: 2016, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, 3DS, VITA] }
+- { title: "LEGO Star Wars: The Force Awakens", year: 2016, tags: [WIN, MAC, PS3, PS4, X360, XONE, WIIU, 3DS, VITA, IOS, AND] }
+- { title: "LEGO Worlds", year: 2017, tags: [WIN, PS4, XONE, NSW] }
+- { title: "The LEGO Ninjago Movie Video Game", year: 2017, tags: [WIN, PS4, XONE, NSW] }
+- { title: "LEGO Marvel Super Heroes 2", year: 2017, tags: [WIN, MAC, PS4, XONE, NSW] }
+- { title: "LEGO The Incredibles", year: 2018, tags: [WIN, PS4, XONE, NSW] }
+- { title: "LEGO DC Super-Villains", year: 2018, tags: [WIN, MAC, PS4, XONE, NSW] }
+- { title: "The LEGO Movie 2 Videogame", year: 2019, tags: [WIN, MAC, PS4, XONE, NSW] }
+- { title: "LEGO Star Wars: The Skywalker Saga", year: 2022, tags: [WIN, PS4, PS5, XONE, XSX, NSW] }
+- { title: "LEGO Harry Potter Collection", year: 2024, notes: "Remastered collection of Years 1-4 and Years 5-7", tags: [PS5, XSX, WIN] }
+- { title: "LEGO Batman: Legacy of the Dark Knight", year: 2026, tags: [WIN, PS5, XSX, NSW2] }

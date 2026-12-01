@@ -1,0 +1,228 @@
+title: Mario franchise games (Nintendo; grouped by type)
+description: Official Mario franchise games (Nintendo), including major spin-off series and non-platformer games, grouped by type; excludes unrelated franchise spin-offs, non-remaster compilations, and cameo appearances
+category: game
+status: ongoing
+items:
+- { title: "Donkey Kong", year: 1981, group: "Early Mario games", tags: [COIN, A2600, A5200, A7800, COL, INTV, A8, C64, VIC, AP2, DOS, NES] }
+- { title: "Donkey Kong Jr.", year: 1982, group: "Early Mario games", tags: [COIN, A2600, A7800, COL, INTV, A8, NES, G&W] }
+- { title: "Mario Bros.", year: 1983, group: "Early Mario games", tags: [COIN, NES, A2600, A5200, A8, C64, ZX, CPC, DOS, AP2, GBA] }
+- { title: "VS. Wrecking Crew", year: 1984, group: "Early Mario games", tags: [COIN] }
+- { title: "Mario Bros. Special", year: 1984, group: "Early Mario games", tags: [PC-88, PC-6X] }
+- { title: "Punch Ball Mario Bros.", year: 1984, group: "Early Mario games", tags: [PC-88, PC-6X] }
+- { title: "Wrecking Crew", year: 1985, group: "Early Mario games", tags: [NES, GBA, WII, WIIU, NSW] }
+- { title: "Famicom Grand Prix: F-1 Race", year: 1987, group: "Early Mario games", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "Famicom Grand Prix II: 3D Hot Rally", year: 1988, group: "Early Mario games", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "Mario Bros. Returns", year: 1988, group: "Early Mario games", tags: [NES], notes: "Family Computer Disk System release. Remake of Mario Bros." }
+- { title: "Super Mario Bros.", year: 1985, minutes: 120, group: "Super Mario Main series", tags: [NES, COIN, SNES, GBA, WII, WIIU, 3DS, NSW] }
+- { title: "VS. Super Mario Bros.", year: 1986, group: "Super Mario Main series", tags: [COIN], notes: "Two-player VS. System version of Super Mario Bros. with updated levels" }
+- { title: "Super Mario Bros.: The Lost Levels", year: 1986, group: "Super Mario Main series", tags: [SNES, WII, WIIU, NSW] }
+- { title: "Super Mario Bros. Special", year: 1986, group: "Super Mario Main series", tags: [PC-88, X1], notes: "Licensed Hudson Soft spin-off version; also released on Samsung SPC-1500." }
+- { title: "All Night Nippon: Super Mario Bros.", year: 1986, group: "Super Mario Main series", tags: [NES], notes: "Family Computer Disk System release. Remix of Super Mario Bros.: The Lost Levels" }
+- { title: "Super Mario Bros. 2", year: 1988, group: "Super Mario Main series", tags: [NES, SNES, GBA, WII, WIIU, 3DS, NSW] }
+- { title: "Super Mario Bros. 3", year: 1988, minutes: 300, group: "Super Mario Main series", tags: [NES, SNES, GBA, WII, WIIU, 3DS, NSW] }
+- { title: "Super Mario Land", year: 1989, group: "Super Mario Main series", tags: [GB, 3DS, NSW] }
+- { title: "Super Mario World", year: 1990, group: "Super Mario Main series", tags: [SNES, GBA, WII, WIIU, 3DS, NSW] }
+- { title: "Super Mario Land 2: 6 Golden Coins", year: 1992, group: "Super Mario Main series", tags: [GB, 3DS, NSW] }
+- { title: "Super Mario All-Stars", year: 1993, group: "Super Mario Main series", tags: [SNES], notes: "Compilation of remastered Super Mario Bros., Super Mario Bros. 2, Super Mario Bros. 3, and Super Mario Bros.: The Lost Levels." }
+- { title: "Super Mario World 2: Yoshi's Island", year: 1995, group: "Super Mario Main series", tags: [SNES, GBA, WII, WIIU, NSW] }
+- { title: "BS Super Mario USA", year: 1996, group: "Super Mario Main series", tags: [SNES], notes: "Four-episode Satellaview-exclusive sequel to Super Mario Bros. 2. Originally broadcast with live SoundLink narration and music." }
+- { title: "Super Mario 64", year: 1996, minutes: 720, group: "Super Mario Main series", tags: [N64, WII, WIIU, NSW] }
+- { title: "Super Mario Bros. Deluxe", year: 1999, group: "Super Mario Main series", tags: [GBC], notes: "Remake of Super Mario Bros. and Super Mario Bros.: The Lost Levels" }
+- { title: "Super Mario Advance", year: 2001, group: "Super Mario Main series", tags: [GBA], notes: "Remake of Super Mario Bros. 2 (North American version)." }
+- { title: "Super Mario World: Super Mario Advance 2", year: 2001, group: "Super Mario Main series", tags: [GBA], notes: "Remake of Super Mario World." }
+- { title: "Yoshi's Island: Super Mario Advance 3", year: 2002, group: "Super Mario Main series", tags: [GBA], notes: "Remake of Super Mario World 2: Yoshi's Island" }
+- { title: "Super Mario Sunshine", year: 2002, minutes: 900, group: "Super Mario Main series", tags: [GCN, NSW] }
+- { title: "Super Mario Advance 4: Super Mario Bros. 3", year: 2003, group: "Super Mario Main series", tags: [GBA], notes: "Remake of Super Mario Bros. 3" }
+- { title: "Super Mario 64 DS", year: 2004, group: "Super Mario Main series", tags: [DS], notes: "Remake of Super Mario 64." }
+- { title: "New Super Mario Bros.", year: 2006, minutes: 420, group: "Super Mario Main series", tags: [DS, WIIU] }
+- { title: "Super Mario Galaxy", year: 2007, minutes: 780, group: "Super Mario Main series", tags: [WII, NSW] }
+- { title: "New Super Mario Bros. Wii", year: 2009, minutes: 540, group: "Super Mario Main series", tags: [WII] }
+- { title: "Super Mario Galaxy 2", year: 2010, minutes: 780, group: "Super Mario Main series", tags: [WII, NSW] }
+- { title: "Super Mario 3D Land", year: 2011, group: "Super Mario Main series", tags: [3DS] }
+- { title: "New Super Mario Bros. 2", year: 2012, group: "Super Mario Main series", tags: [3DS] }
+- { title: "New Super Mario Bros. U", year: 2012, group: "Super Mario Main series", tags: [WIIU] }
+- { title: "New Super Luigi U", year: 2013, group: "Super Mario Main series", tags: [WIIU], notes: "Expansion game for New Super Mario Bros. U" }
+- { title: "Super Mario 3D World", year: 2013, group: "Super Mario Main series", tags: [WIIU] }
+- { title: "Super Mario Maker", year: 2015, group: "Super Mario Main series", tags: [WIIU] }
+- { title: "Super Mario Maker for Nintendo 3DS", year: 2016, group: "Super Mario Main series", tags: [3DS], notes: "Nintendo 3DS port of Super Mario Maker, officially recognized by Nintendo as an independent entry in the Super Mario series. Includes 100 new courses that replace Wii U version's sample courses." }
+- { title: "Super Mario Run", year: 2016, group: "Super Mario Main series", tags: [IOS, AND] }
+- { title: "Super Mario Odyssey", year: 2017, group: "Super Mario Main series", minutes: 720, tags: [NSW] }
+- { title: "New Super Mario Bros. U Deluxe", year: 2019, group: "Super Mario Main series", tags: [NSW], notes: "Enhanced edition combining New Super Mario Bros. U and New Super Luigi U." }
+- { title: "Super Mario Maker 2", year: 2019, group: "Super Mario Main series", tags: [NSW] }
+- { title: "Super Mario 3D All-Stars", year: 2020, group: "Super Mario Main series", tags: [NSW], notes: "Compilation of Super Mario 64, Super Mario Sunshine, and Super Mario Galaxy with upscaled visuals and gameplay changes" }
+- { title: "Super Mario 3D World + Bowser's Fury", year: 2021, group: "Super Mario Main series", tags: [NSW], notes: "Expanded port of Super Mario 3D World with extra standalone campaign" }
+- { title: "Super Mario Bros. Wonder", year: 2023, group: "Super Mario Main series", minutes: 600, tags: [NSW] }
+- { title: "Super Mario Galaxy", year: 2025, group: "Super Mario Main series", tags: [NSW], notes: "Enhanced Nintendo Switch port of the original game" }
+- { title: "Super Mario Galaxy 2", year: 2025, group: "Super Mario Main series", tags: [NSW], notes: "Enhanced Nintendo Switch port of the original game" }
+- { title: "Super Mario Bros. Wonder – Nintendo Switch 2 Edition + Meetup in Bellabel Park", year: 2026, group: "Super Mario Main series", tags: [NSW2], notes: "Enhanced Nintendo Switch 2 port of the original game" }
+- { title: "Super Mario Kart", year: 1992, group: "Mario Kart", tags: [SNES, WII, WIIU, 3DS, NSW] }
+- { title: "Go! Go! Mario Circuit", year: 1994, group: "Mario Kart", tags: [COIN] }
+- { title: "Super Mario Kart: Doki Doki Race", year: 1994, group: "Mario Kart", tags: [COIN] }
+- { title: "Easy Racer", year: 1996, group: "Early Mario games", tags: [SNES], notes: "Satellaview-exclusive game in the vein of Famicom Grand Prix: F1 Race." }
+- { title: "Mario Kart 64", year: 1996, group: "Mario Kart", tags: [N64, WII, WIIU, NSW] }
+- { title: "Mario Kart: Super Circuit", year: 2001, group: "Mario Kart", tags: [GBA, WIIU, NSW] }
+- { title: "Mario Kart: Double Dash!!", year: 2003, group: "Mario Kart", tags: [GCN] }
+- { title: "Mario Kart DS", year: 2005, group: "Mario Kart", tags: [DS, WIIU] }
+- { title: "Mario Kart Arcade GP", year: 2005, group: "Mario Kart", tags: [COIN] }
+- { title: "Mario Kart Arcade GP 2", year: 2007, group: "Mario Kart", tags: [COIN] }
+- { title: "Mario Kart Wii", year: 2008, group: "Mario Kart", tags: [WII] }
+- { title: "Mario Kart 7", year: 2011, group: "Mario Kart", tags: [3DS] }
+- { title: "Mario Kart Arcade GP DX", year: 2013, group: "Mario Kart", tags: [COIN] }
+- { title: "Mario Kart 8", year: 2014, group: "Mario Kart", tags: [WIIU] }
+- { title: "Mario Kart 8 Deluxe", year: 2017, group: "Mario Kart", tags: [NSW] }
+- { title: "Mario Kart Arcade GP VR", year: 2017, group: "Mario Kart", tags: [COIN, VR] }
+- { title: "Mario Kart Live: Home Circuit", year: 2020, group: "Mario Kart", tags: [NSW], notes: "Requires the corresponding physical kart accessory." }
+- { title: "Mario Kart World", year: 2025, group: "Mario Kart", tags: [NSW2] }
+- { title: "Mario Party", year: 1998, group: "Mario Party", tags: [N64, WII, WIIU, NSW] }
+- { title: "Mario Party 2", year: 1999, group: "Mario Party", tags: [N64, WII, WIIU, NSW] }
+- { title: "Mario Party 3", year: 2000, group: "Mario Party", tags: [N64, WII, WIIU, NSW] }
+- { title: "Mario Party 4", year: 2002, group: "Mario Party", tags: [GCN] }
+- { title: "Mario Party 5", year: 2003, group: "Mario Party", tags: [GCN] }
+- { title: "Dokidoki Mario Chance!", year: 2003, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party 6", year: 2004, group: "Mario Party", tags: [GCN] }
+- { title: "Super Mario Fushigi no Korokoro Party", year: 2004, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party Advance", year: 2005, group: "Mario Party", tags: [GBA] }
+- { title: "Mario Party 7", year: 2005, group: "Mario Party", tags: [GCN] }
+- { title: "Super Mario Fushigi no Korokoro Party 2", year: 2005, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party 8", year: 2007, group: "Mario Party", tags: [WII] }
+- { title: "Mario Party DS", year: 2007, group: "Mario Party", tags: [DS] }
+- { title: "Mario Party Fushigi no Korokoro Catcher", year: 2009, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party 9", year: 2012, group: "Mario Party", tags: [WII] }
+- { title: "Mario Party Kurukuru Carnival", year: 2012, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party: Island Tour", year: 2013, group: "Mario Party", tags: [3DS] }
+- { title: "Mario Party Fushigi no Korokoro Catcher 2", year: 2013, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party 10", year: 2015, group: "Mario Party", tags: [WIIU] }
+- { title: "Mario Party: Star Rush", year: 2016, group: "Mario Party", tags: [3DS] }
+- { title: "Mario Party Challenge World", year: 2016, group: "Mario Party", tags: [COIN] }
+- { title: "Mario Party: The Top 100", year: 2017, group: "Mario Party", tags: [3DS] }
+- { title: "Super Mario Party", year: 2018, group: "Mario Party", tags: [NSW] }
+- { title: "Mario Party Superstars", year: 2021, group: "Mario Party", tags: [NSW] }
+- { title: "Super Mario Party Jamboree", year: 2024, group: "Mario Party", tags: [NSW] }
+- { title: "Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV", year: 2025, group: "Mario Party", tags: [NSW2], notes: "Enhanced version of Super Mario Party Jamboree with more content" }
+- { title: "Golf", year: 1984, group: "Mario Golf", tags: [NES] }
+- { title: "Stroke & Match Golf", year: 1984, group: "Mario Golf", tags: [COIN], notes: "VS. System variation of Golf" }
+- { title: "Golf: Japan Course", year: 1987, group: "Mario Golf", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "Golf: Japan Course (Professional Course)", year: 1987, group: "Mario Golf", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "Golf: Japan Course (Champions' Course)", year: 1987, group: "Mario Golf", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "Golf: US Course", year: 1987, group: "Mario Golf", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "Golf: Special Course", year: 1987, group: "Mario Golf", tags: [NES], notes: "Family Computer Disk System release" }
+- { title: "NES Open Tournament Golf", year: 1991, group: "Mario Golf", tags: [NES, WII, WIIU, NSW] }
+- { title: "Mario Golf", year: 1999, group: "Mario Golf", tags: [N64], notes: "Nintendo 64 edition." }
+- { title: "Mario Golf", year: 1999, group: "Mario Golf", tags: [GBC], notes: "Game Boy Color edition." }
+- { title: "Mario Golf: Toadstool Tour", year: 2003, group: "Mario Golf", tags: [GCN] }
+- { title: "Mario Golf: Advance Tour", year: 2004, group: "Mario Golf", tags: [GBA] }
+- { title: "Mario Golf: World Tour", year: 2014, group: "Mario Golf", tags: [3DS] }
+- { title: "Mario Golf: Super Rush", year: 2021, group: "Mario Golf", tags: [NSW] }
+- { title: "Mario's Tennis", year: 1995, group: "Mario Tennis", tags: [VB] }
+- { title: "Mario Tennis", year: 2000, group: "Mario Tennis", tags: [N64], notes: "Nintendo 64 edition." }
+- { title: "Mario Tennis", year: 2000, group: "Mario Tennis", tags: [GBC], notes: "Game Boy Color edition." }
+- { title: "Mario Power Tennis", year: 2004, group: "Mario Tennis", tags: [GCN] }
+- { title: "Mario Tennis: Power Tour", year: 2005, group: "Mario Tennis", tags: [GBA] }
+- { title: "New Play Control! Mario Power Tennis", year: 2009, group: "Mario Tennis", tags: [WII], notes: "Enhanced port of Mario Power Tennis" }
+- { title: "Mario Tennis Open", year: 2012, group: "Mario Tennis", tags: [3DS] }
+- { title: "Mario Tennis: Ultra Smash", year: 2015, group: "Mario Tennis", tags: [WIIU] }
+- { title: "Mario Tennis Aces", year: 2018, group: "Mario Tennis", tags: [NSW] }
+- { title: "Mario Tennis Fever", year: 2026, group: "Mario Tennis", tags: [NSW2] }
+- { title: "Baseball", year: 1989, group: "Sports Spin-Offs", tags: [GB] }
+- { title: "Mario Superstar Baseball", year: 2005, group: "Sports Spin-Offs", tags: [GCN] }
+- { title: "Super Mario Strikers", year: 2005, group: "Sports Spin-Offs", tags: [GCN] }
+- { title: "Mario Hoops 3-on-3", year: 2006, group: "Sports Spin-Offs", tags: [DS] }
+- { title: "Mario Strikers Charged", year: 2007, group: "Sports Spin-Offs", tags: [WII] }
+- { title: "Mario Super Sluggers", year: 2008, group: "Sports Spin-Offs", tags: [WII] }
+- { title: "Mario Sports Mix", year: 2010, group: "Sports Spin-Offs", tags: [WII] }
+- { title: "Mario Sports Superstars", year: 2017, group: "Sports Spin-Offs", tags: [3DS] }
+- { title: "Mario Strikers: Battle League", year: 2022, group: "Sports Spin-Offs", tags: [NSW] }
+- { title: "Mario & Sonic at the Olympic Games", year: 2007, group: "Mario & Sonic", tags: [WII] }
+- { title: "Mario & Sonic at the Olympic Games", year: 2008, group: "Mario & Sonic", tags: [DS] }
+- { title: "Mario & Sonic at the Olympic Winter Games", year: 2009, group: "Mario & Sonic", tags: [WII] }
+- { title: "Mario & Sonic at the Olympic Winter Games", year: 2009, group: "Mario & Sonic", tags: [DS] }
+- { title: "Mario & Sonic at the London 2012 Olympic Games", year: 2011, group: "Mario & Sonic", tags: [WII] }
+- { title: "Mario & Sonic at the London 2012 Olympic Games", year: 2012, group: "Mario & Sonic", tags: [3DS] }
+- { title: "Mario & Sonic at the Sochi 2014 Olympic Winter Games", year: 2013, group: "Mario & Sonic", tags: [WIIU] }
+- { title: "Mario & Sonic at the Rio 2016 Olympic Games", year: 2016, group: "Mario & Sonic", tags: [WIIU] }
+- { title: "Mario & Sonic at the Rio 2016 Olympic Games", year: 2016, group: "Mario & Sonic", tags: [3DS] }
+- { title: "Mario & Sonic at the Rio 2016 Olympic Games Arcade Edition", year: 2016, group: "Mario & Sonic", tags: [COIN] }
+- { title: "Mario & Sonic at the Olympic Games Tokyo 2020", year: 2019, group: "Mario & Sonic", tags: [NSW] }
+- { title: "Mario & Sonic at the Olympic Games Tokyo 2020 – Arcade Edition", year: 2020, group: "Mario & Sonic", tags: [COIN] }
+- { title: "Super Mario RPG: Legend of the Seven Stars", year: 1996, minutes: 720, group: "Mario RPG", tags: [SNES, WII, WIIU, NSW] }
+- { title: "Super Mario RPG", year: 2023, group: "Mario RPG", tags: [NSW], notes: "Full remake of Super Mario RPG: Legend of the Seven Stars." }
+- { title: "Paper Mario", year: 2000, minutes: 1200, group: "Paper Mario", tags: [N64, WII, WIIU, NSW] }
+- { title: "Paper Mario: The Thousand-Year Door", year: 2004, group: "Paper Mario", tags: [GCN] }
+- { title: "Super Paper Mario", year: 2007, group: "Paper Mario", tags: [WII] }
+- { title: "Paper Mario: Sticker Star", year: 2012, group: "Paper Mario", tags: [3DS] }
+- { title: "Paper Mario: Color Splash", year: 2016, group: "Paper Mario", tags: [WIIU] }
+- { title: "Paper Mario: The Origami King", year: 2020, group: "Paper Mario", tags: [NSW] }
+- { title: "Paper Mario: The Thousand-Year Door", year: 2024, group: "Paper Mario", tags: [NSW], notes: "Nintendo Switch remake of the 2004 GameCube game." }
+- { title: "Mario & Luigi: Superstar Saga", year: 2003, group: "Mario & Luigi", tags: [GBA, WIIU] }
+- { title: "Mario & Luigi: Partners in Time", year: 2005, group: "Mario & Luigi", tags: [DS] }
+- { title: "Mario & Luigi: Bowser's Inside Story", year: 2009, group: "Mario & Luigi", tags: [DS] }
+- { title: "Mario & Luigi: Dream Team", year: 2013, group: "Mario & Luigi", tags: [3DS] }
+- { title: "Mario & Luigi: Paper Jam", year: 2015, group: "Mario & Luigi", tags: [3DS] }
+- { title: "Mario & Luigi: Superstar Saga + Bowser's Minions", year: 2017, group: "Mario & Luigi", tags: [3DS], notes: "Enhanced remake of Mario & Luigi: Superstar Saga" }
+- { title: "Mario & Luigi: Bowser's Inside Story + Bowser Jr.'s Journey", group: "Mario & Luigi", year: 2018, tags: [3DS], notes: "Enhanced remake of Mario & Luigi: Bowser's Inside Story" }
+- { title: "Mario & Luigi: Brothership", year: 2024, group: "Mario & Luigi", tags: [NSW] }
+- { title: "Luigi's Mansion", year: 2001, group: "Luigi's Mansion", tags: [GCN] }
+- { title: "Luigi's Mansion: Dark Moon", year: 2013, group: "Luigi's Mansion", tags: [3DS] }
+- { title: "Luigi's Mansion", year: 2018, group: "Luigi's Mansion", tags: [3DS], notes: "Nintendo 3DS remake of the GameCube original." }
+- { title: "Luigi's Mansion 3", year: 2019, group: "Luigi's Mansion", tags: [NSW] }
+- { title: "Luigi's Mansion Arcade", year: 2015, group: "Luigi's Mansion", tags: [COIN] }
+- { title: "Luigi's Mansion 2 HD", year: 2024, group: "Luigi's Mansion", tags: [NSW], notes: "HD remaster of Luigi's Mansion: Dark Moon." }
+- { title: "Mario vs. Donkey Kong", year: 2004, group: "Mario vs. Donkey Kong", tags: [GBA] }
+- { title: "Mario vs. Donkey Kong 2: March of the Minis", year: 2006, group: "Mario vs. Donkey Kong", tags: [DS] }
+- { title: "Mario vs. Donkey Kong: Minis March Again!", year: 2009, group: "Mario vs. Donkey Kong", tags: [DS], notes: "DSiWare exclusive; delisted." }
+- { title: "Mario vs. Donkey Kong: Mini-Land Mayhem!", year: 2010, group: "Mario vs. Donkey Kong", tags: [DS] }
+- { title: "Mario and Donkey Kong: Minis on the Move", year: 2013, group: "Mario vs. Donkey Kong", tags: [3DS] }
+- { title: "Mario vs. Donkey Kong: Tipping Stars", year: 2015, group: "Mario vs. Donkey Kong", tags: [3DS, WIIU] }
+- { title: "Mini Mario & Friends: amiibo Challenge", year: 2016, group: "Mario vs. Donkey Kong", tags: [3DS, WIIU] }
+- { title: "Mario vs. Donkey Kong", year: 2024, group: "Mario vs. Donkey Kong", tags: [NSW], notes: "Nintendo Switch remake of the 2004 Game Boy Advance game." }
+- { title: "Dr. Mario", year: 1990, group: "Puzzle & Strategy", tags: [NES, GB, GBA, WII, WIIU, 3DS, NSW] }
+- { title: "VS. Dr. Mario", year: 1990, group: "Puzzle & Strategy", tags: [COIN] }
+- { title: "Mario & Wario", year: 1993, group: "Puzzle & Strategy", tags: [SNES], notes: "Japan-exclusive; designed for use with the Super NES Mouse." }
+- { title: "Hotel Mario", year: 1994, group: "Puzzle & Strategy", tags: [CDI], notes: "Philips CD-i exclusive." }
+- { title: "Tetris & Dr. Mario", year: 1994, group: "Puzzle & Strategy", tags: [SNES], notes: "Compilation of enhanced remakes of Tetris & Dr. Mario." }
+- { title: "UNDAKE30 Same Game Daisakusen Mario Version", year: 1995, group: "Puzzle & Strategy", tags: [SNES] }
+- { title: "Mario's Picross", year: 1995, group: "Puzzle & Strategy", tags: [GB, 3DS, NSW] }
+- { title: "Mario's Super Picross", year: 1995, group: "Puzzle & Strategy", tags: [SNES, WII, WIIU, NSW] }
+- { title: "Picross 2", year: 1996, group: "Puzzle & Strategy", tags: [GB, 3DS] }
+- { title: "Mario's FUNdamentals", year: 1998, group: "Puzzle & Strategy", tags: [DOS, WIN, MAC] }
+- { title: "Wrecking Crew '98", year: 1998, group: "Puzzle & Strategy", tags: [SNES] }
+- { title: "Dr. Mario 64", year: 2001, group: "Puzzle & Strategy", tags: [N64] }
+- { title: "Dr. Mario & Puzzle League", year: 2005, group: "Puzzle & Strategy", tags: [GBA], notes: "Compilation that includes an enhanced remake of Dr. Mario" }
+- { title: "Dr. Mario Online Rx", year: 2008, group: "Puzzle & Strategy", tags: [WII] }
+- { title: "Dr. Mario Express", year: 2008, group: "Puzzle & Strategy", tags: [DS] }
+- { title: "Dr. Luigi", year: 2013, group: "Puzzle & Strategy", tags: [WIIU] }
+- { title: "Captain Toad: Treasure Tracker", year: 2014, group: "Puzzle & Strategy", tags: [WIIU] }
+- { title: "Dr. Mario: Miracle Cure", year: 2015, group: "Puzzle & Strategy", tags: [3DS] }
+- { title: "Puzzle & Dragons: Super Mario Bros. Edition", group: "Puzzle & Strategy", year: 2015, tags: [3DS] }
+- { title: "Captain Toad: Treasure Tracker", year: 2018, group: "Puzzle & Strategy", tags: [3DS, NSW], notes: "Enchanced ports of the original Wii U game." }
+- { title: "Yoshi's Safari", year: 1993, group: "Other Spin-Offs", tags: [SNES] }
+- { title: "Mario's Game Gallery", year: 1995, group: "Other Spin-Offs", tags: [DOS] }
+- { title: "Mario Clash", year: 1995, group: "Other Spin-Offs", tags: [VB] }
+- { title: "Mario + Rabbids Kingdom Battle", year: 2017, group: "Other Spin-Offs", tags: [NSW] }
+- { title: "Mario + Rabbids Sparks of Hope", year: 2022, group: "Other Spin-Offs", tags: [NSW] }
+- { title: "Super Mario Bros. Print World", year: 1991, group: "Educational", tags: [DOS, AP2, C64] }
+- { title: "Mario Teaches Typing", year: 1991, tags: [DOS, MAC] }
+- { title: "Mario is Missing!", year: 1992, tags: [DOS, MAC, SNES, NES] }
+- { title: "Super Mario Bros. & Friends: When I Grow Up", year: 1992, tags: [DOS] }
+- { title: "Mario's Time Machine", year: 1993, tags: [DOS, SNES, NES] }
+- { title: "Mario's Early Years! Fun with Letters", year: 1993, tags: [DOS, SNES] }
+- { title: "Mario's Early Years! Fun with Numbers", year: 1994, tags: [DOS, SNES] }
+- { title: "Mario's Early Years! Preschool Fun", year: 1994, tags: [DOS, SNES] }
+- { title: "Mario is Missing! CD-ROM Deluxe", year: 1994, tags: [DOS, MAC], notes: "Enhanced version of the original game" }
+- { title: "Mario's Time Machine Deluxe", year: 1994, tags: [DOS, WIN], notes: "Enhanced version of the original game" }
+- { title: "Mario Teaches Typing Enhanced CD-ROM", year: 1994, tags: [DOS, MAC, WIN], notes: "Enhanced version of the original game" }
+- { title: "Mario Teaches Typing 2", year: 1996, tags: [DOS, MAC] }
+- { title: "Mario Bros.", year: 1983, group: "Game & Watch", tags: [G&W] }
+- { title: "Mario's Cement Factory", year: 1983, group: "Game & Watch", tags: [G&W] }
+- { title: "Mario's Bombs Away", year: 1983, group: "Game & Watch", tags: [G&W] }
+- { title: "Donkey Kong Hockey", year: 1984, group: "Game & Watch", tags: [G&W] }	
+- { title: "Super Mario Bros. (Game & Watch)", year: 1986, group: "Game & Watch", tags: [G&W] }
+- { title: "Mario's Egg Catch", year: 1990, group: "Game & Watch", tags: [G&W] }
+- { title: "Mario the Juggler", year: 1991, group: "Game & Watch", tags: [G&W] }
+- { title: "Super Mario Race", year: 1992, group: "Game & Watch", tags: [G&W], notes: "LCD game watch with a racing game; from the Gamewatch Boy line." }
+- { title: "Dr. Mario", year: 1993, group: "Game & Watch", tags: [G&W], notes: "From the Gamewatch Boy line." }
+- { title: "Game & Watch Gallery", year: 1997, group: "Game & Watch", tags: [GB, 3DS] }
+- { title: "Game & Watch Gallery 2", year: 1997, group: "Game & Watch", tags: [GB, GBC, 3DS] }
+- { title: "Game & Watch Gallery 3", year: 1999, group: "Game & Watch", tags: [GBC, 3DS] }
+- { title: "Game & Watch Gallery 4", year: 2002, group: "Game & Watch", tags: [GBA, WIIU] }
+- { title: "Game & Watch: Super Mario Bros.", year: 2020, group: "Game & Watch", tags: [G&W] }

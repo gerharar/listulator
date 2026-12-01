@@ -1,0 +1,29 @@
+title: Devil May Cry franchise games (grouped by type)
+description: All officially released standalone Devil May Cry video games, including mobile spin-offs, grouped by type; excludes compilations, gambling-machine adaptations and crossovers
+category: game
+status: ongoing
+items:
+- { title: "Devil May Cry", year: 2001, minutes: 360, group: "Main Series", tags: [PS2] }
+- { title: "Devil May Cry 2", year: 2003, minutes: 300, group: "Main Series", tags: [PS2] }
+- { title: "Devil May Cry 3: Dante's Awakening", year: 2005, minutes: 720, group: "Main Series", tags: [PS2] }
+- { title: "Devil May Cry 4", year: 2008, minutes: 660, group: "Main Series", tags: [PS3, X360, WIN] }
+- { title: "DmC: Devil May Cry", year: 2013, minutes: 540, group: "Main Series", tags: [PS3, X360, WIN], notes: "Reboot set in an alternate continuity." }
+- { title: "DmC: Devil May Cry - Vergil's Downfall", year: 2013, minutes: 180, group: "Main Series", tags: [PS3, X360, WIN], notes: "DLC for DmC: Devil May Cry." }
+- { title: "Devil May Cry 5", year: 2019, minutes: 660, group: "Main Series", tags: [PS4, XONE, WIN] }
+- { title: "Devil May Cry 3: Dante's Awakening - Special Edition", year: 2006, minutes: 720, group: "Enhanced Editions and Remasters", tags: [PS2, WIN], notes: "Enhanced edition featuring Vergil as a playable character." }
+- { title: "Devil May Cry (HD Remaster)", year: 2012, minutes: 360, group: "Enhanced Editions and Remasters", tags: [PS3, X360, WIN, PS4, XONE, NSW], notes: "HD remaster of the original game; initially bundled in Devil May Cry HD Collection, later also released individually on Nintendo Switch." }
+- { title: "Devil May Cry 2 (HD Remaster)", year: 2012, minutes: 300, group: "Enhanced Editions and Remasters", tags: [PS3, X360, WIN, PS4, XONE, NSW], notes: "HD remaster; initially bundled in Devil May Cry HD Collection, later also released individually on Nintendo Switch." }
+- { title: "Devil May Cry 3: Dante's Awakening - Special Edition (HD Remaster)", year: 2012, minutes: 720, group: "Enhanced Editions and Remasters", tags: [PS3, X360, WIN, PS4, XONE, NSW], notes: "HD remaster of Special Edition; initially bundled in Devil May Cry HD Collection. The Switch release adds exclusive gameplay features." }
+- { title: "DmC: Devil May Cry - Definitive Edition", year: 2015, minutes: 540, group: "Enhanced Editions and Remasters", tags: [PS4, XONE], notes: "Enhanced re-release of the reboot, featuring additional modes, gameplay adjustments and all previously released DLC." }
+- { title: "Devil May Cry 4: Special Edition", year: 2015, minutes: 660, group: "Enhanced Editions and Remasters", tags: [PS4, XONE, WIN], notes: "Enhanced edition adding Vergil, Lady and Trish as playable characters." }
+- { title: "Devil May Cry 5: Special Edition", year: 2020, group: "Enhanced Editions and Remasters", tags: [PS5, XSX], notes: "Enhanced next-generation release including Vergil as a playable character, Turbo Mode and Legendary Dark Knight mode." }
+- { title: "Devil May Cry 5 Devil Hunter Edition", year: 2026, group: "Enhanced Editions and Remasters", tags: [NSW2], notes: "Nintendo Switch 2 edition including Vergil and additional content." }
+- { title: "Quiz Devil May Cry", year: 2003, group: "Mobile Spin-Offs", tags: [CELL], notes: "Japanese feature-phone trivia game; a Lite version was also released." }
+- { title: "Devil May Cry: Deadshot", year: 2003, group: "Mobile Spin-Offs", tags: [CELL], notes: "Japanese feature-phone top-down shooter." }
+- { title: "Devil May Reversi", year: 2003, group: "Mobile Spin-Offs", tags: [CELL], notes: "Japanese feature-phone Reversi game featuring Dante, Lucia and Arius." }
+- { title: "Devil May Cry 3D", year: 2005, group: "Mobile Spin-Offs", tags: [CELL], notes: "3D feature-phone action game; released for Vodafone/SoftBank phones in Japan, with later 3G and Western Sony Ericsson releases." }
+- { title: "Devil May Cry: Dante × Vergil", year: 2007, group: "Mobile Spin-Offs", tags: [CELL], notes: "Expanded mobile version of Devil May Cry 3D featuring Vergil; released in Japan and later for Verizon Wireless Brew phones in the US." }
+- { title: "Devil May Cry (Mobile 2D)", year: 2008, group: "Mobile Spin-Offs", tags: [CELL], notes: "2D side-scrolling mobile action game based on Devil May Cry 3: Dante's Awakening; released for J2ME phones." }
+- { title: "Devil May Cry (Korean Mobile RPG)", year: 2010, group: "Mobile Spin-Offs", tags: [CELL], notes: "Korean mobile action RPG developed by ZIO Interactive." }
+- { title: "Devil May Cry 4: Refrain", year: 2011, group: "Mobile Spin-Offs", tags: [IOS, AND], notes: "Mobile adaptation of Devil May Cry 4 with a modified story presentation; originally released for iOS in 2011 and Android in 2012." }
+- { title: "Devil May Cry: Peak of Combat", year: 2021, group: "Mobile Spin-Offs", tags: [IOS, AND], notes: "Previously known as Devil May Cry: Pinnacle of Combat." }

@@ -42,8 +42,8 @@ items:
 - { title: "Link: The Faces of Evil", year: 1993, group: "Spin-Offs", tags: [CDI], notes: "Philips CD-i exclusive; developed by Animation Magic." }
 - { title: "Zelda: The Wand of Gamelon", year: 1993, group: "Spin-Offs", tags: [CDI], notes: "Philips CD-i exclusive; Zelda is the playable protagonist." }
 - { title: "Zelda's Adventure", year: 1994, group: "Spin-Offs", tags: [CDI], notes: "Philips CD-i exclusive; developed by Viridis." }
-- { title: "BS The Legend of Zelda", year: 1995, group: "Spin-Offs", tags: [SAT], notes: "Satellaview-exclusive reworking of the original game; broadcast in two versions, Map 1 and Map 2, featuring altered overworld and dungeons, timed events and live SoundLink audio." }
-- { title: "BS Zelda: Ancient Stone Tablets", year: 1997, group: "Spin-Offs", tags: [SAT], notes: "Four-episode Satellaview-exclusive adventure set after A Link to the Past; features an original story, dungeons and sidequests. Originally broadcast with live SoundLink narration and music." }
+- { title: "BS The Legend of Zelda", year: 1995, group: "Spin-Offs", tags: [SNES], notes: "Satellaview-exclusive reworking of the original game; broadcast in two versions, Map 1 and Map 2, featuring altered overworld and dungeons, timed events and live SoundLink audio." }
+- { title: "BS Zelda: Ancient Stone Tablets", year: 1997, group: "Spin-Offs", tags: [SNES], notes: "Four-episode Satellaview-exclusive adventure set after A Link to the Past; features an original story, dungeons and sidequests. Originally broadcast with live SoundLink narration and music." }
 - { title: "Freshly-Picked Tingle's Rosy Rupeeland", year: 2006, group: "Spin-Offs", tags: [DS], notes: "Tingle-focused adventure RPG; released in Japan in 2006 and Europe in 2007." }
 - { title: "Tingle's Balloon Fight DS", year: 2007, group: "Spin-Offs", tags: [DS], notes: "Tingle-themed remake of Balloon Fight; Japan-only Club Nintendo distribution." }
 - { title: "Link's Crossbow Training", year: 2007, group: "Spin-Offs", tags: [WII], notes: "Shooter based on Twilight Princess; originally bundled with the Wii Zapper." }

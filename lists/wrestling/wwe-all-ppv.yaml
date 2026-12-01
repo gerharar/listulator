@@ -461,6 +461,7 @@ items:
 - { title: "WrestleMania 41 - Night 2", year: 2025, minutes: 235 }
 - { title: "Backlash", year: 2025, minutes: 180 }
 - { title: "Saturday Night's Main Event XXXIX", year: 2025, minutes: 120 }
+- { title: "Worlds Collide: Los Angeles", year: 2025, minutes: 180 }
 - { title: "Money in the Bank", year: 2025, minutes: 180 }
 - { title: "Night of Champions", year: 2025, minutes: 180 }
 - { title: "Saturday Night's Main Event XL", year: 2025, minutes: 120 }
@@ -468,6 +469,7 @@ items:
 - { title: "SummerSlam - Night 1", year: 2025, minutes: 180 }
 - { title: "SummerSlam - Night 2", year: 2025, minutes: 180 }
 - { title: "Clash in Paris", year: 2025, minutes: 180 }
+- { title: "Worlds Collide: Las Vegas", year: 2025, minutes: 180 }
 - { title: "Wrestlepalooza", year: 2025, minutes: 180 }
 - { title: "Crown Jewel", year: 2025, minutes: 180 }
 - { title: "Saturday Night's Main Event XLI", year: 2025, minutes: 120 }
@@ -486,3 +488,7 @@ items:
 - { title: "SummerSlam - Night 1", year: 2026, minutes: 180 }
 - { title: "SummerSlam - Night 2", year: 2026, minutes: 180 }
 - { title: "Sunday Night's Main Event", year: 2026, minutes: 120 }
+- { title: "Worlds Collide", year: 2026, minutes: 150 }
+- { title: "Money in the Bank", year: 2026, minutes: 180 }
+- { title: "Crown Jewel", year: 2026, minutes: 180 }
+- { title: "Survivor Series: WarGames", year: 2026, minutes: 180 }
