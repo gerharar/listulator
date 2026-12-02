@@ -70,7 +70,7 @@
   flex-direction: column;
   gap: 18px;
   align-items: flex-start;
-  min-height: 126px;
+  min-height: var(--tile-min-h);
   padding: 16px;
   border: 2px solid var(--rule);
   background: transparent;

@@ -14,7 +14,7 @@
   --pitch: calc(var(--w) + 2px);
   display: block;
   width: calc(var(--n) * var(--pitch) - (var(--pitch) - var(--w)));
-  height: 13px;
+  height: var(--cell-h);
   background-image: linear-gradient(
     90deg,
     var(--accent) 0 calc(var(--f) * var(--pitch)),
@@ -26,7 +26,7 @@
 }
 .q-meter.lg {
   --w: 14px;
-  height: 19px;
+  height: var(--cell-h-lg);
 }
 .q-meter.full {
   background-image: linear-gradient(

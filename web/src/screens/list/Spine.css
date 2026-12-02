@@ -23,7 +23,7 @@
 .q-droppin > span { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 8px; background: var(--accent); color: var(--accentInk); font: 500 11px/1 var(--font-mono); letter-spacing: .06em; white-space: nowrap; }
 .q-droppin.top > span { top: 3px; }
 .q-droppin.bottom > span { bottom: 3px; }
-.q-handle { flex: none; width: 24px; height: var(--row-h); display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; color: var(--ink3); font: 500 15px/1 var(--font-mono); letter-spacing: -3px; }
+.q-handle { flex: none; width: var(--handle-w); height: var(--row-h); display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; color: var(--ink3); font: 500 15px/1 var(--font-mono); letter-spacing: -3px; }
 .q-item .tags { flex: none; display: flex; align-items: center; gap: 6px; margin-right: 12px; }
 .q-item .body { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; height: var(--row-h); }
 .q-item .tt { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px; }

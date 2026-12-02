@@ -66,3 +66,36 @@ describe('Quantum reads the motion tokens (54.1, durations and easing)', () => {
     expect(literal).toEqual([])
   })
 })
+
+/**
+ * The sizes a token holds by meaning (54.1): read one by one from the inventory's list, where most equal values are coincidences (a 20px icon is not
+ * `--stage-gap`, a 26px button is not `--header-gutter`, which eX-Zed sets to its own value). Each is the rule, the property and the token it reads.
+ */
+const SIZE_READS: [path: string, selector: string, property: string, token: string][] = [
+  ['components/quantum/Popover/Popover.css', '.q-pop.w240', 'width', '--pop-plat'],
+  ['components/quantum/Popover/Popover.css', '.q-pop.w300', 'width', '--pop-key'],
+  ['components/quantum/Popover/Popover.css', '.q-pop.w320', 'width', '--pop-md'],
+  ['components/quantum/Popover/Popover.css', '.q-pop.w340', 'width', '--pop-reset'],
+  ['components/quantum/Popover/Popover.css', '.q-pop.w360', 'width', '--pop-lg'],
+  ['components/quantum/Popover/Popover.css', '.q-pop-tail', 'width', '--tail'],
+  ['components/quantum/Popover/Popover.css', '.q-pop-tail.up, .q-pop-tail.down', 'height', '--tail'],
+  ['components/quantum/Sheet/Sheet.css', '.q-sheet', 'max-width', '--sheet-max'],
+  ['components/quantum/DoneCheckbox/DoneCheckbox.css', '.q-done > span', 'width', '--box'],
+  ['components/quantum/DoneCheckbox/DoneCheckbox.css', '.q-done > span', 'height', '--box'],
+  ['components/quantum/MeterBar/MeterBar.css', '.q-meter', 'height', '--cell-h'],
+  ['components/quantum/MeterBar/MeterBar.css', '.q-meter.lg', 'height', '--cell-h-lg'],
+  ['components/quantum/ProgressBar/ProgressBar.css', '.q-pbar-track', 'height', '--progress-h'],
+  ['screens/list/JumpRail.css', '.q-rail', 'width', '--rail-w'],
+  ['screens/list/Spine.css', '.q-handle', 'width', '--handle-w'],
+  ['components/quantum/CategoryPicker/CategoryPicker.css', '.q-tile', 'min-height', '--tile-min-h'],
+  ['components/quantum/PreviewRow/PreviewRow.css', '.q-preview-row', 'height', '--preview-row-h'],
+  ['components/quantum/PreviewLayer/PreviewLayer.css', '.q-preview-group', 'height', '--preview-row-h'],
+]
+
+describe('Quantum reads the size tokens it means (54.1, sizes)', () => {
+  it.each(SIZE_READS)('%s %s { %s } reads %s', (path, selector, property, token) => {
+    const found = declarations(read(path)).filter((d) => d.selector === selector && d.property === property)
+
+    expect(found.map((d) => d.value)).toEqual([`var(${token})`])
+  })
+})

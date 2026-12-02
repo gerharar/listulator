@@ -6,7 +6,7 @@
 .q-sheet {
   position: relative;
   z-index: var(--z-sheet);
-  max-width: 640px;
+  max-width: var(--sheet-max);
   background: var(--card);
   border: 2px solid var(--rule);
   box-shadow: var(--e-sheet);

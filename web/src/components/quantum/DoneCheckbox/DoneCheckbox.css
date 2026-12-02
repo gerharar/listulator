@@ -11,8 +11,8 @@
   cursor: pointer;
 }
 .q-done > span {
-  width: 19px;
-  height: 19px;
+  width: var(--box);
+  height: var(--box);
   display: grid;
   place-items: center;
   border: 1px solid var(--rule);

@@ -17,7 +17,7 @@
   font-variant-numeric: tabular-nums;
 }
 .q-pbar-track {
-  height: 11px;
+  height: var(--progress-h);
   border: 1px solid var(--rule);
   background: var(--bg);
 }

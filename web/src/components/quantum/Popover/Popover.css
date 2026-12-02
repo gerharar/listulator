@@ -32,7 +32,7 @@
   width: var(--skin-menu-w);
 }
 .q-pop.w240 {
-  width: 240px;
+  width: var(--pop-plat);
 }
 .q-pop.wfit {
   width: max-content;
@@ -40,16 +40,16 @@
   max-width: calc(100vw - 16px);
 }
 .q-pop.w300 {
-  width: 300px;
+  width: var(--pop-key);
 }
 .q-pop.w320 {
-  width: 320px;
+  width: var(--pop-md);
 }
 .q-pop.w340 {
-  width: 340px;
+  width: var(--pop-reset);
 }
 .q-pop.w360 {
-  width: 360px;
+  width: var(--pop-lg);
 }
 /* eX-Zed's explanation of a setting (D63, the Popover card): HelpButton asks for it under that theme only. */
 .q-pop.w480 {
@@ -66,7 +66,7 @@
 .q-pop-tail {
   position: absolute;
   display: block;
-  width: 9px;
+  width: var(--tail);
   height: 18px;
   top: var(--tail-y, 8px);
   left: -9px;
@@ -90,7 +90,7 @@
 .q-pop-tail.up,
 .q-pop-tail.down {
   width: 18px;
-  height: 9px;
+  height: var(--tail);
   left: var(--tail-x, 12px);
 }
 .q-pop-tail.up {
