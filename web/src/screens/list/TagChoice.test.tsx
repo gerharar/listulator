@@ -51,7 +51,7 @@ describe('TagChoice’s label', () => {
   const mega: Extract<TagField, { kind: 'choice' }> = { ...field, label: 'Medium', values: [{ tag: 'movie', label: 'Movie' }], keepOrder: false, main: { key: 'type', label: 'Medium' } }
 
   it.each([
-    ['ru', 'Medium', 'Категория'],
+    ['ru', 'Medium', 'Медиа'],
     ['ru', 'Type', 'Тип'],
     ['de', 'Medium', 'Medium'],
     ['de', 'Type', 'Typ'],

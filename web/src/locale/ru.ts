@@ -977,7 +977,7 @@ export const ru: Locale = {
         facetCount: (facet: string, n: number): string => `${facet} · ${n}`,
         facetLabels: {
           Type: 'Тип',
-          Medium: 'Категория',
+          Medium: 'Медиа',
           Language: 'Язык',
           Platform: 'Платформа',
           Recording: 'Запись',
