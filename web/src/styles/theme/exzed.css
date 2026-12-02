@@ -258,8 +258,8 @@ html.theme-exzed .q-about-source-name {
 /*
  * The API-key rows (found by the owner on the Mac, 2026-11-11: in Russian the status pill fell to a line of its own with free space beside it, and "Comic Vine" broke in two).
  * Quantum's 880px column and 112px name block were measured in its font; this one is about 2.1 times as wide. The column is the layer's own width (it is the window, 1080 to
- * 1620px, that is elastic), and the name block holds the widest name and its info button on one line, as wide in every row so the fields stay in a column. The 400px field
- * stays the one width in every language. e2e/theme-exzed-keyrows.spec.ts measures it in three languages at three window widths. Since 57.12p (the Settings board, D56) the column stops at 1200px and the sections are
+ * 1620px, that is elastic), and the name block holds the widest name and its info button on one line, as wide in every row so the fields stay in a column. The field is as long as
+ * the longest key (below). e2e/theme-exzed-keyrows.spec.ts measures it in three languages at three window widths. Since 57.12p (the Settings board, D56) the column stops at 1200px and the sections are
  * 40px apart (Quantum 26px); below 1200px the column is the body, as before.
  */
 html.theme-exzed .q-settings-sections {
@@ -275,9 +275,13 @@ html.theme-exzed .q-key-head {
   width: 200px;
   gap: 8px;
 }
-/* 51.2a: `[Test]` is a bracketed button now (about 130px at 16px), so the field is 320px (IGDB's two, 156px each), the one width in every language. How? is the Link card, as the
-   Settings board draws it: no brackets, no box, a dotted 2px underline, the pixel arrow after it; hover is the highlight. */
+/* The key field is as long as the longest key (the owner at Checkpoint H, 2026-12-02, his choice b): Comic Vine's 40 characters at 16px, its 8px and 40px of padding (the show button) and its
+   2px border, 692px, the one width in every row (IGDB's two fields share it). It may shrink to 320px (51.2a's width, when `[Test]` became a bracketed button) when the column is short. KeyRow
+   works the width out (keyRowFit.ts): the field comes first, so when it and the status chip do not both fit, the chip wraps under [Test] (D63). 320px is also the width before it has measured.
+   How? is the Link card, as the Settings board draws it: no brackets, no box, a dotted 2px underline, the pixel arrow after it; hover is the highlight. */
 html.theme-exzed .q-key-fields {
+  --key-field-min: 320px;
+  --key-field-max: 692px;
   width: 320px;
 }
 html.theme-exzed .q-key-row > a.q-btn.quiet {

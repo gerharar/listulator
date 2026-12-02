@@ -16,7 +16,7 @@ import { Popover } from '../../components/quantum/Popover/Popover.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
 import { useTooltip } from '../../components/quantum/Tooltip/useTooltip.js'
 import { keyGuideUrl } from '../../lib/guides.js'
-import { keyRowOverflows } from './keyRowFit.js'
+import { keyRowLayout } from './keyRowFit.js'
 
 type Status = 'untested' | 'testing' | KeyTestResult
 
@@ -65,22 +65,30 @@ interface KeyRowProps {
 }
 
 /**
- * Whether this row is wider than its column (design's D63): under eX-Zed then, and only then, its status chip wraps under [Test], right-aligned with it (`data-wrapped`, read by exzed.css). CSS cannot say it:
- * a wrapped item is left on its line, and [Test] has to be pushed to the row's right edge for the chip to be under it. Measured from the parts' own widths (keyRowFit.ts), on every size change of the row
- * and once the fonts are in. Quantum does not measure, and its rows are as they were.
+ * How this row lays out under eX-Zed (keyRowFit.ts): the key field's width (as long as the longest key, the owner's choice b at Checkpoint H, 2026-12-02; it may shrink to a minimum), and whether the
+ * status chip wraps under [Test], right-aligned with it (design's D63; `data-wrapped`, read by exzed.css). CSS cannot say it: a wrapping row breaks its lines by its parts' preferred widths, so a long
+ * field would push How? and [Test] down before it shrank, and [Test] has to be pushed to the row's right edge for the chip to be under it. The field's two widths are the theme's (`--key-field-min`,
+ * `--key-field-max` on `.q-key-fields`). Measured from the other parts' own widths, on every size change of the row and once the fonts are in. Quantum does not measure, and its rows are as they were.
  */
-function useKeyRowWraps(exzed: boolean): { ref: RefObject<HTMLDivElement | null>; on: boolean } {
+function useKeyRowLayout(exzed: boolean): { ref: RefObject<HTMLDivElement | null>; on: boolean; field: number | undefined } {
   const ref = useRef<HTMLDivElement>(null)
-  const [on, setOn] = useState(false)
+  const [layout, setLayout] = useState<{ wrapped: boolean; field: number } | null>(null)
 
   useLayoutEffect(() => {
     const row = ref.current
     if (!exzed || !row || typeof ResizeObserver === 'undefined') return
 
     const measure = () => {
-      const parts = Array.from(row.children).filter((child) => !child.classList.contains('q-field-msg'))
+      const fields = row.querySelector<HTMLElement>(':scope > .q-key-fields')
+      const chip = row.querySelector<HTMLElement>(':scope > .q-key-pill')
+      if (!fields || !chip) return
+      const others = Array.from(row.children).filter((child) => child !== fields && child !== chip && !child.classList.contains('q-field-msg'))
+      const style = getComputedStyle(fields)
+      const width = { min: parseFloat(style.getPropertyValue('--key-field-min')), max: parseFloat(style.getPropertyValue('--key-field-max')) }
+      if (!(width.min > 0 && width.max >= width.min)) return
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0
-      setOn(keyRowOverflows(parts.map((part) => part.getBoundingClientRect().width), gap, row.clientWidth))
+      const next = keyRowLayout(others.map((part) => part.getBoundingClientRect().width), chip.getBoundingClientRect().width, gap, row.clientWidth, width)
+      setLayout((current) => (current?.wrapped === next.wrapped && current.field === next.field ? current : next))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -90,7 +98,7 @@ function useKeyRowWraps(exzed: boolean): { ref: RefObject<HTMLDivElement | null>
     return () => observer.disconnect()
   }, [exzed])
 
-  return { ref, on: exzed && on }
+  return { ref, on: exzed && (layout?.wrapped ?? false), field: exzed ? layout?.field : undefined }
 }
 
 /**
@@ -110,7 +118,7 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
   // One sentence for the row, under the first empty field; every empty field points at it.
   const shown = fields.find((field) => checks.error(field) !== null)
   const describedBy = shown ? checks.props(shown)['aria-describedby'] : undefined
-  const wrapped = useKeyRowWraps(useTheme() === 'exzed')
+  const wrapped = useKeyRowLayout(useTheme() === 'exzed')
 
   return (
     <div className="q-key-row" ref={wrapped.ref} {...(wrapped.on ? { 'data-wrapped': '' } : {})}>
@@ -127,7 +135,7 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
           <ThemedIcon name="help" fallback={<CircleHelp size={14} strokeWidth={1.8} aria-hidden="true" />} />
         </Tip>
       </div>
-      <div className="q-key-fields">
+      <div className="q-key-fields" {...(wrapped.field === undefined ? {} : { style: { width: wrapped.field } })}>
         {fields.map((field, index) => (
           <MaskedKey
             key={field}

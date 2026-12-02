@@ -1,11 +1,20 @@
 /**
- * Whether an API-key row is wider than its column (design's D63, 57.10b): the sum of its parts' widths and the gaps between them, against the column. Under eX-Zed a row that is wider has its status
- * chip wrap under [Test], right-aligned with it. It is the sum, not what the browser laid out, because the layout depends on the wrapping this decides (the parts' own widths do not). Half a pixel is
- * forgiven: widths are measured at a fractional scale.
+ * How an API-key row lays out under eX-Zed. The key field is as long as the longest key (the owner at Checkpoint H, 2026-12-02, his choice b: Comic Vine's 40 characters), one width in every row,
+ * and may shrink to `field.min` when the column is short. The field comes first: when it and the status chip do not both fit, the chip wraps under [Test] (design's D63, 57.10b) and the field takes the
+ * room left on the line, up to its length. Worked out from the parts' own widths (`others`: the name column, How? and [Test]; `chip`), not from what the browser laid out, which depends on what this
+ * decides. Half a pixel is forgiven (widths are measured at a fractional scale); the field is a whole number of pixels.
  */
-export function keyRowOverflows(widths: readonly number[], gap: number, available: number): boolean {
-  if (widths.length === 0) return false
-  const needed = widths.reduce((sum, width) => sum + width, 0) + gap * (widths.length - 1)
+export function keyRowLayout(
+  others: readonly number[],
+  chip: number,
+  gap: number,
+  available: number,
+  field: { min: number; max: number },
+): { wrapped: boolean; field: number } {
+  const fixed = others.reduce((sum, width) => sum + width, 0) + gap * others.length
+  const withChip = fixed + field.max + gap + chip
 
-  return needed > available + 0.5
+  if (withChip <= available + 0.5) return { wrapped: false, field: field.max }
+
+  return { wrapped: true, field: Math.max(field.min, Math.min(field.max, Math.floor(available - fixed))) }
 }

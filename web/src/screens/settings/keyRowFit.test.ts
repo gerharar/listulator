@@ -1,27 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { keyRowOverflows } from './keyRowFit.js'
+import { keyRowLayout } from './keyRowFit.js'
 
 /**
- * D63 (57.10b): when an API-key row is wider than its column (Russian and German at the narrowest windows) the status chip wraps under [Test]. Whether it is wider is the sum of the parts' widths and the gaps
- * between them against the column's width: not what the browser laid out, which depends on the wrapping this decides.
+ * An API-key row under eX-Zed (the owner at Checkpoint H, 2026-12-02, his choice b): the key field is as long as the longest key (Comic Vine's 40 characters, 692px), one width in every row, and may
+ * shrink to 320px when the column is short. The field comes first: when it and the status chip do not both fit, the chip wraps under [Test] (design's D63) and the field takes the room left, up to its
+ * length. Widths are the parts' own, not what the browser laid out, which depends on what this decides; half a pixel is forgiven (a fractional scale).
  */
-describe('keyRowOverflows', () => {
-  it('is false when the parts and their gaps fit the column exactly, and true by a pixel more', () => {
-    expect(keyRowOverflows([200, 320, 92, 228, 184], 8, 1056)).toBe(false)
-    expect(keyRowOverflows([200, 320, 92, 228, 184], 8, 1055)).toBe(true)
+describe('keyRowLayout', () => {
+  const field = { min: 320, max: 692 }
+  // The name column, How? and [Test]; the chip; the row's 8px gap.
+  const others = [200, 92, 130]
+
+  it('keeps the chip on the row when the full field and the chip fit', () => {
+    // 200 + 692 + 92 + 130 + 136 and four gaps of 8 = 1282.
+    expect(keyRowLayout(others, 136, 8, 1282, field)).toEqual({ wrapped: false, field: 692 })
+    expect(keyRowLayout(others, 136, 8, 1400, field)).toEqual({ wrapped: false, field: 692 })
   })
 
-  it('counts a gap between every two parts, none after the last', () => {
-    expect(keyRowOverflows([100, 100], 8, 208)).toBe(false)
-    expect(keyRowOverflows([100, 100], 8, 207)).toBe(true)
-    expect(keyRowOverflows([100], 8, 100)).toBe(false)
+  it('wraps the chip under [Test] as soon as the full field and the chip do not both fit, and gives the field the room left, up to its length', () => {
+    expect(keyRowLayout(others, 136, 8, 1281, field)).toEqual({ wrapped: true, field: 692 })
+    // Without the chip: 200 + 92 + 130 and three gaps = 446, so 1100 leaves 654.
+    expect(keyRowLayout(others, 136, 8, 1100, field)).toEqual({ wrapped: true, field: 654 })
   })
 
-  it('forgives half a pixel (a width measured at a fractional scale)', () => {
-    expect(keyRowOverflows([100, 100], 8, 207.5)).toBe(false)
+  it('never makes the field shorter than its minimum, even when the column is shorter still', () => {
+    expect(keyRowLayout(others, 136, 8, 700, field)).toEqual({ wrapped: true, field: 320 })
   })
 
-  it('is false for a row with nothing in it', () => {
-    expect(keyRowOverflows([], 8, 0)).toBe(false)
+  it('forgives half a pixel, and gives whole pixels', () => {
+    expect(keyRowLayout(others, 136, 8, 1281.5, field)).toEqual({ wrapped: false, field: 692 })
+    expect(keyRowLayout(others, 136, 8, 1100.7, field)).toEqual({ wrapped: true, field: 654 })
   })
 })

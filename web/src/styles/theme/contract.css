@@ -75,4 +75,9 @@ html {
 
   /* The width of the header's skin menu (49.9): Quantum's 220px, the width it always had. */
   --skin-menu-w: 220px;
+
+  /* The API-key field's shortest and longest widths (eX-Zed measures its rows and sets the field between them, Checkpoint H, 2026-12-02). Quantum does not measure: its field is the fixed
+     400px of ApiKeysSection.css, so both are that. */
+  --key-field-min: 400px;
+  --key-field-max: 400px;
 }
