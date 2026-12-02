@@ -19,3 +19,50 @@ describe('Quantum reads the layer tokens (54.1, z-index)', () => {
     expect(literal).toEqual([])
   })
 })
+
+/** The tokens of one family in `tokens.css`, by value: `{ '300': '--d-layer-shift', … }` for durations in milliseconds. */
+const tokenValues = (prefix: string, normalise: (value: string) => string) =>
+  new Map(
+    declarations(read('styles/quantum/tokens.css'))
+      .filter((d) => d.property.startsWith(prefix))
+      .map((d) => [normalise(d.value), d.property] as const),
+  )
+const ms = (value: string) => String(value.endsWith('ms') ? Number(value.slice(0, -2)) : Number(value.slice(0, -1)) * 1000)
+const curve = (value: string) => value.replace(/\s+/g, '').replace(/\b0\./g, '.')
+
+/**
+ * A duration that equals a token's value but means something else (54.0: an equal value is not the same meaning). Each stays a number, with its reason;
+ * a new one has to be added here, so a coincidence is a decision.
+ */
+const NOT_THE_TOKEN: Record<string, string> = {
+  'components/quantum/GroupTriangle/GroupTriangle.css 140ms': "the triangle's turn, not the scrim's fade (--d-scrim)",
+  'screens/list/ListScreen.css 300ms': "the busy list's wait before it dims (H-012), not the layer shift (--d-layer-shift)",
+}
+
+describe('Quantum reads the motion tokens (54.1, durations and easing)', () => {
+  it('writes a duration that is a token, by meaning, as that token; a coincidence is named with its reason', () => {
+    const tokens = tokenValues('--d-', ms)
+    const literal = quantum().flatMap((path) =>
+      declarations(read(path))
+        .filter((d) => /^(transition|animation)(-duration|-delay)?$/.test(d.property))
+        .flatMap((d) => d.value.replace(/var\([^)]*\)/g, '').match(/(?<![\w.-])\d*\.?\d+m?s\b/g) ?? [])
+        .filter((value) => tokens.has(ms(value)))
+        .map((value) => `${path} ${value}`)
+        .filter((key) => !(key in NOT_THE_TOKEN))
+        .map((key) => `${key} (= ${tokens.get(ms(key.split(' ')[1]!))})`),
+    )
+
+    expect([...new Set(literal)]).toEqual([])
+  })
+
+  it('writes the easing curve as `--ease`, never as its numbers', () => {
+    const ease = curve(declarations(read('styles/quantum/tokens.css')).find((d) => d.property === '--ease')!.value)
+    const literal = quantum().flatMap((path) =>
+      declarations(read(path))
+        .filter((d) => (d.value.match(/cubic-bezier\([^)]*\)/g) ?? []).some((c) => curve(c) === ease))
+        .map((d) => `${path}: ${d.selector} { ${d.property} }`),
+    )
+
+    expect(literal).toEqual([])
+  })
+})

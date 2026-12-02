@@ -26,8 +26,8 @@
   color: var(--ink);
   transform-origin: 50% 0%;
   transition:
-    top 300ms cubic-bezier(0.22, 0.7, 0.2, 1),
-    transform 300ms cubic-bezier(0.22, 0.7, 0.2, 1);
+    top var(--d-layer-shift) var(--ease),
+    transform var(--d-layer-shift) var(--ease);
 }
 .q-layer.reach,
 .q-layer.reach > .q-layer-body {
@@ -39,8 +39,8 @@
 }
 .q-layer.enter {
   animation:
-    q-drumIn 380ms cubic-bezier(0.22, 0.7, 0.2, 1),
-    q-drumShadow 380ms cubic-bezier(0.22, 0.7, 0.2, 1);
+    q-drumIn var(--d-drum) var(--ease),
+    q-drumShadow var(--d-drum) var(--ease);
 }
 .q-layer.covered {
   box-shadow: var(--e-layer-covered);
