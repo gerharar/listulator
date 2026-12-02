@@ -8,23 +8,23 @@ import { CHANGELOG_URL } from '../../lib/dataSources.js'
 import { copy } from '../../locale/index.js'
 import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
 
-/**
- * What the block is showing. `unavailable` is not in the design: it is the state of an app with no updater
- * yet (owner's rulings, 2026-10-01: never claim "up to date" without a check, and the real updater comes
- * later), so it says so and offers a disabled button.
- */
+/** What the block is showing. */
 export type UpdateBlockState = UpdateCheckState
 
 export interface UpdateBlockProps {
-  state: UpdateBlockState
+  /**
+   * The check's state. Left out where the app has no updater (the browser build, a self-hosted server): the block is then the version line
+   * alone, no status and no button (the owner, Checkpoint H, 2026-12-02; it never claims "up to date" without a check).
+   */
+  state?: UpdateBlockState
   /** The version this build carries. */
   current: string
   /** The version an update offers; read from the `available` state on (the in-progress states and `installError` keep showing it). */
   next?: string
   /** Check for updates, and Try Again. */
-  onCheck: () => void
+  onCheck?: () => void
   /** Download Update: hands off to the app's update flow. */
-  onDownload: () => void
+  onDownload?: () => void
   /** Which notice to give; the platform this window runs on when left out. */
   platform?: UpdatePlatform
 }
@@ -36,7 +36,7 @@ export interface UpdateBlockProps {
 export type UpdatePlatform = ReturnType<typeof quitPlatform>
 
 /** Every state, in the order the status lines are stacked. */
-const STATES = ['latest', 'checking', 'available', 'error', 'unavailable', 'installError', 'installStuck', 'downloading', 'installing', 'restarting'] as const satisfies readonly UpdateBlockState[]
+const STATES = ['latest', 'checking', 'available', 'error', 'installError', 'installStuck', 'downloading', 'installing', 'restarting'] as const satisfies readonly UpdateBlockState[]
 
 /** The update itself is running: after the press on Download Update, until the app is replaced. */
 function inProgress(state: UpdateBlockState): state is UpdatePhase {
@@ -75,7 +75,6 @@ export function updateStatusText(state: UpdateBlockState): string {
     checking: text.checking,
     available: text.available,
     error: text.failed,
-    unavailable: text.updatesLater,
     installError: text.installFailed,
     installStuck: text.installStuck,
     downloading: text.downloadingUpdate,
@@ -119,22 +118,19 @@ function Stack<Key extends string>({ active, variants }: { active: Key; variants
  */
 export function UpdateBlock({ state, current, next, onCheck, onDownload, platform }: UpdateBlockProps) {
   const text = copy.quantum.about
-  // No action while a check or the update itself runs, or where there is no updater to ask.
-  const disabled = state === 'checking' || state === 'unavailable' || inProgress(state)
-  // Something is running (a check, or the update itself): the button says so. `unavailable` has nothing to wait for, so it is disabled and not busy. The attribute is read by eX-Zed,
+  // No action while a check or the update itself runs.
+  const disabled = state === 'checking' || (state !== undefined && inProgress(state))
+  // Something is running (a check, or the update itself): the button says so. The attribute is read by eX-Zed,
   // which draws a busy button as the role's own look with the progress cursor (its board); Quantum has no rule on it and keeps the About update block's designed dimmed disabled button (57.16).
-  const busy = state === 'checking' || inProgress(state)
+  const busy = disabled
   // The version line shows the update's version from the offer on, and keeps it after a failed install.
-  const showsNext = state === 'available' || state === 'installError' || state === 'installStuck' || inProgress(state)
+  const showsNext = state === 'available' || state === 'installError' || state === 'installStuck' || (state !== undefined && inProgress(state))
 
   return (
     <div className="q-about-update-block">
       <HeaderPlate side="left" seed={6} wash />
       <div className="q-about-update-text" role="status">
-        <Stack
-          active={state}
-          variants={STATES.map((key) => ({ key, text: updateStatusText(key) }))}
-        />
+        {state !== undefined && <Stack active={state} variants={STATES.map((key) => ({ key, text: updateStatusText(key) }))} />}
         {/* The arrow line is always in the page, so its width is already reserved when an update turns up; without a known version it holds a stand-in of the same length. The changelog link rides in each variant, so it follows the version shown with no gap (owner, 2026-10-05); the hidden copy is invisible, so neither seen, read out nor focused. */}
         <span className="q-about-version-line">
           <span className="q-about-stack">
@@ -158,12 +154,12 @@ export function UpdateBlock({ state, current, next, onCheck, onDownload, platfor
           </span>
         </span>
       </div>
+      {state !== undefined && (
       <Button
         variant="primary"
         size="sm"
         disabled={disabled}
         {...(busy ? { 'aria-busy': true } : {})}
-        {...(state === 'unavailable' ? { title: text.updatesLater } : {})}
         onClick={state === 'available' ? onDownload : onCheck}
       >
         <Stack
@@ -179,7 +175,8 @@ export function UpdateBlock({ state, current, next, onCheck, onDownload, platfor
           ]}
         />
       </Button>
-      {showsUpdateNotice(state) && (
+      )}
+      {state !== undefined && showsUpdateNotice(state) && (
         <p className="q-about-update-notice">
           <ThemedIcon name="refresh" fallback={<RefreshCw width={13} height={13} aria-hidden="true" />} />
           <span>{updateNoticeText(platform)}</span>

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 /**
  * 57.16 AB-busy. About's update button while the check or the update itself runs. The eX-Zed board draws it busy (Checking…, Downloading…) as the primary's own look: the `acc`
  * fill, `acc-ink` text, the progress cursor, `aria-busy`; the button card and X-007 say the same. Before, `UpdateBlock` only disabled it, so eX-Zed drew the dotted grey disabled look.
- * `unavailable` (a build with no updater) has nothing to wait for and stays the dotted disabled button. Quantum keeps its designed look for the About update block (the about-updates
+ * A build with no updater has no button at all since Checkpoint H (2026-12-02). Quantum keeps its designed look for the About update block (the about-updates
  * board, 1b: disabled, dimmed): the attribute has no rule there. The development build's checker (`?aboutUpdate=`) stands in for the desktop updater: `slow` holds Checking… for 5s;
  * `available` walks Downloading… (1.5s), Installing… (1.5s) and ends in Restarting…, which stays. In both engines.
  */
@@ -90,16 +90,6 @@ for (const skin of SKINS) {
 }
 
 test.describe('what stays as it was', () => {
-  test('with the theme exzed, a build with no updater (`unavailable`) is the dotted disabled button, not busy', async ({ page }) => {
-    await openAbout(page, 'exzed', 'exzed-1d', '')
-    const state = await look(page)
-
-    expect(state.busy).toBeNull()
-    expect(state.disabled).toBe(true)
-    expect(state.backgroundImage).toContain('gradient')
-    expect(state.cursor).toBe('not-allowed')
-  })
-
   test('with the theme quantum, the button keeps the designed look while a check runs: disabled and dimmed, the progress cursor is not drawn', async ({ page }) => {
     await openAbout(page, 'quantum', 'exzed-1d', '?aboutUpdate=slow')
     await expect.poll(() => shownLabel(page)).toBe('Checking…')

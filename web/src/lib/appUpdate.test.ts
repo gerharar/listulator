@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { APP_VERSION } from './appVersion.js'
-import { appUpdateChecker, devChecker, InstallStuckError, unavailableChecker, type UpdatePhase } from './appUpdate.js'
+import { appUpdateChecker, devChecker, InstallStuckError, type AppUpdateChecker, type UpdatePhase } from './appUpdate.js'
 
 // The update trace (BL-092) writes through the preferences store; these tests are about the commands the checker sends.
 vi.mock('./updateTrace.js', () => ({ createUpdateTrace: () => ({ record: () => Promise.resolve() }) }))
@@ -16,13 +16,6 @@ afterEach(() => {
   window.history.replaceState({}, '', '/')
   delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
   vi.restoreAllMocks()
-})
-
-describe('the shipped checker', () => {
-  it('has nothing to check against yet: it says so, claims nothing, and cannot download', async () => {
-    await expect(unavailableChecker.check()).resolves.toEqual({ kind: 'unavailable' })
-    expect(unavailableChecker.download).toBeUndefined()
-  })
 })
 
 describe('the dev-only checker (?aboutUpdate=…)', () => {
@@ -122,18 +115,19 @@ describe('the dev-only checker (?aboutUpdate=…)', () => {
 })
 
 describe('which checker the app uses', () => {
-  it('is the shipped one unless a dev build was asked for a state', () => {
-    expect(appUpdateChecker()).toBe(unavailableChecker)
+  // A build with no updater has no checker: About shows the version alone (the owner removed the placeholder state, Checkpoint H, 2026-12-02).
+  it('is none outside the desktop shell, unless a dev build was asked for a state', () => {
+    expect(appUpdateChecker()).toBeNull()
 
     window.history.replaceState({}, '', '/?aboutUpdate=error')
-    expect(appUpdateChecker()).not.toBe(unavailableChecker)
+    expect(appUpdateChecker()).not.toBeNull()
   })
 
   it('ignores the parameter in a production build', () => {
     vi.stubEnv('DEV', false)
     window.history.replaceState({}, '', '/?aboutUpdate=error')
 
-    expect(appUpdateChecker()).toBe(unavailableChecker)
+    expect(appUpdateChecker()).toBeNull()
   })
 })
 
@@ -157,13 +151,12 @@ describe('the desktop app’s checker (task 20.11)', () => {
   const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'
   const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/120.0'
 
-  it('is the plugin-backed checker inside the desktop shell, and the shipped one in a browser', () => {
-    expect(appUpdateChecker()).toBe(unavailableChecker)
+  it('is the plugin-backed checker inside the desktop shell, and none in a browser', () => {
+    expect(appUpdateChecker()).toBeNull()
 
     desktopBridge(MAC)
 
-    expect(appUpdateChecker()).not.toBe(unavailableChecker)
-    expect(appUpdateChecker().download).toBeTypeOf('function')
+    expect(appUpdateChecker()?.download).toBeTypeOf('function')
   })
 
   it('checks only when asked: building the checker sends nothing', () => {
@@ -176,7 +169,7 @@ describe('the desktop app’s checker (task 20.11)', () => {
 
   it('relaunches by hand on macOS after the install', async () => {
     const commands = desktopBridge(MAC)
-    const checker = appUpdateChecker()
+    const checker = appUpdateChecker() as AppUpdateChecker
     await checker.check()
 
     await checker.download?.('1.1.0', () => undefined)
@@ -186,7 +179,7 @@ describe('the desktop app’s checker (task 20.11)', () => {
 
   it('leaves the restart to the installer on Windows', async () => {
     const commands = desktopBridge(WINDOWS)
-    const checker = appUpdateChecker()
+    const checker = appUpdateChecker() as AppUpdateChecker
     await checker.check()
 
     await checker.download?.('1.1.0', () => undefined)
@@ -197,7 +190,7 @@ describe('the desktop app’s checker (task 20.11)', () => {
   it('still lets a development build’s ?aboutUpdate= state take over inside the shell', async () => {
     desktopBridge(MAC)
     window.history.replaceState({}, '', '/?aboutUpdate=latest')
-    const answer = appUpdateChecker().check()
+    const answer = (appUpdateChecker() as AppUpdateChecker).check()
 
     await vi.advanceTimersByTimeAsync(600)
 

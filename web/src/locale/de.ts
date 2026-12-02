@@ -296,7 +296,6 @@ export const de: Locale = {
       closeLabel: 'Schließen',
       version: 'Version',
       checkForUpdates: 'Nach Updates suchen',
-      updatesLater: 'Die Update-Suche kommt in einer späteren Version.',
       upToDate: 'Listulator ist auf dem neuesten Stand.',
       checking: 'Suche läuft…',
       available: 'Ein Update ist verfügbar.',

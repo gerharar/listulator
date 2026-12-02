@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { setActiveLanguage } from '../../locale/index.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
-import { hoverTooltip } from '../../components/quantum/Tooltip/hoverTooltip.js'
 import { UpdateBlock, showsUpdateNotice, updateNoticeText, type UpdateBlockState, type UpdatePlatform } from './UpdateBlock.js'
 
 afterEach(() => {
@@ -34,7 +33,6 @@ describe('the update-status block, in English', () => {
     ['checking', { status: 'Checking…', version: 'Version 1.0.0', button: 'Checking…', disabled: true }],
     ['available', { status: 'An update is available', version: 'Version 1.0.0 → 1.1.0', button: 'Download Update', disabled: false }],
     ['error', { status: "Couldn't check for updates", version: 'Version 1.0.0', button: 'Try Again', disabled: false }],
-    ['unavailable', { status: 'Checking for updates is yet TBD', version: 'Version 1.0.0', button: 'Check For Updates', disabled: true }],
     ['installError', { status: "Couldn't install the update", version: 'Version 1.0.0 → 1.1.0', button: 'Try Again', disabled: false }],
     ['installStuck', { status: 'Close Listulator and try again', version: 'Version 1.0.0 → 1.1.0', button: 'Try Again', disabled: false }],
     ['downloading', { status: 'Downloading update…', version: 'Version 1.0.0 → 1.1.0', button: 'Downloading…', disabled: true }],
@@ -54,8 +52,7 @@ describe('the update-status block, in English', () => {
   })
 
   // 57.16 AB-busy: the button says it is busy while the check or the update itself runs (eX-Zed draws that as the primary's own look with the progress cursor, the
-  // eX-Zed board's busy button; Quantum has no rule on the attribute and keeps the designed dimmed disabled button of the About update block, 1b). `unavailable`
-  // has no updater to wait for: it is disabled, not busy.
+  // eX-Zed board's busy button; Quantum has no rule on the attribute and keeps the designed dimmed disabled button of the About update block, 1b).
   it.each(cases)('marks the button busy only while something runs: %s', (state, expected) => {
     renderBlock(state, { next: '1.1.0' })
 
@@ -74,7 +71,7 @@ describe('the update-status block, in English', () => {
 
 describe('the changelog link (owner, 2026-10-05)', () => {
   it('sits on the version line after a separator, and opens the repository’s CHANGELOG.md in a new tab', () => {
-    renderBlock('unavailable')
+    renderBlock('latest')
 
     const link = screen.getByRole('link', { name: 'Changelog' })
     expect(link.getAttribute('href')).toBe('https://github.com/gerharar/listulator/blob/main/CHANGELOG.md')
@@ -96,7 +93,7 @@ describe('the changelog link (owner, 2026-10-05)', () => {
 
   it('is translated', () => {
     setActiveLanguage('ru')
-    renderBlock('unavailable')
+    renderBlock('latest')
 
     expect(screen.getByRole('link', { name: 'Изменения' })).toBeTruthy()
   })
@@ -112,7 +109,6 @@ describe('zero layout shift: every variant is in the page, only one is shown', (
       'Checking…',
       'An update is available',
       "Couldn't check for updates",
-      'Checking for updates is yet TBD',
       "Couldn't install the update",
       'Close Listulator and try again',
       'Downloading update…',
@@ -134,7 +130,7 @@ describe('zero layout shift: every variant is in the page, only one is shown', (
     ])
   })
 
-  it.each(['latest', 'checking', 'available', 'error', 'unavailable', 'installError', 'installStuck', 'downloading', 'installing', 'restarting'] as const)(
+  it.each(['latest', 'checking', 'available', 'error', 'installError', 'installStuck', 'downloading', 'installing', 'restarting'] as const)(
     'shows exactly one variant per slot in the %s state and hides the rest from assistive technology',
     (state) => {
       renderBlock(state, { next: '1.1.0' })
@@ -180,10 +176,9 @@ describe('the buttons', () => {
     expect(props.onCheck).not.toHaveBeenCalled()
   })
 
-  it('does nothing while checking, while there is nothing to check, or while the update is in progress', () => {
+  it('does nothing while checking, or while the update is in progress', () => {
     for (const [state, label] of [
       ['checking', 'Checking…'],
-      ['unavailable', 'Check For Updates'],
       ['downloading', 'Downloading…'],
       ['installing', 'Installing…'],
       ['restarting', 'Restarting…'],
@@ -220,11 +215,18 @@ describe('the buttons', () => {
       cleanup()
     }
   })
+})
 
-  it('explains the disabled button in the unavailable state with the owner’s wording', async () => {
-    renderBlock('unavailable')
+describe('an app with no updater (the browser build, a self-hosted server)', () => {
+  // The owner removed the placeholder state ("checking for updates comes later") at Checkpoint H, 2026-12-02: the block is the version line alone.
+  it('is the version line and its Changelog alone: no status line, no button, no notice', () => {
+    render(<UpdateBlock current="1.0.0" />)
 
-    expect(await hoverTooltip(screen.getByRole('button', { name: 'Check For Updates' }))).toBe('Checking for updates is yet TBD')
+    expect(stacks()).toHaveLength(1)
+    expect(shown(stacks()[0]!)[0]!.querySelector('.q-about-version-text')!.textContent).toBe('Version 1.0.0')
+    expect(screen.getByRole('link', { name: 'Changelog' })).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(document.querySelector('.q-about-update-notice')).toBeNull()
   })
 })
 
@@ -255,7 +257,7 @@ describe('other languages', () => {
 })
 
 describe('the notice row (canvas H-017): the window will close and reopen', () => {
-  const STATES: UpdateBlockState[] = ['latest', 'checking', 'available', 'error', 'unavailable', 'installError', 'installStuck', 'downloading', 'installing', 'restarting']
+  const STATES: UpdateBlockState[] = ['latest', 'checking', 'available', 'error', 'installError', 'installStuck', 'downloading', 'installing', 'restarting']
   const notice = () => document.querySelector('.q-about-update-notice')
 
   it.each(STATES)('%s: is in the page exactly where an update is on offer or under way, and nowhere else', (state) => {

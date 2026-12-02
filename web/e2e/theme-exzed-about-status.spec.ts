@@ -144,6 +144,25 @@ for (const language of ['en', 'ru', 'de'] as const) {
   })
 }
 
+// The owner at Checkpoint H (2026-12-02, find 10): in German, Check for Updates stood under the lines in every window. The status line reserves its longest sentence, and that was the
+// placeholder of a build with no updater ("Die Update-Suche kommt in einer späteren Version.", 49 characters), a state now removed. The longest left is about 41 characters (German
+// "Listulator schließen und erneut versuchen", Russian 39), so from about a 1,200px window the button is on the row in every language; at the 1080 minimum Russian and German still
+// wrap it under the lines, as D35 has it, and English never does.
+for (const [language, width, onRow] of [['ru', 1440, true], ['de', 1440, true], ['de', 1080, false], ['en', 1080, true]] as const) {
+  test(`${language} at ${width}: an app that can check for updates has the button ${onRow ? 'on the row, at the right' : 'under the lines, as D35 has it'}`, async ({ page }) => {
+    await openAbout(page, 'exzed-1d', language, width, 'latest')
+    const at = await geometry(page)
+
+    if (onRow) {
+      close(at.button.right, at.box.right - 2 - 16, 'the button stands at the right, inside the padding')
+      close(at.button.top + at.button.height / 2, at.text.top + at.text.height / 2, 'and is centred on the two lines')
+    } else {
+      close(at.button.left, at.box.left + 2 + 24, 'the button wrapped under the lines is left-aligned')
+      close(at.button.top, at.text.bottom + 16, 'and 16px below them')
+    }
+  })
+}
+
 test('the section’s gaps: 24px between the wordmark, the box and the credits, 40px to the data sources', async ({ page }) => {
   await openAbout(page, 'exzed-1d', 'en', 1440)
   const at = await geometry(page)

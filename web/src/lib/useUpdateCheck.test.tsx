@@ -40,7 +40,6 @@ describe('useUpdateCheck', () => {
   it.each([
     [{ kind: 'latest' } as UpdateResult, 'latest', undefined],
     [{ kind: 'available', version: '1.1.0' } as UpdateResult, 'available', '1.1.0'],
-    [{ kind: 'unavailable' } as UpdateResult, 'unavailable', undefined],
   ])('turns %o into the %s state', async (outcome, state, next) => {
     const { checker, answer } = controlledChecker()
     const { result } = renderHook(() => useUpdateCheck(checker))
@@ -276,12 +275,11 @@ describe('useUpdateCheck: the update in progress (task 20.11)', () => {
     expect(result.current.state).toBe('installError')
   })
 
-  it.each(['checking', 'latest', 'error', 'unavailable'] as const)('downloads nothing from the %s state', async (state) => {
+  it.each(['checking', 'latest', 'error'] as const)('downloads nothing from the %s state', async (state) => {
     const control = controlledDownload()
     const checker = controlledChecker(control.download)
     const { result } = renderHook(() => useUpdateCheck(checker.checker))
     if (state === 'latest') await act(async () => checker.answer({ kind: 'latest' }))
-    if (state === 'unavailable') await act(async () => checker.answer({ kind: 'unavailable' }))
     if (state === 'error') await act(async () => checker.fail())
 
     act(() => result.current.download())

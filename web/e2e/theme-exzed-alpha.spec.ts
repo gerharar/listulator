@@ -54,17 +54,17 @@ for (const [theme, expected] of Object.entries(THEMES)) {
       try {
         await boot(page, theme)
         await page.goto('/')
-        await page.getByRole('button', { name: 'About', exact: true }).click()
-        await expect.poll(() => style(page, '.q-about-update-block .q-btn.primary:disabled', 'opacity')).toBe(expected.disabled)
-        // The rule, on elements the app only shows while it works (a chip while a list is being built, an icon button while one saves).
+        await page.locator('.q-home-row').first().waitFor()
+        // The rule, on elements the app only shows while it works (a button while a check runs, a chip while a list is being built, an icon button while one saves). The
+        // primary button was About's Check For Updates in a build with no updater; that state is gone (Checkpoint H, 2026-12-02), so it is placed here like the others.
         await page.evaluate(() => {
-          for (const html of ['<button class="q-chip" disabled>chip</button>', '<button class="q-icon-btn" disabled>x</button>']) document.body.insertAdjacentHTML('beforeend', html)
+          for (const html of ['<button class="q-btn primary" disabled>button</button>', '<button class="q-chip" disabled>chip</button>', '<button class="q-icon-btn" disabled>x</button>']) document.body.insertAdjacentHTML('beforeend', html)
         })
+        expect(await style(page, 'body > .q-btn.primary:disabled', 'opacity')).toBe(expected.disabled)
         expect(await style(page, 'body > .q-chip:disabled', 'opacity')).toBe(expected.disabled)
         expect(await style(page, 'body > .q-icon-btn:disabled', 'opacity')).toBe(expected.disabled)
         expect(await style(page, 'body > .q-chip:disabled', 'filter')).toBe('none')
 
-        await page.getByRole('button', { name: 'Close', exact: true }).click()
         await page.locator('.q-home-row', { hasText: title }).click()
         await page.locator('.q-item').first().waitFor()
         // A list starts scrolled to the top, so its upper "ends" half is the disabled one.

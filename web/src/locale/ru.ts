@@ -303,7 +303,6 @@ export const ru: Locale = {
       closeLabel: 'Закрыть',
       version: 'Версия',
       checkForUpdates: 'Проверить обновления',
-      updatesLater: 'Проверка обновлений появится в следующей версии',
       upToDate: 'Установлена последняя версия Listulator',
       checking: 'Проверяем…',
       available: 'Доступно обновление',

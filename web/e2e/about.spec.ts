@@ -51,14 +51,14 @@ test('a source link opens a new tab and leaves the app where it was', async ({ p
   await tab.close()
 })
 
-test('the disabled Check for updates still says why when hovered', async ({ page }) => {
+// The owner removed the placeholder state ("checking for updates comes later") at Checkpoint H, 2026-12-02: a build with no updater shows its version alone.
+test('the browser build has no updater, so About shows the version and its Changelog, and no update button', async ({ page }) => {
   await openAbout(page)
-  const check = page.locator('.q-about').getByRole('button', { name: 'Check for updates' })
-  await expect(check).toBeDisabled()
+  const block = page.locator('.q-about-update-block')
 
-  await check.hover()
-
-  await expect(page.getByRole('tooltip')).toHaveText(q.about.updatesLater)
+  await expect(block.getByText(`${q.about.version} `, { exact: false }).first()).toBeVisible()
+  await expect(block.getByRole('link', { name: q.about.changelog })).toBeVisible()
+  await expect(block.getByRole('button')).toHaveCount(0)
 })
 
 test.describe('at phone width', () => {
