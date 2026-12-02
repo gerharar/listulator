@@ -8,12 +8,12 @@ import { expect, test, type Page } from '@playwright/test'
  * with its five skins. Reads only; the preferences live in the browser’s storage.
  */
 const SKINS = [
-  { key: 'exzed-1d', name: 'Lode', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(255, 0, 0)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)' },
-  { key: 'exzed-1a', name: 'Focal', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(0, 0, 255)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)' },
-  { key: 'exzed-1b', name: 'Glemt', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(255, 255, 255)', acc: 'rgb(255, 255, 255)', accInk: 'rgb(0, 0, 0)' },
-  { key: 'exzed-1c', name: 'Xen', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(0, 255, 0)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)' },
-  { key: 'exzed-1e', name: 'Ikigai', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(0, 255, 255)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)' },
-  { key: 'exzed-1l', name: 'Lotus', hdr: 'rgb(215, 215, 215)', hdrInk: 'rgb(0, 0, 0)', skin: 'rgb(0, 0, 215)', acc: 'rgb(0, 0, 0)', accInk: 'rgb(215, 215, 215)' },
+  { key: 'exzed-1d', name: 'Lode', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(255, 0, 0)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)', accDim: 'rgb(215, 215, 0)' },
+  { key: 'exzed-1a', name: 'Focal', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(0, 0, 255)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)', accDim: 'rgb(215, 215, 0)' },
+  { key: 'exzed-1b', name: 'Glemt', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(255, 255, 255)', acc: 'rgb(255, 255, 255)', accInk: 'rgb(0, 0, 0)', accDim: 'rgb(215, 215, 215)' },
+  { key: 'exzed-1c', name: 'Xen', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(0, 255, 0)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)', accDim: 'rgb(215, 215, 0)' },
+  { key: 'exzed-1e', name: 'Ikigai', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(0, 255, 255)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)', accDim: 'rgb(215, 215, 0)' },
+  { key: 'exzed-1l', name: 'Lotus', hdr: 'rgb(215, 215, 215)', hdrInk: 'rgb(0, 0, 0)', skin: 'rgb(0, 0, 215)', acc: 'rgb(0, 0, 0)', accInk: 'rgb(215, 215, 215)', accDim: 'rgb(0, 0, 215)' },
 ] as const
 
 const NAMES = SKINS.map((entry) => entry.name)
@@ -72,6 +72,21 @@ test.describe('with the theme exzed', () => {
         const current = await rows(page).filter({ hasText: entry.name }).evaluate((row) => ({ background: getComputedStyle(row).backgroundColor, color: getComputedStyle(row).color }))
         expect(current).toEqual({ background: entry.acc, color: entry.accInk })
         await expect(menu(page).locator('.q-zx-swatch')).toHaveCount(6)
+      })
+
+      // Found by the owner at Checkpoint H (2026-12-02): a row under the pointer did not change. The Menu card's skin rows are toggle chips, whose hover is `acc-dim` with `acc-ink`
+      // (the Settings skin chips' own); eX-Zed's `--hover` is `paper`, so Quantum's hover rule drew nothing. The row in force stays the `acc` block under the pointer.
+      test('a row under the pointer takes the toggle chip’s hover, acc-dim with acc-ink; the one in force stays acc', async ({ page }) => {
+        await skinButton(page).click()
+        await menu(page).waitFor()
+        const look = (name: string) => rows(page).filter({ hasText: name }).evaluate((row) => ({ background: getComputedStyle(row).backgroundColor, border: getComputedStyle(row).borderTopColor, color: getComputedStyle(row).color }))
+
+        const other = SKINS.find((candidate) => candidate.key !== entry.key)!
+        await rows(page).filter({ hasText: other.name }).hover()
+        expect(await look(other.name)).toEqual({ background: entry.accDim, border: entry.accDim, color: entry.accInk })
+
+        await rows(page).filter({ hasText: entry.name }).hover()
+        expect(await look(entry.name)).toEqual({ background: entry.acc, border: entry.acc, color: entry.accInk })
       })
     })
   }
