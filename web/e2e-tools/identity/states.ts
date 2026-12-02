@@ -50,6 +50,19 @@ const home = async (page: Page) => {
   await page.locator('.q-home-row').first().waitFor()
 }
 
+/**
+ * About as the desktop app shows it at rest: up to date, Check For Updates enabled. The browser build these captures run in has no updater, and since the owner removed the
+ * placeholder state (Checkpoint H, 2026-12-02) its About is the version line alone; the development checker (`?aboutUpdate=latest`, an answer after 600ms) stands in.
+ */
+const aboutUpToDate = async (page: Page) => {
+  await page.goto('/?aboutUpdate=latest')
+  await page.locator('.q-home-row').first().waitFor()
+  await page.getByRole('button', { name: 'About', exact: true }).click()
+  // Off the header's About button: the check takes longer than the tooltip's half second, so its hover would be in some captures and not others.
+  await page.mouse.move(0, 0)
+  await page.waitForFunction(() => document.querySelector('.q-about-update-block .q-btn:not(:disabled)') !== null)
+}
+
 const openList = async (page: Page, title: string) => {
   await home(page)
   await page.locator('.q-home-row', { hasText: title }).click()
@@ -444,17 +457,13 @@ export const STATES: readonly IdentityState[] = [
   },
   {
     id: 'about',
-    setup: async (page) => {
-      await home(page)
-      await page.getByRole('button', { name: 'About', exact: true }).click()
-    },
+    setup: (page) => aboutUpToDate(page),
   },
   {
     // 57.12i: About with TMDB's notice shut: the toggle's chevron a quarter turn to the right, and no notice under the row.
     id: 'about-tmdb-shut',
     setup: async (page) => {
-      await home(page)
-      await page.getByRole('button', { name: 'About', exact: true }).click()
+      await aboutUpToDate(page)
       await page.locator('.q-about-toggle').click()
       await page.locator('.q-about-toggle[aria-expanded="false"]').waitFor()
     },
