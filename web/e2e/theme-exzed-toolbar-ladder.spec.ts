@@ -196,3 +196,75 @@ test('under Quantum the toolbar keeps its words and its 250px field at every wid
     await page.request.delete(`/api/lists/${id}`)
   }
 })
+
+/**
+ * D74.2 (the eX-Zed canvas, 2026-12-02): Hide Done as a 40x40 icon block has the word button's looks: `ctl` at rest, `acc-dim` with `acc-ink` under the pointer, the `acc` block with `acc-ink`
+ * pressed (and pressed under the pointer). Read on both forms, the words at 1620 and the icon at 1080, in Lode and in Lotus (whose `acc-dim` is blue, D70), against the skin's own roles.
+ */
+for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
+  test(`${skin}: Hide Done as an icon block has the word button's looks at rest, under the pointer and pressed`, async ({ page }) => {
+    const title = `zz toolbar looks ${skin} ${test.info().project.name} ${Date.now()}`
+    const list = await (await page.request.post('/api/lists', { data: { title, mediaType: KINDS.two.media } })).json()
+    await page.request.post(`/api/lists/${list.id}/items/import`, { data: { source: 'manual', items: KINDS.two.items } })
+    try {
+      await page.setViewportSize({ width: 1620, height: 900 })
+      await page.addInitScript((entries) => {
+        for (const [key, value] of entries as [string, string][]) localStorage.setItem(key, value)
+      }, Object.entries({ skin: 'dark-orange', reducedMotion: 'true', theme: 'exzed', exzedSkin: skin, language: 'de' }))
+      await page.goto('/')
+      await page.locator('.q-home-row', { hasText: title }).click()
+      await page.locator('.q-filterbar .q-hide-done').waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      const role = (name: string) =>
+        page.evaluate((n) => {
+          const probe = document.createElement('i')
+          probe.style.color = `var(${n})`
+          document.body.append(probe)
+          const colour = getComputedStyle(probe).color
+          probe.remove()
+          return colour
+        }, name)
+      const [ctl, acc, accDim, accInk] = await Promise.all(['--zx-ctl', '--zx-acc', '--zx-acc-dim', '--zx-acc-ink'].map(role))
+      const hide = page.locator('.q-hide-done')
+      const looks = () => hide.evaluate((node) => {
+        const s = getComputedStyle(node)
+        const icon = node.querySelector('svg')
+        return { background: s.backgroundColor, border: s.borderTopColor, color: s.color, icon: icon ? getComputedStyle(icon).color : null }
+      })
+      const read = async () => {
+        await page.mouse.move(0, 0)
+        const rest = await looks()
+        await hide.hover()
+        const hover = await looks()
+        await hide.click()
+        await page.mouse.move(0, 0)
+        const pressed = await looks()
+        await hide.hover()
+        const pressedHover = await looks()
+        await hide.click()
+        await page.mouse.move(0, 0)
+        return { rest, hover, pressed, pressedHover }
+      }
+
+      const words = await read()
+      await page.setViewportSize({ width: 1080, height: 900 })
+      await expect.poll(async () => (await hide.boundingBox())!.width).toBe(40)
+      const icons = await read()
+
+      for (const [form, seen] of [['words', words], ['icon', icons]] as const) {
+        expect(seen.rest.color, `${form} at rest: ctl`).toBe(ctl)
+        expect([seen.hover.background, seen.hover.color], `${form} under the pointer: acc-dim and acc-ink`).toEqual([accDim, accInk])
+        expect([seen.pressed.background, seen.pressed.color], `${form} pressed: the acc block`).toEqual([acc, accInk])
+        expect([seen.pressedHover.background, seen.pressedHover.color], `${form} pressed under the pointer: still the acc block`).toEqual([acc, accInk])
+        for (const state of ['rest', 'hover', 'pressed', 'pressedHover'] as const) if (seen[state].icon !== null) expect(seen[state].icon, `${form} ${state}: the icon is the text's colour`).toBe(seen[state].color)
+      }
+      // And the two forms are the same block in every state: ground, border and ink.
+      for (const state of ['rest', 'hover', 'pressed', 'pressedHover'] as const) {
+        const block = (seen: typeof icons.rest) => ({ background: seen.background, border: seen.border, color: seen.color })
+        expect(block(icons[state]), `${state}: the icon block looks as the words do`).toEqual(block(words[state]))
+      }
+    } finally {
+      await page.request.delete(`/api/lists/${list.id}`)
+    }
+  })
+}
