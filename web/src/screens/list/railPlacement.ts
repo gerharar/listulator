@@ -11,7 +11,7 @@
  */
 
 import { tokenPx } from '../../lib/themeSizes.js'
-import { RAIL_WIDTH_MIN } from './railLimits.js'
+import { QUANTUM_RAIL_LIMITS, type RailLimits } from './railLimits.js'
 
 export type RailPlacement = 'inside' | 'outside'
 
@@ -38,12 +38,18 @@ export function appWidth(windowWidth: number): number {
   return Math.min(windowWidth, tokenPx('--app-max', Infinity))
 }
 
-/** The default 200px rail plus 16px of air. */
-const OUT_AT = 216
-/** 16px of hysteresis, so a window dragged near the line does not flicker. */
-const IN_BELOW = 200
 /** What the rail leaves free before the window's edge. */
 export const RAIL_AIR = 16
+
+/**
+ * The margins at which the rail goes outside and comes back: out from the default rail plus 16px of air (Quantum and English eX-Zed: 216), back in below the default (200), 16px of
+ * hysteresis so a window dragged near the line does not flicker. D76: the default follows eX-Zed's title, and where the minimum is the default (Russian 210, German 242) an outside rail
+ * at a margin under min + 16 would be capped below its title, so it comes back in below min + 16 (DECISIONS 2026-12-02): no hysteresis there, and none needed, as the card's width does
+ * not depend on the rail.
+ */
+function thresholds(limits: RailLimits): { outAt: number; inBelow: number } {
+  return { outAt: limits.default + RAIL_AIR, inBelow: Math.max(limits.default, limits.min + RAIL_AIR) }
+}
 
 function room(windowWidth: number, geometry: RailGeometry): number {
   return windowWidth - 2 * geometry.inset
@@ -54,10 +60,11 @@ export function cardMargin(windowWidth: number, geometry: RailGeometry = railGeo
   return Math.max(0, (room(windowWidth, geometry) - Math.min(geometry.cardMax, room(windowWidth, geometry))) / 2)
 }
 
-export function railPlacement(windowWidth: number, current: RailPlacement, geometry: RailGeometry = railGeometry()): RailPlacement {
+export function railPlacement(windowWidth: number, current: RailPlacement, geometry: RailGeometry = railGeometry(), limits: RailLimits = QUANTUM_RAIL_LIMITS): RailPlacement {
   const margin = cardMargin(windowWidth, geometry)
+  const { outAt, inBelow } = thresholds(limits)
 
-  return margin >= OUT_AT || (current === 'outside' && margin >= IN_BELOW) ? 'outside' : 'inside'
+  return margin >= outAt || (current === 'outside' && margin >= inBelow) ? 'outside' : 'inside'
 }
 
 /** The stored width, capped so the rail keeps 16px of air before the window edge. The cap is never stored. */
@@ -71,15 +78,15 @@ export function outsideRailWidth(stored: number, margin: number): number {
  * down to the 160px minimum. Pure in the window and the stored width, so it is the same just before and just after the switch. It is the shown
  * width only: the reader's own width stays stored, comes back in a wider window, and is what the reader sets by resizing (which ends the carry).
  */
-export function carriedRailWidth(stored: number, windowWidth: number, geometry: RailGeometry = railGeometry()): number {
+export function carriedRailWidth(stored: number, windowWidth: number, geometry: RailGeometry = railGeometry(), limits: RailLimits = QUANTUM_RAIL_LIMITS): number {
   const virtualMargin = (room(windowWidth, geometry) - geometry.cardMax) / 2
 
-  return Math.min(stored, Math.max(RAIL_WIDTH_MIN, virtualMargin - RAIL_AIR))
+  return Math.min(stored, Math.max(limits.min, virtualMargin - RAIL_AIR))
 }
 
 /** At this window width, and below it, the carried rail is at its 160px minimum: a narrower window changes nothing that is drawn. */
-export function carryFloorWidth(geometry: RailGeometry = railGeometry()): number {
-  return 2 * (RAIL_WIDTH_MIN + RAIL_AIR) + geometry.cardMax + 2 * geometry.inset
+export function carryFloorWidth(geometry: RailGeometry = railGeometry(), limits: RailLimits = QUANTUM_RAIL_LIMITS): number {
+  return 2 * (limits.min + RAIL_AIR) + geometry.cardMax + 2 * geometry.inset
 }
 
 /** The same for Quantum's card and gap. */
@@ -90,10 +97,13 @@ export function shownRailWidth(
   stored: number,
   where: { placement: RailPlacement; windowWidth: number; carried?: boolean },
   geometry: RailGeometry = railGeometry(),
+  limits: RailLimits = QUANTUM_RAIL_LIMITS,
 ): number {
-  if (where.placement === 'outside') return outsideRailWidth(stored, cardMargin(where.windowWidth, geometry))
+  // Never narrower than the minimum (D76): a width stored before eX-Zed's title raised it is shown at the minimum, and stays stored as it was.
+  const kept = Math.max(limits.min, stored)
+  if (where.placement === 'outside') return outsideRailWidth(kept, cardMargin(where.windowWidth, geometry))
 
-  return where.carried ? carriedRailWidth(stored, where.windowWidth, geometry) : stored
+  return where.carried ? carriedRailWidth(kept, where.windowWidth, geometry, limits) : kept
 }
 
 /**

@@ -1,3 +1,4 @@
+import { QUANTUM_RAIL_LIMITS } from './railLimits.js'
 import { cardMargin, RAIL_AIR, shownRailWidth } from './railPlacement.js'
 import { useRailPlacement } from './RailPlacementContext.js'
 
@@ -16,7 +17,9 @@ export function useRailLayout(entryCount: number, active: boolean) {
     show: entryCount > 1 && (active || !outside),
     /** The widest it may be outside: the window's room beside the card, less 16px. The cap is never stored. */
     maxWidth: cardMargin(where.windowWidth) - RAIL_AIR,
-    shownWidth: (stored: number) => shownRailWidth(stored, where),
+    shownWidth: (stored: number) => shownRailWidth(stored, where, undefined, where.limits),
+    /** The rail's narrowest and starting widths (D76). */
+    limits: where.limits ?? QUANTUM_RAIL_LIMITS,
     /** The rail's `onResize`: the reader has set a width, which ends the carry before the width is passed on. */
     resizing: (set: (width: number) => void) => (width: number) => {
       where.release?.()

@@ -27,10 +27,10 @@ afterEach(() => {
 describe('useWindowRailPlacement', () => {
   it('starts from the window it opens in', () => {
     window.innerWidth = 1728
-    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'outside', windowWidth: 1728, carried: false, release: expect.any(Function) })
+    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'outside', windowWidth: 1728, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
 
     window.innerWidth = 1440
-    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'inside', windowWidth: 1440, carried: false, release: expect.any(Function) })
+    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'inside', windowWidth: 1440, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
   })
 
   it('switches when the window is resized across the line, and back with 16px of hysteresis', () => {
@@ -64,7 +64,7 @@ describe('useWindowRailPlacement', () => {
 
     resizeTo(1801)
 
-    expect(result.current).toEqual({ placement: 'outside', windowWidth: 1801, carried: false, release: expect.any(Function) })
+    expect(result.current).toEqual({ placement: 'outside', windowWidth: 1801, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
   })
 
   it('stops listening when it unmounts', () => {
@@ -152,7 +152,7 @@ describe('useWindowRailPlacement with a cap on the app (eX-Zed: 2560px)', () => 
     window.innerWidth = 3440
     const { result } = renderHook(() => useWindowRailPlacement())
 
-    expect(result.current).toEqual({ placement: 'outside', windowWidth: 2560, carried: false, release: expect.any(Function) })
+    expect(result.current).toEqual({ placement: 'outside', windowWidth: 2560, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
 
     resizeTo(3840)
     expect(result.current.windowWidth).toBe(2560)

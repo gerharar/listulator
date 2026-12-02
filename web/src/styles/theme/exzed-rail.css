@@ -19,6 +19,8 @@ html.theme-exzed .q-rail-head .q-kicker {
   font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
+  /* D76: the rail is never narrower than its title (its limits follow it), so the title never wraps. */
+  white-space: nowrap;
 }
 html.theme-exzed .q-rail-head .q-rail-toggle {
   width: 32px;

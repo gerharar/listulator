@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cardMargin, CARRY_FLOOR_WIDTH, carriedRailWidth, layerBorderWidth, listCardWidth, outsideRailWidth, railPlacement } from './railPlacement.js'
+import { cardMargin, CARRY_FLOOR_WIDTH, carriedRailWidth, carryFloorWidth, layerBorderWidth, listCardWidth, outsideRailWidth, railPlacement, shownRailWidth } from './railPlacement.js'
+import { QUANTUM_RAIL_LIMITS, railLimitsFor } from './railLimits.js'
 
 /** H-019: the jump rail sits inside the card or outside it, decided by the window and the card alone. */
 
@@ -132,5 +133,65 @@ describe('CARRY_FLOOR_WIDTH', () => {
     expect(carriedRailWidth(480, CARRY_FLOOR_WIDTH)).toBe(160)
     expect(carriedRailWidth(480, CARRY_FLOOR_WIDTH + 2)).toBeGreaterThan(160)
     expect(carriedRailWidth(480, CARRY_FLOOR_WIDTH - 200)).toBe(160)
+  })
+})
+
+/**
+ * D76 (the eX-Zed canvas, 2026-12-02): under eX-Zed the rail cannot be narrower than its title. Its minimum is the title's width plus the head's 66px (16px left padding, 8px gap, the 32px
+ * « button, 8px right padding, the 2px rule), never under 160; its default is at least 200 and never under the minimum. The rule for going outside counts from the default (design: out at
+ * default + 16, back in below the default). Where the minimum is the default (Russian, German), going back in at the default would leave an outside rail 16px narrower than its title (the
+ * outside cap is the margin less 16px), so it goes back in below min + 16 instead (DECISIONS 2026-12-02): English keeps design's 216 / 200 exactly. Quantum's limits are 160 and 200, as before.
+ */
+describe('railLimitsFor (D76)', () => {
+  it('is 160 and 200 for a title that fits Quantum’s rail, and title + 66 when it does not, the default never under it', () => {
+    expect(railLimitsFor(90)).toEqual({ min: 160, default: 200 })
+    expect(railLimitsFor(112)).toEqual({ min: 178, default: 200 })
+    expect(railLimitsFor(144)).toEqual({ min: 210, default: 210 })
+    expect(railLimitsFor(176)).toEqual({ min: 242, default: 242 })
+  })
+
+  it('rounds a fractional title up, so it always fits', () => {
+    expect(railLimitsFor(143.2)).toEqual({ min: 210, default: 210 })
+  })
+
+  it('is Quantum’s 160 and 200', () => {
+    expect(QUANTUM_RAIL_LIMITS).toEqual({ min: 160, default: 200 })
+  })
+})
+
+describe('the rail’s rules with eX-Zed’s limits (D76)', () => {
+  const geometry = { cardMax: 1080, inset: 20 }
+  // The window at which the margin beside the card is `margin`.
+  const at = (margin: number) => 2 * margin + geometry.cardMax + 2 * geometry.inset
+  const english = railLimitsFor(112)
+  const russian = railLimitsFor(144)
+  const german = railLimitsFor(176)
+
+  it('English: out at 216px of margin, back in below 200, as design has it', () => {
+    expect(railPlacement(at(215), 'inside', geometry, english)).toBe('inside')
+    expect(railPlacement(at(216), 'inside', geometry, english)).toBe('outside')
+    expect(railPlacement(at(200), 'outside', geometry, english)).toBe('outside')
+    expect(railPlacement(at(199), 'outside', geometry, english)).toBe('inside')
+  })
+
+  it('Russian and German: out at default + 16, and back in below min + 16, so an outside rail always holds its title', () => {
+    expect(railPlacement(at(225), 'inside', geometry, russian)).toBe('inside')
+    expect(railPlacement(at(226), 'inside', geometry, russian)).toBe('outside')
+    expect(railPlacement(at(226), 'outside', geometry, russian)).toBe('outside')
+    expect(railPlacement(at(225), 'outside', geometry, russian)).toBe('inside')
+    expect(railPlacement(at(258), 'inside', geometry, german)).toBe('outside')
+    expect(railPlacement(at(257), 'outside', geometry, german)).toBe('inside')
+  })
+
+  it('carries a rail inside down to the language’s minimum, not 160, and the floor window follows', () => {
+    expect(carriedRailWidth(300, 1000, geometry, german)).toBe(242)
+    expect(carryFloorWidth(geometry, german)).toBe(2 * (242 + 16) + 1080 + 40)
+  })
+
+  it('never shows a rail narrower than the minimum, whatever width is stored (a width stored before the minimum grew)', () => {
+    expect(shownRailWidth(160, { placement: 'inside', windowWidth: 1440 }, geometry, german)).toBe(242)
+    expect(shownRailWidth(300, { placement: 'inside', windowWidth: 1440 }, geometry, german)).toBe(300)
+    expect(shownRailWidth(160, { placement: 'outside', windowWidth: at(300) }, geometry, german)).toBe(242)
+    expect(shownRailWidth(400, { placement: 'outside', windowWidth: at(300) }, geometry, german)).toBe(284)
   })
 })
