@@ -133,7 +133,8 @@ for (const skin of SKINS) {
         const s = getComputedStyle(el, '::before')
         return { image: s.backgroundImage, size: s.backgroundSize, position: s.position, top: s.top, left: s.left, width: s.width, height: s.height, room: getComputedStyle(el).getPropertyValue('--help-room') }
       })
-      expect(scrim.image).toContain('repeating-conic-gradient')
+      // D75 (the owner, 2026-12-02): on Lotus the scrim is sparser, one 2px chip-ink dot per 4x4px (25%); the dark skins keep the 2px checkerboard (50%).
+      expect(scrim.image).toContain(skin === 'exzed-1l' ? 'conic-gradient' : 'repeating-conic-gradient')
       expect(scrim.image).toContain(css(r['chip-ink']))
       expect(scrim).toMatchObject({ size: '4px 4px', position: 'absolute', top: '0px', left: '0px' })
       const a = await box(anchor)
@@ -159,6 +160,10 @@ for (const skin of SKINS) {
         }
         expect(clusters.length, 'two colours').toBe(2)
         expect(clusters.some((c) => c.every((n, i) => Math.abs(n - r['chip-ink'][i]!) <= 2))).toBe(true)
+        // The cover: of the 16 2px cells in 8x8px, 4 are chip-ink on Lotus (one dot per 4x4) and would be 8 in a checkerboard.
+        let cover = 0
+        for (let y = 0; y < 8; y += 2) for (let x = 0; x < 8; x += 2) if (at(pixels, scale, x + 0.5, y + 0.5).every((n, i) => Math.abs(n - r['chip-ink'][i]!) <= 2)) cover++
+        expect(cover, 'chip-ink cells of 16').toBe(skin === 'exzed-1l' ? 4 : 8)
       }
     })
 
