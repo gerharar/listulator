@@ -4,7 +4,7 @@ import { decodePng, type Pixels } from './pngPixels.js'
 
 /**
  * eX-Zed's skin art (Phase 50, X-006), in both engines. 50.1 Lode (`exzed-1d`): the brick wall behind the window and the cornice under the header. 50.2 Focal
- * (`exzed-1a`) and Glemt (`exzed-1b`): a stone wall (2004px wide, 1542 high, repeated), the 16px dither fade under the header and, over the wall and under the window,
+ * (`exzed-1a`) and Glemt (`exzed-1b`): a stone wall (Focal’s 1448 by 1086 since D73, Glemt’s 2004 by 1542, repeated), the 16px dither fade under the header and, over the wall and under the window,
  * its rings and the fade, one long four-band diagonal on each side (`side-stripes`, 2304px square, at 1:1: the left one comes out from under the window 128px in and runs
  * down and left, the right one from 200px inside the window's right edge and runs up and right; the app's box clips both). The art covers the app's screen, which stops
  * growing at 2560px and is centred. Read as pixels, not as styles: each skin's picture is composited here from its own PNG files at the places design gives, and the

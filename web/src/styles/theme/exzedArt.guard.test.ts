@@ -23,7 +23,8 @@ const PENDING: readonly string[] = []
 const CHECKSUMS: Record<string, string> = {
   'red-bricks-wall.png': '66bbb9b143925916ddd94c5d0f40d35d8ae25d62a00158d8f141e6d28829298e',
   'red-bricks-cornice.png': 'b1e453e0984bc24c5cc422c431da0b9aac87c85bdf9f3897ce592c52da536c44',
-  'blue-stones-wall.png': 'b0a320d958729fbe3d2973670844d4cd328a17f1f5089c8bb2f01daa08175d18',
+  // D73 (2026-12-02): Focal's own wall, 1448x1086, replacing the 2004x1542 drawing Glemt's was made from.
+  'blue-stones-wall.png': '06a16ff1f6f1385aef008f42254c45c4648bf9959be4df1fc6c2b0f7da06870c',
   'blue-stones-separator.png': '00a3d5520ab2b999d01e118979aaae74f728107b0e44f3454cdc343f2df4025a',
   // Rebuilt by design on 2026-11-12 (design system `1794491700-cd51`) from the blue wall's stone mask, so Glemt's is Focal's drawing: it was 28c72433…83d7 (its shape differed, about 4 to 5px shifted).
   'grey-stones-wall.png': '84d941d2a9a7eef8c4f35a818ec2d52aebca1345a9e98fb0cc4ed473a017c063',
@@ -101,16 +102,19 @@ describe('the skin art', () => {
     }
   })
 
-  it('Glemt’s wall is the same drawing as Focal’s, in another colour: the same size, and every pixel stone in one is stone in the other (design, 2026-11-12)', () => {
+  it('Focal’s wall is its own drawing since D72 and D73 (2026-12-02): 1448x1086 in black and #0030F8; Glemt’s is still 2004x1542 in black and #A09F9E', () => {
+    const colours = (picture: ReturnType<typeof decodePng>) => {
+      const seen = new Set<string>()
+      for (let at = 0; at < picture.width * picture.height; at++) seen.add([0, 1, 2].map((c) => picture.data[at * 4 + c]!.toString(16).padStart(2, '0')).join(''))
+      return [...seen].sort()
+    }
     const blue = decodePng(readFileSync(join(ART, 'blue-stones-wall.png')))
     const grey = decodePng(readFileSync(join(ART, 'grey-stones-wall.png')))
-    const stone = (picture: typeof blue, at: number) => picture.data[at * 4]! + picture.data[at * 4 + 1]! + picture.data[at * 4 + 2]! > 0
 
-    expect([grey.width, grey.height]).toEqual([blue.width, blue.height])
-    let different = 0
-    for (let at = 0; at < blue.width * blue.height; at++) if (stone(blue, at) !== stone(grey, at)) different++
-
-    expect(different, 'pixels that are stone in one wall and black in the other').toBe(0)
+    expect([blue.width, blue.height]).toEqual([1448, 1086])
+    expect(colours(blue)).toEqual(['000000', '0030f8'])
+    expect([grey.width, grey.height]).toEqual([2004, 1542])
+    expect(colours(grey)).toEqual(['000000', 'a09f9e'])
   })
 
   it('every committed picture is used by a rule: no orphan', () => {
@@ -123,14 +127,14 @@ describe('the skin art', () => {
     expect(named).toEqual(FILES[skin])
   })
 
-  it('draws pixel for pixel: pixelated, at each file’s own size (the stone walls 2004x1542, the side stripes 2304 square)', () => {
+  it('draws pixel for pixel: pixelated, at each file’s own size (Focal’s wall 1448x1086, Glemt’s 2004x1542, the side stripes 2304 square)', () => {
     expect(css).toMatch(/image-rendering:\s*pixelated/)
     const lode = rulesFor('exzed-1d').join('\n')
     expect(lode).toMatch(/red-bricks-wall\.png'\) 0 0 \/ 240px 84px repeat/)
     expect(lode).toMatch(/red-bricks-cornice\.png'\) 0 0 \/ 64px 16px repeat-x/)
-    for (const [skin, wall, fade] of [['exzed-1a', 'blue-stones-wall', 'blue-stones-separator'], ['exzed-1b', 'grey-stones-wall', 'grey-stones-separator']] as const) {
+    for (const [skin, wall, fade, size] of [['exzed-1a', 'blue-stones-wall', 'blue-stones-separator', '1448px 1086px'], ['exzed-1b', 'grey-stones-wall', 'grey-stones-separator', '2004px 1542px']] as const) {
       const rules = rulesFor(skin).join('\n')
-      expect(rules, skin).toMatch(new RegExp(`${wall}\\.png'\\) 0 0 / 2004px 1542px repeat`))
+      expect(rules, skin).toMatch(new RegExp(`${wall}\\.png'\\) 0 0 / ${size} repeat`))
       expect(rules, skin).toMatch(new RegExp(`${fade}\\.png'\\) 0 0 / 8px 16px repeat-x`))
       expect(rules, skin).toMatch(/side-stripes\.png'\) 0 0 \/ 2304px 2304px no-repeat/)
     }

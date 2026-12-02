@@ -64,9 +64,10 @@ html[data-theme='exzed-1d'] .q-backdrop > [data-slot='header'] {
   background: url('./art/red-bricks-cornice.png') 0 0 / 64px 16px repeat-x;
 }
 
-/* 1a Focal: blue stones (2-colour), the dither fade under the header, and the side stripes. */
+/* 1a Focal: blue stones (2-colour), the dither fade under the header, and the side stripes. Its wall is its own drawing since D72 and D73 (the owner, 2026-12-02): smaller stones at Glemt's
+   scale, laid out afresh with no mirror axes, 1448x1086; Glemt's wall is the old drawing, 2004x1542. */
 html[data-theme='exzed-1a'] .q-backdrop > [data-slot='window'] {
-  background: url('./art/blue-stones-wall.png') 0 0 / 2004px 1542px repeat;
+  background: url('./art/blue-stones-wall.png') 0 0 / 1448px 1086px repeat;
 }
 html[data-theme='exzed-1a'] .q-backdrop > [data-slot='header'] {
   height: 16px;
