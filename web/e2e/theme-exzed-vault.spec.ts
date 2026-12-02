@@ -6,7 +6,7 @@ import { useHomeFixture } from './fixtures.js'
  * eX-Zed's List Vault rows (51.8, X-007; design's Row card and the Vault board), on the real screen, in both engines and all six skins. **The category column is 2px `frame` on its right with 8px above its
  * first row; a category is a 32px row (16px sides, 8px between its name and its plain count) that takes the highlight on hover, and the picked one is the highlight itself (no stripe, no bold, no chip
  * round its count); an empty category is `ink2` and takes nothing. The pane's caption is `lab`, its head row 2px `frame` under it with 32px sort buttons (the sorted one `ink`, the others `lab`), and
- * its rows are 32px flat grid rows (name, status tag, items, time at 128 / 80 / 80px with 16px between) that take the highlight on hover; the numbers are `ink2`, 16px, right-aligned.**
+ * its rows are 32px flat grid rows (name, status tag, items, time at 80 / 80px with 16px between, the status column as wide as the language's longest tag, 140px in English) that take the highlight on hover; the numbers are `ink2`, 16px, right-aligned.**
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
@@ -97,7 +97,8 @@ for (const skin of SKINS) {
       'border-bottom-color': frame,
     })
     const columns = (await style(head, ['grid-template-columns']))['grid-template-columns']!.split(' ').map((width) => Math.round(parseFloat(width)))
-    expect(columns.slice(1), 'status 128, items 80, time 80').toEqual([128, 80, 80])
+    // The status column is as wide as the language's longest tag (Checkpoint H, 2026-12-02): "COMPLETE" in English, 8 x 16 + 12 = 140. theme-exzed-vault-status.spec.ts has ru and de.
+    expect(columns.slice(1), 'status 140, items 80, time 80').toEqual([140, 80, 80])
     const sorts = page.locator('.q-vb-sort')
     expect((await style(sorts.first(), ['height', 'font-size', 'letter-spacing']))).toEqual({ height: '32px', 'font-size': '16px', 'letter-spacing': 'normal' })
     expect((await style(page.locator('.q-vb-sort.on'), ['color'])).color, 'the sorted column is ink').toBe(ink)

@@ -68,9 +68,17 @@ html.theme-exzed .q-vb-caption {
   text-transform: uppercase;
   color: var(--zx-lab);
 }
+/*
+ * The status column is as wide as this language's longest status tag (the owner at Checkpoint H, 2026-12-02: a fixed 128px, eight characters, held no tag whole: "COMPLETE" ran 12px past it,
+ * "ЕЩЁ ИДЁТ" broke at its space, "ABGESCHLOSSEN" ran over the item count). The table gives the tag's characters as `--status-ch`; a tag is that many 16px advances, 4px of padding,
+ * 4px of border and its 2px margin each side (the ring sits in the margin): en and ru 140px, de 220px.
+ */
 html.theme-exzed .q-vb-grid {
-  grid-template-columns: minmax(0, 1fr) 128px 80px 80px;
+  grid-template-columns: minmax(0, 1fr) calc(var(--status-ch) * 16px + 12px) 80px 80px;
   column-gap: 16px;
+}
+html.theme-exzed .q-vb-status .q-status {
+  white-space: nowrap;
 }
 /* The rows start 8px under the head rule (the board's `padding-top:8px`, VT2). */
 html.theme-exzed .q-vb-headrow {

@@ -1,6 +1,6 @@
 import { Tip } from '../Tooltip/Tip.js'
 import './VaultBrowser.css'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Vault, X } from 'lucide-react'
 import type { LibraryBrowserEntry } from '../../../../../server/src/ingestion/customLists.js'
 import { api, type MediaType } from '../../../lib/api.js'
@@ -57,6 +57,8 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
   const [lastRow, setLastRow] = useState<string | null>(null)
   const body = useRef<HTMLDivElement>(null)
   const captionId = useId()
+  // The status column's width under eX-Zed: this language's longest status tag, in characters (`--status-ch`; the owner at Checkpoint H, 2026-12-02: "ABGESCHLOSSEN" ran over it).
+  const statusChars = Math.max(...[copy.quantum.status.complete, copy.quantum.status.ongoing].map((label) => [...label].length))
 
   const load = useCallback((): Promise<void> => {
     return api
@@ -237,7 +239,7 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
 
         <div className="q-vb-pane">
           {selectedType ? (
-            <div className="q-vb-table" role="group" aria-labelledby={captionId} onKeyDown={onRowsKey}>
+            <div className="q-vb-table" role="group" aria-labelledby={captionId} onKeyDown={onRowsKey} style={{ '--status-ch': statusChars } as CSSProperties}>
               <p className="q-vb-caption" id={captionId}>{text.caption(categoryLabel(selectedType), counts.get(selectedType.key) ?? 0)}</p>
               <div role="row" className="q-vb-grid q-vb-headrow">
                 {COLUMNS.map(({ key, number }) => {
