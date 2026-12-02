@@ -1,7 +1,7 @@
 /* design-system/components/AppHeader, ported verbatim from bundle.css. */
 .q-appheader {
   position: relative;
-  z-index: 60;
+  z-index: var(--z-header);
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -5,7 +5,7 @@
  */
 .q-sheet {
   position: relative;
-  z-index: 90;
+  z-index: var(--z-sheet);
   max-width: 640px;
   background: var(--card);
   border: 2px solid var(--rule);

@@ -15,7 +15,7 @@
   position: fixed;
   left: 50%;
   top: 80px;
-  z-index: 125;
+  z-index: var(--z-toast);
   transform: translateX(-50%);
   animation: q-toast-in 170ms ease both;
 }

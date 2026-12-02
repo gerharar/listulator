@@ -103,7 +103,7 @@ html[data-reduced] .q-scrim {
   position: relative;
   flex: none;
   height: 0;
-  z-index: 90;
+  z-index: var(--z-sheet);
 }
 .q-help-anchor .q-sheet {
   position: absolute;

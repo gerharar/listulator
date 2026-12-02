@@ -1,6 +1,6 @@
 /* The Platform panel (U5), docs/chips/README.md §3. Above the Edit window's popover (120) and its catcher (119). */
 .q-platpanel {
-  z-index: 121;
+  z-index: var(--z-pop-side);
   width: 320px;
   display: flex;
   flex-direction: column;

@@ -3,7 +3,7 @@
  * ground and rim as the popovers, small type, no arrow. Above every popover (120) and dropdown (130).
  */
 .q-tooltip {
-  z-index: 200;
+  z-index: var(--z-tooltip);
   max-width: 320px;
   padding: 5px 9px;
   background: var(--card);
