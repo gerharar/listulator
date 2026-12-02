@@ -30,13 +30,13 @@ describe('eX-Zed’s window border (D54)', () => {
 })
 
 describe('eX-Zed’s outside jump rail (57.3, D51 and D54)', () => {
-  it('has its own double frame: a 4px frame-hi border, its right 2px lying over the window’s own border, the window’s three rings clipped at its edge, 4px above the list area', () => {
+  it('has its own double frame: a 4px frame-hi border, its right 2px lying over the window’s own border, the window’s three rings clipped at its edge (above its top, 2px short of it, where the window’s border starts), 4px above the list area', () => {
     const rule = railBody('html.theme-exzed .q-rail.q-rail-out')
     expect(rule).toMatch(/top:\s*calc\(-1 \* var\(--q-bw\)\);/)
     expect(rule).toMatch(/box-sizing:\s*content-box;/)
     expect(rule).toMatch(/border:\s*4px solid var\(--zx-frame-hi\);\s*border-right:\s*2px solid var\(--zx-frame-hi\);\s*right:\s*calc\(100% \+ var\(--q-bw\) - 2px\);/)
     expect(rule).toMatch(/box-shadow:\s*var\(--e-layer-rest\);/)
-    expect(rule).toMatch(/clip-path:\s*inset\(-12px 0 -12px -12px\);/)
+    expect(rule).toMatch(/clip-path:\s*polygon\(-12px -12px, calc\(100% - 2px\) -12px, calc\(100% - 2px\) 0, 100% 0, 100% calc\(100% \+ 12px\), -12px calc\(100% \+ 12px\)\);/)
   })
 
   it('turns the window’s frame ring out at the top joint with one 8x8 box on the rail’s container (not on the rail, which clips, and not the ::after the busy scrim has): frame on the left half, paper on the right', () => {

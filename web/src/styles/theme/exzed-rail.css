@@ -206,7 +206,8 @@ html.theme-exzed .q-rail.q-rail-out {
   right: calc(100% + var(--q-bw) - 2px);
   background: var(--zx-paper);
   box-shadow: var(--e-layer-rest);
-  clip-path: inset(-12px 0 -12px -12px);
+  /* Above its top the rings stop 2px short of its right edge, where the window's border starts (owner, 2026-12-02: their two `paper` bands put two black pixels in that border). */
+  clip-path: polygon(-12px -12px, calc(100% - 2px) -12px, calc(100% - 2px) 0, 100% 0, 100% calc(100% + 12px), -12px calc(100% + 12px));
 }
 html.theme-exzed .q-list-cols:has(> .q-rail.q-rail-out)::before,
 html.theme-exzed .q-preview-lower:has(> .q-rail.q-rail-out)::before {

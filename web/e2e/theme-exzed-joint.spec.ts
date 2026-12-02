@@ -133,6 +133,23 @@ for (const skin of SKINS) {
       expect(await cell(page, x, top + 200), 'the window’s border runs unbroken beside the rail').toEqual(H)
     })
 
+    // Owner, 2026-12-02: two black pixels in the window's border, just above the rail. The rail's right 2px lie over the window's border, and its rings above its top were
+    // clipped at its right edge, so their two `paper` bands covered the border's first 2px. `cell` reads a cell's middle and missed them: this reads every pixel.
+    test('above the rail, the window’s border is whole: no pixel of the rail’s rings over its first 2px', async ({ page }) => {
+      await open(page, skin)
+      const r = await roles(page)
+      const layer = await rect(page.locator('.q-layer:not(.covered)'))
+      const cols = await rect(page.locator('.q-list-cols'))
+      const clip = { x: layer.left, y: cols.top - 24, width: 4, height: 20 }
+      const pixels = decodePng(await page.screenshot({ clip }))
+      for (let y = 0; y < pixels.height; y++) {
+        for (let x = 0; x < pixels.width; x++) {
+          const i = (y * pixels.width + x) * 4
+          expect([pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]], `row ${y - 24} above the list, column ${x} of the border`).toEqual(r.hi)
+        }
+      }
+    })
+
     test('folded, the rail keeps the same frame: 44px with its border, the same joint', async ({ page }) => {
       await open(page, skin)
       const r = await roles(page)
@@ -212,6 +229,14 @@ test.describe('the seam between the rail and the window’s border, on a screen 
       const from = Math.round((layer.left - clip.x) * scale) - 4
       const to = Math.round((layer.left - clip.x) * scale) + 4
       for (let x = from; x <= to; x++) expect([pixels.data[x * 4], pixels.data[x * 4 + 1], pixels.data[x * 4 + 2]], `${name} joint, device pixel ${x - from - 4}`).toEqual(r.hi)
+    }
+    // Above the rail's top, its two paper bands: the window's border is whole from its first device pixel (owner, 2026-12-02).
+    for (const y of [cols.top - 14, cols.top - 6]) {
+      const clip = { x: Math.floor(layer.left), y: Math.floor(y), width: 6, height: 1 }
+      const pixels = decodePng(await page.screenshot({ clip }))
+      const scale = pixels.width / clip.width
+      const from = Math.ceil((layer.left - clip.x) * scale)
+      for (let x = from; x < from + 4 * scale - 1; x++) expect([pixels.data[x * 4], pixels.data[x * 4 + 1], pixels.data[x * 4 + 2]], `${Math.round(cols.top - y)}px above the list, device pixel ${x - from} of the border`).toEqual(r.hi)
     }
   })
 })
