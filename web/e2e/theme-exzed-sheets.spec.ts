@@ -167,6 +167,22 @@ for (const skin of SKINS) {
       }
     })
 
+    test('the scrim starts right under the help row’s rule: its first 2px row has chip-ink dots (the owner, 2026-12-02: on Lotus it began 2px lower)', async ({ page }) => {
+      await openHelper(page, skin, 'Finalizer')
+      const r = await roles(page)
+      test.skip(JSON.stringify(r.paper) === JSON.stringify(r['chip-ink']), 'chip-ink is the paper here: the dots cannot be told from the ground')
+      const [rule, anchor, sheet] = await Promise.all([box(page.locator('.q-help-row')), box(page.locator('.q-help-anchor')), box(page.locator('.q-sheet'))])
+      expect(anchor.y, 'the scrim’s box starts at the rule’s bottom').toBeCloseTo(rule.y + rule.height, 1)
+      // Right of the sheet, a whole number of 4px tiles from the scrim's left edge: 16px of its first 2px row.
+      const x0 = anchor.x + 4 * Math.ceil((sheet.x + sheet.width + 40 - anchor.x) / 4)
+      const pixels = decodePng(await page.screenshot({ clip: { x: x0, y: anchor.y, width: 16, height: 2 } }))
+      const scale = pixels.width / 16
+      let dots = 0
+      for (let x = 0; x < 16; x += 2) if (at(pixels, scale, x + 0.5, 0.5).every((n, i) => Math.abs(n - r['chip-ink'][i]!) <= 2)) dots++
+      // Lotus: one dot per 4px, 4 of the 8 cells; a checkerboard's first row would be 4 too.
+      expect(dots, 'chip-ink cells of 8 in the first row').toBe(4)
+    })
+
     test('the head: padding 16px 16px 16px 24px, a 2px frame rule under it, the title 16px on 24px lines in ink (D50), the explanation 16px in ink2, and a 40px ✕ drawn in pixels', async ({ page }) => {
       await openHelper(page, skin, 'Finalizer')
       const r = await roles(page)

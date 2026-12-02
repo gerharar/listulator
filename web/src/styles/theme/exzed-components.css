@@ -27,9 +27,10 @@ html.theme-exzed {
   letter-spacing: 0;
 }
 /* D75 (the owner, 2026-12-02; the Sheet card): on 1L Lotus the scrim is sparser, one 2px `chip-ink` dot per 4x4px, 25% cover: the full checkerboard was a dark net on the light ground. The dark
-   skins keep the checkerboard. Both scrims read it: behind a helper sheet and over a list's body while a whole-list action runs. */
+   skins keep the checkerboard. Both scrims read it: behind a helper sheet and over a list's body while a whole-list action runs. The dot is the tile's top-right cell, where the checkerboard's
+   top row has its ink, so the scrim starts right under the rule it hangs from (the owner, 2026-12-02: design's `from 90deg`, the bottom-right cell, began it 2px low). */
 html.theme-exzed[data-theme='exzed-1l'] {
-  --zx-scrim: conic-gradient(from 90deg at 2px 2px, var(--zx-chip-ink) 0 25%, transparent 0 100%) 0 0 / 4px 4px;
+  --zx-scrim: conic-gradient(at 2px 2px, var(--zx-chip-ink) 0 25%, transparent 0 100%) 0 0 / 4px 4px;
 }
 
 /* A kicker is a label in `lab` capitals (the Field card; the Row card's category head), the strong ones too. */

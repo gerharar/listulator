@@ -43,6 +43,8 @@ describe('eX-Zed’s component foundation', () => {
     expect(css).toMatch(/--zx-icon-dither:\s*repeating-conic-gradient\(transparent 0 25%,\s*var\(--zx-chip-ink\) 0 50%\) 0 0\s*\/\s*4px 4px;/)
     // The scrim: a 2px checkerboard of black pixels over transparent; the head rule: `lab` over `paper`.
     expect(css).toMatch(/--zx-scrim:\s*repeating-conic-gradient\(var\(--zx-chip-ink\) 0 25%,\s*transparent 0 50%\) 0 0\s*\/\s*4px 4px;/)
+    // Lotus (D75): one dot per 4x4px, in the tile's top-right cell, so the first 2px row under a rule has dots, as the checkerboard's has (the owner, 2026-12-02: from the bottom-right cell it began 2px low).
+    expect(css).toMatch(/\[data-theme='exzed-1l'\]\s*\{\s*--zx-scrim:\s*conic-gradient\(at 2px 2px,\s*var\(--zx-chip-ink\) 0 25%,\s*transparent 0 100%\) 0 0\s*\/\s*4px 4px;/)
     expect(css).toMatch(/--zx-dither-lab:\s*repeating-conic-gradient\(var\(--zx-lab\) 0 25%,\s*var\(--zx-paper\) 0 50%\) 0 0\s*\/\s*4px 4px;/)
   })
 
