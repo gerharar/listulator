@@ -24,6 +24,8 @@ describe('the Preview group head', () => {
 
   it('keeps the count out of that spacing, and the row at 40px', () => {
     expect(rule('.q-preview-group')).not.toMatch(/letter-spacing/)
-    expect(rule('.q-preview-group')).toMatch(/height:\s*40px/)
+    // The row's height is the preview row token since 54.1, which is 40px in Quantum.
+    expect(rule('.q-preview-group')).toMatch(/height:\s*var\(--preview-row-h\)/)
+    expect(readFileSync(join(import.meta.dirname, '../../../styles/quantum/tokens.css'), 'utf8')).toMatch(/--preview-row-h:\s*40px;/)
   })
 })

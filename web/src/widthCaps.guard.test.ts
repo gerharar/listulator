@@ -68,7 +68,8 @@ const NO_CAP: readonly (readonly [string, string])[] = [
 
 /** What sizes a container and stays (the entry's keep list), with its value. */
 const KEPT: readonly (readonly [string, string, string])[] = [
-  ['components/quantum/Sheet/Sheet.css', '.q-sheet', '640px'],
+  // The sheet's cap reads design's token since 54.1; what it is in Quantum is pinned with the layer caps below.
+  ['components/quantum/Sheet/Sheet.css', '.q-sheet', 'var(--sheet-max)'],
   ['components/quantum/Toast/Toast.css', '.q-toast', '620px'],
   ['components/quantum/Tooltip/Tooltip.css', '.q-tooltip', '320px'],
   ['components/quantum/AddByHandTab/AddByHandTab.css', '.q-hand', '640px'],
@@ -100,6 +101,7 @@ describe('the layer caps, as Quantum has them (H-021, and the tokens of Phase 48
   it.each([
     ['--layer-max', '1080px'],
     ['--layer-max-list', '1080px'],
+    ['--sheet-max', '640px'],
   ])('%s is still %s', (name, value) => {
     expect(token(name)).toBe(value)
   })

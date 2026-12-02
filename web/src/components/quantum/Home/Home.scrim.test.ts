@@ -30,8 +30,11 @@ describe('the sheet scrim (H-028), Quantum', () => {
 
   it('sits at 89, one under the sheet’s 90, inside the anchor that holds both', () => {
     expect(scrim['z-index']).toBe('var(--z-scrim)')
-    expect(of(home, '.q-help-anchor')['z-index']).toBe('90')
-    expect(of(declarations(read('../Sheet/Sheet.css')), '.q-sheet')['z-index']).toBe('90')
+    // Both read the sheet's layer since 54.1; the tokens hold the numbers.
+    expect(of(home, '.q-help-anchor')['z-index']).toBe('var(--z-sheet)')
+    expect(of(declarations(read('../Sheet/Sheet.css')), '.q-sheet')['z-index']).toBe('var(--z-sheet)')
+    expect(of(tokens, 'html')['--z-scrim']).toBe('89')
+    expect(of(tokens, 'html')['--z-sheet']).toBe('90')
   })
 
   it('fades in over 140ms, linear, and not at all under reduced motion', () => {
