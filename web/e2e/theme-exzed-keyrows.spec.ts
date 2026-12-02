@@ -125,13 +125,14 @@ const measure = (page: Page): Promise<Measured[]> =>
   })
 }
 
-// The key field is as long as the longest key (the owner at Checkpoint H, 2026-12-02, his choice b): Comic Vine's 40 characters, 692px, one width in every row, IGDB's two fields sharing it; it shrinks
-// toward 320px when the column is short. The field comes first: when it and the status chip do not both fit, the chip wraps under [Test], right-aligned with it, and the row grows by the chip and its gap
-// (design's D63). Nothing else wraps.
+// The key field is UP TO the longest key (the owner at Checkpoint H, 2026-12-02): Comic Vine's 40 characters, 692px, one width in every row, IGDB's two fields sharing it, and it shrinks so that [Test]
+// and the status chip stay on the row. Only when even its 320px leaves the chip no room (Russian and German at the narrowest window) does the chip wrap under [Test], right-aligned with it, and the row
+// grow by the chip and its gap (design's D63). Nothing else wraps.
 const FIELD = { min: 320, max: 692 }
 for (const language of ['en', 'ru', 'de']) {
   for (const width of [1128, 1440, 1920]) {
-    test(`every key row stays on one line but the chip; the key field is 692px, or all the room there is with the chip under [Test] (${language}, window ${width})`, async ({ page }) => {
+    const wraps = language !== 'en' && width === 1128
+    test(`the key field is up to 692px and shrinks to keep [Test] and the chip on the row; the chip wraps only when even 320px does not leave it room (${language}, window ${width}: ${wraps ? 'wraps' : 'one line'})`, async ({ page }) => {
       await openSettings(page, language, width)
 
       const rows = await measure(page)
@@ -146,15 +147,16 @@ for (const language of ['en', 'ru', 'de']) {
         expect(row.fields, `${row.source}: the field is at most the longest key`).toBeLessThanOrEqual(FIELD.max)
         expect(row.fields, `${row.source}: and at least 320px`).toBeGreaterThanOrEqual(FIELD.min)
         if (row.inputs.length === 2) expect(Math.abs(row.inputs[0]! - row.inputs[1]!), `${row.source}: its two fields share the width`).toBeLessThanOrEqual(1)
+        expect(row.wrapped, `${row.source}: marked as too narrow for even the shortest field`).toBe(wraps)
         if (!row.wrapped) {
-          expect(row.fields, `${row.source}: with the chip on the row the field is the longest key`).toBe(FIELD.max)
           expect(Math.abs(row.pill.centre - row.test.centre), `${row.source}: the chip shares [Test]'s line`).toBeLessThan(2)
+          // The field is the longest key, or it shrank by exactly what [Test] and the chip needed: the chip then ends at the column's right.
+          if (row.fields < FIELD.max) expect(row.columnRight - row.pill.right, `${row.source}: a shorter field took all the room there is`).toBeLessThan(1.5)
         } else {
+          expect(row.fields, `${row.source}: a wrapped row keeps the field at its shortest`).toBe(FIELD.min)
           expect(row.pill.top - row.test.bottom, `${row.source}: the chip is under [Test], one 8px gap down`).toBeCloseTo(8, 0)
           expect(Math.abs(row.pill.right - row.test.right), `${row.source}: right-aligned with [Test]`).toBeLessThan(1)
           expect(row.row.height, `${row.source}: the row grew by the chip and its gap`).toBeCloseTo(row.test.bottom - row.row.top + 8 + row.pill.height, 0)
-          // The field took the room there is: [Test] ends at the column's right, or the field is already the longest key.
-          if (row.fields < FIELD.max && row.fields > FIELD.min) expect(Math.abs(row.test.right - row.columnRight), `${row.source}: the field took the room there is`).toBeLessThan(1.5)
         }
       }
     })
