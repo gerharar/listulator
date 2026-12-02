@@ -226,3 +226,16 @@ html.theme-exzed .q-pop-actions,
 html.theme-exzed .q-edit-actions {
   flex-wrap: wrap;
 }
+
+/*
+ * A confirm's Cancel and its action are one row, Cancel first (the owner at Checkpoint H, 2026-12-02: in Russian and German Delete List's [Keep List] stood above Delete List: "[Оставить Список]"
+ * and "Удалить Список" need 568px, "[Liste behalten]" and "Liste löschen" 536, and the 560px card holds 528 inside its padding). The actions row no longer wraps; the card is at least as
+ * wide as its buttons need (`min-content` is the row's), so in English it is still the card's width and in the long languages it grows by what they need, never past the window
+ * (`.q-pop`'s max-width). The edit popovers' Save / Cancel row still wraps.
+ */
+html.theme-exzed .q-pop .q-pop-actions {
+  flex-wrap: nowrap;
+}
+html.theme-exzed .q-pop:has(.q-pop-actions) {
+  min-width: min-content;
+}
