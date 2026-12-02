@@ -2,6 +2,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { diffDumps } from './diff.js'
+import { comparePixels, describePixels } from './pixels.js'
+import { decodePng } from '../../e2e/pngPixels.js'
 import { summarise, sweepDump } from './sweep.js'
 import { dumpPage, type PageDump } from './dump.js'
 import { LIBRARY } from './library.js'
@@ -107,44 +109,6 @@ async function settle(page: Page, networkIdle = true) {
   expect(left, 'the page never came to rest').toEqual([])
 }
 
-/** How many pixels differ and where, for a screenshot that is not byte-for-byte the baseline. Decoded in the page, so no image library is needed. */
-async function pixelDifference(page: Page, a: Buffer, b: Buffer) {
-  return page.evaluate(
-    async ([first, second]) => {
-      const load = async (base64: string) => {
-        const image = new Image()
-        image.src = `data:image/png;base64,${base64}`
-        await image.decode()
-        const canvas = document.createElement('canvas')
-        canvas.width = image.width
-        canvas.height = image.height
-        const context = canvas.getContext('2d', { willReadFrequently: true })!
-        context.drawImage(image, 0, 0)
-        return context.getImageData(0, 0, image.width, image.height)
-      }
-      const [x, y] = await Promise.all([load(first!), load(second!)])
-      if (x.width !== y.width || x.height !== y.height) return `size ${x.width}x${x.height} -> ${y.width}x${y.height}`
-      let count = 0
-      let left = x.width
-      let top = x.height
-      let right = -1
-      let bottom = -1
-      for (let at = 0; at < x.data.length; at += 4) {
-        if (x.data[at] === y.data[at] && x.data[at + 1] === y.data[at + 1] && x.data[at + 2] === y.data[at + 2] && x.data[at + 3] === y.data[at + 3]) continue
-        const px = (at / 4) % x.width
-        const py = Math.floor(at / 4 / x.width)
-        count++
-        left = Math.min(left, px)
-        right = Math.max(right, px)
-        top = Math.min(top, py)
-        bottom = Math.max(bottom, py)
-      }
-      return `${count} pixels differ, within x ${left}-${right}, y ${top}-${bottom}`
-    },
-    [a.toString('base64'), b.toString('base64')] as const,
-  )
-}
-
 const themes = Object.entries(THEMES).filter(([name]) => only === undefined || only === name)
 if (themes.length === 0) throw new Error(`No theme called ${only}.`)
 
@@ -184,7 +148,13 @@ for (const [themeName, theme] of themes) {
           const was = files(label!)
           expect(existsSync(was.json) && existsSync(was.png), `no baseline called ${label} for ${themeName} / ${skin} / ${browserName} / ${state.id}`).toBe(true)
           const lines = diffDumps(JSON.parse(readFileSync(was.json, 'utf8')) as PageDump, dump)
-          const pixels = readFileSync(was.png).equals(picture) ? '' : await pixelDifference(page, readFileSync(was.png), picture)
+          // Byte for byte, or else pixel by pixel: a pixel within PIXEL_TOLERANCE in every channel is WebKit's rounding (`pixels.ts`), and passes only when the dump is the same.
+          const before = readFileSync(was.png)
+          const compared = before.equals(picture) ? null : comparePixels(decodePng(before), decodePng(picture))
+          const tolerated = compared !== null && compared.beyond === 0 && lines.length === 0
+          const pixels = compared === null || tolerated ? '' : describePixels(compared)
+          // A near miss stays visible: the report carries it, the test passes.
+          if (tolerated) test.info().annotations.push({ type: 'tolerated', description: describePixels(compared) })
           if (lines.length > 0 || pixels !== '') {
             // Keep what was seen, to look at beside the baseline.
             mkdirSync(place('_current'), { recursive: true })
