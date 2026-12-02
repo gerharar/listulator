@@ -890,7 +890,7 @@ describe('platform chips (Games)', () => {
     fireEvent.click(addTag('p')!)
 
     await waitFor(() => expect(document.querySelector('.q-pop')).toBeTruthy())
-    expect(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: /^Category:/ })).toBeTruthy()
+    expect(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: /^Medium:/ })).toBeTruthy()
     expect(screen.queryByRole('dialog', { name: 'Choose platforms' })).toBeNull()
   })
 
@@ -931,7 +931,7 @@ describe('Mega mediums', () => {
 
     expect(row('ac1').querySelector('.q-tag')!.textContent).toBe('Game')
     expect(row('ac2').querySelector('.q-tag')!.textContent).toBe('Movie')
-    fireEvent.click(within(bar()).getByRole('button', { name: /^Category: / }))
+    fireEvent.click(within(bar()).getByRole('button', { name: /^Medium: / }))
     expect(Array.from(screen.getByRole('dialog').querySelectorAll('.q-facet button')).map((button) => button.textContent)).toEqual([
       'All',
       'Game',

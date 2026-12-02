@@ -1092,7 +1092,7 @@ export const en = {
         facetCount: (facet: string, n: number): string => `${facet} · ${n}`,
         facetLabels: {
           Type: 'Type',
-          Medium: 'Category',
+          Medium: 'Medium',
           Language: 'Language',
           Platform: 'Platform',
           Recording: 'Recording',

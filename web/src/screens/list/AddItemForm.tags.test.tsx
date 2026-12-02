@@ -103,7 +103,7 @@ describe('AddItemForm — the next item’s platforms (U5)', () => {
 describe('AddItemForm — a short fixed set (U5)', () => {
   it('picks the next item’s Medium from the list, and adds with it', async () => {
     const { onAdd } = renderForm({ tagField: MEGA })
-    fireEvent.click(screen.getByRole('button', { name: /^Category:/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Medium:/ }))
     fireEvent.click(screen.getByRole('option', { name: 'Game' }))
 
     fireEvent.change(title(), { target: { value: 'Halo' } })
@@ -116,7 +116,7 @@ describe('AddItemForm — a short fixed set (U5)', () => {
 describe('AddItemForm — the Type/Medium list closes without focus (WebKit never focuses a clicked button)', () => {
   it('closes on a press anywhere past it, and not on a press inside it', () => {
     renderForm({ tagField: MEGA })
-    fireEvent.click(screen.getByRole('button', { name: /^Category:/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Medium:/ }))
     fireEvent.pointerDown(screen.getByRole('listbox'))
     expect(screen.queryByRole('listbox')).toBeTruthy()
 
@@ -129,7 +129,7 @@ describe('AddItemForm — the Type/Medium list closes without focus (WebKit neve
   it('a click past it only closes it, like every other picker: the button under it does not act (owner)', async () => {
     const { onAdd } = renderForm({ tagField: MEGA })
     fireEvent.change(title(), { target: { value: 'Halo' } })
-    fireEvent.click(screen.getByRole('button', { name: /^Category:/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Medium:/ }))
 
     fireEvent.pointerDown(addButton())
     fireEvent.pointerUp(addButton())
@@ -148,7 +148,7 @@ describe('AddItemForm — the Type/Medium list closes without focus (WebKit neve
   it('a press past it that never becomes a click (a drag) leaves the next click alone', async () => {
     const { onAdd } = renderForm({ tagField: MEGA })
     fireEvent.change(title(), { target: { value: 'Halo' } })
-    fireEvent.click(screen.getByRole('button', { name: /^Category:/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Medium:/ }))
 
     fireEvent.pointerDown(document.body)
     fireEvent.pointerUp(document.body)
@@ -161,7 +161,7 @@ describe('AddItemForm — the Type/Medium list closes without focus (WebKit neve
 
   it('closes on Esc wherever focus is, and the Esc goes no further', () => {
     renderForm({ tagField: MEGA })
-    fireEvent.click(screen.getByRole('button', { name: /^Category:/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Medium:/ }))
     // fireEvent answers false when the event was cancelled.
     const notCancelled = fireEvent.keyDown(document.body, { key: 'Escape' })
 

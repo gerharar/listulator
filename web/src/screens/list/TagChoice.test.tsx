@@ -55,7 +55,7 @@ describe('TagChoice’s label', () => {
     ['ru', 'Type', 'Тип'],
     ['de', 'Medium', 'Medium'],
     ['de', 'Type', 'Typ'],
-    ['en', 'Medium', 'Category'],
+    ['en', 'Medium', 'Medium'],
     ['en', 'Type', 'Type'],
   ] as const)('%s: the %s field says "%s", as the filter does', (language, facet, name) => {
     setActiveLanguage(language)

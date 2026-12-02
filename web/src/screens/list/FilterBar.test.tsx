@@ -177,15 +177,15 @@ describe('FilterBar', () => {
       keepOrder: true,
     }
     bar({ facets: [type], selection: { type: new Set(['book']) } })
-    expect(screen.getByRole('button', { name: 'Category: Book' }).textContent).toBe('Book')
+    expect(screen.getByRole('button', { name: 'Medium: Book' }).textContent).toBe('Book')
     cleanup()
 
     bar({ facets: [type], selection: { type: new Set(['book', 'tv']) } })
-    expect(screen.getByRole('button', { name: 'Category: Book, TV' }).textContent).toBe('2 of 4')
+    expect(screen.getByRole('button', { name: 'Medium: Book, TV' }).textContent).toBe('2 of 4')
     cleanup()
 
     bar({ facets: [type], selection: { type: new Set(['book', 'game', 'tv']) } })
-    expect(screen.getByRole('button', { name: 'Category: Book, Game, TV' }).textContent).toBe('3 of 4')
+    expect(screen.getByRole('button', { name: 'Medium: Book, Game, TV' }).textContent).toBe('3 of 4')
   })
 
   it('puts a facet’s options A–Z by shown name, Untagged last, unless it keeps its own order (owner, 2026-09-27)', () => {
@@ -202,12 +202,12 @@ describe('FilterBar', () => {
     }
     bar({ facets: [medium] })
     const names = () => within(screen.getByRole('dialog')).getAllByRole('button').map((button) => button.textContent).filter((name) => name !== 'All')
-    openFacet('Category')
+    openFacet('Medium')
     expect(names().slice(0, 4)).toEqual(['Book', 'Game', 'Movie', '(unknown)'])
 
     cleanup()
     bar({ facets: [{ ...medium, keepOrder: true }] })
-    openFacet('Category')
+    openFacet('Medium')
     expect(names().slice(0, 4)).toEqual(['Movie', '(unknown)', 'Game', 'Book'])
   })
 

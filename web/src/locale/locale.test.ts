@@ -236,6 +236,8 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     // The same placeholder in every language: it shows the two forms a year takes, 1994 and 199?.
     'quantum.list.itemActions.yearPlaceholder',
     'quantum.preview.noRuntime',
+    // "Medium" is a German word too (the facet of a Mega list; English said "Category" until Checkpoint H, 2026-12-02).
+    'quantum.list.filter.facetLabels.Medium',
   ],
 }
 
