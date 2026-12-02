@@ -276,7 +276,7 @@ describe('ItemEditPopover — a short fixed set (U5)', () => {
 
   it('lists a category’s values A–Z by shown name when it keeps no order of its own', () => {
     renderEdit({ item: { ...ALBUM, tags: ['movie'] }, tagField: MEGA })
-    fireEvent.click(screen.getByRole('button', { name: /^Medium:/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Category:/ }))
 
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['None', 'Book', 'Game', 'Movie'])
   })

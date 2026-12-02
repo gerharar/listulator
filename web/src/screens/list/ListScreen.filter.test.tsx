@@ -890,7 +890,7 @@ describe('platform chips (Games)', () => {
     fireEvent.click(addTag('p')!)
 
     await waitFor(() => expect(document.querySelector('.q-pop')).toBeTruthy())
-    expect(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: /^Medium:/ })).toBeTruthy()
+    expect(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: /^Category:/ })).toBeTruthy()
     expect(screen.queryByRole('dialog', { name: 'Choose platforms' })).toBeNull()
   })
 

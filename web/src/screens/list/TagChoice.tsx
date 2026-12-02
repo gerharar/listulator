@@ -26,6 +26,8 @@ export interface TagChoiceProps {
 export function TagChoice({ field, current, onChange }: TagChoiceProps) {
   const text = copy.quantum.list.tags
   const shownName = (label: string) => own(copy.quantum.list.filter.optionLabels, label) ?? label
+  // The facet's name in the app's language, as the list's filter says it (the owner at Checkpoint H, 2026-12-02: Russian showed the registry's "Medium").
+  const label = own(copy.quantum.list.filter.facetLabels, field.label) ?? field.label
   const listId = useId()
   const [open, setOpen] = useState(false)
   // Below, or — at the foot of a long list — just above the field.
@@ -93,12 +95,12 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
   return (
     <div className="q-field q-combo" ref={fieldRef}>
       <span className="q-kicker" aria-hidden="true">
-        {field.label}
+        {label}
       </span>
       <button
         type="button"
         className="q-input sm q-tagchoice"
-        aria-label={text.fieldLabel(field.label, shown)}
+        aria-label={text.fieldLabel(label, shown)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -119,7 +121,7 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
           style={above || room ? { ...above, ...room } : undefined}
           role="listbox"
           id={listId}
-          aria-label={field.label}
+          aria-label={label}
         >
           {options.map((option, index) => (
             <li
