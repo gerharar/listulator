@@ -4,7 +4,7 @@ import { useCallback, useId, useRef, useState, type CSSProperties, type Keyboard
 import { copy } from '../../locale/index.js'
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { useDismissOnPress } from './dismissOnPress.js'
-import { aboveField, opensUp } from './dropDirection.js'
+import { aboveField, opensUp, roomToRowEnd } from './dropDirection.js'
 
 export interface GroupComboboxProps {
   label: string
@@ -45,6 +45,8 @@ export function GroupCombobox({
   const [focused, setFocused] = useState(false)
   // Where the list opens: below, or — at the foot of a long list — just above the field.
   const [above, setAbove] = useState<CSSProperties | null>(null)
+  // In the add row, the room the list may take to the row's end (eX-Zed draws it as wide as its longest option, up to that).
+  const [room, setRoom] = useState<CSSProperties | null>(null)
   // A press past the open list only closes it, like every other picker (owner): typing a new
   // name and pressing Save closes the list first, and the next press saves.
   const fieldRef = useRef<HTMLDivElement>(null)
@@ -53,6 +55,7 @@ export function GroupCombobox({
 
   function openFrom(field: HTMLElement) {
     setAbove(opensUp(field.getBoundingClientRect(), window.innerHeight) ? aboveField(field) : null)
+    setRoom(roomToRowEnd(field))
     setOpen(true)
   }
 
@@ -139,7 +142,7 @@ export function GroupCombobox({
         />
       </label>
       {open && (
-        <ul className={above ? 'q-combo-list up' : 'q-combo-list'} style={above ?? undefined} role="listbox" id={listId}>
+        <ul className={above ? 'q-combo-list up' : 'q-combo-list'} style={above || room ? { ...above, ...room } : undefined} role="listbox" id={listId}>
           {options.map((option, index) => (
             <li
               key={option.key}
@@ -150,7 +153,7 @@ export function GroupCombobox({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(option)}
             >
-              {option.text}
+              <span className="q-combo-text">{option.text}</span>
             </li>
           ))}
         </ul>

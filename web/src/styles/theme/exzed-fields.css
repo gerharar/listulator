@@ -261,6 +261,29 @@ html.theme-exzed .q-combo:not(:has(.q-tagchoice)) .q-combo-list li.active {
   background: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
 }
+/*
+ * The add row's lists (the owner at Checkpoint H, 2026-12-02, his choice A): at 16px a character the fields' Quantum widths (Group 200px, Type / Medium 160px) hold seven to nine characters of an
+ * option, so "Documentary", "Dokumentation", "Keine Gruppe" and any longer group name took two lines or four. The fields cannot grow: at a 1080px window the row is 776px and Title already
+ * has nothing left in German and Russian. So the open list is as wide as its longest option, never narrower than its field and never wider than the room from the field's left edge to the
+ * row's end (`--room`, measured when it opens); every option is one 40px line, and a group name longer than that room ends in an ellipsis. This departs from the Field card's "exactly
+ * field-wide" (reported in HANDOFF-STATUS). The item edit popover's lists are as they were; Quantum's wrap inside the field (11.18).
+ */
+html.theme-exzed .q-add-item-row .q-combo-list {
+  box-sizing: border-box;
+  right: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: var(--room);
+}
+html.theme-exzed .q-add-item-row .q-combo-list li {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+html.theme-exzed .q-add-item-row .q-combo-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 html.theme-exzed .q-combo-list li.q-tagchoice-flag-first {
   margin-top: 4px;
   border-top: 2px solid var(--zx-frame);

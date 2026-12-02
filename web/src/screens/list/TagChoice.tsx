@@ -4,7 +4,7 @@ import { Triangle } from '../../components/quantum/Triangle/Triangle.js'
 import { compareShown, copy } from '../../locale/index.js'
 import { own } from '../../../../server/src/catalog/own.js'
 import { useDismissOnPress } from './dismissOnPress.js'
-import { aboveField, opensUp } from './dropDirection.js'
+import { aboveField, opensUp, roomToRowEnd } from './dropDirection.js'
 import type { Choice, TagField } from './tagFields.js'
 
 export interface TagChoiceProps {
@@ -30,6 +30,8 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
   const [open, setOpen] = useState(false)
   // Below, or — at the foot of a long list — just above the field.
   const [above, setAbove] = useState<CSSProperties | null>(null)
+  // In the add row, the room the list may take to the row's end (eX-Zed draws it as wide as its longest option, up to that).
+  const [room, setRoom] = useState<CSSProperties | null>(null)
   const fieldRef = useRef<HTMLDivElement>(null)
 
   const close = useCallback(() => setOpen(false), [])
@@ -103,6 +105,7 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
         onClick={(event) => {
           const button = event.currentTarget
           setAbove(opensUp(button.getBoundingClientRect(), window.innerHeight) ? aboveField(button) : null)
+          setRoom(roomToRowEnd(button))
           setOpen((was) => !was)
         }}
         onBlur={() => setOpen(false)}
@@ -113,7 +116,7 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
       {open && (
         <ul
           className={above ? 'q-combo-list up' : 'q-combo-list'}
-          style={above ?? undefined}
+          style={above || room ? { ...above, ...room } : undefined}
           role="listbox"
           id={listId}
           aria-label={field.label}
@@ -139,7 +142,7 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
                   {option.selected && <Check width={11} height={11} strokeWidth={3} />}
                 </span>
               )}
-              {option.name}
+              <span className="q-combo-text">{option.name}</span>
             </li>
           ))}
         </ul>
