@@ -358,13 +358,11 @@ function ListView({
   // The width every group head gives its count and time left, so their bars start in one column (BL-160): from the widest group at its
   // longest, over all groups, shown or not, so a filter, a fold or a tick never moves a bar.
   const headColumns = useMemo(() => {
-    const figures = units.flatMap((unit) =>
-      unit.kind === 'group' ? [{ total: unit.total, totalMinutes: unit.items.reduce((sum, item) => sum + item.timeToConsumeMinutes, 0) }] : [],
-    )
-    const { count, left } = groupColumnChars(figures)
+    const figures = units.flatMap((unit) => (unit.kind === 'group' ? [{ minutes: unit.items.map((item) => item.timeToConsumeMinutes) }] : []))
+    const { count, left } = groupColumnChars(figures, theme)
 
     return { '--q-count-ch': count, '--q-left-ch': left } as CSSProperties
-  }, [units])
+  }, [units, theme])
   // From every item, not the filtered ones: filtering must not make the hands come and go.
   const mixedSources = useMemo(
     () => items.some((entry) => entry.source === 'manual') && items.some((entry) => entry.source !== 'manual'),
