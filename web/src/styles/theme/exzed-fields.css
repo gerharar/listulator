@@ -193,6 +193,39 @@ html.theme-exzed .q-add-item-row {
   gap: 8px;
 }
 
+/*
+ * The add row's steps (design's D74.3, 2026-12-02; useAddRowFit measures which): `one` is one line as drawn; `two` puts Title alone on line 1, the row's full width, and the rest on line 2, 16px
+ * under it (`space-2`), Add at its right end. On line 2 Group and Type / Medium grow to their longest option (16px a character and the field's 44px: its padding, or its value's gap and chevron,
+ * and the 2px border; Group at most 320px), so their lists are field-wide, and give room back when line 2 cannot hold them grown, never under 96px (a basis of 0, so the line does not break
+ * before they shrink); their lists are then find 3's wider ones. While it is measured Add is drawn at its widest label (`--add-ch`; its 32px of padding and 2px border), so a new group's
+ * longer label never moves the row from one step to the other.
+ */
+html.theme-exzed .q-add-item-row[data-measuring] > .q-btn {
+  min-width: calc(var(--add-ch) * 16px + 36px);
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] {
+  flex-wrap: wrap;
+  row-gap: 16px;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-field:first-child {
+  flex: 0 0 100%;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-btn {
+  margin-left: auto;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-combo {
+  flex: 1 1 0;
+  min-width: 96px;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-combo:not(:has(.q-tagchoice)) {
+  width: auto;
+  max-width: min(320px, max(200px, calc(var(--group-ch) * 16px + 44px)));
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-combo:has(.q-tagchoice) {
+  width: auto;
+  max-width: max(160px, calc(var(--choice-ch) * 16px + 44px));
+}
+
 /* The dropdown fields that are buttons: their value in the field's type. */
 html.theme-exzed .q-platfield-value,
 html.theme-exzed .q-add-plat-value {

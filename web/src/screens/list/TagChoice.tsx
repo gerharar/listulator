@@ -93,7 +93,8 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
   const firstFlag = options.findIndex((option) => option.flag)
 
   return (
-    <div className="q-field q-combo" ref={fieldRef}>
+    // The longest option, in characters: eX-Zed's add row grows the field to it on a line of its own (D74.3).
+    <div className="q-field q-combo" ref={fieldRef} style={{ '--choice-ch': Math.max(...options.map((option) => [...option.name].length)) } as CSSProperties}>
       <span className="q-kicker" aria-hidden="true">
         {label}
       </span>

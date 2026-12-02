@@ -2,7 +2,7 @@ import { NAME_MAX_LENGTH } from '../../../../server/src/catalog/limits.js'
 import { durationTextProblem, parseDurationText } from '../../../../server/src/catalog/durations.js'
 import { filterYearInput, parseYearText, yearTextProblem } from '../../../../server/src/catalog/years.js'
 import './AddItemForm.css'
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Triangle } from '../../components/quantum/Triangle/Triangle.js'
 import { copy } from '../../locale/index.js'
 import { Button } from '../../components/quantum/Button/Button.js'
@@ -17,6 +17,8 @@ import { minutesSentence, yearSentence } from './itemActions.js'
 import { TagChoice } from './TagChoice.js'
 import { readChoice, writeChoice, type TagField } from './tagFields.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
+import { useAddRowFit } from './useAddRowFit.js'
 
 export interface NewItemInput {
   title: string
@@ -71,6 +73,9 @@ export function AddItemForm({
   defaultTags = [],
 }: AddItemFormProps) {
   const text = copy.quantum.list.addItem
+  // D74.3: under eX-Zed the row is measured, and wraps Title onto a line of its own when one line would leave it under 240px.
+  const rowRef = useRef<HTMLDivElement>(null)
+  const fit = useAddRowFit(rowRef, useTheme() === 'exzed')
   const tagText = copy.quantum.list.tags
   const [tags, setTags] = useState<string[]>(() =>
     tagField?.kind === 'platform'
@@ -156,7 +161,13 @@ export function AddItemForm({
       {error && (
         <ErrorStrip message={error} onRetry={() => setError(null)} onDismiss={() => setError(null)} />
       )}
-      <div className="q-add-item-row">
+      <div
+        className="q-add-item-row"
+        ref={rowRef}
+        {...(fit === undefined ? {} : { 'data-fit': fit })}
+        // Add's widest label, in characters: eX-Zed measures the row with it, so typing a new group name never moves the row to another step (D74.3).
+        style={{ '--add-ch': Math.max(...[text.add, text.addGroup, text.adding].map((label) => [...label].length)) } as CSSProperties}
+      >
         <Field
           {...titleChecks}
           ref={(element) => {

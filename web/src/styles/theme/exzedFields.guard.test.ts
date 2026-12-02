@@ -40,6 +40,7 @@ describe('eX-Zed’s fields and listboxes', () => {
 
   it('has no shadow of its own, no alpha, radius, opacity, filter or literal colour, and only the Field card’s sizes', () => {
     expect(css).not.toMatch(/box-shadow|border-radius|opacity\s*:|[;{\s]filter\s*:|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
-    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '10', '12', '16', '24', '32', '36', '40', '64', '88', '34', '46', '72', '184', '212', '980', '1100']).toContain(size)
+    // D74.3 (the add row on two lines): Group at most 320px (design), the fields' usual 200 and 160px, their 44px of padding, chevron and border, and the 96px they never shrink under.
+    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '10', '12', '16', '24', '32', '36', '40', '64', '88', '34', '46', '72', '184', '212', '980', '1100', '44', '96', '160', '200', '320']).toContain(size)
   })
 })

@@ -111,7 +111,8 @@ export function GroupCombobox({
   }
 
   return (
-    <div className="q-field q-combo" ref={fieldRef}>
+    // The longest of "No group" and the groups, in characters (not what is typed): eX-Zed's add row grows the field to it on a line of its own (D74.3).
+    <div className="q-field q-combo" ref={fieldRef} style={{ '--group-ch': Math.max(...[text.noGroup, ...groups].map((name) => [...name].length)) } as CSSProperties}>
       <label className="q-combo-label">
         <span className="q-kicker">{label}</span>
         <input
