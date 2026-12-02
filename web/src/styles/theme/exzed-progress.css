@@ -7,8 +7,7 @@
  *  - no mask, so no cell gaps; the gap to the percentage is the sentence's own 8px;
  *  - a finished bar (`.full`) is the four-band stripe (57.11b; X-008, the Progress assets, `.zx-bar.done`): one run of the Spectrum's red, yellow, green and cyan, slanted 45 degrees on the 2px grid, drawn by the two
  *    SVG files design drew (160 by 16; 320 by 24 in the header), laid on the inside once at their own size; its percentage is `ink`, never gold (X-008: the stripe is the reward). Gold does not exist here.
- *  - a bar that BECOMES finished (`MeterBar` marks it `data-just-finished`) shows one FLASH step first, 320ms of inverse video (the toast's step: `acc` over the whole inside), then the stripe; none under reduced
- *    motion, and none for a bar that is drawn finished.
+ *  - a bar that BECOMES finished is the stripe at once: design's FLASH step (320ms of `acc` over the whole inside, 57.11b) was dropped by the owner at Checkpoint H (2026-12-02), as it read as a slow load;
  *  - the line is as tall as its bar now (28px in the header), so the dot between its parts, whose own line was 23.188px, would sit on a half pixel (254.406): it is on a 24px line, as the theme's text is.
  * Quantum is as it was: every rule is under `html.theme-exzed`.
  */
@@ -52,17 +51,3 @@ html.theme-exzed .q-meter.lg.full {
   background-image: url('./art/finished-bar-320x24.svg');
   background-size: 320px 24px;
 }
-
-html.theme-exzed .q-meter.full[data-just-finished] {
-  animation: zx-bar-flash 320ms steps(1) 1;
-}
-html.theme-exzed[data-reduced] .q-meter.full[data-just-finished] {
-  animation: none;
-}
-@keyframes zx-bar-flash {
-  0% {
-    background-image: none;
-    background-color: var(--zx-acc);
-  }
-}
-

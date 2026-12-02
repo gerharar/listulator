@@ -7,7 +7,7 @@ import { decodePng } from './pngPixels.js'
  * least one once started, at most 19 until done), a 2px black frame (`chip-ink`) round a 160 by 16 inside (8px a step) on a Home row and a group head, and 320 by 24 (16px a step) in the list header; the fill is solid
  * `prog`, the rest a 2px dither of `prog-dim` and `paper` (D22: Glemt's 1.4:1 is fixed by texture, not by colour). The percentage is 8px after it, 4 characters right-aligned, 16px, and stays `ink` at 100%. Read in pixels:
  * every 2px cell of the inside is named and compared. The finished bar (57.11b) is the four-band stripe, read cell by cell against design's two SVG files themselves (`art/finished-bar-*.svg`, byte for byte), in the Home row, the
- * list header and a group head; a bar that BECOMES finished shows one 320ms FLASH step (`acc` over the whole inside) before it, and none under reduced motion or when it is drawn finished.
+ * list header and a group head; a bar that BECOMES finished is the stripe at once (its 320ms FLASH step, 57.11b, was dropped by the owner at Checkpoint H: it read as a slow load).
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 type Rgb = [number, number, number]
@@ -194,15 +194,15 @@ for (const skin of SKINS) {
       await page.evaluate(() => document.fonts.ready)
       expectCells(await cells(page.locator('.q-progress.header .q-meter'), 2, 320, 24), LARGE, 'the list header')
       expectCells(await cells(page.locator('.q-group .q-meter').first(), 2, 160, 16), SMALL, 'the group head')
-      expect(await page.locator('[data-just-finished]').count(), 'nothing flashes when a list is opened finished').toBe(0)
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }
   })
 }
 
+// The owner at Checkpoint H (2026-12-02): the 320ms FLASH step (57.11b, design's X-008) "does not look like a flash, it looks like a slow load". It is dropped: a bar that becomes finished is the stripe at once.
 for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
-  test(`${skin}: the bar that becomes finished shows one FLASH step (acc over the whole inside, 320ms), then the stripe`, async ({ page }) => {
+  test(`${skin}: the bar that becomes finished is the stripe at once, with motion on: no flash step before it`, async ({ page }) => {
     const title = `Prog flash ${skin}-${test.info().project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     const id = await makeList(page.request, title, 2, 1)
     try {
@@ -211,29 +211,13 @@ for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
       await page.locator('.q-home-row', { hasText: title }).click()
       await page.locator('.q-item').first().waitFor()
       await page.evaluate(() => document.fonts.ready)
-      const acc = rgbOf(await token(page, '--zx-acc'))
       const group = page.locator('.q-group .q-meter').first()
       const header = page.locator('.q-progress.header .q-meter')
-      expect(await page.locator('[data-just-finished]').count(), 'not finished yet: no mark').toBe(0)
 
       await page.locator('.q-item', { hasText: 'Item 2' }).getByRole('checkbox').click()
-      await expect(group).toHaveAttribute('data-just-finished', '')
-      await expect(header).toHaveAttribute('data-just-finished', '')
-
-      // Hold the animation at its middle, so the pixels are read in the step and not by a race.
-      const held = await group.evaluate((el) => {
-        const flash = el.getAnimations().find((a) => (a as CSSAnimation).animationName === 'zx-bar-flash')
-        if (!flash) return null
-        flash.pause()
-        flash.currentTime = 160
-
-        return { duration: flash.effect!.getTiming().duration, easing: getComputedStyle(el).animationTimingFunction, iterations: flash.effect!.getTiming().iterations }
-      })
-      expect(held, 'the flash is one 320ms step, once').toEqual({ duration: 320, easing: expect.stringMatching(/^steps\(1(, end)?\)$/), iterations: 1 })
-      expectCells(await cells(group, 2, 160, 16), SMALL.map((line) => line.map(() => acc)), 'in the step: the inside is acc')
-
-      await group.evaluate((el) => el.getAnimations().forEach((a) => a.finish()))
-      expectCells(await cells(group, 2, 160, 16), SMALL, 'after the step: the stripe')
+      await expect(group).toHaveClass(/\bfull\b/)
+      for (const bar of [group, header]) expect(await bar.evaluate((el) => ({ animation: getComputedStyle(el).animationName, running: el.getAnimations().length })), 'no step before the stripe').toEqual({ animation: 'none', running: 0 })
+      expectCells(await cells(group, 2, 160, 16), SMALL, 'the stripe, at once')
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }
@@ -251,7 +235,7 @@ test('the finishing step has no flash under reduced motion: the stripe at once',
     await page.evaluate(() => document.fonts.ready)
     await page.locator('.q-item', { hasText: 'Item 2' }).getByRole('checkbox').click()
     const group = page.locator('.q-group .q-meter').first()
-    await expect(group).toHaveAttribute('data-just-finished', '')
+    await expect(group).toHaveClass(/\bfull\b/)
     expect(await group.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
     expectCells(await cells(group, 2, 160, 16), SMALL, 'the stripe, at once')
   } finally {
