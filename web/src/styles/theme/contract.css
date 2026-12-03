@@ -106,4 +106,8 @@ html {
   --type-about-source-name-line: 1.25;
   --type-about-source-powers-size: 14px;
   --type-about-source-powers-line: 1.4;
+  /* The done box (DoneCheckbox.css): the ✓ glyph in it (mono). */
+  --type-done: 600 13px/1;
+  /* Settings' checkboxes (SettingsScreen.css): the label's size; its line height is inherited, not set. */
+  --type-settings-check-size: 14px;
 }

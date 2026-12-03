@@ -77,7 +77,7 @@
   width: fit-content;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--type-settings-check-size);
   color: var(--ink2);
 }
 

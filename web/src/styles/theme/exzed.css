@@ -94,6 +94,10 @@ html.theme-exzed {
   --type-about-source-name-line: 16px;
   --type-about-source-powers-size: 16px;
   --type-about-source-powers-line: 24px;
+  /* The done box: its glyph at 0, as exzed-checkbox-links.css hid it; the tick is the card's pixel mask, drawn there. */
+  --type-done: 600 0px/1;
+  /* Settings' checkboxes: the label 16px (its 16px line stays a rule in exzed-checkbox-links.css: Quantum sets none). */
+  --type-settings-check-size: 16px;
 }
 
 /*

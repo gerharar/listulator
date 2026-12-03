@@ -20,7 +20,6 @@ html.theme-exzed .q-done > span {
   background: var(--zx-paper);
   outline: 2px solid var(--zx-chip-ink);
   outline-offset: 0;
-  font-size: 0;
 }
 html.theme-exzed .q-done[aria-checked='true'] > span {
   background: var(--zx-paper);
@@ -47,13 +46,12 @@ html.theme-exzed .q-item.is-done .title {
   text-decoration-thickness: 2px;
 }
 
-/* Settings' checkboxes. */
+/* Settings' checkboxes. The label's size is a token (54.2, exzed.css); its line height stays here: Quantum sets none (the label inherits 1.5). */
 html.theme-exzed .q-settings-check {
   margin: 0 0 0 -8px;
   padding: 8px;
   gap: 16px;
   color: var(--zx-ink);
-  font-size: 16px;
   line-height: 16px;
 }
 /*

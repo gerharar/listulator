@@ -156,3 +156,30 @@ describe('About’s data-source rows’ type (54.2, `AboutScreen.css` and `exzed
     expect(exzedTypeOn(ROWS, ['.q-about-source-name', '.q-about-source-powers'])).toEqual([])
   })
 })
+
+describe('the done box’s and Settings’ checks’ type (54.2, `DoneCheckbox.css`, `SettingsScreen.css` and `exzed-checkbox-links.css`; the links wait for design)', () => {
+  const DONE = 'components/quantum/DoneCheckbox/DoneCheckbox.css'
+  const SETTINGS = 'screens/settings/SettingsScreen.css'
+  const CHECKS = 'styles/theme/exzed-checkbox-links.css'
+
+  it('is read from a token in each Quantum rule that sets it, the family kept in the rule', () => {
+    expect(valueOf(DONE, '.q-done > span', 'font')).toBe('var(--type-done) var(--font-mono)')
+    expect(valueOf(SETTINGS, '.q-settings-check', 'font-size')).toBe('var(--type-settings-check-size)')
+  })
+
+  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css (the done box’s glyph at 0: eX-Zed draws its tick as a mask)', () => {
+    expect(contract.get('--type-done')).toEqual(['600 13px/1'])
+    expect(contract.get('--type-settings-check-size')).toEqual(['14px'])
+    expect(exzed.get('--type-done')).toEqual(['600 0px/1'])
+    expect(exzed.get('--type-settings-check-size')).toEqual(['16px'])
+  })
+
+  it('is no longer set by eX-Zed’s done box', () => {
+    expect(exzedTypeOn(CHECKS, ['.q-done > span'])).toEqual([])
+  })
+
+  it('leaves eX-Zed’s Settings check only its line height, which Quantum does not set (it inherits 1.5): a rule, as the buttons’ tracking', () => {
+    expect(exzedTypeOn(CHECKS, ['.q-settings-check'])).toEqual(['.q-settings-check { line-height: 16px }'])
+    expect(valueOf(SETTINGS, '.q-settings-check', 'line-height')).toBeUndefined()
+  })
+})

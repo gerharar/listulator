@@ -16,7 +16,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--rule);
-  font: 600 13px/1 var(--font-mono);
+  font: var(--type-done) var(--font-mono);
   color: var(--accentInk);
   background: transparent;
 }
