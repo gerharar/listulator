@@ -5,9 +5,10 @@
  *  - the body has 24px round it, the column stops at 1200px (the board's `max-width`, confirmed by D56: the box spans the column; the window's body is narrower than that up to a 1440px screen), 40px between its sections, 24px
  *    between the wordmark, the box and the credits;
  *  - the box: a 2px `frame` border, no fill (the window's paper shows), 16px of padding, 24px on the left, 16px between wrapped rows and 32px between the lines and the button;
- *  - the lines: 16px type on 24px leading, 8px apart, the version line `ink2` and in the same font as the status (not Quantum's mono), the `·` before Changelog kept (Quantum has it, and design's
+ *  - the lines: 16px type on 24px leading (the `--type-about-*` tokens in exzed.css, 54.2), 8px apart, the version line `ink2` and in the same font as the status (Quantum's mono, which in
+ *    eX-Zed is the same font as its sans), the `·` before Changelog kept (Quantum has it, and design's
  *    D56 put it on the board) with 16px on either side, as the credits line's; the lines stay on one line each, so their width is their longest variant's;
- *  - the button: 40px high (the theme's), 320px at least; the notice row: the box's whole inner width on a row of its own, 16px type on 24px, `ink2`, 8px after its icon;
+ *  - the button: 40px high (the theme's), 320px at least; the notice row: the box's whole inner width on a row of its own, 16px type on 24px (a token too), `ink2`, 8px after its icon;
  *  - the credits: 8px between lines, 16px between parts; each link and each `·` is a flex item of its own, so a line breaks between them, and the links do not wrap (`nowrap`).
  */
 html.theme-exzed .q-about-body {
@@ -33,11 +34,10 @@ html.theme-exzed .q-about-update-text {
   flex: 1 1 auto;
   min-width: 0;
   gap: 8px;
-  font-size: 16px;
-  line-height: 24px;
 }
+/* The type is a token (54.2, exzed.css). No tabular figures, as when this rule's own `font:` shorthand reset Quantum's `tabular-nums`. */
 html.theme-exzed .q-about-version-line {
-  font: 400 16px/24px var(--font-sans);
+  font-variant-numeric: normal;
   letter-spacing: 0;
 }
 html.theme-exzed .q-about-version-line .q-about-stack > span {
@@ -51,8 +51,6 @@ html.theme-exzed .q-about-update-notice {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
   color: var(--zx-ink2);
 }
 html.theme-exzed .q-about-update-notice svg {

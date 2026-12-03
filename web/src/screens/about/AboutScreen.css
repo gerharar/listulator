@@ -90,13 +90,13 @@
 .q-about-update-text {
   display: grid;
   gap: 3px;
-  font-size: 13.5px;
-  line-height: 1.4;
+  font-size: var(--type-about-update-text-size);
+  line-height: var(--type-about-update-text-line);
   color: var(--ink);
   white-space: nowrap;
 }
 .q-about-version-line {
-  font: 500 12.5px/1.4 var(--font-mono);
+  font: var(--type-about-version) var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ink2);
 }
@@ -117,7 +117,7 @@
   gap: 6px;
   /* The card's column gap is counted once more for a third item when the card sizes itself to its content; the negative margin takes it back, so the card is as wide with the row as without. */
   margin: 0 calc(-1 * var(--q-update-gap)) 0 0;
-  font: 400 12.5px/1.4 var(--font-sans);
+  font: var(--type-about-notice) var(--font-sans);
   color: var(--ink2);
   white-space: normal;
   text-wrap: var(--q-text-wrap, pretty);

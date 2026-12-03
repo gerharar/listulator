@@ -83,6 +83,11 @@ html.theme-exzed {
   /* Home's rows: the title and the count, 16px on a 16px line, as exzed-home.css drew them. */
   --type-home-title: 400 16px/16px;
   --type-home-count: 400 16px/16px;
+  /* About's update block (the About board, D35): 16px type on 24px leading for the status, the version line and the notice, as exzed-about-status.css drew them. */
+  --type-about-update-text-size: 16px;
+  --type-about-update-text-line: 24px;
+  --type-about-version: 400 16px/24px;
+  --type-about-notice: 400 16px/24px;
 }
 
 /*

@@ -95,4 +95,9 @@ html {
   /* Home's rows (HomeRow.css): a list's title, and its done-of-total count (mono). */
   --type-home-title: 500 15px/1.25;
   --type-home-count: 500 13px/1;
+  /* About's update block (AboutScreen.css): the status lines, the version line (mono), and the notice row under them. */
+  --type-about-update-text-size: 13.5px;
+  --type-about-update-text-line: 1.4;
+  --type-about-version: 500 12.5px/1.4;
+  --type-about-notice: 400 12.5px/1.4;
 }

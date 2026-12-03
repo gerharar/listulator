@@ -89,3 +89,35 @@ describe('the Home rows’ type (54.2, `HomeRow.css` and `exzed-home.css`)', () 
     expect(exzedTypeOn('styles/theme/exzed-home.css', ['.q-home-row .title', '.q-home-count'])).toEqual([])
   })
 })
+
+describe('About’s update block type (54.2, `AboutScreen.css` and `exzed-about-status.css`)', () => {
+  const ABOUT = 'screens/about/AboutScreen.css'
+  const STATUS = 'styles/theme/exzed-about-status.css'
+
+  it('is read from a token in each Quantum rule that sets it, the family kept in the rule', () => {
+    expect(valueOf(ABOUT, '.q-about-update-text', 'font-size')).toBe('var(--type-about-update-text-size)')
+    expect(valueOf(ABOUT, '.q-about-update-text', 'line-height')).toBe('var(--type-about-update-text-line)')
+    // Quantum's version line is mono; eX-Zed drew it in the status's font, which is the same font: its --font-sans and --font-mono are one family.
+    expect(valueOf(ABOUT, '.q-about-version-line', 'font')).toBe('var(--type-about-version) var(--font-mono)')
+    expect(valueOf(ABOUT, '.q-about-update-notice', 'font')).toBe('var(--type-about-notice) var(--font-sans)')
+  })
+
+  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
+    expect(contract.get('--type-about-update-text-size')).toEqual(['13.5px'])
+    expect(contract.get('--type-about-update-text-line')).toEqual(['1.4'])
+    expect(contract.get('--type-about-version')).toEqual(['500 12.5px/1.4'])
+    expect(contract.get('--type-about-notice')).toEqual(['400 12.5px/1.4'])
+    expect(exzed.get('--type-about-update-text-size')).toEqual(['16px'])
+    expect(exzed.get('--type-about-update-text-line')).toEqual(['24px'])
+    expect(exzed.get('--type-about-version')).toEqual(['400 16px/24px'])
+    expect(exzed.get('--type-about-notice')).toEqual(['400 16px/24px'])
+  })
+
+  it('is no longer set by eX-Zed’s About rules (the notice’s line height too, which the inventory sorted as B)', () => {
+    expect(exzedTypeOn(STATUS, ['.q-about-update-text', '.q-about-version-line', '.q-about-update-notice'])).toEqual([])
+  })
+
+  it('keeps eX-Zed’s version line without tabular figures: its `font:` shorthand used to reset Quantum’s `tabular-nums`, and the rule now says so itself', () => {
+    expect(valueOf(STATUS, 'html.theme-exzed .q-about-version-line', 'font-variant-numeric')).toBe('normal')
+  })
+})
