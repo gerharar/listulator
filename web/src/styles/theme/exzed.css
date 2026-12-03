@@ -80,6 +80,9 @@ html.theme-exzed {
   --type-btn-primary-sm-size: 16px;
   /* The ⋯ menu's rows and the export and Reorder choices: buttons too. */
   --type-pop-menu-btn: 400 16px/16px;
+  /* Home's rows: the title and the count, 16px on a 16px line, as exzed-home.css drew them. */
+  --type-home-title: 400 16px/16px;
+  --type-home-count: 400 16px/16px;
 }
 
 /*

@@ -92,4 +92,7 @@ html {
   --type-btn-primary-sm-size: 13px;
   /* The ⋯ menu's rows (ListMorePopover.css): buttons whose type AppHeader's `.q-pop-menu button` gave. */
   --type-pop-menu-btn: 600 13px/1;
+  /* Home's rows (HomeRow.css): a list's title, and its done-of-total count (mono). */
+  --type-home-title: 500 15px/1.25;
+  --type-home-count: 500 13px/1;
 }

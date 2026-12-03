@@ -69,3 +69,23 @@ describe('the buttons’ type (54.2, `Button.css` and `exzed-buttons.css`)', () 
     expect(exzedTypeOn('styles/theme/exzed-buttons.css', ['.q-btn', '.q-btn.primary', '.q-btn.primary.sm'])).toEqual([])
   })
 })
+
+describe('the Home rows’ type (54.2, `HomeRow.css` and `exzed-home.css`)', () => {
+  const HOME = 'components/quantum/HomeRow/HomeRow.css'
+
+  it('is read from a token in each Quantum rule that sets it, the family kept in the rule', () => {
+    expect(valueOf(HOME, '.q-home-row .title', 'font')).toBe('var(--type-home-title) var(--font-sans)')
+    expect(valueOf(HOME, '.q-home-count', 'font')).toBe('var(--type-home-count) var(--font-mono)')
+  })
+
+  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
+    expect(contract.get('--type-home-title')).toEqual(['500 15px/1.25'])
+    expect(contract.get('--type-home-count')).toEqual(['500 13px/1'])
+    expect(exzed.get('--type-home-title')).toEqual(['400 16px/16px'])
+    expect(exzed.get('--type-home-count')).toEqual(['400 16px/16px'])
+  })
+
+  it('is no longer set by eX-Zed’s Home rules', () => {
+    expect(exzedTypeOn('styles/theme/exzed-home.css', ['.q-home-row .title', '.q-home-count'])).toEqual([])
+  })
+})

@@ -35,7 +35,7 @@
 .q-home-row .title {
   flex: 0 1 auto;
   min-width: 0;
-  font: 500 15px/1.25 var(--font-sans);
+  font: var(--type-home-title) var(--font-sans);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -53,7 +53,7 @@
   gap: 8px;
 }
 .q-home-count {
-  font: 500 13px/1 var(--font-mono);
+  font: var(--type-home-count) var(--font-mono);
   color: var(--ink2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

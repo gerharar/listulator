@@ -51,19 +51,14 @@ html.theme-exzed .q-home-row::before {
 html.theme-exzed .q-home-row:focus-visible::before {
   visibility: visible;
 }
+/* The title's and the count's type (16px, no bold, a 16px line) are --type-home-title and --type-home-count, set in exzed.css (54.2); the tracking stays here. */
 html.theme-exzed .q-home-row .title {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 16px;
   letter-spacing: 0;
 }
 html.theme-exzed .q-home-row .name {
   gap: 8px;
 }
 html.theme-exzed .q-home-count {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
