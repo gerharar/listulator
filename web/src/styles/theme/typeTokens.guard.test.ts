@@ -121,3 +121,38 @@ describe('About’s update block type (54.2, `AboutScreen.css` and `exzed-about-
     expect(valueOf(STATUS, 'html.theme-exzed .q-about-version-line', 'font-variant-numeric')).toBe('normal')
   })
 })
+
+describe('About’s data-source rows’ type (54.2, `AboutScreen.css` and `exzed-about-rows.css`)', () => {
+  const ABOUT = 'screens/about/AboutScreen.css'
+  const ROWS = 'styles/theme/exzed-about-rows.css'
+
+  it('is read from a token for each longhand Quantum writes (the name, TMDB’s toggle with it, and the description)', () => {
+    expect(valueOf(ABOUT, '.q-about-source-name', 'font-size')).toBe('var(--type-about-source-name-size)')
+    expect(valueOf(ABOUT, '.q-about-source-name', 'font-weight')).toBe('var(--type-about-source-name-weight)')
+    expect(valueOf(ABOUT, '.q-about-source-name', 'line-height')).toBe('var(--type-about-source-name-line)')
+    expect(valueOf(ABOUT, '.q-about-source-powers', 'font-size')).toBe('var(--type-about-source-powers-size)')
+    expect(valueOf(ABOUT, '.q-about-source-powers', 'line-height')).toBe('var(--type-about-source-powers-line)')
+  })
+
+  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
+    expect(contract.get('--type-about-source-name-size')).toEqual(['15px'])
+    expect(contract.get('--type-about-source-name-weight')).toEqual(['600'])
+    expect(contract.get('--type-about-source-name-line')).toEqual(['1.25'])
+    expect(contract.get('--type-about-source-powers-size')).toEqual(['14px'])
+    expect(contract.get('--type-about-source-powers-line')).toEqual(['1.4'])
+    expect(exzed.get('--type-about-source-name-size')).toEqual(['16px'])
+    expect(exzed.get('--type-about-source-name-weight')).toEqual(['400'])
+    expect(exzed.get('--type-about-source-name-line')).toEqual(['16px'])
+    expect(exzed.get('--type-about-source-powers-size')).toEqual(['16px'])
+    expect(exzed.get('--type-about-source-powers-line')).toEqual(['24px'])
+  })
+
+  it('has no weight token for the description: Quantum sets none there, and eX-Zed’s 400 is what the row gives it', () => {
+    expect(valueOf(ABOUT, '.q-about-source-powers', 'font-weight')).toBeUndefined()
+    expect(contract.has('--type-about-source-powers-weight')).toBe(false)
+  })
+
+  it('is no longer set by eX-Zed’s About rows', () => {
+    expect(exzedTypeOn(ROWS, ['.q-about-source-name', '.q-about-source-powers'])).toEqual([])
+  })
+})

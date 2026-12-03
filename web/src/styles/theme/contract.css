@@ -100,4 +100,10 @@ html {
   --type-about-update-text-line: 1.4;
   --type-about-version: 500 12.5px/1.4;
   --type-about-notice: 400 12.5px/1.4;
+  /* About's data-source rows (AboutScreen.css): a source's name (TMDB's toggle too) and its description, longhands each. */
+  --type-about-source-name-size: 15px;
+  --type-about-source-name-weight: 600;
+  --type-about-source-name-line: 1.25;
+  --type-about-source-powers-size: 14px;
+  --type-about-source-powers-line: 1.4;
 }

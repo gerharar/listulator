@@ -88,6 +88,12 @@ html.theme-exzed {
   --type-about-update-text-line: 24px;
   --type-about-version: 400 16px/24px;
   --type-about-notice: 400 16px/24px;
+  /* About's data-source rows (51.8, the About board): the name 16px regular on a 16px line, the description 16px on 24px leading where it wraps, as exzed-about-rows.css drew them. */
+  --type-about-source-name-size: 16px;
+  --type-about-source-name-weight: 400;
+  --type-about-source-name-line: 16px;
+  --type-about-source-powers-size: 16px;
+  --type-about-source-powers-line: 24px;
 }
 
 /*

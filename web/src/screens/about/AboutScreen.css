@@ -230,15 +230,15 @@
 }
 
 .q-about-source-name {
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.25;
+  font-weight: var(--type-about-source-name-weight);
+  font-size: var(--type-about-source-name-size);
+  line-height: var(--type-about-source-name-line);
   color: var(--ink);
 }
 
 .q-about-source-powers {
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--type-about-source-powers-size);
+  line-height: var(--type-about-source-powers-line);
   color: var(--ink2);
   text-wrap: var(--q-text-wrap, pretty);
 }
