@@ -80,4 +80,16 @@ html {
      400px of ApiKeysSection.css, so both are that. */
   --key-field-min: 400px;
   --key-field-max: 400px;
+
+  /* Type (54.2, the owner's option 1): each Quantum type set of an element is a token, one component family a task, so a theme gives its type as values
+     instead of rules of its own. The naming: `--type-<element>` holds what the element's `font:` shorthand held (weight, size/line height: `600 13px/1`),
+     and the component keeps `var(--font-sans)` or `var(--font-mono)` after it, so the shorthand still resets `font-variant-numeric` and a skin's font
+     still reaches it; `--type-<element>-size`, `-weight`, `-line` and `-tracking` hold a longhand Quantum writes alone. A value never holds a `var()`.
+     These are the app's own, not design's (design's `.t-*` roles are classes); design was asked about the set in HANDOFF-STATUS. */
+  /* Buttons (Button.css). */
+  --type-btn: 600 13px/1;
+  --type-btn-primary-size: 14px;
+  --type-btn-primary-sm-size: 13px;
+  /* The ⋯ menu's rows (ListMorePopover.css): buttons whose type AppHeader's `.q-pop-menu button` gave. */
+  --type-pop-menu-btn: 600 13px/1;
 }

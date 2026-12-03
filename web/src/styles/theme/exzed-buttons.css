@@ -22,9 +22,7 @@ html.theme-exzed .q-btn {
   border: 2px solid transparent;
   background: transparent;
   color: var(--zx-ctl);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 16px;
+  /* The type (16px, no bold, a 16px line) is --type-btn, set in exzed.css (54.2); the tracking stays here: Quantum's button inherits its own. */
   letter-spacing: 0;
 }
 
@@ -35,7 +33,6 @@ html.theme-exzed .q-btn.primary.sm {
   background: var(--zx-acc);
   border-color: var(--zx-acc);
   color: var(--zx-acc-ink);
-  font-size: 16px;
 }
 html.theme-exzed .q-btn.primary:where(:not(:disabled)):hover,
 html.theme-exzed .q-btn.primary[aria-expanded='true'] {

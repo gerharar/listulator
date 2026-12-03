@@ -70,6 +70,19 @@ html.theme-exzed {
 }
 
 /*
+ * Type (54.2): eX-Zed's value of each type token in contract.css, one component family a task. The font has one size worth drawing (16px), one weight
+ * and no italic, so most of these are `400 16px/…`; the line height is what each element's own card gives.
+ */
+html.theme-exzed {
+  /* Buttons (design's Button card: 16px type, no bold, a 16px line). */
+  --type-btn: 400 16px/16px;
+  --type-btn-primary-size: 16px;
+  --type-btn-primary-sm-size: 16px;
+  /* The ⋯ menu's rows and the export and Reorder choices: buttons too. */
+  --type-pop-menu-btn: 400 16px/16px;
+}
+
+/*
  * Widths (48.4, design's answers 3 and 7): every layer, a list and a Preview too, is elastic between 1080px and 1620px (1620 shows 99% of the List Vault's
  * titles whole; wider only adds a gap), the window minus 2 x 96 between them; the gap shrinks from 96px to a 24px floor first, so a layer stays 1080px
  * down to a 1128px window and below that is the window minus 48 and shrinks with it, as in Quantum. `--layer-min` is the input that makes the gap

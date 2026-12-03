@@ -7,4 +7,6 @@
 .q-pop-menu .q-btn {
   justify-content: flex-start;
   text-align: left;
+  /* The rows' type (54.2): AppHeader's `.q-pop-menu button` gave it, and outranks `.q-btn`; now a token of the rows' own, with the same Quantum value. */
+  font: var(--type-pop-menu-btn) var(--font-sans);
 }
