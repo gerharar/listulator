@@ -23,7 +23,7 @@ const EXPECTED = {
   'exzed-1b': { stage: '#000000', ink: '#ffffff', acc: '#ffffff', frame: '#d7d7d7', paper: '#000000' },
   'exzed-1c': { stage: '#000000', ink: '#ffffff', acc: '#ffff00', frame: '#d7d7d7', paper: '#000000' },
   'exzed-1e': { stage: '#000000', ink: '#ffffff', acc: '#ffff00', frame: '#d7d7d7', paper: '#000000' },
-  'exzed-1l': { stage: '#d7d7d7', ink: '#000000', acc: '#000000', frame: '#000000', paper: '#d7d7d7' },
+  'exzed-1l': { stage: '#d7d7d7', ink: '#000000', acc: '#0000ff', frame: '#000000', paper: '#d7d7d7' },
 } as const
 
 const rgb = (hex: string) => {

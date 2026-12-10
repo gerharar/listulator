@@ -49,12 +49,13 @@ for (const skin of SKINS) {
 
     // The column.
     const column = page.locator('.q-vb-column')
-    expect(await style(column, ['border-right-width', 'border-right-style', 'border-right-color', 'padding-top'])).toEqual({
+    expect(await style(column, ['border-right-width', 'border-right-style', 'border-right-color'])).toEqual({
       'border-right-width': '2px',
       'border-right-style': 'solid',
       'border-right-color': frame,
-      'padding-top': '8px',
     })
+    // The 8px above the first category is the scrolling list's (H-036, 58.3: the column is a flex column with the Changelog foot pinned under it).
+    expect(await style(page.locator('.q-vb-cats'), ['padding-top'])).toEqual({ 'padding-top': '8px' })
     const book = page.locator('.q-vb-cat', { hasText: 'Books' })
     expect(await style(book, ['height', 'padding-left', 'padding-right', 'column-gap', 'font-size', 'font-weight', 'color'])).toEqual({
       height: '32px',

@@ -73,10 +73,6 @@ html.theme-exzed .q-platpanel-search:focus-visible {
   outline: none;
   border-color: var(--zx-acc);
 }
-html.theme-exzed[data-theme='exzed-1l'] .q-platpanel-search:focus,
-html.theme-exzed[data-theme='exzed-1l'] .q-platpanel-search:focus-visible {
-  border-color: var(--zx-pri-hv-line);
-}
 
 html.theme-exzed .q-platpanel-list {
   border-top: 2px solid var(--zx-frame);

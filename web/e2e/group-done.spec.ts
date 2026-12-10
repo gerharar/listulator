@@ -29,7 +29,7 @@ async function openList(page: Page, title: string) {
 const groupBox = (page: Page, name: string) => page.locator('.q-group', { hasText: name }).getByRole('checkbox')
 const itemBox = (page: Page, title: string) => page.locator('.q-item', { hasText: title }).getByRole('checkbox')
 
-/** The drawn 19px square of a box (the button around it is the larger hit area). */
+/** The drawn 20px square of a box (the button around it is the larger hit area; 19px until design's tokens of 2026-12-10, H-042). */
 const square = async (box: ReturnType<typeof groupBox>) => (await box.locator('> span').boundingBox())!
 
 for (const skin of ['dark-orange', 'light-bone']) {
@@ -44,14 +44,14 @@ for (const skin of ['dark-orange', 'light-bone']) {
 
       const group = await square(groupBox(page, 'Season 1'))
       const item = await square(itemBox(page, 'Alpha'))
-      expect(group.width).toBe(19)
-      expect(group.height).toBe(19)
+      expect(group.width).toBe(20)
+      expect(group.height).toBe(20)
       expect(Math.abs(group.x - item.x)).toBeLessThanOrEqual(0.5)
 
       // The hit area is 28 x 26, the box centred in it.
       const hit = (await groupBox(page, 'Season 1').boundingBox())!
       expect([hit.width, hit.height]).toEqual([28, 26])
-      expect(Math.abs(hit.x + (hit.width - 19) / 2 - group.x)).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(hit.x + (hit.width - 20) / 2 - group.x)).toBeLessThanOrEqual(0.5)
 
       // A dash: tick one episode of Season 1.
       await itemBox(page, 'Alpha').click()
@@ -62,6 +62,8 @@ for (const skin of ['dark-orange', 'light-bone']) {
           const style = getComputedStyle(node, '::after')
           return [style.left, style.top, style.width, style.height, style.position]
         })
+      // Unchanged by the 20px box: the dash is 9 x 3 at 4px and 7px, which sat in the middle of the 17px interior of the 19px box and now sits half a pixel left and up of the middle of the
+      // 18px interior. Design's H-042 gives the box 20 and says nothing of the dash; Phase 61.5 (even sizes) settles it.
       expect(dash).toEqual(['4px', '7px', '9px', '3px', 'absolute'])
       expect(await groupBox(page, 'Season 1').textContent()).toBe('')
     } finally {

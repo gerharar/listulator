@@ -240,8 +240,11 @@ for (const theme of ['exzed', 'quantum'] as const) {
         expect([deepest.tab, middle.tab]).toEqual([34, 34])
         expect(front.top - middle.top).toBe(37)
         expect(front.top - deepest.top).toBe(74)
-        expect(middle.width).toBeCloseTo(front.width * 0.959, 0)
-        expect(deepest.width).toBeCloseTo(front.width * 0.921, 0)
+        // Since design's tokens of 2026-12-10 a layer is 1280 wide, but the list layer (the middle one here) keeps its own 1080 cap until Phase 61.4 builds the clamp (H-043): each
+        // covered layer recedes from its own width, so the two are read from the caps, and the front layer (Settings) is the 1280 one.
+        expect(front.width).toBeCloseTo(1280, 0)
+        expect(middle.width).toBeCloseTo(1080 * 0.959, 0)
+        expect(deepest.width).toBeCloseTo(1280 * 0.921, 0)
       }
     } finally {
       await page.request.delete(`/api/lists/${id}`)

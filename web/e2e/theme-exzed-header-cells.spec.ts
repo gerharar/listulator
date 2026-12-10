@@ -136,8 +136,16 @@ test.describe('the header’s paper cells', () => {
     const lines: Rect[] = []
 
     for (const selector of runs) {
-      const rects = await lineRects(page.locator(`.q-list-head ${selector} [class*="q-run"]`).first())
+      let rects = await lineRects(page.locator(`.q-list-head ${selector} [class*="q-run"]`).first())
       expect(rects.length, `${selector}: the run wraps onto more than one line in this header`).toBeGreaterThan(1)
+      // A description longer than two lines is folded (H-037, X-017): two lines show, and the end of the second is dithered away under the control, so the banner is
+      // meant to show there: the control's width and the 40px of fade (8 hidden, 16 dots, 16 checker) are not asked to be paper, and the lines below the fold are clipped.
+      if (selector === '.q-list-description' && (await page.locator('.q-list-desc[data-fold="true"]').count()) > 0) {
+        const control = (await page.locator('.q-desc-toggle').boundingBox())!
+        rects = rects.slice(0, 2)
+        const last = rects[1]!
+        rects[1] = { ...last, right: last.right - control.width - 40 }
+      }
       for (const rect of rects) {
         expect(await notPaper(page, rect, paper), `${selector}: pixels of a line that are not the paper`).toBe(0)
         lines.push(rect)

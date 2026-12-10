@@ -6,9 +6,10 @@ import { en } from '../src/locale/en.js'
  * On 1L Lotus `tokens.json` had `acc-dim` = `acc` (both black), so a hovered toggle chip, tab or ghost toolbar button was drawn exactly like a picked one; `acc-dim` there is now
  * normal blue `#0000d7`, with `acc-ink` (normal white) on it. The dark skins are as they were. The same token also draws a drop target's group head and the row pulse's second step
  * (pinned by their own specs, which read the token). In both engines.
+ * Design's tokens of 2026-12-10 (X-021) swap Lotus's blue and black: `acc` is bright blue `#0000ff`, and `acc-dim` is black `#000000`, so the two are still different blocks.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
-const ACC_DIM = { 'exzed-1d': '#d7d700', 'exzed-1a': '#d7d700', 'exzed-1b': '#d7d7d7', 'exzed-1c': '#d7d700', 'exzed-1e': '#d7d700', 'exzed-1l': '#0000d7' } as const
+const ACC_DIM = { 'exzed-1d': '#d7d700', 'exzed-1a': '#d7d700', 'exzed-1b': '#d7d7d7', 'exzed-1c': '#d7d700', 'exzed-1e': '#d7d700', 'exzed-1l': '#000000' } as const
 
 async function boot(page: Page, skin: string) {
   await page.setViewportSize({ width: 1440, height: 900 })

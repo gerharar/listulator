@@ -309,22 +309,22 @@ test('the browser works from the keyboard: arrows and Home/End in both panes, �
   await expect(page.getByRole('heading', { level: 1, name: /movie list 1/ })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  // Tab: ✕ first, then the column, then the header row, then the rows. Safari does not Tab onto buttons unless the system asks it to, so this
+  // Tab: ✕ first, then the column, then the Changelog link at the column's foot (H-036), then the header row, then the rows. Safari does not Tab onto buttons unless the system asks it to, so this
   // part runs in Chromium; the order itself is the page's order, which the component test reads in every engine.
   if (browserName !== 'chromium') return
   await page.getByRole('button', { name: vault.closeLabel }).focus()
   const kind = () =>
     page.evaluate(() => {
       const el = document.activeElement as HTMLElement
-      return el.matches('[data-vcat]') ? 'category' : el.classList.contains('q-vb-sort') ? 'header' : el.classList.contains('q-vb-row') ? 'row' : 'other'
+      return el.matches('[data-vcat]') ? 'category' : el.classList.contains('q-vb-changelog') ? 'changelog' : el.classList.contains('q-vb-sort') ? 'header' : el.classList.contains('q-vb-row') ? 'row' : 'other'
     })
-  // One stop for the column (the selected category), the four sort headers, one stop for the rows (roving tabindex, design 2026-10-27).
+  // One stop for the column (the selected category), the Changelog link, the four sort headers, one stop for the rows (roving tabindex, design 2026-10-27).
   const seen: string[] = []
-  for (let step = 0; step < 6; step += 1) {
+  for (let step = 0; step < 7; step += 1) {
     await page.keyboard.press('Tab')
     seen.push(await kind())
   }
-  expect(seen).toEqual(['category', 'header', 'header', 'header', 'header', 'row'])
+  expect(seen).toEqual(['category', 'changelog', 'header', 'header', 'header', 'header', 'row'])
   await expect(column.getByRole('button', { name: /^Movies/ })).toHaveAttribute('tabindex', '0')
 })
 

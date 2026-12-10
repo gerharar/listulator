@@ -4,8 +4,10 @@
  *  - the skin button's caret follows the button (Quantum fixed it to `ink3`, so it was grey on the yellow of a lit button);
  *  - Hide Done and Fold All are chips: hover is the dim block (`acc-dim`), picked (Hide Done, pressed) the `acc` block, as in exzed-chips.css;
  *  - the I'm Tired Boss list options and the Choose Your Fighter example cards take the highlight (`acc` block, `acc-ink`) under the pointer, as a menu row does;
- *  - Lotus' accent is black, the colour of its frame, so a focused field showed no change: its border turns the primary's blue (`pri-hv-line`), which Lotus already uses for its secondary text;
- *  - Lotus' secondary text is blue (art colour), so a tile's source line, which is secondary in the other skins, took the blue: it is the category's `ink` there, as the name beside it is.
+ *  - (Lotus' accent was black, the colour of its frame, so a focused field showed no change and its border turned the primary's blue by a rule of its own; design's tokens of 2026-12-10, X-021, made the accent bright
+ *    blue, so the general focus rule (the border turns `acc`) shows on Lotus too and that rule is gone.)
+ *  - Lotus' secondary text was blue (art colour), so a tile's source line, which is secondary in the other skins, took the blue: it is the category's `ink` there, as the name beside it is. (X-021 made Lotus's
+ *    secondary text grey, `#595959`; the rule is kept as built, and whether the line should now follow the secondary text again is a question for the owner.)
  * Quantum is as it was: every rule is under `html.theme-exzed`.
  */
 html.theme-exzed .q-skin-caret {
@@ -33,15 +35,6 @@ html.theme-exzed .q-vault-card:where(:not(:disabled)):hover {
 }
 html.theme-exzed .q-vault-card:where(:not(:disabled)):hover .q-vault-meta {
   color: var(--zx-hl-ink);
-}
-
-html.theme-exzed[data-theme='exzed-1l'] .q-input:focus,
-html.theme-exzed[data-theme='exzed-1l'] .q-input:focus-visible,
-html.theme-exzed[data-theme='exzed-1l'] .q-filter-input:focus,
-html.theme-exzed[data-theme='exzed-1l'] .q-filter-input:focus-visible,
-html.theme-exzed[data-theme='exzed-1l'] .q-input.open,
-html.theme-exzed[data-theme='exzed-1l'] .q-input[aria-expanded='true'] {
-  border-color: var(--zx-pri-hv-line);
 }
 
 html.theme-exzed[data-theme='exzed-1l'] .q-tile:not(:hover) .q-tile-src {

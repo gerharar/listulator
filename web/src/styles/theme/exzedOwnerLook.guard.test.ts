@@ -55,9 +55,13 @@ describe('eX-Zed’s fixes from the owner’s first look', () => {
     }
   })
 
-  it('turns a focused field’s border blue on Lotus alone, where the accent is the frame’s own black', () => {
-    expect(body("html.theme-exzed[data-theme='exzed-1l'] .q-filter-input:focus")).toMatch(/border-color:\s*var\(--zx-pri-hv-line\);/)
+  it('needs no Lotus rule for a focused field’s border: since design’s tokens of 2026-12-10 (X-021) the accent is bright blue, not the frame’s own black, so the general rule shows', () => {
+    expect(css).not.toMatch(/\.q-filter-input:focus[^{]*\{[^}]*pri-hv-line/)
     expect(css).not.toMatch(/exzed-1[abcde]/)
+    const tokens = readFileSync(join(import.meta.dirname, 'exzed-tokens.css'), 'utf8')
+    const lotus = /html\[data-theme="exzed-1l"\][^{]*\{([^}]*)\}/.exec(tokens)![1]!
+    const role = (name: string) => new RegExp(`--zx-${name}:\\s*([^;]+);`).exec(lotus)![1]!.trim()
+    expect(role('acc')).not.toBe(role('frame'))
   })
 
   it('draws a control at rest in `ctl`, not the secondary grey (design’s D47): Hide Done, Fold All, About’s chevron', () => {

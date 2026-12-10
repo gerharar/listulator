@@ -14,7 +14,7 @@ const EXPECTED = {
   'exzed-1b': { acc: '#ffffff', paper: '#000000', skin: '#ffffff', prog: '#ffffff', t2: '#ffffff' },
   'exzed-1c': { acc: '#ffff00', paper: '#000000', skin: '#00ff00', prog: '#00ff00', t2: '#ffff00' },
   'exzed-1e': { acc: '#ffff00', paper: '#000000', skin: '#00ffff', prog: '#00ffff', t2: '#ffff00' },
-  'exzed-1l': { acc: '#000000', paper: '#d7d7d7', skin: '#0000d7', prog: '#0000d7', t2: '#0000ff' },
+  'exzed-1l': { acc: '#0000ff', paper: '#d7d7d7', skin: '#0000d7', prog: '#0000d7', t2: '#000000' },
 } as const
 
 async function boot(page: Page, theme: string, exzedSkin?: string) {
