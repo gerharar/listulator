@@ -180,7 +180,7 @@ describe('contrast per skin', () => {
     })
   })
 
-  it('Lotus’s blue on its paper is design’s 7.4:1', () => {
-    expect(measured('exzed-1l', 'lab', 'paper').toFixed(1)).toBe('7.4')
+  it('Lotus’s label on its paper: black since X-021 (2026-12-10), 14.6:1 (it was blue, design’s 7.4:1)', () => {
+    expect(measured('exzed-1l', 'lab', 'paper').toFixed(1)).toBe('14.6')
   })
 })

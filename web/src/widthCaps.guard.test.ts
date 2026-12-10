@@ -99,7 +99,7 @@ describe('the layer caps, as Quantum has them (H-021, and the tokens of Phase 48
   const token = (name: string) => new RegExp(`(?:^|[;{\\s])${name}\\s*:\\s*([^;]+);`).exec(css('styles/quantum/tokens.css') + css('styles/theme/contract.css'))?.[1]?.trim()
 
   it.each([
-    ['--layer-max', '1080px'],
+    ['--layer-max', '1280px'],
     ['--layer-max-list', '1080px'],
     ['--sheet-max', '640px'],
   ])('%s is still %s', (name, value) => {

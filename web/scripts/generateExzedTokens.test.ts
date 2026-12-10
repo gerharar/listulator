@@ -215,12 +215,13 @@ describe('the committed exzed-tokens.css', () => {
   })
 
   /** The one colour outside the Spectrum, by the owner's choice (2026-11-14, design's D38): secondary text in the five dark skins, 3.2:1 from `ink` (normal white was 1.4:1, so every text looked the same). */
-  const OUTSIDE = new Map([['--zx-ink2', '#909090']])
+  const OUTSIDE = new Map([['--zx-ink2', ['#909090', '#595959']]])
+  // and, since design's file of 2026-12-10 (X-021), Lotus's own dark grey in `ink2`: #595959, secondary text on its grey paper.
 
   it('draws every role from the Spectrum colours or from another role: no hex outside it (but the dark skins’ secondary grey), no alpha', () => {
     const outside: string[] = []
     for (const [role, values] of roles) {
-      for (const value of values) if (!SPECTRUM.has(value) && value !== OUTSIDE.get(role) && !/^var\(--zx-[\w-]+\)$/.test(value)) outside.push(`${role}: ${value}`)
+      for (const value of values) if (!SPECTRUM.has(value) && !OUTSIDE.get(role)?.includes(value) && !/^var\(--zx-[\w-]+\)$/.test(value)) outside.push(`${role}: ${value}`)
     }
 
     expect(outside).toEqual([])
@@ -230,13 +231,14 @@ describe('the committed exzed-tokens.css', () => {
     expect(roles.get('--zx-ctl')).toEqual(['#d7d7d7', '#d7d7d7', '#d7d7d7', '#d7d7d7', '#d7d7d7', '#0000d7'])
   })
 
-  it('has the grey in `ink2` of the five dark skins and nowhere else: Lotus keeps its blue', () => {
-    expect(roles.get('--zx-ink2')).toEqual(['#909090', '#909090', '#909090', '#909090', '#909090', '#0000d7'])
+  it('has the grey in `ink2` of the five dark skins and nowhere else: Lotus has its own dark grey (X-021, 2026-12-10; it was blue)', () => {
+    expect(roles.get('--zx-ink2')).toEqual(['#909090', '#909090', '#909090', '#909090', '#909090', '#595959'])
     for (const [role, values] of roles) if (role !== '--zx-ink2') expect(values, role).not.toContain('#909090')
   })
 
-  it('resolves design’s aliases: the title gradient’s middle band is the accent, except on Lotus, where it is bright blue', () => {
-    expect(roles.get('--zx-t2')).toEqual(['var(--zx-acc)', 'var(--zx-acc)', 'var(--zx-acc)', 'var(--zx-acc)', 'var(--zx-acc)', '#0000ff'])
+  it('resolves design’s aliases: the title gradient’s middle band is the accent, except on Lotus, where X-021 (2026-12-10) gives the bands bright blue, black, normal blue: the accent is bright blue and the middle band black', () => {
+    expect(roles.get('--zx-t1')?.at(-1)).toBe('#0000ff')
+    expect(roles.get('--zx-t2')).toEqual(['var(--zx-acc)', 'var(--zx-acc)', 'var(--zx-acc)', 'var(--zx-acc)', 'var(--zx-acc)', '#000000'])
     expect(roles.get('--zx-t3')).toEqual(['var(--zx-acc-dim)', 'var(--zx-acc-dim)', 'var(--zx-acc-dim)', 'var(--zx-acc-dim)', 'var(--zx-acc-dim)', '#0000d7'])
   })
 

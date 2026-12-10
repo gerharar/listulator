@@ -21,9 +21,11 @@ const MAPPING = {
   ink3: 'ink2',
   line: 'frame',
   rule: 'frame',
+  ruleSolid: 'frame',
   fill: 'paper',
   field: 'paper',
   hover: 'paper',
+  selected: 'acc',
   done: 'paper',
   barEmpty: 'prog-dim',
   accent: 'acc',
@@ -65,8 +67,8 @@ function quantumColourTokens(): string[] {
 }
 
 describe('eX-Zed’s colour mapping', () => {
-  it('is read: 32 Quantum colour tokens, 32 roles', () => {
-    expect(Object.keys(MAPPING)).toHaveLength(32)
+  it('is read: 34 Quantum colour tokens, 32 roles', () => {
+    expect(Object.keys(MAPPING)).toHaveLength(34)
     expect(roles.size).toBe(32)
     expect(mapped.length).toBeGreaterThan(0)
   })

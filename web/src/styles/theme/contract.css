@@ -27,11 +27,10 @@ html {
   --hover-filter: brightness(1.12);
   --hover-filter-tab: brightness(1.1);
 
-  /* Sizes (48.4). --row-h (46px) is in tokens.css with Quantum's value and the rows now read it; a group's header is a pixel taller than a row
-     (its border). The rest are the ones design's file does not have. The text buttons have no height of their own in Quantum (the padding and the
-     text make it), so their token is `auto`, the initial value; the icon buttons are 36px and the list header's 34px. */
+  /* Sizes (48.4). --row-h (46px) and --control-h (40px, design's file of 2026-12-10) are in tokens.css with Quantum's value and the rows and buttons
+     read them; a group's header is a pixel taller than a row (its border). The rest are the ones design's file does not have. The icon buttons are 36px
+     and the list header's 34px. (Until 2026-12-10 Quantum's text buttons had no height of their own, and this file said `--control-h: auto`.) */
   --group-h: 47px;
-  --control-h: auto;
   --control-h-icon: 36px;
   --control-h-list: 34px;
 
@@ -40,8 +39,8 @@ html {
      20px that was written twice, in the stage's CSS and in the rail's rule (railPlacement.ts, which now reads both). */
   --layer-max-list: 1080px;
   --stage-gap: 20px;
-  /* Where the gap starts to shrink (--layer-min, an input to the gap and not a width on the layer) and what it shrinks to. Quantum has neither: 0 and the gap. */
-  --layer-min: 0px;
+  /* Where the gap starts to shrink (--layer-min, an input to the gap and not a width on the layer; 1080px in tokens.css since 2026-12-10, where Quantum's
+     gap cannot shrink anyway, as it shrinks to the 20px it is) and what it shrinks to. */
   --stage-gap-min: 20px;
 
   /* The covered layer's tab (48.4): its height, which layerGeometry.ts also reads, since each layer behind rises by it. */

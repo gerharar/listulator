@@ -4,7 +4,7 @@
   align-items: center;
   gap: 7px;
   padding: 9px 15px;
-  /* `auto` in Quantum: the height the padding and the text make. A theme with a fixed control sets --control-h. */
+  /* 40px since design's tokens of 2026-12-10 (`auto` before: the height the padding and the text made); a theme sets its own --control-h. */
   height: var(--control-h);
   border: 1px solid var(--rule);
   background: transparent;

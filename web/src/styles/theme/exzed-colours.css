@@ -1,5 +1,5 @@
 /*
- * eX-Zed’s colours (49.3, X-003): each of Quantum’s 32 colour tokens gets a solid role of the active skin (`--zx-…`, exzed-tokens.css), so every
+ * eX-Zed’s colours (49.3, X-003): each of Quantum’s 34 colour tokens gets a solid role of the active skin (`--zx-…`, exzed-tokens.css), so every
  * screen draws in the Spectrum colours with no component edited. The table is docs/design/exzed-colour-mapping.md (design’s answers of 2026-11-08);
  * colours.guard.test.ts pins it. Several tokens share a role on purpose: eX-Zed has no washes (`fill`, `field`, `done` are `paper` for good; `hover` and
  * `pulseTint` until X-007 draws inverse video and FLASH), the gold family is the Complete green (`ok`), and the Quantum-only art takes any solid role.
@@ -15,9 +15,11 @@ html.theme-exzed {
   --ink3: var(--zx-ink2);
   --line: var(--zx-frame);
   --rule: var(--zx-frame);
+  --ruleSolid: var(--zx-frame);
   --fill: var(--zx-paper);
   --field: var(--zx-paper);
   --hover: var(--zx-paper);
+  --selected: var(--zx-acc);
   --done: var(--zx-paper);
   --barEmpty: var(--zx-prog-dim);
   --accent: var(--zx-acc);
