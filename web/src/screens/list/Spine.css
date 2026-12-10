@@ -47,9 +47,7 @@
 .q-group-fill { flex: 1; min-width: 0; }
 .q-group .name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/1.15 var(--font-sans); letter-spacing: .01em; }
 .q-group .gcount { flex: none; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink2); }
-.q-group-delete { flex: none; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); background: transparent; color: var(--ink2); font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
-.q-group-delete:hover { color: var(--ink); border-color: var(--rule); }
-/* A group with items: its trash sits in the items' trash column (the group row pads 18px right, an item 8px). */
+/* A group's trash (with items or empty, H-035) sits in the items' trash column (the group row pads 18px right, an item 8px). */
 .q-group .q-group-remove { flex: none; height: 26px; margin-right: -10px; } /* the handle's height: a row-size button is 46px and would fatten the row */
 /* Rename (11.18): the pencil is the handle's height so it does not fatten the row; the editor is as tall as the name. */
 .q-group .q-group-rename { flex: none; width: 26px; height: 26px; margin-left: -4px; }

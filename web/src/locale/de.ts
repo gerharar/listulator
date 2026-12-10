@@ -729,7 +729,6 @@ export const de: Locale = {
         dragOnList: 'Ziehen, um durch die Liste zu verschieben',
         dragWithin: (group: string): string => `Ziehen, um innerhalb von „${group}“ umzusortieren`,
         dragGroup: 'Ziehen, um die ganze Gruppe durch die Liste zu verschieben',
-        deleteGroupLabel: 'leer',
         deleteGroupAria: 'Diese leere Gruppe löschen',
         deleteGroupTip: 'Diese leere Gruppe löschen — sie enthält keine Einträge',
         groupRemoved: (name: string): string => `Gruppe ${name} entfernt`,

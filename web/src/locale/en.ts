@@ -831,7 +831,6 @@ export const en = {
         dragWithin: (group: string): string => `Drag to reorder within ${group}`,
         dragGroup: 'Drag to move the whole group across the list',
         /** An empty group's own delete button (prototype: "🗑 empty"). */
-        deleteGroupLabel: 'empty',
         deleteGroupAria: 'Delete this empty group',
         deleteGroupTip: 'Delete this empty group: it holds no items',
         groupRemoved: (name: string): string => `Deleted group ${name}`,

@@ -327,6 +327,37 @@ describe('GroupRow', () => {
     expect(props.onToggle).not.toHaveBeenCalled()
   })
 
+  describe('an empty group’s trash sits in the trash column (H-035, X-015)', () => {
+    const EMPTY = { ...BLOCK, done: 0, total: 0, minutesLeft: 0, yearSpan: null }
+    const head = () => document.querySelector('.q-group')!
+
+    it('has no "empty" chip and no word "empty" in its head', () => {
+      renderRow(EMPTY, { onDelete: vi.fn() })
+
+      expect(head().querySelector('.q-group-delete')).toBeNull()
+      expect(head().textContent ?? '').not.toMatch(/empty/i)
+    })
+
+    it('has the same trash button as a group with items, in the same place: the head’s last control, after the progress', () => {
+      renderRow(EMPTY, { onDelete: vi.fn() })
+      const trash = screen.getByRole('button', { name: 'Delete this empty group' })
+      const progress = head().querySelector('.q-progress')!
+
+      expect(trash.classList.contains('q-icon-btn')).toBe(true)
+      expect(trash.classList.contains('row')).toBe(true)
+      expect(trash.classList.contains('q-group-remove')).toBe(true)
+      expect(trash.querySelector('svg')).not.toBeNull()
+      expect(progress.compareDocumentPosition(trash) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect([...head().querySelectorAll('button')].at(-1)).toBe(trash)
+    })
+
+    it('keeps its tooltip text: it says the group holds no items', () => {
+      renderRow(EMPTY, { onDelete: vi.fn() })
+
+      expect(screen.getByRole('button', { name: 'Delete this empty group' }).getAttribute('aria-description')).toBe('Delete this empty group: it holds no items')
+    })
+  })
+
   it('a group with items has no delete button', () => {
     renderRow({ ...BLOCK, items: [{ id: 'i1' } as never] }, { onDelete: vi.fn() })
 

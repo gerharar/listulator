@@ -234,24 +234,6 @@ export function GroupRow({
       )}
       {/* The free space comes after the pencil, so it sits by the name as an item's does and the progress stays on the right (H-011); a field being typed in takes it instead. */}
       {!editing && <span className="q-group-fill" />}
-      {block.items.length === 0 && onDelete && (
-        <Tip
-          as="button"
-          type="button"
-          className="q-group-delete"
-          aria-label={copy.quantum.list.itemActions.deleteGroupAria}
-          text={copy.quantum.list.itemActions.deleteGroupTip}
-          describe
-          onClick={(event) => {
-            event.stopPropagation()
-            onDelete()
-          }}
-          onKeyDown={(event) => event.stopPropagation()}
-        >
-          <Trash2 width={13} height={13} strokeWidth={1.8} aria-hidden="true" />
-          {copy.quantum.list.itemActions.deleteGroupLabel}
-        </Tip>
-      )}
       <ProgressSentence
         id={progressId}
         done={block.done}
@@ -260,6 +242,22 @@ export function GroupRow({
         status={null}
         size="group"
       />
+      {/* An empty group's trash is the full group's, in the same place (H-035): one click deletes it (toast and Undo, H-029); a group with items asks first. */}
+      {block.items.length === 0 && onDelete && (
+        <IconButton
+          size="row"
+          className="remove q-group-remove"
+          label={copy.quantum.list.itemActions.deleteGroupAria}
+          title={copy.quantum.list.itemActions.deleteGroupTip}
+          onClick={(event) => {
+            event.stopPropagation()
+            onDelete()
+          }}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <Trash2 width={15} height={15} strokeWidth={1.8} aria-hidden="true" />
+        </IconButton>
+      )}
       {block.items.length > 0 && onDeleteWithItems && (
         <IconButton
           size="row"

@@ -735,7 +735,6 @@ export const ru: Locale = {
         dragOnList: 'Тащи, чтобы переместить по списку',
         dragWithin: (group: string): string => `Тащи, чтобы изменить порядок внутри группы ${group}`,
         dragGroup: 'Тащи, чтобы переместить всю группу по списку',
-        deleteGroupLabel: 'пусто',
         deleteGroupAria: 'Удалить пустую группу',
         deleteGroupTip: 'Удалить пустую группу -- в ней нет элементов',
         groupRemoved: (name: string): string => `Группа удалена: ${name}`,
