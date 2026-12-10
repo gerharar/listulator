@@ -1132,6 +1132,9 @@ export const en = {
       checkForUpdates: 'Check for updates',
       order: 'Order',
       more: 'More',
+      /** The fold of a long list description (H-037): opens the rest, closes it again. */
+      descMore: 'More',
+      descLess: 'Less',
       close: 'Close',
       /** Check for updates, the found band and the NEW marks (10.25, 10.22c). */
       updates: {

@@ -1014,6 +1014,8 @@ export const ru: Locale = {
       checkForUpdates: 'Проверить Обновления',
       order: 'Порядок',
       more: 'Ещё',
+      descMore: 'Ещё',
+      descLess: 'Меньше',
       close: 'Закрыть',
       updates: {
         checkFailed: 'Не удалось проверить обновления',

@@ -47,6 +47,60 @@
   line-height: 1.1;
   letter-spacing: -0.022em;
 }
+.q-list-desc {
+  position: relative;
+  min-width: 0;
+  /* Open, the text is inline in this box and the control follows it: the box's own line must be the text's line, or the last one grows. */
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* Folded (H-037): two lines. The fold is drawing only: the text node holds the whole description, and a screen reader reads it all. */
+.q-list-desc[data-open='false'] .q-list-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+/* Open: the text runs on, and the control follows its last word 4px after it. */
+.q-list-desc[data-open='true'] .q-list-description {
+  display: inline;
+}
+/* The end of the second line fades out under the control by a mask on the text, never a painted patch (the header sits on a plate and a wash): the last line goes from opaque to
+   transparent over its last 104px, fully transparent for the last 64. The first line is whole. A line is 1.4em of the text's own size. */
+.q-list-desc[data-fold='true'] .q-list-description {
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 104px), transparent calc(100% - 64px));
+  mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 104px), transparent calc(100% - 64px));
+  -webkit-mask-size: 100% 1.4em, 100% 1.4em;
+  mask-size: 100% 1.4em, 100% 1.4em;
+  -webkit-mask-position: 0 0, 0 100%;
+  mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* The control: a text button (600 13px, ink2, ink on hover, no underline, no border), the triangle before the label by 6px in its colour, centred on the capitals.
+   Folded it sits at the right of the second line; open it follows the last word. */
+.q-desc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* One line of the description (14px at 1.4). */
+  height: calc(14px * 1.4);
+  padding: 0 2px;
+  border: 0;
+}
+.q-desc-toggle:where(:not(:disabled)):hover {
+  background: transparent;
+}
+.q-list-desc[data-open='false'] .q-desc-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.q-list-desc[data-open='true'] .q-desc-toggle {
+  margin-left: 4px;
+  vertical-align: top;
+}
 .q-list-description {
   margin: 0;
   /* No column cap (owner, 2026-10-25): a long description runs as wide as the header allows, up to the action buttons, and takes fewer lines. */

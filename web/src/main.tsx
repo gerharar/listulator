@@ -76,6 +76,7 @@ import './styles/theme/exzed-type.css'
 import './styles/theme/exzed-vault-shelf.css'
 // eX-Zed's skin art (Phase 50): each skin's pictures under its own `data-theme`, so only the active skin's files are requested.
 import './styles/theme/exzed-art.css'
+import './styles/theme/exzed-description.css'
 // What the owner found at his first look (51.13, X-007): hovers eX-Zed had not drawn, a caret, Lotus' focus and a source line.
 import './styles/theme/exzed-owner-look.css'
 // No 1px line anywhere, and the Platform panel drawn (57.9c and 57.9d, design's D59 to D61).

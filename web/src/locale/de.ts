@@ -1006,6 +1006,8 @@ export const de: Locale = {
       checkForUpdates: 'Nach Updates suchen',
       order: 'Reihenfolge',
       more: 'Mehr',
+      descMore: 'Mehr',
+      descLess: 'Weniger',
       close: 'Schließen',
       updates: {
         checkFailed: 'Die Suche nach Updates ist fehlgeschlagen',

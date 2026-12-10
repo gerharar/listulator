@@ -82,6 +82,7 @@ import { buildRowModel, centreOn, offsetOf, revealScrollTop, scrollAfterChange, 
 import { putBack } from './rollback.js'
 import { DEFAULT_VIEWPORT, WindowedRows } from './WindowedRows.js'
 import { useRowMoves } from './useRowMoves.js'
+import { ListDescription } from './ListDescription.js'
 import { useRowHover } from './useRowHover.js'
 
 export interface ListScreenProps {
@@ -1506,7 +1507,8 @@ function ListView({
               )}
               <StatusChip status={meta.status} />
             </h1>
-            {meta.description && <p className="q-list-description">{theme === 'exzed' ? <span className="q-run">{meta.description}</span> : meta.description}</p>}
+            {/* Keyed by the list: the fold is not kept, so every time a list opens its description is folded again (H-037). */}
+            {meta.description && <ListDescription key={listId} text={meta.description} />}
             <ProgressSentence
               done={totals.done}
               total={totals.total}
