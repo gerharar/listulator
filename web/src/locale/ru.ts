@@ -608,7 +608,6 @@ export const ru: Locale = {
 
         return `${itemText} в ${selectPlural(g, 'ru', { one: `${g} группе`, few: `${g} группах`, many: `${g} группах`, other: `${g} группах` })}`
       },
-      noItems: 'Элементов нет (можно насовать позже)',
       assumedDuration: (duration: string): string => `Каждому элементу будет задана длительность по умолчанию: ${duration}`,
       createFailed: 'Не удалось создать список, и хрен пойми почему',
     },

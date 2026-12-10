@@ -134,9 +134,8 @@ export function AddByHandTab({ mediaType, onBuilt }: AddByHandTabProps) {
           {text.create}
         </Button>
         <span className="q-hand-count t-small">
-          {items.length > 0 ? text.count(items.length, groups.length) : text.noItems}
           {items.length > 0 &&
-            ` · ${text.assumedDuration(formatDuration(mediaType.defaultDurationMinutes))}`}
+            `${text.count(items.length, groups.length)} · ${text.assumedDuration(formatDuration(mediaType.defaultDurationMinutes))}`}
         </span>
       </div>
     </form>

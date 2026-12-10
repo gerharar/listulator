@@ -108,9 +108,35 @@ describe('AddByHandTab', () => {
   it('counts items and groups as you type', () => {
     renderTab()
 
-    expect(screen.getByText(/No items \(can add later\)/)).toBeTruthy()
     type('Items', 'Early:\nA\nB\nLate:\nC')
     expect(screen.getByText(/^3 items in 2 groups/)).toBeTruthy()
+  })
+
+  describe('beside Create List (H-039)', () => {
+    const beside = () => document.querySelector('.q-hand-count')
+
+    it('shows nothing while the Items box is empty, and no "No items" note', () => {
+      renderTab()
+
+      expect(beside()?.textContent).toBe('')
+      expect(screen.queryByText(/No items/)).toBeNull()
+    })
+
+    it('shows the count and the default duration with one line, and nothing again once it is cleared', () => {
+      renderTab()
+
+      type('Items', 'Alien')
+      expect(beside()?.textContent).toMatch(/^1 item · Each will get/)
+      type('Items', '')
+      expect(beside()?.textContent).toBe('')
+    })
+
+    it('keeps Create List where it is: the element stays, so the row does not change', () => {
+      renderTab()
+
+      expect(beside()).not.toBeNull()
+      expect(screen.getByRole('button', { name: 'Create List' })).toBeTruthy()
+    })
   })
 
   it('creates the list with its description, status and grouped items, then opens it', async () => {

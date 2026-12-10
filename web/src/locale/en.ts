@@ -683,7 +683,6 @@ export const en = {
 
         return `${itemText} in ${groups} ${selectPlural(groups, 'en', { one: 'group', other: 'groups' })}`
       },
-      noItems: 'No items (can add later)',
       assumedDuration: (duration: string): string =>
         `Each will get a default duration of ${duration}`,
       createFailed: 'Could not create the list for whatever reason',

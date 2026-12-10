@@ -602,7 +602,6 @@ export const de: Locale = {
 
         return `${itemText} in ${g} ${selectPlural(g, 'de', { one: 'Gruppe', other: 'Gruppen' })}`
       },
-      noItems: 'Keine Einträge (kannst du später hinzufügen)',
       assumedDuration: (duration: string): string => `Jeder Eintrag bekommt standardmäßig eine Dauer von ${duration}`,
       createFailed: 'Die Liste konnte aus irgendeinem Grund nicht erstellt werden',
     },
