@@ -47,6 +47,9 @@ export const LICENSING_URL = `${AUTHOR.repoUrl}/blob/main/NOTICE.md`
 /** What changed in each version: the repository's CHANGELOG.md, linked beside the version on About (owner, 2026-10-05). */
 export const CHANGELOG_URL = `${AUTHOR.repoUrl}/blob/main/CHANGELOG.md`
 
+/** What changed in List Vault: the repository's CHANGELOG-LIST-VAULT.md, linked at the foot of the browser's category column (H-036). The opener capability's `listulator/*` already allows it. */
+export const LIST_VAULT_CHANGELOG_URL = `${AUTHOR.repoUrl}/blob/main/CHANGELOG-LIST-VAULT.md`
+
 /**
  * The source a fetched list links back to under its add band, by the category's `sourceName`
  * (owner, 2026-09-30: costs nothing, helps them, reminds the reader what Reset goes back to).

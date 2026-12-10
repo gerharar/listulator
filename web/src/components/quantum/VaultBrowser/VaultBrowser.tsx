@@ -1,4 +1,6 @@
 import { Tip } from '../Tooltip/Tip.js'
+import { useTooltip } from '../Tooltip/useTooltip.js'
+import { ExternalLink } from '../ExternalLink/ExternalLink.js'
 import './VaultBrowser.css'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Vault, X } from 'lucide-react'
@@ -12,6 +14,7 @@ import { StatusChip, statusChipData } from '../StatusChip/StatusChip.js'
 import { Triangle } from '../Triangle/Triangle.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
 import { previewPath } from '../../../lib/preview.js'
+import { LIST_VAULT_CHANGELOG_URL } from '../../../lib/dataSources.js'
 import { browserTime, DEFAULT_SORT, nextSort, sortRows, type BrowserSort, type SortKey } from './browserRows.js'
 import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 
@@ -26,6 +29,22 @@ const COLUMNS: readonly { key: SortKey; number: boolean }[] = [
   { key: 'items', number: true },
   { key: 'time', number: true },
 ]
+
+/** The pinned foot of the category column (H-036): outside the categories' `nav`, so the arrow keys never reach it and a short window never hides it. */
+function ChangelogLink() {
+  const text = copy.quantum.vaultBrowser
+  const tip = useTooltip(text.changelogTip)
+
+  return (
+    <div className="q-vb-foot">
+      <ExternalLink className="q-vb-changelog t-body" href={LIST_VAULT_CHANGELOG_URL} {...tip.props({})}>
+        {text.changelog}
+        <span aria-hidden="true">↗</span>
+      </ExternalLink>
+      {tip.node}
+    </div>
+  )
+}
 
 /** Where ↑/↓/Home/End take the focus among `items`, or nothing for another key. A move stops at the ends. */
 function moveTarget(key: string, items: readonly HTMLElement[], current: HTMLElement): HTMLElement | undefined {
@@ -201,41 +220,44 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
       </div>
 
       <div className="q-vb-body" ref={body}>
-        <nav className="q-vb-column" aria-label={text.categoriesLabel} onKeyDown={onColumnKey}>
-          {ordered.map((type) => {
-            const count = counts.get(type.key) ?? 0
-            // Loading: not disabled, but nothing to pick yet. Out of reach, or no lists: disabled, and the column keeps its places.
-            const empty = library.phase === 'out' || (library.phase === 'ready' && count === 0)
-            const picked = library.phase === 'ready' && selected === type.key
+        <div className="q-vb-column">
+          <nav className="q-vb-cats" aria-label={text.categoriesLabel} onKeyDown={onColumnKey}>
+            {ordered.map((type) => {
+              const count = counts.get(type.key) ?? 0
+              // Loading: not disabled, but nothing to pick yet. Out of reach, or no lists: disabled, and the column keeps its places.
+              const empty = library.phase === 'out' || (library.phase === 'ready' && count === 0)
+              const picked = library.phase === 'ready' && selected === type.key
 
-            return (
-              <Tip
-                key={type.key}
-                as="button"
-                type="button"
-                className={picked ? 'q-vb-cat on' : empty ? 'q-vb-cat empty' : 'q-vb-cat'}
-                text={library.phase === 'ready' && empty ? text.noListsTip : undefined}
-                // A category that cannot be picked says why to a screen reader too.
-                describe
-                data-vcat={type.key}
-                aria-current={picked ? 'true' : undefined}
-                aria-disabled={empty || library.phase === 'loading' ? 'true' : undefined}
-                // One tab stop for the column; the arrow keys move between the others.
-                tabIndex={type.key === columnStop ? 0 : -1}
-                onClick={(event) => {
-                  // Safari does not focus a button on a click, and the arrow keys need the focus here.
-                  event.currentTarget.focus()
-                  if (library.phase === 'ready' && !empty) choose(type.key)
-                }}
-              >
-                <span className="q-vb-name" data-name={categoryLabel(type)}>
-                  {categoryLabel(type)}
-                </span>
-                <span className="q-vb-count">{library.phase === 'ready' ? count : library.phase === 'out' ? '—' : ''}</span>
-              </Tip>
-            )
-          })}
-        </nav>
+              return (
+                <Tip
+                  key={type.key}
+                  as="button"
+                  type="button"
+                  className={picked ? 'q-vb-cat on' : empty ? 'q-vb-cat empty' : 'q-vb-cat'}
+                  text={library.phase === 'ready' && empty ? text.noListsTip : undefined}
+                  // A category that cannot be picked says why to a screen reader too.
+                  describe
+                  data-vcat={type.key}
+                  aria-current={picked ? 'true' : undefined}
+                  aria-disabled={empty || library.phase === 'loading' ? 'true' : undefined}
+                  // One tab stop for the column; the arrow keys move between the others.
+                  tabIndex={type.key === columnStop ? 0 : -1}
+                  onClick={(event) => {
+                    // Safari does not focus a button on a click, and the arrow keys need the focus here.
+                    event.currentTarget.focus()
+                    if (library.phase === 'ready' && !empty) choose(type.key)
+                  }}
+                >
+                  <span className="q-vb-name" data-name={categoryLabel(type)}>
+                    {categoryLabel(type)}
+                  </span>
+                  <span className="q-vb-count">{library.phase === 'ready' ? count : library.phase === 'out' ? '—' : ''}</span>
+                </Tip>
+              )
+            })}
+          </nav>
+          <ChangelogLink />
+        </div>
 
         <div className="q-vb-pane">
           {selectedType ? (

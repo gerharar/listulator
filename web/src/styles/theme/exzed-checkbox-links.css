@@ -120,6 +120,7 @@ html.theme-exzed .q-settings-check input:disabled:checked::after {
  * below the baseline inside the 4px of padding under the text, and 2px of the highlight above and to the right of it (its top and right bars are black: on the highlight's very edge they merged with the page).
  */
 html.theme-exzed .q-about-credit-link,
+html.theme-exzed .q-vb-changelog,
 html.theme-exzed .q-about-link,
 html.theme-exzed .q-keycard-link,
 html.theme-exzed .q-list-linkback a {
@@ -136,6 +137,7 @@ html.theme-exzed .q-about-link {
   justify-self: start;
 }
 html.theme-exzed .q-about-credit-link,
+html.theme-exzed .q-vb-changelog,
 html.theme-exzed .q-about-link,
 html.theme-exzed .q-keycard-link,
 html.theme-exzed .q-list-linkback a,
@@ -147,6 +149,7 @@ html.theme-exzed .q-key-row > a.q-btn.quiet {
   white-space: nowrap;
 }
 html.theme-exzed .q-about-credit-link:hover,
+html.theme-exzed .q-vb-changelog:hover,
 html.theme-exzed .q-about-link:hover,
 html.theme-exzed .q-keycard-link:hover,
 html.theme-exzed .q-list-linkback a:hover,
@@ -155,6 +158,7 @@ html.theme-exzed .q-key-row > a.q-btn.quiet:where(:not(:disabled)):hover {
   color: var(--zx-hl-ink);
 }
 html.theme-exzed .q-about-credit-link > span[aria-hidden='true'],
+html.theme-exzed .q-vb-changelog > span[aria-hidden='true'],
 html.theme-exzed .q-about-link > span[aria-hidden='true'],
 html.theme-exzed .q-keycard-link > span[aria-hidden='true'],
 html.theme-exzed .q-list-linkback a > span[aria-hidden='true'],

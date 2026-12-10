@@ -54,8 +54,37 @@
   width: max-content;
   min-width: 160px;
   max-width: 300px;
-  overflow-y: auto;
+  /* A flex column (H-036): the categories scroll, the Changelog foot is pinned under them and never widens the column. */
+  display: flex;
+  flex-direction: column;
   border-right: 1px solid var(--line);
+}
+.q-vb-cats {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.q-vb-foot {
+  flex: none;
+  padding: 12px 20px 14px 17px;
+  border-top: 1px solid var(--line);
+}
+/* The Changelog link: the stand-alone text link's type is the class `t-body` (H-038); the rest is About's Changelog link, a quiet ↗ after it. */
+.q-vb-changelog {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.q-vb-changelog:hover {
+  text-decoration-color: var(--ink);
+}
+.q-vb-changelog > span {
+  color: var(--ink3);
 }
 .q-vb-cat {
   display: flex;

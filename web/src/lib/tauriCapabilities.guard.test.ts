@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { itemLinkFor } from '../../../server/src/ingestion/itemLink.js'
 import { createMediaTypeRegistry } from '../../../server/src/ingestion/mediaTypes.js'
-import { AUTHOR, LICENSING_URL } from './dataSources.js'
+import { AUTHOR, LICENSING_URL, LIST_VAULT_CHANGELOG_URL } from './dataSources.js'
 
 /**
  * The desktop app may only open the addresses its capability lists: an external link the screens
@@ -36,6 +36,11 @@ describe('the desktop opener scope', () => {
 
   it('lets the About screen open the licensing and notices page', () => {
     expect(allowed(LICENSING_URL)).toBe(true)
+  })
+
+  it('lets List Vault open its changelog (H-036)', () => {
+    expect(LIST_VAULT_CHANGELOG_URL).toBe('https://github.com/gerharar/listulator/blob/main/CHANGELOG-LIST-VAULT.md')
+    expect(allowed(LIST_VAULT_CHANGELOG_URL)).toBe(true)
   })
 
   it('does not open other people’s repositories on the same host', () => {

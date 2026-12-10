@@ -539,6 +539,8 @@ export const en = {
       closeLabel: 'Close List Vault',
       categoriesLabel: 'Categories',
       noListsTip: 'No List Vault lists in this category yet',
+      changelog: 'Changelog',
+      changelogTip: 'What changed in List Vault, on GitHub',
       chooseTitle: 'Categories are to your left, bro',
       chooseLine: (lists: number, categories: number): string =>
         `${lists} ${selectPlural(lists, 'en', { one: 'list', other: 'lists' })} in ${categories} ${selectPlural(categories, 'en', { one: 'category', other: 'categories' })}`,

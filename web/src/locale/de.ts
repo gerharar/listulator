@@ -480,6 +480,8 @@ export const de: Locale = {
       closeLabel: 'List Vault schließen',
       categoriesLabel: 'Kategorien',
       noListsTip: 'In dieser Kategorie gibt es im List Vault noch keine Listen',
+      changelog: 'Änderungen',
+      changelogTip: 'Was sich im List Vault geändert hat, auf GitHub',
       chooseTitle: 'Die Kategorien sind links, Bro',
       chooseLine: (listCount: number, categories: number): string =>
         `${lists(listCount)} in ${categories} ${selectPlural(categories, 'de', { one: 'Kategorie', other: 'Kategorien' })}`,

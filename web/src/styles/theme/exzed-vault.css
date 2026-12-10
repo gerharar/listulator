@@ -12,8 +12,16 @@ html.theme-exzed .q-vb-body {
   margin: 0 24px 24px;
 }
 html.theme-exzed .q-vb-column {
-  padding: 8px 0;
   border-right: 2px solid var(--zx-frame);
+}
+html.theme-exzed .q-vb-cats {
+  padding: 8px 0;
+}
+/* The foot (X-016): a 2px `frame` rule across the column (its own right rule meets it), 14px 16px 16px so "Changelog" starts on the categories' text edge, in `ink2` as About's version line is; the link is the family's (exzed-checkbox-links.css). */
+html.theme-exzed .q-vb-foot {
+  padding: 14px 16px 16px;
+  border-top: 2px solid var(--zx-frame);
+  color: var(--zx-ink2);
 }
 html.theme-exzed .q-vb-cat {
   height: 32px;

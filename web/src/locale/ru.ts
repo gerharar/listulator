@@ -487,6 +487,8 @@ export const ru: Locale = {
       closeLabel: 'Закрыть List Vault',
       categoriesLabel: 'Категории',
       noListsTip: 'В этой категории пока нет списков List Vault',
+      changelog: 'Изменения',
+      changelogTip: 'Что изменилось в List Vault, на GitHub',
       chooseTitle: 'Категории слева, братан',
       chooseLine: (listCount: number, categories: number): string =>
         `${lists(listCount)} в ${categories} ${selectPlural(categories, 'ru', { one: 'категории', few: 'категориях', many: 'категориях', other: 'категориях' })}`,
