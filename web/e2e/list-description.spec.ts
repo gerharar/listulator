@@ -65,7 +65,7 @@ test('the Create layer’s category description runs the width of its header, up
   expect(read.gapToClose).toBeLessThanOrEqual(20)
 })
 
-test('the More control is not the colour of the words before it, so it reads as a control (owner, 2026-12-11)', async ({ page }) => {
+test('the More control is a control, not a link: the text colour, no underline, and a wash 6px wider than its words each side on hover (design, 2026-12-11)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const title = `e2e description control ${Date.now()}`
   const made = await page.request.post('/api/lists/from-file', {
@@ -78,16 +78,40 @@ test('the More control is not the colour of the words before it, so it reads as 
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: title }).click()
     await page.locator('.q-desc-toggle').waitFor()
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const control = page.locator('.q-desc-toggle')
+    const read = () =>
+      control.evaluate((element) => {
+        const words = getComputedStyle(document.querySelector('.q-list-description')!)
+        const style = getComputedStyle(element)
+        const box = element.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const text = range.getBoundingClientRect()
+        const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()
+        const probe = document.createElement('i')
+        probe.style.color = ink
+        document.body.append(probe)
+        const inkRgb = getComputedStyle(probe).color
+        probe.remove()
 
-    const read = await page.evaluate(() => {
-      const words = getComputedStyle(document.querySelector('.q-list-description')!)
-      const control = getComputedStyle(document.querySelector('.q-desc-toggle')!)
+        return { words: words.color, color: style.color, ink: inkRgb, line: style.textDecorationLine, background: style.backgroundColor, left: box.left, right: box.right, textLeft: text.left, textRight: text.right }
+      })
 
-      return { words: words.color, control: control.color, line: control.textDecorationLine }
-    })
+    const rest = await read()
+    expect(rest.color).not.toBe(rest.words)
+    expect(rest.color).toBe(rest.ink)
+    expect(rest.line).toBe('none')
+    expect(rest.background).toBe('rgba(0, 0, 0, 0)')
 
-    expect(read.control).not.toBe(read.words)
-    expect(read.line).toBe('underline')
+    await control.hover()
+    const hover = await read()
+    expect(hover.background).not.toBe('rgba(0, 0, 0, 0)')
+    expect(hover.line).toBe('none')
+    expect(hover.textLeft - hover.left).toBeCloseTo(6, 0)
+    expect(hover.right - hover.textRight).toBeCloseTo(6, 0)
+    // The words stay where they are.
+    expect(hover.textLeft).toBeCloseTo(rest.textLeft, 0)
   } finally {
     await page.request.delete(`/api/lists/${id}`)
   }
