@@ -16,6 +16,8 @@ export type PendingMap = Readonly<Record<string, PendingUpdate>>
 const KEY = 'updates:pending'
 /** `{ listId: [item key, ...] }`: the items the reader dismissed a finding of, so an automatic check raises a band only for what is new since (58.5). */
 const DISMISSED_KEY = 'updates:dismissed'
+/** When the last automatic run ended (an ISO time), per device: the start check runs at most once a day (58.7). */
+const LAST_AUTO_KEY = 'updates:lastAuto'
 
 /** What was dismissed, per list. */
 export type DismissedMap = Readonly<Record<string, readonly string[]>>
@@ -70,6 +72,14 @@ function parseDismissed(text: string | undefined): DismissedMap {
   }
 }
 
+/** An ISO time stored as text; anything else is no stamp. */
+function parseStamp(text: string | undefined): Date | undefined {
+  if (!text || !/^\d{4}-\d\d-\d\dT/.test(text)) return undefined
+  const at = new Date(text)
+
+  return Number.isNaN(at.getTime()) ? undefined : at
+}
+
 /**
  * The updates a check has found and the reader has neither applied
  * nor dismissed (owner rulings, 10.22c). Kept in the preferences store so they
@@ -82,6 +92,7 @@ function parseDismissed(text: string | undefined): DismissedMap {
 export function createPendingUpdates(store: PreferencesStore) {
   let pending: PendingMap = {}
   let dismissed: DismissedMap = {}
+  let lastAuto: Date | undefined
   let checking = false
   const listeners = new Set<() => void>()
   const notify = () => listeners.forEach((listener) => listener())
@@ -101,6 +112,7 @@ export function createPendingUpdates(store: PreferencesStore) {
     async load() {
       pending = parse(await store.get(KEY))
       dismissed = parseDismissed(await store.get(DISMISSED_KEY))
+      lastAuto = parseStamp(await store.get(LAST_AUTO_KEY))
       notify()
     },
     /** A new object after every change, so a view can tell. */
@@ -125,6 +137,13 @@ export function createPendingUpdates(store: PreferencesStore) {
         await commitDismissed({ ...dismissed, [listId]: merged })
       }
       await this.remove(listId)
+    },
+    /** When the last automatic run ended on this device, or nothing (never, or a stamp that cannot be read). */
+    lastAuto: (): Date | undefined => lastAuto,
+    /** The automatic run ended at `at`: no start check runs again for 24 hours. */
+    async markAuto(at: Date) {
+      lastAuto = at
+      await store.set(LAST_AUTO_KEY, at.toISOString())
     },
     /** What the reader dismissed for a list: the items an automatic check leaves out. */
     dismissedKeys: (listId: string): readonly string[] => dismissed[listId] ?? [],

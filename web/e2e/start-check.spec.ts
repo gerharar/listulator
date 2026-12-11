@@ -69,6 +69,28 @@ for (const theme of ['quantum', 'exzed'] as const) {
       await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toHaveCount(0)
     })
 
+    test('a second start within the day asks nothing again (at most once a day, 58.7)', async ({ page }) => {
+      const asked = await open(page, theme, { a: 'new', b: 'new' })
+      await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toBeVisible()
+      expect(asked).toHaveLength(2)
+
+      await page.reload()
+      await page.locator('.q-home-row').first().waitFor()
+      await page.waitForTimeout(600)
+
+      expect(asked).toHaveLength(2)
+    })
+
+    test('a start where every source was out of reach leaves the day open: the next start asks again', async ({ page }) => {
+      const asked = await open(page, theme, { a: 'offline', b: 'offline' })
+      await expect.poll(() => asked.length).toBe(2)
+      await page.waitForTimeout(300)
+
+      await page.reload()
+
+      await expect.poll(() => asked.length).toBe(4)
+    })
+
     test('says nothing when every source is out of reach: no band, no toast', async ({ page }) => {
       const asked = await open(page, theme, { a: 'offline', b: 'offline' })
 

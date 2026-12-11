@@ -318,3 +318,45 @@ describe('pendingUpdates: dismissals are remembered (58.5)', () => {
     expect(mixed.dismissedKeys('bad')).toEqual([])
   })
 })
+
+// 58.7 (the start-up check, slice 3): when the last automatic run ended, per device.
+describe('pendingUpdates: the last automatic run (58.7)', () => {
+  it('has none to begin with', async () => {
+    const pending = createPendingUpdates(memoryStore().store)
+    await pending.load()
+
+    expect(pending.lastAuto()).toBeUndefined()
+  })
+
+  it('remembers when it was stamped, across a restart', async () => {
+    const { store } = memoryStore()
+    const first = createPendingUpdates(store)
+    await first.load()
+    await first.markAuto(new Date('2026-03-04T05:06:07.000Z'))
+
+    const afterRestart = createPendingUpdates(store)
+    await afterRestart.load()
+
+    expect(afterRestart.lastAuto()?.toISOString()).toBe('2026-03-04T05:06:07.000Z')
+  })
+
+  it('counts a stamp it cannot read as none', async () => {
+    for (const junk of ['', 'yesterday', '12', '{}', 'null']) {
+      const pending = createPendingUpdates(memoryStore({ 'updates:lastAuto': junk }).store)
+      await pending.load()
+
+      expect(pending.lastAuto(), junk).toBeUndefined()
+    }
+  })
+
+  it('is not touched by dismissing, applying or pruning', async () => {
+    const pending = createPendingUpdates(memoryStore().store)
+    await pending.load()
+    await pending.markAuto(new Date('2026-03-04T05:06:07.000Z'))
+    await pending.set('L1', 1, ['a'])
+    await pending.dismiss('L1')
+    await pending.prune([])
+
+    expect(pending.lastAuto()?.toISOString()).toBe('2026-03-04T05:06:07.000Z')
+  })
+})

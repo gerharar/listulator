@@ -129,18 +129,43 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
   return summary
 }
 
+/** At most once a day: the start check waits this long after the last automatic run (58.7). */
+export const START_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
+
+/** Whether the check at start is due: no stamp, a stamp more than 24 hours old, or one in the future (the clock was moved back). */
+export function startCheckDue(lastRun: Date | undefined, now: Date): boolean {
+  if (!lastRun) return true
+  const age = now.getTime() - lastRun.getTime()
+
+  return age < 0 || age > START_CHECK_INTERVAL_MS
+}
+
 /**
  * The check at start (58.6, the owner's request of 2026-12-10): the automatic mode over every list that has a source and is not Complete,
  * in the background and **silent**. It never throws and says nothing, whatever happens (nothing new, some lists failed, all failed, offline,
  * a finding that could not be stored): the app's own checks fail silently (10.10), and a band appears as each list is answered, as for ⟳.
  * It applies nothing: Update List stays the reader's press. It does not start while a check is running, so the explicit one wins; pacing is
- * `checkLists`' own (BL-054).
+ * `checkLists`' own (BL-054). **At most once a day** (58.7): it runs only when `startCheckDue`, and stamps when it ends and not every check failed;
+ * `now` is injectable for a test.
  */
-export async function runStartCheck(lists: readonly MediaList[], deps: Deps): Promise<void> {
+export async function runStartCheck(lists: readonly MediaList[], deps: Deps, now: () => Date = () => new Date()): Promise<void> {
+  if (!startCheckDue(deps.pending.lastAuto(), now())) return
+
+  let summary: CheckSummary | null
   try {
-    await checkLists(lists, deps, 'automatic')
+    summary = await checkLists(lists, deps, 'automatic')
   } catch {
-    // Silent by design: a start must never complain about a source it could not reach.
+    // Silent by design: a start must never complain about a source it could not reach. A finding that could not be stored leaves the day open too.
+    return
+  }
+
+  // Nothing ran because the reader's own check was running; or every check failed (an offline start does not use the day up). A start with nothing to check stamps.
+  if (!summary || (summary.checked > 0 && summary.failed.length === summary.checked)) return
+
+  try {
+    await deps.pending.markAuto(now())
+  } catch {
+    // Not remembering that it ran only means it runs again at the next start.
   }
 }
 
