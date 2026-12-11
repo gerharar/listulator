@@ -41,6 +41,9 @@ describe('the harness leaves the start-up check off (58.8)', () => {
   })
 
   it('the one spec file about the start check turns it on for itself', () => {
-    expect(read('e2e/start-check.spec.ts')).toMatch(/updates:auto['"]?:\s*['"]true['"]/)
+    const spec = read('e2e/start-check.spec.ts')
+    // The spec seeds the key itself, from a parameter whose default is on.
+    expect(spec).toMatch(/'updates:auto':\s*auto\b/)
+    expect(spec).toMatch(/auto: 'true' \| 'false' = 'true'/)
   })
 })
