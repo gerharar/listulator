@@ -349,7 +349,7 @@ export function Home({ onMediaTypesLoaded, pendingUpdates }: HomeProps) {
           <Banner
             key={id}
             dismissLabel={copy.quantum.home.dismissUpdate}
-            onDismiss={() => void pending.remove(id)}
+            onDismiss={() => void pending.dismiss(id)}
             action={{
               label: copy.quantum.home.updateList,
               onClick: () => void applyFromBand(target),

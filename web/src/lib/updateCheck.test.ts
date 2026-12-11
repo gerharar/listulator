@@ -415,3 +415,105 @@ describe('applyUpdate', () => {
     expect(pending.get()['a']?.count).toBe(2)
   })
 })
+
+// 58.5 (the start-up check, slice 1): the automatic check drops what the reader dismissed; the explicit one shows everything.
+const upstream = (...refs: string[]) => ({
+  newItems: refs.map((ref) => ({ title: `Title of ${ref}`, externalRef: ref })),
+  upstreamCount: 10,
+  existingCount: 8,
+  dismissedCount: 0,
+})
+
+describe('dismissed findings (58.5)', () => {
+  it('records the keys of what it found: the item’s reference, or its title when it has none', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => ({ ...found(0), newItems: [{ title: 'No ref', externalRef: undefined }, { title: 'With ref', externalRef: 'x:1' }] })), importItems: vi.fn() }
+
+    await checkLists([list('a')], { api, pending })
+
+    expect(pending.get()['a']).toMatchObject({ count: 2, keys: ['No ref', 'x:1'] })
+  })
+
+  it('an automatic check after a dismissal, with the same upstream, raises no band', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+
+    const summary = await checkLists([list('a')], { api, pending }, 'automatic')
+
+    expect(pending.get()).toEqual({})
+    expect(summary).toEqual({ checked: 1, found: 0, failed: [] })
+  })
+
+  it('an automatic check with one more item upstream raises a band of 1, keyed by that item', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    api.checkForUpdates.mockImplementation(async () => upstream('x:1', 'x:2', 'x:3'))
+
+    const summary = await checkLists([list('a')], { api, pending }, 'automatic')
+
+    expect(pending.get()['a']).toMatchObject({ count: 1, keys: ['x:3'] })
+    expect(summary?.found).toBe(1)
+  })
+
+  it('an explicit check after the dismissal shows the full count again', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+
+    await checkLists([list('a')], { api, pending })
+
+    expect(pending.get()['a']).toMatchObject({ count: 2, keys: ['x:1', 'x:2'] })
+  })
+
+  it('a list’s own check follows the same two modes', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn() }
+    await checkList('a', { api, pending })
+    await pending.dismiss('a')
+
+    expect(await checkList('a', { api, pending }, 'automatic')).toBe(0)
+    expect(pending.get()).toEqual({})
+    expect(await checkList('a', { api, pending })).toBe(1)
+    expect(pending.get()['a']).toMatchObject({ count: 1 })
+  })
+
+  it('an automatic check that finds only dismissed items clears a stale entry the list had', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    await pending.set('a', 1, ['x:1'])
+
+    await checkLists([list('a')], { api, pending }, 'automatic')
+
+    expect(pending.get()).toEqual({})
+  })
+
+  it('applying clears the list’s dismissed keys, so a later item is a new finding again', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn(async () => []) }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    expect(pending.dismissedKeys('a')).toEqual(['x:1'])
+
+    await applyUpdate('a', { api, pending })
+
+    expect(pending.dismissedKeys('a')).toEqual([])
+  })
+
+  it('does not forget a dismissal when applying fails', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn(async () => Promise.reject(new Error('no'))) }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+
+    await expect(applyUpdate('a', { api, pending })).rejects.toThrow('no')
+
+    expect(pending.dismissedKeys('a')).toEqual(['x:1'])
+  })
+})

@@ -1403,6 +1403,16 @@ describe('ListScreen updates (task 10.25)', () => {
         expect(api.importItems).not.toHaveBeenCalled()
       })
 
+      it('remembers the items the band covered, so an automatic check leaves them out (58.5)', async () => {
+        await pending.set('L1', 2, ['x:1', 'x:2'])
+        await open(sourced())
+
+        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Dismiss' }))
+
+        await waitFor(() => expect(foundBand()).toBeUndefined())
+        expect(pending.dismissedKeys('L1')).toEqual(['x:1', 'x:2'])
+      })
+
       it('comes back the next time the check finds it', async () => {
         await pending.set('L1', 2)
         vi.mocked(api.checkForUpdates).mockResolvedValue(findings(2))

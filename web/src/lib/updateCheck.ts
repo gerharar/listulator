@@ -19,6 +19,23 @@ interface Deps {
   sourceOf?: (list: MediaList) => string
 }
 
+/**
+ * Who asked. **Explicit** (Home's ⟳, a list's own check, the Reset follow-up) shows everything the source has, dismissed or not. **Automatic**
+ * (the check at start, 58.6) leaves out what the reader dismissed (58.5), so it raises a band only for what is new since.
+ */
+export type CheckMode = 'explicit' | 'automatic'
+
+/** An item's key in a dismissal: its reference at the source, or its title when it has none (a hand-made source). */
+const itemKey = (item: { title: string; externalRef?: string | undefined }): string => item.externalRef ?? item.title
+
+/** What a check found, as the pending store keeps it: how many, and which. The automatic mode drops what was dismissed. */
+function finding(items: readonly { title: string; externalRef?: string | undefined }[], listId: string, pending: PendingUpdates, mode: CheckMode) {
+  const dismissed = new Set(mode === 'automatic' ? pending.dismissedKeys(listId) : [])
+  const keys = items.map(itemKey).filter((key) => !dismissed.has(key))
+
+  return { count: keys.length, keys }
+}
+
 /** How many lists an explicit check looks at together, at most, when they are of different sources. */
 export const CHECK_CONCURRENCY = 4
 
@@ -46,7 +63,7 @@ export interface CheckSummary {
  * started check has), one list failing or failing to be remembered never stops the others, and a failure to
  * remember a finding is raised after everything has finished, as it was when this ran one at a time.
  */
-export async function checkLists(lists: readonly MediaList[], { api, pending, sourceOf }: Deps): Promise<CheckSummary | null> {
+export async function checkLists(lists: readonly MediaList[], { api, pending, sourceOf }: Deps, mode: CheckMode = 'explicit'): Promise<CheckSummary | null> {
   if (pending.isChecking()) return null
   pending.setChecking(true)
 
@@ -63,9 +80,9 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
   async function check({ list, index }: (typeof queue)[number]): Promise<void> {
     summary.checked += 1
 
-    let count: number
+    let found: ReturnType<typeof finding>
     try {
-      count = (await api.checkForUpdates(list.id, false)).newItems.length
+      found = finding((await api.checkForUpdates(list.id, false)).newItems, list.id, pending, mode)
     } catch (cause) {
       failures.push({
         index,
@@ -76,8 +93,8 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
 
     // Not with the check: failing to remember a finding is not "could not reach the source".
     try {
-      await pending.set(list.id, count)
-      if (count > 0) summary.found += 1
+      await pending.set(list.id, found.count, found.keys)
+      if (found.count > 0) summary.found += 1
     } catch (cause) {
       remembering ??= cause
     }
@@ -113,11 +130,12 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
 }
 
 /** One list's own check: records what it found and says how many. A failure goes through. */
-export async function checkList(listId: string, { api, pending }: Deps): Promise<number> {
+export async function checkList(listId: string, { api, pending }: Deps, mode: CheckMode = 'explicit'): Promise<number> {
   const result = await api.checkForUpdates(listId, false)
-  await pending.set(listId, result.newItems.length)
+  const found = finding(result.newItems, listId, pending, mode)
+  await pending.set(listId, found.count, found.keys)
 
-  return result.newItems.length
+  return found.count
 }
 
 /**
@@ -125,7 +143,7 @@ export async function checkList(listId: string, { api, pending }: Deps): Promise
  * adds what is new as arrivals, so it shows as NEW until marked seen. Items the
  * reader deleted are never among them: a check skips those. Returns how many
  * were added; the entry is cleared once there is nothing left to offer, and
- * kept if the source or the add fails.
+ * kept if the source or the add fails. What the reader had dismissed is forgotten with it (58.5).
  */
 export async function applyUpdate(listId: string, { api, pending }: Deps): Promise<number> {
   const result = await api.checkForUpdates(listId, false)
@@ -134,6 +152,7 @@ export async function applyUpdate(listId: string, { api, pending }: Deps): Promi
     await api.importItems(listId, result.newItems, 'import', true)
   }
   await pending.remove(listId)
+  await pending.forgetDismissed(listId)
 
   return result.newItems.length
 }

@@ -621,6 +621,22 @@ describe('Home updates (task 10.22c)', () => {
     expect(bands().map((b) => b.querySelector('b')!.textContent)).toEqual(['Movie One', 'Alpha', 'Bravo'])
   })
 
+  it('dismissing remembers the items the band covered, across a restart, so an automatic check leaves them out (58.5)', async () => {
+    setupLists([two('a', 'Alpha')])
+    const { pending, store } = await pendingWith({})
+    await pending.set('a', 2, ['x:1', 'x:2'])
+    renderHome(vi.fn(), pending)
+    await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
+
+    act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Dismiss' }).click())
+    await waitFor(() => expect(bands()).toHaveLength(0))
+
+    expect(pending.dismissedKeys('a')).toEqual(['x:1', 'x:2'])
+    const restarted = createPendingUpdates(store)
+    await restarted.load()
+    expect(restarted.dismissedKeys('a')).toEqual(['x:1', 'x:2'])
+  })
+
   it('dismissing forgets the update, and it stays gone after a restart', async () => {
     setupLists([two('a', 'Alpha')])
     const { pending, store } = await pendingWith({ a: 2 })

@@ -1570,7 +1570,7 @@ function ListView({
 
         {pendingCount > 0 && (
           <Banner
-            onDismiss={() => void pending.remove(listId)}
+            onDismiss={() => void pending.dismiss(listId)}
             dismissLabel={updatesText.dismissFound}
             action={{ label: updatesText.updateList, onClick: () => void applyFound(), busy: applying }}
           >
