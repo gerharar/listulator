@@ -57,3 +57,14 @@ describe('the identity tool’s states find the list header’s ⋮ by its name 
     expect(states).not.toMatch(/name: 'More'/)
   })
 })
+
+/** 59.0: no identity state showed an empty group, so the tool could not have caught the old EMPTY chip nor a later shift of the empty group's trash (decided 2026-12-10, after 58.2). */
+describe('the identity tool has a state with an empty group (59.0)', () => {
+  it('makes a group with no items through the API and opens the list after the write', () => {
+    const states = readFileSync(join(import.meta.dirname, '..', 'e2e-tools/identity/states.ts'), 'utf8')
+
+    expect(states).toMatch(/id: 'list-empty-group'/)
+    expect(states).toMatch(/\/lists\/\$\{list\.id\}\/groups/)
+  })
+})
+

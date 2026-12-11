@@ -485,6 +485,21 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   { id: 'list', setup: (page) => openList(page, SEED.saga) },
+  {
+    // 59.0 (decided 2026-12-10, after 58.2): no state showed an empty group, so identity could not have caught the old EMPTY chip nor can it catch a later shift of the
+    // empty group's trash, which sits in the trash column like a full group's. A list of its own (the Saga list is shared by the states that run beside this one) with one
+    // group made empty through the API, opened after the write so the list reads it.
+    id: 'list-empty-group',
+    setup: async (page) => {
+      const list = await ownList(page, 'Identity Empty Group', 2)
+      const made = await page.request.post(`/api/lists/${list.id}/groups`, { data: { name: 'Empty group' } })
+      if (!made.ok()) throw new Error(`could not add the empty group: ${made.status()}`)
+      await openList(page, 'Identity Empty Group')
+      await page.locator('.q-group', { hasText: 'Empty group' }).waitFor()
+
+      return list.remove
+    },
+  },
   { id: 'list-2560', viewport: { width: 2560, height: 1200 }, setup: (page) => openList(page, SEED.saga) },
   { id: 'list-3440', viewport: { width: 3440, height: 1200 }, setup: (page) => openList(page, SEED.saga) },
   {
