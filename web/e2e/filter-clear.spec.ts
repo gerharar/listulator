@@ -177,7 +177,7 @@ test('Esc with text clears it before the list closes, wherever the cursor is: po
     await expect(page.locator('.q-item')).toHaveCount(1)
 
     // A popover opens (the cursor leaves the field): the first Esc closes it and nothing else.
-    await page.getByRole('button', { name: q.list.more, exact: true }).click()
+    await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)

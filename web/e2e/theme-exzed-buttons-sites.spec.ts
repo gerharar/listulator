@@ -47,7 +47,7 @@ async function openList(page: Page, title: string) {
   await page.locator('.q-home-row', { hasText: title }).click()
   await page.locator('.q-group').first().waitFor()
 }
-const more = (page: Page) => page.locator('.q-list-actions').getByRole('button', { name: 'More', exact: true })
+const more = (page: Page) => page.locator('.q-list-actions').getByRole('button', { name: 'List Actions', exact: true })
 const item = (page: Page, name: string) => page.locator('.q-pop .q-btn', { hasText: name })
 
 test.describe('the ⋯ menu, its export and reorder answers', () => {

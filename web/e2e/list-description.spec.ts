@@ -128,3 +128,30 @@ test('the More control is a control, not a link: the text colour, no underline, 
     await page.request.delete(`/api/lists/${id}`)
   }
 })
+
+test('the ⋮ is "List Actions" with the same tooltip, and the fold control is the header’s only "More" (H-046)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const title = `e2e header menu name ${Date.now()}`
+  const made = await page.request.post('/api/lists/from-file', {
+    data: { yaml: `title: ${title}\ncategory: movie\ndescription: ${FOLDS}\nitems:\n  - { title: "One", minutes: 30 }\n` },
+  })
+  expect(made.status()).toBe(201)
+  const id = (await made.json()).id as string
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.locator('.q-desc-toggle').waitFor()
+
+    const names = await page.locator('.q-list-head button').evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent?.trim() ?? ''))
+    expect(new Set(names).size).toBe(names.length)
+    expect(names.filter((name) => name === 'More')).toHaveLength(1)
+
+    const actions = page.locator('.q-list-head').getByRole('button', { name: 'List Actions', exact: true })
+    await actions.hover()
+    await expect(page.locator('.q-tooltip')).toHaveText('List Actions')
+    await expect(page.locator('.q-list-head .q-desc-toggle')).toHaveText('More')
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})

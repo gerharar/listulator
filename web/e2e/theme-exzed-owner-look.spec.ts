@@ -148,7 +148,7 @@ for (const skin of SKINS) {
 
   test(`${skin}: the list menu is wide enough for every row's label, Reorder List included`, async ({ page }) => {
     await openList(page, skin)
-    await page.getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('button', { name: 'List Actions', exact: true }).click()
     await page.locator('.q-pop .q-btn').first().waitFor()
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.q-pop')!).opacity === '1')
     const clipped = await page.locator('.q-pop .q-pop-menu .q-btn').evaluateAll((buttons) => buttons.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent))
@@ -158,7 +158,7 @@ for (const skin of SKINS) {
 
   test(`${skin}: the list menu is never wider than 400px, whatever a row says (D45): a longer label wraps inside its row`, async ({ page }) => {
     await openList(page, skin)
-    await page.getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('button', { name: 'List Actions', exact: true }).click()
     await page.locator('.q-pop .q-btn').first().waitFor()
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.q-pop')!).opacity === '1')
     await page.locator('.q-pop .q-pop-menu .q-btn').first().evaluate((button) => {
@@ -288,7 +288,7 @@ for (const skin of SKINS) {
     await page.locator('.q-home-row').first().click()
     await page.locator('.q-item').first().waitFor()
     expect(await drawn(page.locator('.q-check-btn'), 'the list’s refresh')).toBe('refresh')
-    expect(await drawn(page.getByRole('button', { name: 'More', exact: true }), 'the list’s more')).toBe('more')
+    expect(await drawn(page.getByRole('button', { name: 'List Actions', exact: true }), 'the list’s more')).toBe('more')
     expect(await drawn(page.getByRole('button', { name: 'Close', exact: true }), 'the list’s close')).toBe('close')
   })
 }

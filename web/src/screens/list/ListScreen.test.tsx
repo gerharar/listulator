@@ -155,7 +155,7 @@ function renderScreen(listId: string) {
 
 /** Opens the ⋯ menu and picks an item from it (the list's rarer actions all live there). */
 async function pickFromMenu(name: string) {
-  fireEvent.click(screen.getByRole('button', { name: 'More' }))
+  fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
   await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
   fireEvent.click(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name }))
 }
@@ -273,12 +273,29 @@ describe('ListScreen header', () => {
     expect(onLeave).not.toHaveBeenCalled()
   })
 
+  // H-046 (design, 2026-12-10): since H-037 the header has a fold control called "More", so the ⋮ is named after the menu it opens. No two buttons in the header share a name.
+  it('names the ⋮ "List Actions", the heading of its menu, and no two buttons in the list header share a name (H-046)', async () => {
+    await open(detail({ items: [item()] }))
+    const header = document.querySelector('.q-list-head') as HTMLElement
+    const names = within(header)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label') ?? button.textContent ?? '')
+
+    expect(new Set(names).size).toBe(names.length)
+    expect(names).toContain('List Actions')
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
+    await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
+    expect(within(document.querySelector('.q-pop') as HTMLElement).getByText('List Actions')).toBeTruthy()
+  })
+
   it('has no pencil beside the name: editing the list lives in the ⋯ menu (prototype)', async () => {
     await open(detail({ items: [item()] }))
 
     expect(screen.queryByRole('button', { name: 'Edit List' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Order' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'More' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'List Actions' })).toBeTruthy()
   })
 
   it('says "Done for now" when every item is done on an ongoing list', async () => {
@@ -1558,7 +1575,7 @@ describe('ListScreen more menu (task 10.22)', () => {
     })
   const openMenu = async (list = two()) => {
     await open(list)
-    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
     await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
   }
   const pop = () => within(document.querySelector('.q-pop') as HTMLElement)
@@ -1718,7 +1735,7 @@ describe('ListScreen order menu (task 10.22)', () => {
   const pop = () => within(document.querySelector('.q-pop') as HTMLElement)
   const openOrder = async (list = sourced()) => {
     await open(list)
-    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
     await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
   }
   /** Reorder List asks first (prototype), then Sort now does it. */
@@ -1852,7 +1869,7 @@ describe('ListScreen order menu (task 10.22)', () => {
         .mockResolvedValueOnce({ removed: 5, restored: 0, doneCleared: 0, notesCleared: 0, followUpCheck: true })
       await openReset()
       fireEvent.click(document.querySelector('.q-catcher')!)
-      fireEvent.click(screen.getByRole('button', { name: 'More' }))
+      fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
       await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
       fireEvent.click(pop().getByRole('button', { name: 'Reset List' }))
       await pop().findByText(/5 items you added will be deleted/)
@@ -1914,7 +1931,7 @@ describe('ListScreen order menu (task 10.22)', () => {
       expect(columns().hasAttribute('aria-busy')).toBe(false)
     })
 
-    it('while a run goes on the toolbar, the update banners, the rail and the rows are held, and refresh, More and Close are disabled: the list cannot be left while the run goes on (H-012, 28.3)', async () => {
+    it('while a run goes on the toolbar, the update banners, the rail and the rows are held, and refresh, List Actions and Close are disabled: the list cannot be left while the run goes on (H-012, 28.3)', async () => {
       await pending.set('L1', 2)
       vi.mocked(api.resetPreview).mockResolvedValue(preview)
       let finish!: (value: ReturnType<typeof result>) => void
@@ -1934,17 +1951,17 @@ describe('ListScreen order menu (task 10.22)', () => {
       expect(toolbar.contains(document.querySelector('.q-list-head'))).toBe(false)
       expect(document.querySelector('.q-item')!.closest('[inert]')!.getAttribute('aria-busy')).toBe('true')
       expect((screen.getByRole('button', { name: 'Check for updates' }) as HTMLButtonElement).disabled).toBe(true)
-      expect((screen.getByRole('button', { name: 'More' }) as HTMLButtonElement).disabled).toBe(true)
+      expect((screen.getByRole('button', { name: 'List Actions' }) as HTMLButtonElement).disabled).toBe(true)
       expect((screen.getByRole('button', { name: 'Close' }) as HTMLButtonElement).disabled).toBe(true)
       // The controls say why they wait, in the app's own tooltip (H-015); the name stays what it is.
-      for (const name of ['Check for updates', 'More', 'Close']) expect(screen.getByRole('button', { name }).getAttribute('aria-description')).toBe('Wait until the reset finishes')
+      for (const name of ['Check for updates', 'List Actions', 'Close']) expect(screen.getByRole('button', { name }).getAttribute('aria-description')).toBe('Wait until the reset finishes')
 
       await act(async () => finish(result(false)))
       await waitFor(() => expect(held()).toHaveLength(0))
-      for (const name of ['Check for updates', 'More', 'Close']) expect(screen.getByRole('button', { name }).hasAttribute('aria-description')).toBe(false)
+      for (const name of ['Check for updates', 'List Actions', 'Close']) expect(screen.getByRole('button', { name }).hasAttribute('aria-description')).toBe(false)
       expect((screen.getByRole('button', { name: 'Close' }) as HTMLButtonElement).disabled).toBe(false)
       expect(document.querySelector('[aria-busy]')).toBeNull()
-      expect((screen.getByRole('button', { name: 'More' }) as HTMLButtonElement).disabled).toBe(false)
+      expect((screen.getByRole('button', { name: 'List Actions' }) as HTMLButtonElement).disabled).toBe(false)
       expect((screen.getByRole('button', { name: 'Check for updates' }) as HTMLButtonElement).disabled).toBe(false)
     })
 

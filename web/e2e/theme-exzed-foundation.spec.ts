@@ -222,7 +222,7 @@ test.describe('no radius, no shadow but the frame rings, no alpha, no opacity, n
         await page.locator('.q-home-row', { hasText: title }).click()
         await page.locator('.q-group').first().waitFor()
         expect(await sweep(page), 'a list').toEqual([])
-        await page.getByRole('button', { name: 'More', exact: true }).click()
+        await page.getByRole('button', { name: 'List Actions', exact: true }).click()
         await page.locator('.q-pop').first().waitFor()
         expect(await sweep(page), 'a list with its ⋯ menu open').toEqual([])
       } finally {

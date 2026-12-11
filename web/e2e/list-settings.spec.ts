@@ -19,7 +19,7 @@ test('edit the list, then export it', async ({ page, context, browserName }) => 
     await page.locator('.q-home-row', { hasText: title }).click()
     await expect(page.getByText('Alpha', { exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Edit List' }).click()
     const pop = page.locator('.q-pop')
     await pop.getByLabel('Title').fill(`${title} renamed`)
@@ -32,7 +32,7 @@ test('edit the list, then export it', async ({ page, context, browserName }) => 
     const saved = await (await page.request.get(`/api/lists/${id}`)).json()
     expect(saved).toMatchObject({ title: `${title} renamed`, description: 'A description', status: 'ongoing' })
 
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Export List' }).click()
     const download = page.waitForEvent('download')
     await page.locator('.q-pop').getByRole('button', { name: 'Download File' }).click()
@@ -60,7 +60,7 @@ test('Export List has its title line, in the style and place of Reorder’s ques
   try {
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: title }).click()
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     const pop = page.locator('.q-pop')
     const lookOf = async (question: string) => {
       const line = pop.locator('.q-pop-q', { hasText: question })
@@ -75,7 +75,7 @@ test('Export List has its title line, in the style and place of Reorder’s ques
     await pop.getByRole('button', { name: 'Reorder List' }).click()
     const reorder = await lookOf('Reorder this list?')
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await pop.getByRole('button', { name: 'Export List' }).click()
     const exported = await lookOf('Export this list?')
 

@@ -195,7 +195,7 @@ test.describe('disabled, busy and lit', () => {
       await inject(
         page,
         '<button class="q-btn primary" data-t="busy" disabled aria-busy="true">Importing…</button>' +
-          '<button class="q-icon-btn" data-t="lit-icon" aria-expanded="true" aria-label="More"><svg width="16" height="16"><rect width="8" height="8"/></svg></button>' +
+          '<button class="q-icon-btn" data-t="lit-icon" aria-expanded="true" aria-label="List Actions"><svg width="16" height="16"><rect width="8" height="8"/></svg></button>' +
           '<button class="q-btn quiet" data-t="lit-btn" aria-expanded="true">Edit</button>' +
           '<button class="q-btn quiet is-lit" data-t="lit-class">Edit</button>',
       )
@@ -245,7 +245,7 @@ test.describe('icon buttons', () => {
       await boot(page)
       await page.locator('.q-home-row', { hasText: list.title }).click()
       await page.locator('.q-list-head').waitFor()
-      const more = page.locator('.q-list-actions').getByRole('button', { name: 'More', exact: true })
+      const more = page.locator('.q-list-actions').getByRole('button', { name: 'List Actions', exact: true })
       const [paper, acc] = await Promise.all([token(page, '--zx-paper'), token(page, '--zx-acc')])
       expect((await style(more, ['background-color']))['background-color'], 'at rest: the paper cell').toBe(rgb(paper))
       await more.hover()

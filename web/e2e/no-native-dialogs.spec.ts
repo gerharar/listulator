@@ -33,7 +33,7 @@ test('deleting a list never triggers a native dialog, only the in-app popover �
     await page.locator('.q-home-row', { hasText: title }).click()
     await expect(page.getByRole('heading', { name: new RegExp(title) })).toBeVisible()
 
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Delete List' }).click()
     await expect(page.getByText(`Delete “${title}”?`)).toBeVisible()
     await expect(page.getByText(q.list.moreMenu.deleteNote(1, 0))).toBeVisible()

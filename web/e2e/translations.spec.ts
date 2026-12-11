@@ -155,7 +155,7 @@ for (const [code, locale] of Object.entries(LANGUAGES)) {
       await page.getByRole('button', { name: new RegExp(title) }).click()
       await expect(page.getByText('Alpha')).toBeVisible()
       await scan('list')
-      await page.getByRole('button', { name: t.list.more, exact: true }).click()
+      await page.getByRole('button', { name: t.list.moreMenu.kicker, exact: true }).click()
       await scan('list-more')
       // Each action of the ⋯ menu opens its own popover.
       for (const [key, name] of [
@@ -172,7 +172,7 @@ for (const [code, locale] of Object.entries(LANGUAGES)) {
         await page.waitForTimeout(300)
         await scan(`list-${key}`)
         await page.keyboard.press('Escape')
-        await page.getByRole('button', { name: t.list.more, exact: true }).click()
+        await page.getByRole('button', { name: t.list.moreMenu.kicker, exact: true }).click()
       }
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: t.list.itemActions.noteFor(t.list.itemActions.yourNote, 'Alpha') }).click()

@@ -28,7 +28,7 @@ async function openMenu(page: Page, skin: string) {
   await page.locator('.q-home-row', { hasText: title }).click()
   await page.locator('.q-item').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
-  await page.getByRole('button', { name: q.list.more, exact: true }).click()
+  await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
   await page.locator('.q-pop .q-pop-menu').waitFor()
   await expect(page.locator('.q-pop').first()).toHaveCSS('opacity', '1')
   await page.mouse.move(0, 0)

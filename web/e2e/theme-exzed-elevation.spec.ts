@@ -112,7 +112,7 @@ test.describe('with the theme exzed', () => {
     try {
       await boot(page, 'exzed')
       await openList(page, title)
-      await page.getByRole('button', { name: 'More', exact: true }).click()
+      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
       await page.locator('.q-pop').first().waitFor()
       expect(rings(await shadowOf(page, '.q-pop'))).toEqual([4])
       expect((await shadowOf(page, '.q-pop'))[0]!.blur).toBe(0)
@@ -193,7 +193,7 @@ for (const [key, want] of Object.entries(SKIN_ROLES)) {
 
       expect((await shadowOf(page, '.q-layer:not(.covered)')).map((ring) => ring.color)).toEqual([want.paper, want.frame, want.paper])
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'the ground beyond the cap').toBe(want.stage)
-      await page.getByRole('button', { name: 'More', exact: true }).click()
+      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
       await page.locator('.q-pop').first().waitFor()
       expect((await shadowOf(page, '.q-pop')).map((ring) => ring.color)).toEqual([want.paper])
     } finally {
@@ -210,7 +210,7 @@ test('without the theme, Quantum keeps its blurred shadows: a layer, a menu and 
     await boot(page, 'quantum')
     await openList(page, title)
     expect((await shadowOf(page, '.q-layer:not(.covered)')).map((shadow) => shadow.blur)).toEqual([48, 10])
-    await page.getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('button', { name: 'List Actions', exact: true }).click()
     await page.locator('.q-pop').first().waitFor()
     expect((await shadowOf(page, '.q-pop'))[0]!.blur).toBe(30)
     await page.keyboard.press('Escape')

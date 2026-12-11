@@ -1005,7 +1005,6 @@ export const de: Locale = {
       sourceCopyNotice: (p: { days: number; source: string }): string => `Die Kopie aus der Quelle wird alle ${p.days} Tage aktualisiert, wie ${p.source} es verlangt.`,
       checkForUpdates: 'Nach Updates suchen',
       order: 'Reihenfolge',
-      more: 'Mehr',
       descMore: 'Mehr',
       descLess: 'Weniger',
       close: 'Schließen',

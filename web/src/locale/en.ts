@@ -1131,7 +1131,6 @@ export const en = {
       sourceCopyNotice: (p: { days: number; source: string }): string => `Source copy is refreshed every ${p.days} days, as ${p.source} requires`,
       checkForUpdates: 'Check for updates',
       order: 'Order',
-      more: 'More',
       /** The fold of a long list description (H-037): opens the rest, closes it again. */
       descMore: 'More',
       descLess: 'Less',

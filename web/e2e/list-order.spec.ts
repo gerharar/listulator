@@ -25,7 +25,7 @@ test('sort, reset to the source, and undo both', async ({ page }) => {
     await expect(page.getByText('Newer', { exact: true })).toBeVisible()
 
     // Sort chronologically: at once, with Undo.
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reorder List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Sort by release date' }).click()
     await expect(page.locator('.q-toast')).toContainText('Sorted by date')
@@ -34,24 +34,24 @@ test('sort, reset to the source, and undo both', async ({ page }) => {
     await expect.poll(titles).toEqual(['Newer', 'Older', 'Mine'])
 
     // Restore source order (in Reorder List): sort, then put the source's own order back, with its Undo.
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reorder List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Sort by release date' }).click()
     await expect.poll(titles).toEqual(['Older', 'Newer', 'Mine'])
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reorder List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Restore source order' }).click()
     await expect(page.locator('.q-toast')).toContainText('Source order restored')
     await expect.poll(titles).toEqual(['Newer', 'Older', 'Mine'])
     await page.locator('.q-toast').getByRole('button', { name: 'Undo' }).click()
     await expect.poll(titles).toEqual(['Older', 'Newer', 'Mine'])
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reorder List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Restore source order' }).click()
     await expect.poll(titles).toEqual(['Newer', 'Older', 'Mine'])
 
     // Reset to the source: the cost first, in words. Reset List offers only Reset (the order buttons moved).
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset List' }).click()
     await expect(page.getByText(q.list.orderMenu.joinCost([q.list.orderMenu.removed(1), q.list.orderMenu.cleared(1)]))).toBeVisible()
     await expect(page.locator('.q-pop').getByRole('button', { name: /order/i })).toHaveCount(0)

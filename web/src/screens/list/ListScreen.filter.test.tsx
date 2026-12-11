@@ -432,7 +432,7 @@ describe('clearing the text (H-008)', () => {
     vi.mocked(api.resetOrder).mockReturnValue(new Promise((resolve) => (finish = resolve)))
     await open()
     type('assassin')
-    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
     await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
     fireEvent.click(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: 'Reorder List' }))
     fireEvent.click(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: 'Restore Source Order' }))

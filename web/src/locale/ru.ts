@@ -1013,7 +1013,6 @@ export const ru: Locale = {
       sourceCopyNotice: (p: { days: number; source: string }): string => `Копия из источника обновляется каждые ${p.days} дн., этого требует ${p.source}`,
       checkForUpdates: 'Проверить Обновления',
       order: 'Порядок',
-      more: 'Ещё',
       descMore: 'Ещё',
       descLess: 'Меньше',
       close: 'Закрыть',

@@ -48,7 +48,7 @@ const popovers = (page: Page) =>
     }),
   )
 
-const more = (page: Page) => page.locator('.q-list-actions').getByRole('button', { name: 'More', exact: true })
+const more = (page: Page) => page.locator('.q-list-actions').getByRole('button', { name: 'List Actions', exact: true })
 /** Escape closes the popover; if it is still there (a confirm asked from a row), a click outside does, which is its own contract (a second Escape would close the list layer under it). */
 const closeAll = async (page: Page) => {
   await page.keyboard.press('Escape')

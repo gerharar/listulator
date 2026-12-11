@@ -108,7 +108,7 @@ for (const skin of SKINS) {
 
     await page.locator('.q-home-row').first().click()
     await page.locator('.q-item').first().waitFor()
-    const more = page.getByRole('button', { name: 'More', exact: true })
+    const more = page.getByRole('button', { name: 'List Actions', exact: true })
     await more.click()
     await checkPopover(page, more, 'the list menu', LIST_MENU)
     expect(parseFloat((await style(page.locator('.q-pop'), ['width'])).width ?? '0'), 'the list menu is the card’s 240px, wider when a row needs it (51.13)').toBeGreaterThanOrEqual(240)
@@ -223,7 +223,7 @@ for (const skin of SKINS) {
 
     await page.locator('.q-home-row').first().click()
     await page.locator('.q-item').first().waitFor()
-    await page.getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('button', { name: 'List Actions', exact: true }).click()
     const rows = page.locator('.q-pop .q-pop-menu .q-btn')
     expect(await rows.count()).toBeGreaterThanOrEqual(4)
     for (let n = 0; n < (await rows.count()); n++) expect((await style(rows.nth(n), ['height', 'color']))).toEqual({ height: '40px', color: css(ink) })
@@ -266,7 +266,7 @@ for (const skin of SKINS) {
       await page.locator('.q-catcher').click({ position: { x: 2, y: 2 } })
       await expect(page.locator('.q-pop')).toHaveCount(0)
 
-      const more = page.getByRole('button', { name: 'More', exact: true })
+      const more = page.getByRole('button', { name: 'List Actions', exact: true })
       await more.click()
       await checkPopover(page, more, 'the list menu, from the list’s header', LIST_MENU)
     } finally {

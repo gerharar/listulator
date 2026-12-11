@@ -69,7 +69,7 @@ for (const skin of SKINS) {
     test('the Edit list popover is a column of parts 16px apart, its actions 16px under the status row (LS1)', async ({ page }) => {
       const id = await openList(page, skin)
       try {
-        await page.getByRole('button', { name: q.list.more, exact: true }).click()
+        await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
         await page.getByRole('button', { name: q.list.moreMenu.edit, exact: true }).click()
         const edit = page.locator('.q-pop .q-edit')
         await edit.waitFor()

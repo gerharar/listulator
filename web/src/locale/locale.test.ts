@@ -691,3 +691,15 @@ describe('the List Vault browser\'s column headers (design, 2026-10-27)', () => 
     expect(de.quantum.vaultBrowser.columns.items).toBe('Anzahl')
   })
 })
+
+describe('the list header’s ⋮ (H-046)', () => {
+  // Design, 2026-12-10: the ⋮ takes the name of the menu it opens, the existing string; no string of its own. The fold control keeps More / Less.
+  it('has no string of its own: it is named by the menu’s heading in en, ru and de', () => {
+    expect(en.quantum.list.moreMenu.kicker).toBe('List Actions')
+    expect(ru.quantum.list.moreMenu.kicker).toBe('Действия со списком')
+    expect(de.quantum.list.moreMenu.kicker).toBe('Listenaktionen')
+    expect(Object.keys(en.quantum.list)).not.toContain('more')
+    expect(en.quantum.list.descMore).toBe('More')
+    expect(en.quantum.list.descLess).toBe('Less')
+  })
+})

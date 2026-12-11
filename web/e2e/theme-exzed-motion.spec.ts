@@ -263,7 +263,7 @@ for (const skin of SKINS) {
         expect((await style(body, ['visibility']))['visibility']).toBe('visible')
         expect(await body.evaluate((el) => getComputedStyle(el, '::after').visibility), 'no scrim at rest').toBe('hidden')
 
-        await page.getByRole('button', { name: 'More' }).click()
+        await page.getByRole('button', { name: 'List Actions' }).click()
         await page.locator('.q-pop').getByRole('button', { name: 'Reset List' }).click()
         await page.locator('.q-pop').getByRole('button', { name: 'Reset', exact: true }).click()
         await expect(body).toHaveAttribute('inert', '')

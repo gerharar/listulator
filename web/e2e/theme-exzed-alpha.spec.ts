@@ -156,7 +156,7 @@ for (const [theme, expected] of Object.entries(THEMES)) {
         await expect.poll(() => style(page, '#zz-facet:hover', 'filter')).toBe(expected.filter)
 
         await openList(page, title)
-        await page.getByRole('button', { name: 'More', exact: true }).click()
+        await page.getByRole('button', { name: 'List Actions', exact: true }).click()
         await page.getByRole('button', { name: 'Delete List' }).click()
         await page.locator('.q-btn.danger').hover()
         await expect.poll(() => style(page, '.q-btn.danger:hover', 'filter')).toBe(expected.filter)
