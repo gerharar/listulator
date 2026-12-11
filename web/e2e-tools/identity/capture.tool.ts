@@ -69,7 +69,7 @@ async function steady(page: Page, skin: string, skinKey: string, seed: Readonly<
 const QUIET_MS = 700
 
 /** Nothing moving, fonts in, two frames drawn: the page the person would be looking at once it has come to rest. */
-async function settle(page: Page, networkIdle = true) {
+async function settle(page: Page, networkIdle = true, holdLoops = false) {
   // Each evaluation is serialised alone, so neither can use a helper defined outside it. A finished animation that holds its last frame
   // (fill: both) is still listed by getAnimations(); only one that is playing counts.
   // What the screen asked for has come back (the picker's counts arrive after the screen is drawn) before the page is judged quiet.
@@ -91,8 +91,25 @@ async function settle(page: Page, networkIdle = true) {
       }),
     QUIET_MS,
   )
-  await page.evaluate(async () => {
-    const playing = () => document.getAnimations().filter((animation) => animation.playState === 'running' || animation.pending)
+  // A state that leaves a request open (`pending`) shows a spinner that turns for as long as the request is open: that is the state, so it is held at its first frame (the same
+  // pixels on every load, and `getAnimations()` no longer lists it as playing) and not waited for, which is a wait that never ends (BL-189: a Quantum timeout at 90 seconds, in
+  // every skin and both engines). Only a loop is held, each time the page is looked at, so one that a re-render starts later is held too; an animation that ends still ends,
+  // and every other state keeps the strict rule.
+  await page.evaluate(async (holdLoops) => {
+    const hold = () => {
+      if (!holdLoops) return
+      for (const animation of document.getAnimations()) {
+        if (animation.effect?.getComputedTiming().iterations === Infinity) {
+          animation.pause()
+          animation.currentTime = 0
+        }
+      }
+    }
+    const playing = () => {
+      hold()
+
+      return document.getAnimations().filter((animation) => animation.playState === 'running' || animation.pending)
+    }
     await document.fonts.ready
     // Something that finishes can start the next (a toast that mounts again once the list has answered): wait until a pair of frames passes with nothing playing.
     for (let round = 0; round < 20; round++) {
@@ -100,12 +117,17 @@ async function settle(page: Page, networkIdle = true) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
       if (playing().length === 0) return
     }
-  })
-  const left = await page.evaluate(() =>
+  }, holdLoops)
+  const left = await page.evaluate((holdLoops) =>
     document
       .getAnimations()
-      .filter((animation) => animation.playState === 'running' || animation.pending)
+      .filter((animation) => {
+        if (holdLoops && animation.effect?.getComputedTiming().iterations === Infinity) return false
+
+        return animation.playState === 'running' || animation.pending
+      })
       .map((animation) => `${(animation as CSSAnimation).animationName ?? (animation as CSSTransition).transitionProperty} on ${(animation.effect as KeyframeEffect | null)?.target?.className}`),
+    holdLoops,
   )
   expect(left, 'the page never came to rest').toEqual([])
 }
@@ -122,7 +144,7 @@ for (const [themeName, theme] of themes) {
         const undo = await state.setup(page)
         try {
           if (state.keepPointer !== true) await page.mouse.move(0, 0)
-          await settle(page, state.pending !== true)
+          await settle(page, state.pending !== true, state.pending === true)
           const picture = await page.screenshot({ caret: 'hide', animations: 'allow' })
           const dump = await dumpPage(page)
 

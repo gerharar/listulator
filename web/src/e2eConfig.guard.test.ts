@@ -68,3 +68,22 @@ describe('the identity tool has a state with an empty group (59.0)', () => {
   })
 })
 
+/**
+ * BL-189 (fixed 2026-12-11): a `pending` state leaves a request open and shows a spinner that turns for as long as it is, in Quantum an animation with no end. `settle` waited
+ * for every running animation to finish and so stopped at the 90 second test timeout in every skin and both engines, and Quantum had no baseline for `preview-loading` and
+ * `new-list-search-searching`. A loop is held at its first frame for a pending state, and only for one: the other states keep the strict rule.
+ */
+describe('the identity tool holds a looping animation in a pending state instead of waiting for it (BL-189)', () => {
+  const tool = readFileSync(join(import.meta.dirname, '..', 'e2e-tools/identity/capture.tool.ts'), 'utf8')
+
+  it('passes the pending flag to settle as the switch for holding loops', () => {
+    expect(tool).toMatch(/settle\(page, state\.pending !== true, state\.pending === true\)/)
+    expect(tool).toMatch(/async function settle\(page: Page, networkIdle = true, holdLoops = false\)/)
+  })
+
+  it('holds only an animation that never ends, by its iterations, and does so only when asked', () => {
+    expect(tool).toMatch(/if \(!holdLoops\) return/)
+    expect(tool).toMatch(/getComputedTiming\(\)\.iterations === Infinity/)
+  })
+})
+
