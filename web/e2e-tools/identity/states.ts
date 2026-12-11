@@ -491,7 +491,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'list-more-menu',
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'More', exact: true }).click()
+      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
       await page.locator('.q-pop').first().waitFor()
     },
   },
@@ -583,7 +583,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'list-edit-popover',
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'More', exact: true }).click()
+      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
       await page.getByRole('button', { name: 'Edit List', exact: true }).click()
       await page.locator('.q-pop .q-edit').waitFor()
     },
@@ -751,7 +751,7 @@ export const STATES: readonly IdentityState[] = [
     keepPointer: true,
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'More', exact: true }).click()
+      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
       await page.getByRole('button', { name: 'Delete List' }).click()
       await page.locator('.q-btn.danger').hover()
     },

@@ -47,3 +47,13 @@ describe('the harness leaves the start-up check off (58.8)', () => {
     expect(spec).toMatch(/auto: 'true' \| 'false' = 'true'/)
   })
 })
+
+/** 58.10 (H-046): the list header's ⋮ is "List Actions"; the identity tool's states click it by name, and a state that waits for a button that is not there times out ten seconds later. */
+describe('the identity tool’s states find the list header’s ⋮ by its name (58.10)', () => {
+  it('say List Actions, never More', () => {
+    const states = readFileSync(join(import.meta.dirname, '..', 'e2e-tools/identity/states.ts'), 'utf8')
+
+    expect(states).toMatch(/name: 'List Actions'/)
+    expect(states).not.toMatch(/name: 'More'/)
+  })
+})
