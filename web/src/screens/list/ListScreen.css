@@ -91,17 +91,14 @@
 }
 /* Quantum's control (design's answer of 2026-12-11, owner's choice): `ink`, not the `ink2` of the words before it (grey on grey it did not read as a control); no underline (it is a
    control, not a link: links keep theirs); no edge at rest (it stands inside a line of text); on hover the ghost button's `hover` wash, 6px wider than the words at each side,
-   which stay where they are: the padding is 6px and the box is moved out by the same amount (folded 4px past the right edge, since the old 2px of padding was inside it; open,
-   no margin where it had 4px). The ghost button's own rule is one class heavier than `.q-desc-toggle`, so this names both. eX-Zed draws its own (a paper cell). */
+   which stay where they are: the padding is 6px and the box is moved out by the same amount (folded 4px past the right edge, since the old 2px of padding was inside it; open, the box still
+   follows the last word by 4px, so its wash never touches the text: the words are 10px after it). The ghost button's own rule is one class heavier than `.q-desc-toggle`, so this names both. eX-Zed draws its own (a paper cell). */
 html:not(.theme-exzed) .q-btn.q-desc-toggle {
   color: var(--ink);
   padding: 0 6px;
 }
 html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   right: -4px;
-}
-html:not(.theme-exzed) .q-list-desc[data-open='true'] .q-btn.q-desc-toggle {
-  margin-left: 0;
 }
 .q-list-desc[data-open='false'] .q-desc-toggle {
   position: absolute;

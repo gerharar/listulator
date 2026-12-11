@@ -112,6 +112,18 @@ test('the More control is a control, not a link: the text colour, no underline, 
     expect(hover.right - hover.textRight).toBeCloseTo(6, 0)
     // The words stay where they are.
     expect(hover.textLeft).toBeCloseTo(rest.textLeft, 0)
+
+    // Open, the control follows the last word 4px after it, so its wash never touches the text (owner, 2026-12-11: no space between the text and "Less").
+    await control.click()
+    await page.mouse.move(0, 0)
+    const gap = await page.evaluate(() => {
+      const range = document.createRange()
+      range.selectNodeContents(document.querySelector('.q-list-description')!)
+      const rects = [...range.getClientRects()]
+
+      return document.querySelector('.q-desc-toggle')!.getBoundingClientRect().left - rects[rects.length - 1]!.right
+    })
+    expect(gap).toBeCloseTo(4, 0)
   } finally {
     await page.request.delete(`/api/lists/${id}`)
   }
