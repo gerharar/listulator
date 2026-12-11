@@ -37,7 +37,8 @@ async function steady(page: Page, skin: string, skinKey: string, seed: Readonly<
         // A page that cannot store preferences is not what is being measured.
       }
     },
-    Object.entries({ ...seed, [skinKey]: skin, reducedMotion: 'true' }),
+    // `updates:auto`: the app does not look at a source by itself at start (58.8), so no screen shows a band that was not drawn on purpose.
+    Object.entries({ ...seed, [skinKey]: skin, reducedMotion: 'true', 'updates:auto': 'false' }),
   )
   await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"))
   // eX-Zed's Choose Your Fighter picks one of two bottom scenes at random each time it opens (50.8): fixed, so a capture and a compare draw the same one (the desk). Only for eX-Zed,

@@ -391,6 +391,10 @@ export const en = {
       /** The canvas's words (H-024, owner 2026-10-31). */
       showTimeLeft: 'Show time left in My Lists',
       showTimeLeftTip: "Time left is often estimated or still being looked up; off, it shows when you point at a list's progress",
+      /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
+      updates: 'Updates',
+      autoCheck: 'Check my lists for new items at start',
+      autoCheckTip: 'When Listulator starts, it looks once a day at the lists that come from a source and tells you which have something new. It never changes a list by itself: you choose Update List',
       /** eX-Zed only (X-006). The label is the owner's (2026-11-11); the tooltip is design's proposal (the owner may change it). */
       spectrumBorder: 'Show Spectrum border',
       spectrumBorderTip: 'Above 2560px the app stops growing; the space around it shows dim tape-loading stripes. Off: plain black.',

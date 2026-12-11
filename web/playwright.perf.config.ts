@@ -16,7 +16,13 @@ export default defineConfig({
   reporter: 'list',
   // The production build registers a service worker; in WebKit a request that goes through it escapes `page.route`, so the Preview spec's stubbed answers
   // were not applied (26.0). The page's own cost is what is measured, so no worker.
-  use: { baseURL: 'http://127.0.0.1:4173', locale: 'en-US', serviceWorkers: 'block' },
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    locale: 'en-US',
+    serviceWorkers: 'block',
+    // 58.8: the app checks its lists for new items by itself at start, which a spec must not do against a real source or be surprised by; `e2e/start-check.spec.ts` turns it on for itself.
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4173', localStorage: [{ name: 'updates:auto', value: 'false' }] }] },
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-precise-memory-info'] } } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },

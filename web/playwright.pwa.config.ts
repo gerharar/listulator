@@ -14,7 +14,13 @@ export default defineConfig({
   fullyParallel: false,
   timeout: 60_000,
   reporter: 'list',
-  use: { baseURL: 'http://127.0.0.1:4173', locale: 'en-US', serviceWorkers: 'allow' },
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    locale: 'en-US',
+    serviceWorkers: 'allow',
+    // 58.8: the app checks its lists for new items by itself at start, which a spec must not do against a real source or be surprised by; `e2e/start-check.spec.ts` turns it on for itself.
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4173', localStorage: [{ name: 'updates:auto', value: 'false' }] }] },
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },

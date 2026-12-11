@@ -16,6 +16,7 @@ import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js
 import { useMotion } from '../../components/quantum/Motion/MotionContext.js'
 import { useGroupLineSetting } from '../../components/quantum/GroupTriangle/GroupTriangle.js'
 import { useTimeLeftSetting } from '../../components/quantum/Home/TimeLeftSetting.js'
+import { useAutoCheckSetting } from '../../components/quantum/Home/AutoCheckSetting.js'
 import { useSpectrumBorder } from '../../components/quantum/DocumentTheme/SpectrumBorderSetting.js'
 import { HelpButton } from '../../components/quantum/HelpButton/HelpButton.js'
 import { useWindowFullscreen } from '../../lib/windowFullscreen.js'
@@ -50,6 +51,7 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
   const { reduced, setReducedMotion } = useMotion()
   const groupLine = useGroupLineSetting()
   const timeLeft = useTimeLeftSetting()
+  const autoCheck = useAutoCheckSetting()
   const spectrumBorder = useSpectrumBorder()
   const fullscreen = useWindowFullscreen()
   const text = copy.quantum.settings
@@ -183,6 +185,23 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
                 {text.showTimeLeft}
               </label>
               <HelpButton label={text.showTimeLeft} text={text.showTimeLeftTip} />
+            </div>
+          </section>
+
+          {/* 58.8 (the owner's request of 2026-12-10): the check of the lists at start, on unless turned off; applied at once. The explanation is behind its (?) (H-031). */}
+          <section>
+            <span className="q-kicker">{text.updates}</span>
+            <div className="q-settings-line">
+              <label className="q-settings-check">
+                <input
+                  type="checkbox"
+                  aria-description={text.autoCheckTip}
+                  checked={autoCheck.on}
+                  onChange={(event) => autoCheck.setOn(event.target.checked)}
+                />
+                {text.autoCheck}
+              </label>
+              <HelpButton label={text.autoCheck} text={text.autoCheckTip} />
             </div>
           </section>
 

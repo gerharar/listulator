@@ -181,6 +181,8 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     'quantum.preview.noRuntime',
   ],
   de: [
+    // The Settings section of the start-up check: "Updates" is the German word too ("Nach Updates suchen").
+    'quantum.settings.updates',
     'categories.tv.handTitlePlaceholder',
     'categories.youtube.handTitlePlaceholder',
     'quantum.about.version',

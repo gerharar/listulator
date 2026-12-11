@@ -19,7 +19,7 @@ const summary = (id: string, title: string, externalRef: string | null, status: 
 
 const LISTS = [summary('A', 'Alpha show', 'e2e:a'), summary('B', 'Bravo show', 'e2e:b'), summary('C', 'Charlie show', 'e2e:c', 'complete'), summary('D', 'Delta by hand', null)]
 
-async function open(page: Page, theme: 'quantum' | 'exzed', answers: { a: 'new' | 'error' | 'offline'; b: 'new' | 'error' | 'offline' }) {
+async function open(page: Page, theme: 'quantum' | 'exzed', answers: { a: 'new' | 'error' | 'offline'; b: 'new' | 'error' | 'offline' }, auto: 'true' | 'false' = 'true') {
   const asked: string[] = []
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
@@ -41,7 +41,7 @@ async function open(page: Page, theme: 'quantum' | 'exzed', answers: { a: 'new' 
       return
     }
     for (const [key, value] of entries as [string, string][]) localStorage.setItem(key, value)
-  }, Object.entries({ skin: 'dark-orange', reducedMotion: 'true', ...(theme === 'exzed' ? { theme: 'exzed', exzedSkin: 'exzed-1d' } : {}) }))
+  }, Object.entries({ skin: 'dark-orange', reducedMotion: 'true', 'updates:auto': auto, ...(theme === 'exzed' ? { theme: 'exzed', exzedSkin: 'exzed-1d' } : {}) }))
   await page.goto('/')
   await page.locator('.q-home-row').first().waitFor()
 
@@ -67,6 +67,35 @@ for (const theme of ['quantum', 'exzed'] as const) {
       await page.waitForTimeout(600)
       await expect(page.locator('.q-toast')).toHaveCount(0)
       await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toHaveCount(0)
+    })
+
+    test('with the switch off in Settings, a start asks nothing at all, and says nothing', async ({ page }) => {
+      const asked = await open(page, theme, { a: 'new', b: 'new' }, 'false')
+      await page.waitForTimeout(800)
+
+      expect(asked).toEqual([])
+      await expect(page.locator('.q-banner')).toHaveCount(0)
+      await expect(page.locator('.q-toast')).toHaveCount(0)
+    })
+
+    test('Settings → Updates has the box, ticked by default, and unticking it is kept for the next start', async ({ page }) => {
+      await open(page, theme, { a: 'new', b: 'new' }, 'true')
+      await page.getByRole('button', { name: 'Settings' }).click()
+      const box = page.getByRole('checkbox', { name: 'Check my lists for new items at start' })
+      await expect(box).toBeChecked()
+      const geometry = await box.evaluate((input) => {
+        const line = input.closest('.q-settings-line')!.getBoundingClientRect()
+        const help = input.closest('.q-settings-line')!.querySelector('button')!.getBoundingClientRect()
+        const label = input.closest('label')!.getBoundingClientRect()
+
+        return { help: help.left >= label.right - 1, sameRow: Math.abs(help.top + help.height / 2 - (line.top + line.height / 2)) < 4 }
+      })
+      expect(geometry).toEqual({ help: true, sameRow: true })
+
+      await box.uncheck()
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('updates:auto'))).toBe('false')
+      await box.check()
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('updates:auto'))).toBe('true')
     })
 
     test('a second start within the day asks nothing again (at most once a day, 58.7)', async ({ page }) => {

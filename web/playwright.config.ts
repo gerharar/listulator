@@ -22,6 +22,8 @@ export default defineConfig({
     // test timeout and surface as an unrelated error in the cleanup that follows (BL-030).
     actionTimeout: 10_000,
     locale: 'en-US',
+    // 58.8: the app checks its lists for new items by itself at start, which a spec must not do against a real source or be surprised by; `e2e/start-check.spec.ts` turns it on for itself.
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:5173', localStorage: [{ name: 'updates:auto', value: 'false' }] }] },
   },
   projects: [
     // Runs first: makes sure the server has a list, so Home shows (seed.setup.ts). The browser projects wait for it.

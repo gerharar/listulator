@@ -22,3 +22,25 @@ describe('the browser tests’ Chromium (BL-179)', () => {
     expect(config).not.toMatch(/name: 'webkit',[^\n]*launchOptions/)
   })
 })
+
+/**
+ * 58.8: the app checks its lists for new items by itself when it starts (on by default), so a capture or a spec would ask a real source and see a band nobody drew on purpose.
+ * Every harness that boots the app sets the preference `updates:auto` off; the specs that are about the start check turn it on for themselves (`e2e/start-check.spec.ts`).
+ */
+describe('the harness leaves the start-up check off (58.8)', () => {
+  const off = /updates:auto['"]?\s*(?:,\s*value:|:)\s*['"]false['"]/
+  const read = (name: string) => readFileSync(join(import.meta.dirname, '..', name), 'utf8')
+
+  it.each(['playwright.config.ts', 'playwright.pwa.config.ts', 'playwright.perf.config.ts'])('%s gives every browser context updates:auto = false', (file) => {
+    expect(read(file)).toMatch(/storageState/)
+    expect(read(file)).toMatch(off)
+  })
+
+  it('the identity tool’s steady() sets it before the page loads', () => {
+    expect(read('e2e-tools/identity/capture.tool.ts')).toMatch(off)
+  })
+
+  it('the one spec file about the start check turns it on for itself', () => {
+    expect(read('e2e/start-check.spec.ts')).toMatch(/updates:auto['"]?:\s*['"]true['"]/)
+  })
+})

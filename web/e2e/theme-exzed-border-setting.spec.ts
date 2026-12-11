@@ -146,7 +146,7 @@ test('it is not in Settings under Quantum', async ({ page }) => {
   await openSettings(page)
 
   await expect(box(page)).toHaveCount(0)
-  const last = await page.locator('.q-settings label.q-settings-check').last().textContent()
+  const last = await page.locator('.q-settings section', { has: page.locator('.q-kicker', { hasText: /^Screen$/ }) }).locator('label.q-settings-check').last().textContent()
   expect(last).toBe(en.quantum.settings.showTimeLeft)
 })
 

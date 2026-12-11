@@ -347,6 +347,10 @@ export const de: Locale = {
       /** A draft after the canvas wording (H-024); de has no native review. */
       showTimeLeft: 'Verbleibende Zeit in „Meine Listen“ anzeigen',
       showTimeLeftTip: 'Die verbleibende Zeit ist oft geschätzt oder wird noch ermittelt; ausgeschaltet erscheint sie, wenn du auf den Fortschritt einer Liste zeigst',
+      /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
+      updates: 'Updates',
+      autoCheck: 'Meine Listen beim Start auf neue Einträge prüfen',
+      autoCheckTip: 'Beim Start prüft Listulator einmal am Tag die Listen, die aus einer Quelle stammen, und zeigt dir, in welchen etwas Neues ist. Eine Liste ändert es nie von selbst: Du entscheidest mit „Liste aktualisieren“',
       /** A draft after the owner's English and design's tooltip (X-006); de has no native review. */
       spectrumBorder: 'Spectrum-Rand anzeigen',
       spectrumBorderTip: 'Über 2560 Pixel wächst die App nicht weiter; um sie herum erscheinen gedimmte Ladestreifen wie beim Laden vom Band. Ausgeschaltet: einfach schwarz',

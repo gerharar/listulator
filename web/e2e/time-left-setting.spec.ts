@@ -21,7 +21,7 @@ test('the box is the last of Screen, after Enhance group arrows, and unticked by
 
   await expect(box(page)).toBeVisible()
   await expect(box(page)).not.toBeChecked()
-  const labels = await page.locator('label.q-settings-check').allTextContents()
+  const labels = await page.locator('section', { has: page.locator('.q-kicker', { hasText: new RegExp(`^${q.settings.screen}$`) }) }).locator('label.q-settings-check').allTextContents()
   expect(labels.at(-1)).toBe(q.settings.showTimeLeft)
   expect(labels.at(-2)).toBe(q.settings.markOpenGroups)
 })

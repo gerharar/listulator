@@ -16,6 +16,7 @@ import { MotionProvider } from '../../components/quantum/Motion/MotionContext.js
 import { GroupLineProvider, GroupTriangle } from '../../components/quantum/GroupTriangle/GroupTriangle.js'
 import { SpectrumBorderProvider } from '../../components/quantum/DocumentTheme/SpectrumBorderSetting.js'
 import { TimeLeftProvider } from '../../components/quantum/Home/TimeLeftSetting.js'
+import { AutoCheckProvider } from '../../components/quantum/Home/AutoCheckSetting.js'
 import { de } from '../../locale/de.js'
 import { en } from '../../locale/en.js'
 import { ru } from '../../locale/ru.js'
@@ -76,8 +77,16 @@ function helpAfter(checkbox: HTMLElement): HTMLElement {
   return line.querySelector('button')!
 }
 
+/** The labels of the page's checkboxes except the one in the Updates section (58.8): the Screen group's own order is what these tests are about. */
+function screenBoxes(): (string | null | undefined)[] {
+  return screen
+    .getAllByRole('checkbox')
+    .filter((entry) => entry.closest('section')?.querySelector('.q-kicker')?.textContent !== en.quantum.settings.updates)
+    .map((entry) => entry.closest('label')?.textContent)
+}
+
 function renderSettings(
-  options: { skin?: 'dark-blue' | 'light-bone'; theme?: Theme; canChooseTheme?: boolean; exzedSkin?: ExzedSkin; reducedSetting?: boolean; markOpenGroups?: boolean; showTimeLeft?: boolean; spectrumBorder?: boolean } = {},
+  options: { skin?: 'dark-blue' | 'light-bone'; theme?: Theme; canChooseTheme?: boolean; exzedSkin?: ExzedSkin; reducedSetting?: boolean; markOpenGroups?: boolean; showTimeLeft?: boolean; autoCheck?: boolean; spectrumBorder?: boolean } = {},
 ) {
   const onSkinChange = vi.fn()
   const onThemeChange = vi.fn()
@@ -88,6 +97,7 @@ function renderSettings(
         <MotionProvider initialReducedSetting={options.reducedSetting} store={store}>
           <GroupLineProvider on={options.markOpenGroups ?? false} store={store}>
             <TimeLeftProvider on={options.showTimeLeft ?? false} store={store}>
+              <AutoCheckProvider on={options.autoCheck ?? true} store={store}>
               <SpectrumBorderProvider on={options.spectrumBorder ?? true} store={store}>
               <LanguageProvider>
                 <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'Home', content: '/' }}>
@@ -109,6 +119,7 @@ function renderSettings(
                 </LayerStackProvider>
               </LanguageProvider>
               </SpectrumBorderProvider>
+              </AutoCheckProvider>
             </TimeLeftProvider>
           </GroupLineProvider>
         </MotionProvider>
@@ -403,7 +414,7 @@ describe('SettingsScreen: Mark open and closed groups (H-022)', () => {
   it('is the box after Reduce animation motion, in a browser too, and unticked by default', () => {
     renderSettings()
 
-    const boxes = screen.getAllByRole('checkbox').map((entry) => entry.closest('label')?.textContent)
+    const boxes = screenBoxes()
     expect(boxes).toEqual([en.quantum.settings.reduceMotion, label, en.quantum.settings.showTimeLeft])
     expect(box().checked).toBe(false)
     expect(head().querySelector('.q-chev svg.q-chev-tri')).not.toBeNull()
@@ -505,7 +516,7 @@ describe('SettingsScreen: Show time left in My Lists (H-024)', () => {
   it('is the last box of Screen, after Enhance group arrows, in a browser too, and unticked by default', () => {
     renderSettings()
 
-    const boxes = screen.getAllByRole('checkbox').map((entry) => entry.closest('label')?.textContent)
+    const boxes = screenBoxes()
     expect(boxes.at(-1)).toBe(label)
     expect(boxes.at(-2)).toBe(en.quantum.settings.markOpenGroups)
     expect(box().checked).toBe(false)
@@ -563,14 +574,14 @@ describe('SettingsScreen: Show time left in My Lists (H-024)', () => {
 
 /** H-031: the other Screen boxes have nothing to explain, so no (?); the one on Spectrum border (eX-Zed, THEME) has its own (?) since 57.10 and is under its own describe below. */
 describe('SettingsScreen: which options have a (?) (H-031)', () => {
-  it('only Enhance group arrows and Show time left in My Lists do, and Tab reaches each right after its box', () => {
+  it('only Enhance group arrows, Show time left in My Lists and Check my lists at start do, and Tab reaches each right after its box', () => {
     renderSettings()
 
     const names = screen.getAllByRole('button', { name: /^About / }).map((button) => button.getAttribute('aria-label'))
-    expect(names).toEqual([`About ${en.quantum.settings.markOpenGroups}`, `About ${en.quantum.settings.showTimeLeft}`])
+    expect(names).toEqual([`About ${en.quantum.settings.markOpenGroups}`, `About ${en.quantum.settings.showTimeLeft}`, `About ${en.quantum.settings.autoCheck}`])
 
     const order = Array.from(document.querySelectorAll<HTMLElement>('input[type="checkbox"], button')).filter((el) => el.closest('.q-settings-sections'))
-    for (const name of [en.quantum.settings.markOpenGroups, en.quantum.settings.showTimeLeft]) {
+    for (const name of [en.quantum.settings.markOpenGroups, en.quantum.settings.showTimeLeft, en.quantum.settings.autoCheck]) {
       const at = order.findIndex((el) => el.matches('input') && el.closest('label')?.textContent === name)
       expect(order[at + 1]?.getAttribute('aria-label'), name).toBe(`About ${name}`)
     }
@@ -586,7 +597,7 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
   it('is the first checkbox of the page under eX-Zed, in Theme under the chips (design’s answer 15 of 2026-11-13), and Screen ends with Show time left in My Lists', () => {
     renderSettings({ theme: 'exzed' })
 
-    const boxes = screen.getAllByRole('checkbox').map((entry) => entry.closest('label')?.textContent)
+    const boxes = screenBoxes()
     expect(boxes[0]).toBe(label)
     expect(boxes.at(-1)).toBe(en.quantum.settings.showTimeLeft)
     expect(box().closest('section')?.querySelector('.q-kicker')?.textContent).toBe(en.quantum.settings.theme)
@@ -598,7 +609,7 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
     renderSettings({ theme: 'quantum' })
 
     expect(screen.queryByRole('checkbox', { name: label })).toBeNull()
-    expect(screen.getAllByRole('checkbox').map((entry) => entry.closest('label')?.textContent).at(-1)).toBe(en.quantum.settings.showTimeLeft)
+    expect(screenBoxes().at(-1)).toBe(en.quantum.settings.showTimeLeft)
   })
 
   it('is checked by default, and the page has no data-border while it is', () => {
@@ -684,5 +695,61 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
     expect(`${translatedLabel}${translatedTip}`).not.toMatch(/[«»]/)
     act(() => screen.getByRole('button', { name: about(translatedLabel) }).click())
     expect(screen.getByRole('dialog').textContent).toContain(translatedTip)
+  })
+})
+
+describe('SettingsScreen: Check my lists for new items at start (58.8)', () => {
+  const label = en.quantum.settings.autoCheck
+  const box = () => screen.getByRole('checkbox', { name: label }) as HTMLInputElement
+
+  it('is worded in en, ru and de, with no « » in the Russian', () => {
+    expect(label).toBe('Check my lists for new items at start')
+    expect(ru.quantum.settings.autoCheck).toBe('Проверять мои списки на новые элементы при запуске')
+    expect(de.quantum.settings.autoCheck).toBe('Meine Listen beim Start auf neue Einträge prüfen')
+    for (const text of [ru.quantum.settings.autoCheck, ru.quantum.settings.autoCheckTip, ru.quantum.settings.updates]) expect(text).not.toMatch(/[«»]/)
+  })
+
+  it('is the one box of its own section, Updates, after Screen and before Language, ticked by default', () => {
+    renderSettings()
+
+    const section = box().closest('section')!
+    expect(section.querySelector('.q-kicker')?.textContent).toBe(en.quantum.settings.updates)
+    expect(section.querySelectorAll('input[type="checkbox"]')).toHaveLength(1)
+    const kickers = Array.from(document.querySelectorAll('section > .q-kicker')).map((entry) => entry.textContent)
+    expect(kickers.indexOf(en.quantum.settings.updates)).toBe(kickers.indexOf(en.quantum.settings.screen) + 1)
+    expect(kickers.indexOf(en.quantum.settings.language)).toBe(kickers.indexOf(en.quantum.settings.updates) + 1)
+    expect(box().checked).toBe(true)
+  })
+
+  it('starts unticked when the setting is off', () => {
+    renderSettings({ autoCheck: false })
+
+    expect(box().checked).toBe(false)
+  })
+
+  it('unticking persists a no and ticking a yes, under the key updates:auto, and applies at once', async () => {
+    renderSettings()
+
+    act(() => box().click())
+    expect(box().checked).toBe(false)
+    await waitFor(() => expect(store.data.get('updates:auto')).toBe('false'))
+
+    act(() => box().click())
+    expect(box().checked).toBe(true)
+    await waitFor(() => expect(store.data.get('updates:auto')).toBe('true'))
+  })
+
+  it('has its (?) right after the box, opening the label and the explanation, and the box keeps the words as its description (H-031)', async () => {
+    renderSettings()
+
+    expect(await hoverTooltip(box().closest('label')!)).toBeNull()
+    expect(box().getAttribute('aria-description')).toBe(en.quantum.settings.autoCheckTip)
+    expect(helpAfter(box()).getAttribute('aria-label')).toBe(`About ${label}`)
+
+    act(() => helpAfter(box()).click())
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.querySelector('strong')?.textContent).toBe(label)
+    expect(dialog.textContent).toContain(en.quantum.settings.autoCheckTip)
   })
 })

@@ -23,6 +23,8 @@ import { resolveMarkOpenGroups } from './lib/preferences/groupLine.js'
 import { resolveShowTimeLeft } from './lib/preferences/timeLeft.js'
 import { GroupLineProvider } from './components/quantum/GroupTriangle/GroupTriangle.js'
 import { TimeLeftProvider } from './components/quantum/Home/TimeLeftSetting.js'
+import { AutoCheckProvider, useAutoCheckSetting } from './components/quantum/Home/AutoCheckSetting.js'
+import { resolveAutoCheck } from './lib/preferences/autoCheck.js'
 import { MotionProvider } from './components/quantum/Motion/MotionContext.js'
 import { useUpdatedToast } from './lib/useUpdatedToast.js'
 import { useFullscreenKey } from './lib/windowFullscreen.js'
@@ -80,6 +82,8 @@ interface BootState {
   markOpenGroups: boolean
   /** H-024: the preference `showTimeLeft`, off unless clearly on. */
   showTimeLeft: boolean
+  /** 58.8: the preference `updates:auto`, on unless clearly off. */
+  autoCheck: boolean
 }
 
 /** The header's Quit/Exit (task 16.2b): the desktop window, or none in the browser build. */
@@ -109,13 +113,14 @@ export function App() {
       resolveReducedMotionSetting(store),
       resolveMarkOpenGroups(store),
       resolveShowTimeLeft(store),
+      resolveAutoCheck(store),
       resolveSpectrumBorder(store),
     ])
-      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, spectrumBorder]) => {
+      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder]) => {
         // Before the first render of the shell: its sizes are read from the page as it lays out (themeSizes.ts). On a touch-only device the stored eX-Zed is not
         // drawn (49.10) and is left as it is.
         applyLook(effectiveTheme(theme, finePointer()), skin, exzedSkin)
-        setBoot({ skin, exzedSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft })
+        setBoot({ skin, exzedSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck })
       })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.app.unknownError),
@@ -210,6 +215,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
               <LanguageProvider initialLanguage={initial.language}>
                 <GroupLineProvider on={initial.markOpenGroups} store={store}>
                   <TimeLeftProvider on={initial.showTimeLeft} store={store}>
+                    <AutoCheckProvider on={initial.autoCheck} store={store}>
                     <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
                     <LayerStackProvider home={homeLayer()}>
                       <AppShellBody
@@ -231,6 +237,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
                       />
                     </LayerStackProvider>
                     </SpectrumBorderProvider>
+                    </AutoCheckProvider>
                   </TimeLeftProvider>
                 </GroupLineProvider>
               </LanguageProvider>
@@ -330,6 +337,8 @@ function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme,
   useLanguage()
   // The first screen of a newer version says so (canvas H-017).
   useUpdatedToast()
+  // 58.8: Settings → Updates; Home looks at its lists when it first shows them, if this is on.
+  const autoCheck = useAutoCheckSetting()
   const layerStack = useLayerStack()
   // Where the list's jump rail sits (H-019): one answer for the window, read by every list layer.
   const railWindow = useWindowRailPlacement()
@@ -405,7 +414,7 @@ function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme,
               onVeilClick={() => layerStack.pop()}
             >
               {layer.kind === 'home' ? (
-                <Home onMediaTypesLoaded={setMediaTypes} startupCheck />
+                <Home onMediaTypesLoaded={setMediaTypes} startupCheck={autoCheck.on} />
               ) : layer.kind === 'settings' ? (
                 <SettingsScreen skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} theme={theme} canChooseTheme={canChooseTheme} onThemeChange={onThemeChange} />
               ) : layer.kind === 'about' ? (
