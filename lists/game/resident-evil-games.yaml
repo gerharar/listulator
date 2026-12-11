@@ -1,0 +1,61 @@
+title: Resident Evil franchise games (grouped by type)
+description: All games in the Resident Evil franchise, including remakes, remasters, spin-offs, handheld and mobile games, grouped by type; excludes pachinko/pachislot games and unplayable titles
+category: game
+status: ongoing
+items:
+- { title: "Resident Evil", year: 1996, group: "Main Series", tags: [PS1, WIN, SAT] }
+- { title: "Resident Evil: Director's Cut", year: 1997, group: "Main Series", tags: [PS1, PS3, PSP, VITA], notes: "Includes the later Dual Shock Ver.; PlayStation Network release also supports PS3, PSP and PS Vita." }
+- { title: "Resident Evil 2", year: 1998, group: "Main Series", tags: [PS1, GCOM, WIN, N64, DC, GCN, PS3, PSP, VITA], notes: "Includes the Dual Shock edition; Game.com version is a substantially simplified handheld adaptation." }
+- { title: "Resident Evil 3: Nemesis", year: 1999, group: "Main Series", tags: [PS1, WIN, DC, GCN, PS3, PSP, VITA] }
+- { title: "Resident Evil Code: Veronica", year: 2000, group: "Main Series", tags: [DC] }
+- { title: "Resident Evil Code: Veronica X", year: 2001, group: "Main Series", tags: [PS2, GCN, PS4], notes: "Enhanced edition of Code: Veronica with additional cutscenes; PS4 release is an emulated PS2 version." }
+- { title: "Resident Evil Zero", year: 2002, group: "Main Series", tags: [GCN, WII] }
+- { title: "Resident Evil 4", year: 2005, minutes: 900, group: "Main Series", tags: [GCN, PS2, WIN, WII, ZEEBO, IOS, PS3, X360, AND, WIIU], notes: "Includes the original releases and standard ports; HD remaster and VR adaptation are separate entries." }
+- { title: "Resident Evil 5", year: 2009, minutes: 720, group: "Main Series", tags: [PS3, X360, WIN, PS4, XONE, AND, NSW], notes: "Gold Edition content is included in later releases; Android version was limited to NVIDIA SHIELD Android TV." }
+- { title: "Resident Evil 6", year: 2012, minutes: 1260, group: "Main Series", tags: [PS3, X360, WIN, PS4, XONE, NSW] }
+- { title: "Resident Evil 7: Biohazard", year: 2017, minutes: 570, group: "Main Series", tags: [PS4, XONE, WIN, NSW, STADIA, PS5, XSX, MAC, IOS, NSW2], notes: "Nintendo Switch versions use cloud streaming; supports PlayStation VR on PS4." }
+- { title: "Resident Evil Village", year: 2021, minutes: 600, group: "Main Series", tags: [PS5, PS4, XSX, XONE, WIN, STADIA, NSW, MAC, IOS, NSW2], notes: "Nintendo Switch version uses cloud streaming; supports PlayStation VR2 on PS5." }
+- { title: "Resident Evil Requiem", year: 2026, group: "Main Series", tags: [PS5, XSX, WIN, NSW2] }
+- { title: "Resident Evil", year: 2002, minutes: 690, group: "Remakes & Remasters", tags: [GCN, WII], notes: "Complete remake of the 1996 original; the Wii release is Resident Evil Archives: Resident Evil." }
+- { title: "Resident Evil Code: Veronica X HD", year: 2011, group: "Remakes & Remasters", tags: [PS3, X360], notes: "High-definition remaster of Code: Veronica X." }
+- { title: "Resident Evil 4 HD", year: 2011, group: "Remakes & Remasters", tags: [PS3, X360, WIN, PS4, XONE, NSW], notes: "HD releases beginning with the PS3 and Xbox 360 versions; includes the Ultimate HD Edition on Windows." }
+- { title: "Resident Evil HD Remaster", year: 2014, minutes: 690, group: "Remakes & Remasters", tags: [PS3, X360, PS4, XONE, WIN, NSW], notes: "High-definition remaster of the 2002 remake." }
+- { title: "Resident Evil 0 HD Remaster", year: 2016, group: "Remakes & Remasters", tags: [PS3, PS4, X360, XONE, WIN, NSW] }
+- { title: "Resident Evil 2", year: 2019, minutes: 540, group: "Remakes & Remasters", tags: [PS4, WIN, XONE, PS5, XSX, NSW, MAC, IOS, NSW2], notes: "Complete remake of Resident Evil 2 (1998); Nintendo Switch version uses cloud streaming." }
+- { title: "Resident Evil 3", year: 2020, minutes: 360, group: "Remakes & Remasters", tags: [PS4, WIN, XONE, PS5, XSX, NSW, MAC, IOS, NSW2], notes: "Complete remake of Resident Evil 3: Nemesis; Nintendo Switch version uses cloud streaming." }
+- { title: "Resident Evil 4 VR", year: 2021, group: "Remakes & Remasters", tags: [VR], notes: "Standalone VR adaptation of the 2005 original, released for Meta Quest 2; subsequently supported on Quest 3." }
+- { title: "Resident Evil 4", year: 2023, minutes: 960, group: "Remakes & Remasters", tags: [PS4, PS5, XSX, WIN, MAC, IOS, NSW2], notes: "Complete remake of Resident Evil 4 (2005); includes an optional PlayStation VR2 mode." }
+- { title: "Resident Evil Survivor", year: 2000, minutes: 180, group: "Spin-Offs", tags: [PS1, WIN], notes: "Windows release was exclusive to China and Taiwan." }
+- { title: "Resident Evil Survivor 2: Code: Veronica", year: 2001, group: "Spin-Offs", tags: [COIN, PS2] }
+- { title: "Resident Evil Gaiden", year: 2001, group: "Spin-Offs", tags: [GBC] }
+- { title: "Resident Evil: Dead Aim", year: 2003, group: "Spin-Offs", tags: [PS2] }
+- { title: "Resident Evil Outbreak", year: 2003, group: "Spin-Offs", tags: [PS2], notes: "Online co-op servers are no longer available; offline scenarios remain playable." }
+- { title: "Resident Evil Outbreak: File #2", year: 2004, group: "Spin-Offs", tags: [PS2], notes: "Online co-op servers are no longer available; offline scenarios remain playable." }
+- { title: "Resident Evil: The Umbrella Chronicles", year: 2007, minutes: 300, group: "Spin-Offs", tags: [WII, PS3] }
+- { title: "Resident Evil: The Darkside Chronicles", year: 2009, minutes: 300, group: "Spin-Offs", tags: [WII, PS3] }
+- { title: "Resident Evil: The Mercenaries 3D", year: 2011, minutes: 312, group: "Spin-Offs", tags: [3DS] }
+- { title: "Resident Evil: Revelations", year: 2012, minutes: 480, group: "Spin-Offs", tags: [3DS, WIIU, PS3, X360, WIN, PS4, XONE, NSW] }
+- { title: "Resident Evil: Operation Raccoon City", year: 2012, minutes: 600, group: "Spin-Offs", tags: [PS3, X360, WIN] }
+- { title: "Resident Evil: Revelations 2", year: 2015, minutes: 600, group: "Spin-Offs", tags: [PS3, PS4, VITA, X360, XONE, WIN, NSW], notes: "Originally released episodically; includes all four main episodes and additional scenarios." }
+- { title: "Umbrella Corps", year: 2016, group: "Spin-Offs", tags: [PS4, WIN] }
+- { title: "Resident Evil: Resistance", year: 2020, group: "Spin-Offs", tags: [PS4, XONE, WIN], notes: "Asymmetrical online multiplayer companion game originally bundled with Resident Evil 3." }
+- { title: "Biohazard: i Survivor", year: 2001, group: "Handheld & Mobile", tags: [CELL], notes: "Japanese feature-phone release." }
+- { title: "Biohazard: Zombie Shooter", year: 2001, group: "Handheld & Mobile", tags: [CELL], notes: "Japanese feature-phone release." }
+- { title: "Resident Evil: ZombieBuster", year: 2001, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Resident Evil: Assault the Nightmare", year: 2002, group: "Handheld & Mobile", tags: [CELL], notes: "Originally released in Japan as BIOHAZARD A.T.N. ASSAULT THE NIGHTMARE; subsequently distributed internationally." }
+- { title: "Resident Evil: The Missions", year: 2003, group: "Handheld & Mobile", tags: [CELL], notes: "Includes the original 2D release and its enhanced 3D version, released in 2005 in Japan and 2006 in North America." }
+- { title: "Resident Evil: Confidential Report", year: 2004, group: "Handheld & Mobile", tags: [CELL], notes: "Turn-based mobile game comprising four separately released files." }
+- { title: "Biohazard: The Stories", year: 2004, group: "Handheld & Mobile", tags: [CELL], notes: "Japan-exclusive mobile sequel to The Missions." }
+- { title: "Resident Evil 4: Mobile Edition", year: 2005, group: "Handheld & Mobile", tags: [NGAGE, ZEEBO, CELL, IOS, AND], notes: "Includes different mobile adaptations; the updated Resident Evil 4: Platinum version is not listed separately." }
+- { title: "Resident Evil: Deadly Silence", year: 2006, group: "Handheld & Mobile", tags: [DS], notes: "Nintendo DS adaptation of the original game with additional gameplay modes." }
+- { title: "Biohazard: The Episodes", year: 2007, group: "Handheld & Mobile", tags: [CELL], notes: "Japan-exclusive feature-phone game." }
+- { title: "Biohazard: The Operations", year: 2007, group: "Handheld & Mobile", tags: [CELL], notes: "Japan-exclusive feature-phone game." }
+- { title: "Resident Evil: Genesis", year: 2008, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Resident Evil: Degeneration", year: 2008, group: "Handheld & Mobile", tags: [CELL, NGAGE, IOS], notes: "Adaptation of the animated film; includes Java, N-Gage and iOS versions." }
+- { title: "Resident Evil: Uprising", year: 2009, group: "Handheld & Mobile", tags: [BBOS, WINP], notes: "Smartphone adaptation of Resident Evil 2, featuring Claire Redfield." }
+- { title: "Biohazard: Survival Door", year: 2010, group: "Handheld & Mobile", tags: [CELL], notes: "Japan-exclusive mobile game." }
+- { title: "Resident Evil: Afterlife Movie Game", year: 2010, group: "Handheld & Mobile", tags: [IOS], notes: "iPhone and iPad game based on the 2010 film." }
+- { title: "Resident Evil: Mercenaries VS.", year: 2011, group: "Handheld & Mobile", tags: [IOS], notes: "Originally released in Japan as BIOHAZARD VS.; includes single-player and multiplayer modes." }
+- { title: "Resident Evil: ZombieBuster (Remake)", year: 2011, group: "Handheld & Mobile", tags: [CELL], notes: "Japan-exclusive remake of the 2001 mobile game." }
+- { title: "BAKAHAZA", year: 2016, group: "Handheld & Mobile", tags: [IOS, AND], notes: "Japanese crossover with the Tensai Bakabon franchise, reimagining the original Resident Evil." }
+- { title: "Resident Evil Survival Unit", year: 2025, group: "Handheld & Mobile", tags: [IOS, AND], notes: "Free-to-play real-time strategy spin-off developed with JOYCITY." }

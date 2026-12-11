@@ -1,0 +1,36 @@
+title: Far Cry franchise games
+description: All games in the Far Cry franchise, including console adaptations, arcade releases, mobile games, expansions, and remasters; excludes companion applications, promotional experiences, and crossover titles
+category: game
+status: ongoing
+items:
+- { title: "Far Cry", year: 2004, tags: [WIN] }
+- { title: "Far Cry Instincts", year: 2005, tags: [XBOX] }
+- { title: "Far Cry Instincts: Evolution", year: 2006, tags: [XBOX] }
+- { title: "Far Cry Instincts: Predator", year: 2006, tags: [X360] }
+- { title: "Far Cry Vengeance", year: 2006, tags: [WII] }
+- { title: "Paradise Lost", year: 2007, tags: [COIN] }
+- { title: "Far Cry 2", year: 2008, tags: [WIN, PS3, X360] }
+- { title: "Far Cry 2 (Mobile)", year: 2008, tags: [CELL] }
+- { title: "Far Cry 3", year: 2012, tags: [WIN, PS3, X360] }
+- { title: "Far Cry 3: Blood Dragon", year: 2013, tags: [WIN, PS3, X360] }
+- { title: "Far Cry Classic", year: 2014, tags: [PS3, X360] }
+- { title: "Far Cry 4", year: 2014, tags: [WIN, PS3, PS4, X360, XONE] }
+- { title: "Far Cry 4: Hurk's Redemption", year: 2014, tags: [WIN, PS3, PS4, X360, XONE], notes: "Far Cry 4 DLC." }
+- { title: "Far Cry 4: Escape from Durgesh Prison", year: 2015, tags: [WIN, PS3, PS4, X360, XONE], notes: "Far Cry 4 DLC." }
+- { title: "Far Cry 4: Overrun", year: 2015, tags: [WIN, PS3, PS4, X360, XONE], notes: "Far Cry 4 DLC."  }
+- { title: "Far Cry 4: Valley of the Yetis", year: 2015, tags: [WIN, PS3, PS4, X360, XONE], notes: "Far Cry 4 DLC."  }
+- { title: "Far Cry Primal", year: 2016, tags: [WIN, PS4, XONE] }
+- { title: "Trials of the Blood Dragon", year: 2016, tags: [WIN, PS4, XONE] }
+- { title: "Far Cry 5", year: 2018, tags: [WIN, PS4, XONE] }
+- { title: "Far Cry 3: Classic Edition", year: 2018, tags: [PS4, XONE] }
+- { title: "Far Cry 5: Hours of Darkness", year: 2018, tags: [WIN, PS4, XONE], notes: "Far Cry 5 DLC." }
+- { title: "Far Cry 5: Lost on Mars", year: 2018, tags: [WIN, PS4, XONE], notes: "Far Cry 5 DLC." }
+- { title: "Far Cry 5: Dead Living Zombies", year: 2018, tags: [WIN, PS4, XONE], notes: "Far Cry 5 DLC." }
+- { title: "Far Cry New Dawn", year: 2019, tags: [WIN, PS4, XONE] }
+- { title: "Far Cry VR: Dive Into Insanity", year: 2021, tags: [VR] }
+- { title: "Far Cry 6", year: 2021, tags: [WIN, PS4, PS5, XONE, XSX, STADIA] }
+- { title: "Far Cry 3: Blood Dragon - Classic Edition", year: 2021, tags: [PS4, XONE] }
+- { title: "Far Cry 6: Vaas: Insanity", year: 2021, tags: [WIN, PS4, PS5, XONE, XSX, STADIA], notes: "Far Cry 6 DLC." }
+- { title: "Far Cry 6: Pagan: Control", year: 2022, tags: [WIN, PS4, PS5, XONE, XSX, STADIA], notes: "Far Cry 6 DLC." }
+- { title: "Far Cry 6: Joseph: Collapse", year: 2022, tags: [WIN, PS4, PS5, XONE, XSX, STADIA], notes: "Far Cry 6 DLC." }
+- { title: "Far Cry 6: Lost Between Worlds", year: 2022, tags: [WIN, PS4, PS5, XONE, XSX], notes: "Far Cry 6 DLC." }

@@ -1,0 +1,54 @@
+title: Wizardry franchise games (grouped by type)
+description: All games in the Wizardry franchise, including spin-offs, handheld releases, and remakes, grouped by type; excludes compilations and unplayable games
+category: game
+status: ongoing
+items:
+- { title: "Wizardry: Proving Grounds of the Mad Overlord", year: 1981, group: "Main Series", tags: [AP2, DOS, MAC, C64, FM7, PC-88, PC-98, X1, MSX2, NES, GBC, WSC] }
+- { title: "Wizardry: Proving Grounds of the Mad Overlord (Remake)", year: 2023, group: "Main Series", tags: [WIN, PS5, PS4, XSX, XONE, NSW], notes: "PC Early Access began in 2023; full release followed in 2024." }
+- { title: "Wizardry II: The Knight of Diamonds", year: 1982, group: "Main Series", tags: [AP2, DOS, C64, MAC, FM7, PC-88, PC-98, X1, MSX, NES, GBC] }
+- { title: "Wizardry III: Legacy of Llylgamyn", year: 1983, group: "Main Series", tags: [AP2, DOS, C64, FM7, PC-88, PC-98, X1, MSX, NES, GBC] }
+- { title: "Wizardry IV: The Return of Werdna", year: 1987, group: "Main Series", tags: [AP2, DOS, FM7, PC-88, PC-98, X1] }
+- { title: "Wizardry V: Heart of the Maelstrom", year: 1988, group: "Main Series", tags: [AP2, C64, DOS, PC-88, PC-98, FM-T, PCE, SNES] }
+- { title: "Wizardry VI: Bane of the Cosmic Forge", year: 1990, group: "Main Series", tags: [DOS, AMI, MAC, PC-98, FM-T, SNES, WIN] }
+- { title: "Wizardry VII: Crusaders of the Dark Savant", year: 1992, group: "Main Series", tags: [DOS, PC-98, FM-T, PS1] }
+- { title: "Wizardry Gold", year: 1996, group: "Main Series", tags: [WIN, MAC], notes: "Enhanced edition of Wizardry VII with updated graphics, voice acting, and interface." }
+- { title: "Wizardry 8", year: 2001, group: "Main Series", tags: [WIN, MAC] }
+- { title: "Wizardry Gaiden I: Suffering of the Queen", year: 1990, group: "Gaiden Series", tags: [GB] }
+- { title: "Wizardry Gaiden II: Curse of the Ancient Emperor", year: 1991, group: "Gaiden Series", tags: [GB] }
+- { title: "Wizardry Gaiden III: Scripture of the Dark", year: 1993, group: "Gaiden Series", tags: [GB] }
+- { title: "Wizardry Gaiden IV: Throb of the Demon's Heart", year: 1996, group: "Gaiden Series", tags: [SNES] }
+- { title: "Wizardry: Dimguil", year: 2000, group: "Gaiden Series", tags: [PS1] }
+- { title: "Wizardry: Prisoners of the Battles", year: 2005, group: "Gaiden Series", tags: [WIN, PS2, IOS, AND] }
+- { title: "Wizardry: The Absence of Misericordia", year: 2005, group: "Gaiden Series", tags: [WIN, IOS, AND], notes: "Standalone expansion scenario for Prisoners of the Battles; later reissued as downloadable content for The Five Ordeals." }
+- { title: "Wizardry: The Five Ordeals", year: 2006, group: "Gaiden Series", tags: [WIN] }
+- { title: "Wizardry: The Five Ordeals (Remaster)", year: 2021, group: "Gaiden Series", tags: [WIN, NSW], notes: "Steam Early Access began in 2021; full release followed in 2023, with a Nintendo Switch release in 2025." }
+- { title: "Wizardry Empire", year: 1999, group: "Empire Series", tags: [GBC] }
+- { title: "Wizardry Empire: The Staff of Resurrection", year: 2000, group: "Empire Series", tags: [GBC] }
+- { title: "Wizardry Empire: Princess of the Ancient", year: 2000, group: "Empire Series", tags: [PS1, WIN] }
+- { title: "Wizardry Empire II: Legacy of the Princess", year: 2002, group: "Empire Series", tags: [PS1, WIN] }
+- { title: "Wizardry Empire III: Ancestry of the Emperor", year: 2003, group: "Empire Series", tags: [PS2, PSP] }
+- { title: "Wizardry Asterisk: The Scarlet Seal", year: 2005, group: "Empire Series", tags: [DS] }
+- { title: "Wizardry: Tale of the Forsaken Land", year: 2001, group: "BUSIN Series", tags: [PS2] }
+- { title: "Gotz' Trap Removal", year: 2002, group: "BUSIN Series", tags: [CELL], notes: "Mobile puzzle spin-off associated with BUSIN." }
+- { title: "BUSIN 0: Wizardry Alternative NEO", year: 2003, group: "BUSIN Series", tags: [PS2] }
+- { title: "Wizardry XTH: Academy of Frontier", year: 2005, group: "XTH Series", tags: [PS2] }
+- { title: "Wizardry XTH 2: Unlimited Students", year: 2006, group: "XTH Series", tags: [PS2] }
+- { title: "Wizardry: The Wedge of Life", year: 2009, group: "Renaissance Series", tags: [DS], notes: "Also known as Wizardry: Pledge of Life." }
+- { title: "Wizardry: Labyrinth of Lost Souls", year: 2009, group: "Renaissance Series", tags: [PS3, IOS, VITA, WIN] }
+- { title: "Wizardry: Legacy of Oblivion", year: 2010, group: "Renaissance Series", tags: [DS] }
+- { title: "Wizardry: Prisoners of the Lost City", year: 2011, group: "Renaissance Series", tags: [PS3, VITA], notes: "Japan-exclusive release." }
+- { title: "Wizardry Online", year: 2011, group: "Renaissance Series", tags: [WIN], notes: "MMORPG. Servers ceased operation, so the game is only playable on an unofficial private server." }
+- { title: "Wizrogue: Labyrinth of Wizardry", year: 2014, group: "Renaissance Series", tags: [AND, WIN], notes: "Included because it received a standalone offline re-release after the original mobile service ended." }
+- { title: "Nemesis: The Wizardry Adventure", year: 1996, group: "Spin-Offs", tags: [DOS, WIN, SAT] }
+- { title: "Wizardry Chronicle: Seichi Dakkan", year: 2001, group: "Spin-Offs", tags: [WIN] }
+- { title: "Wizardry Summoner", year: 2001, group: "Spin-Offs", tags: [GBA, PS2] }
+- { title: "Wizlite: Everybody loved RPGs", year: 2024, group: "Spin-Offs", tags: [WIN] }
+- { title: "Twelve Goblins - Wizardry BC -", year: 2024, group: "Spin-Offs", tags: [WEB], notes: "Merge-puzzle mini-game released through Telegram Mini Apps and LINE Mini Dapp." }
+- { title: "Monthly Wizardry: Melancholy of the Young King", year: 2002, group: "Mobile & Feature Phone", tags: [CELL] }
+- { title: "Monthly Wizardry II: Intruders of the Annedale Forest", year: 2003, group: "Mobile & Feature Phone", tags: [CELL] }
+- { title: "Wizardry Chapter 1", year: 2003, group: "Mobile & Feature Phone", tags: [CELL] }
+- { title: "DoCoMo Wizardry 1", year: 2003, group: "Mobile & Feature Phone", tags: [CELL], notes: "Three-episode Japanese feature-phone game." }
+- { title: "DoCoMo Wizardry 2", year: 2004, group: "Mobile & Feature Phone", tags: [CELL], notes: "Three-episode Japanese feature-phone game." }
+- { title: "Wizardry Traditional I: Twelve of a Kind", year: 2004, group: "Mobile & Feature Phone", tags: [CELL] }
+- { title: "Wizardry Traditional II: Grace of the Moonspoon", year: 2004, group: "Mobile & Feature Phone", tags: [CELL] }
+- { title: "Wizardry Variants Daphne", year: 2024, group: "Modern Series", tags: [IOS, AND, WIN] }

@@ -2,14 +2,49 @@
 
 This changelog tracks changes in the List Vault, since canonical lists are updated separately from Listulator app itself
 
+## 11 December 2026
+
+### New lists
+
+- [game] Bioware games (grouped by franchise)
+- [game] Dragon Quest franchise games (grouped by type)
+- [game] Tomb Raider franchise games (grouped by type)
+- [game] Ultima franchise games (grouped by type)
+- [game] Wizardry franchise games (grouped by type)
+- [game] The Elder Scrolls franchise games (grouped by type)
+- [game] Metal Gear franchise games (grouped by type)
+- [game] Halo franchise games
+- [game] God Of War franchise games
+- [game] Far Cry franchise games
+- [game] Resident Evil franchise games (grouped by type)
+- [game] Monster Hunter franchise games (grouped by type)
+
+### Updated lists
+
+- [game] Call Of Duty franchise games (grouped by type): updated list title & description to be more consistent with other game lists
+- [game] Castlevania franchise games: updated list description to be more consistent with other game lists
+- [game] Contra franchise games: updated list description to be more consistent with other game lists
+- [game] Devil May Cry franchise games (grouped by type): updated list description to be more consistent with other game lists
+- [game] FromSoftware games (grouped by franchise): updated list title & description to be more consistent with other game lists
+- [game] Grand Theft Auto franchise games: updated list description to be more consistent with other game lists
+- [game] LEGO TT Games: updated list description to be more consistent with other game lists
+- [game] Mario franchise games (grouped by type): updated list description to be more consistent with other game lists
+- [game] Metroid franchise games: updated list description to be more consistent with other game lists
+- [game] Serious Sam franchise games (grouped by type): updated list description to be more consistent with other game lists
+- [game] Spy Hunter franchise games: updated list description to be more consistent with other game lists
+- [game] Super Mario main games (platformers): updated list description to be more consistent with other game lists
+- [game] The Legend of Zelda franchise games (grouped by type): updated list description to be more consistent with other game lists
+- [game] Teenage Mutant Ninja Turtles franchise games: updated list description to be more consistent with other game lists
+- [tv] Yellowstone franchise (series appearance order): added new episodes for Marshals Season 2
+
 ## 01 December 2026
 
 ### New lists
 
 - [game] Devil May Cry franchise games (grouped by type)
 - [game] LEGO TT Games
-- [game] Super Mario main games (Nintendo)
-- [game] Mario franchise games (Nintendo; grouped by type)
+- [game] Super Mario main games (platformers)
+- [game] Mario franchise games (grouped by type)
 
 ### Updated lists
 
@@ -22,6 +57,7 @@ This changelog tracks changes in the List Vault, since canonical lists are updat
 ### New lists
 
 - [game] Call Of Duty games (grouped by type)
+
 
 ## 13 October - 24 November 2026
 

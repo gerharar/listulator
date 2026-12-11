@@ -1,0 +1,26 @@
+title: Halo franchise games
+description: All games in the Halo franchise, including spin-offs, remasters, remakes, and campaign expansions; excludes unplayable games
+category: game
+status: ongoing
+items:
+- { title: "Halo: Combat Evolved", year: 2001, minutes: 540, tags: [XBOX, X360, WIN, MAC] }
+- { title: "Halo 2", year: 2004, minutes: 564, tags: [XBOX, X360, WIN] }
+- { title: "Halo 3", year: 2007, minutes: 462, tags: [X360, XONE, WIN] }
+- { title: "Halo Wars", year: 2009, minutes: 480, tags: [X360, XONE] }
+- { title: "Halo 3: ODST", year: 2009, tags: [X360, XONE, WIN] }
+- { title: "Halo: Reach", year: 2010, tags: [X360, XONE, WIN] }
+- { title: "Halo: Combat Evolved Anniversary", year: 2011, tags: [X360, XONE, WIN], notes: "Remaster of the original game" }
+- { title: "Halo 4", year: 2012, tags: [X360, XONE, WIN] }
+- { title: "Halo 4: Spartan Ops", year: 2012, tags: [X360, XONE, WIN], notes: "Episodic cooperative campaign expansion; included with Halo 4 and later Halo: The Master Chief Collection." }
+- { title: "Halo: Spartan Assault", year: 2013, minutes: 246, tags: [WIN, WINP, XONE, X360, IOS] }
+- { title: "Halo: The Master Chief Collection", year: 2014, tags: [XONE, WIN], notes: "Compilation featuring remastered versions of Halo: Combat Evolved Anniversary, Halo 2: Anniversary, Halo 3, Halo 3: ODST, Halo: Reach, and Halo 4." }
+- { title: "Halo: Spartan Strike", year: 2015, minutes: 276, tags: [WIN, WINP, IOS] }
+- { title: "Halo 5: Guardians", year: 2015, minutes: 360, tags: [XONE] }
+- { title: "Halo Wars: Definitive Edition", year: 2016, tags: [XONE, WIN], notes: "Enhanced remaster of Halo Wars." }
+- { title: "Halo Wars 2", year: 2017, tags: [XONE, WIN] }
+- { title: "Halo Wars 2: Operation Spearbreaker", year: 2017, tags: [XONE, WIN], notes: "Two-mission campaign expansion for Halo Wars 2." }
+- { title: "Halo Wars 2: Awakening the Nightmare", year: 2017, tags: [XONE, WIN], notes: "Campaign and multiplayer expansion for Halo Wars 2." }
+- { title: "Halo Recruit", year: 2017, tags: [WIN, VR], notes: "Free Windows Mixed Reality VR experience." }
+- { title: "Halo: Fireteam Raven", year: 2018, tags: [COIN], notes: "Arcade-exclusive cooperative rail shooter." }
+- { title: "Halo Infinite", year: 2021, minutes: 522, tags: [XONE, XSX, WIN] }
+- { title: "Halo: Campaign Evolved", year: 2026, minutes: 540, tags: [XSX, PS5, WIN], notes: "Ground-up remake of Halo: Combat Evolved's campaign, including additional missions." }

@@ -1,0 +1,67 @@
+title: Tomb Raider franchise games (grouped by type)
+description: "All video games in the Tomb Raider franchise, including handheld & mobile titles, expansions/DLCs, and remasters, grouped by type; excludes compilations, slot and casino games, promotional browser mini-games, interactive-TV episodes, and unplayable games"
+category: game
+status: ongoing
+items:
+- { title: "Tomb Raider", year: 1996, group: "Main Series, Original Timeline", tags: [SAT, PS1, DOS, MAC, WINM, NGAGE, PS3, PSP, VITA, IOS, AND, ECADE] }
+- { title: "Tomb Raider: Unfinished Business", year: 1998, group: "Main Series, Original Timeline", tags: [DOS, WIN, MAC, PS4, PS5, XONE, XSX, NSW, NSW2, IOS, AND], notes: "Two additional chapters for the original Tomb Raider game; also included in Tomb Raider I-III Remastered." }
+- { title: "Tomb Raider Gold", year: 1998, group: "Main Series, Original Timeline", tags: [DOS, WIN, MAC], notes: "Expanded edition of the original game; includes the Unfinished Business levels." }
+- { title: "Tomb Raider II", year: 1997, group: "Main Series, Original Timeline", tags: [PS1, DOS, WIN, MAC, PS3, PSP, VITA, IOS, AND, ECADE] }
+- { title: "Tomb Raider II: The Golden Mask", year: 1999, group: "Main Series, Original Timeline", tags: [WIN, MAC, PS4, PS5, XONE, XSX, NSW, NSW2, IOS, AND], notes: "Expansion campaign; included in Tomb Raider I-III Remastered." }
+- { title: "Tomb Raider II Gold: The Golden Mask", year: 1999, group: "Main Series, Original Timeline", tags: [WIN, MAC] }
+- { title: "Tomb Raider III: Adventures of Lara Croft", year: 1998, group: "Main Series, Original Timeline", tags: [PS1, WIN, MAC, PS3, PSP, VITA, ECADE] }
+- { title: "Tomb Raider III: The Lost Artifact", year: 2000, group: "Main Series, Original Timeline", tags: [WIN, MAC, PS4, PS5, XONE, XSX, NSW, NSW2, IOS, AND], notes: "Standalone expansion campaign; included in Tomb Raider I-III Remastered." }
+- { title: "Tomb Raider: The Last Revelation", year: 1999, group: "Main Series, Original Timeline", tags: [PS1, WIN, DC, MAC, PS3, PSP, VITA, ECADE] }
+- { title: "Tomb Raider: The Times Exclusive", year: 1999, group: "Main Series, Original Timeline", tags: [WIN, ECADE], notes: "Free bonus level originally released in collaboration with The Times; included in Evercade Tomb Raider Collection 2." }
+- { title: "Tomb Raider Chronicles", year: 2000, group: "Main Series, Original Timeline", tags: [PS1, WIN, MAC, PS3, PSP, VITA, ECADE] }
+- { title: "Tomb Raider: The Angel of Darkness", year: 2003, group: "Main Series, Original Timeline", tags: [PS2, WIN, MAC] }
+- { title: "Tomb Raider: Legend", year: 2006, group: "Main Series, Legend Timeline", tags: [PS2, XBOX, X360, WIN, MAC, GCN, PSP, GBA, DS, PS3, PS4, PS5] }
+- { title: "Tomb Raider: Anniversary", year: 2007, group: "Main Series, Legend Timeline", tags: [PS2, PSP, X360, WII, WIN, MAC, PS3, PS4, PS5] }
+- { title: "Tomb Raider: Underworld", year: 2008, group: "Main Series, Legend Timeline", tags: [PS3, PS2, X360, WII, DS, WIN, MAC] }
+- { title: "Tomb Raider: Underworld - Beneath the Ashes", year: 2009, group: "Main Series, Legend Timeline", tags: [X360], notes: "Xbox 360-exclusive story expansion." }
+- { title: "Tomb Raider: Underworld - Lara's Shadow", year: 2009, group: "Main Series, Legend Timeline", tags: [X360], notes: "Xbox 360-exclusive story expansion." }
+- { title: "Tomb Raider", year: 2013, group: "Main Series, Legend Timeline", tags: [PS3, X360, WIN, MAC, LIN] }
+- { title: "Tomb Raider: Tomb of the Lost Adventurer", year: 2013, group: "Main Series, Legend Timeline", tags: [PS3, X360, WIN, PS4, XONE, NSW, NSW2], notes: "Bonus tomb included in later editions of Tomb Raider (2013)." }
+- { title: "Rise of the Tomb Raider", year: 2015, group: "Main Series, Legend Timeline", tags: [X360, XONE, WIN, PS4, MAC, LIN] }
+- { title: "Rise of the Tomb Raider: Endurance Mode", year: 2015, group: "Main Series, Legend Timeline", tags: [X360, XONE, WIN, PS4, MAC, LIN, NSW2], notes: "Survival mode expansion; included in later complete editions." }
+- { title: "Rise of the Tomb Raider: Blood Ties", year: 2016, group: "Main Series, Legend Timeline", tags: [XONE, WIN, PS4, MAC, LIN, NSW2], notes: "Story DLC." }
+- { title: "Rise of the Tomb Raider: Baba Yaga - The Temple of the Witch", year: 2016, group: "Main Series, Legend Timeline", tags: [X360, XONE, WIN, PS4, MAC, LIN, NSW2], notes: "Story DLC." }
+- { title: "Rise of the Tomb Raider: Cold Darkness Awakened", year: 2016, group: "Main Series, Legend Timeline", tags: [X360, XONE, WIN, PS4, MAC, LIN, NSW2], notes: "Story DLC." }
+- { title: "Rise of the Tomb Raider: Lara's Nightmare", year: 2016, group: "Main Series, Legend Timeline", tags: [X360, XONE, WIN, PS4, MAC, LIN, NSW2], notes: "Gameplay DLC." }
+- { title: "Shadow of the Tomb Raider", year: 2018, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Forge", year: 2018, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Pillar", year: 2018, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Nightmare", year: 2019, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Price of Survival", year: 2019, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Serpent's Heart", year: 2019, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Grand Caiman", year: 2019, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "Shadow of the Tomb Raider: The Path Home", year: 2019, group: "Main Series, Legend Timeline", tags: [PS4, XONE, WIN, MAC, LIN, STADIA] }
+- { title: "The Tomb Raider Trilogy", year: 2011, group: "Remasters", tags: [PS3], notes: "Compilation of Legend, Anniversary, and Underworld; includes HD versions of Legend and Anniversary." }
+- { title: "Tomb Raider: Definitive Edition", year: 2014, group: "Remasters", tags: [PS4, XONE, NSW, NSW2], notes: "Enhanced version of Tomb Raider (2013); later released for Nintendo Switch and Switch 2." }
+- { title: "Tomb Raider I-III Remastered", year: 2024, group: "Remasters", tags: [PS4, PS5, XONE, XSX, NSW, WIN, NSW2, IOS, AND], notes: "Remastered versions of the first three games, including their Gold expansion campaigns." }
+- { title: "Tomb Raider IV-VI Remastered", year: 2025, group: "Remasters", tags: [PS4, PS5, XONE, XSX, NSW, WIN], notes: "Remastered versions of The Last Revelation, Chronicles, and The Angel of Darkness." }
+- { title: "Tomb Raider: The Action Adventure", year: 2006, group: "Spin-Offs", tags: [DVD], notes: "Interactive DVD adventure based on The Angel of Darkness." }
+- { title: "Lara Croft and the Guardian of Light", year: 2010, group: "Spin-Offs", tags: [PS3, X360, WIN, MAC, IOS, BBOS, NSW] }
+- { title: "Lara Croft and the Guardian of Light: All the Trappings Challenge Pack", year: 2011, group: "Spin-Offs", tags: [PS3, X360, WIN] }
+- { title: "Lara Croft and the Guardian of Light: Things That Go Boom Challenge Pack", year: 2011, group: "Spin-Offs", tags: [PS3, X360, WIN] }
+- { title: "Lara Croft and the Guardian of Light: Hazardous Reunion Challenge Pack", year: 2011, group: "Spin-Offs", tags: [PS3, X360, WIN] }
+- { title: "Lara Croft and the Temple of Osiris", year: 2014, group: "Spin-Offs", tags: [PS4, XONE, WIN, STADIA, NSW] }
+- { title: "Lara Croft GO", year: 2015, group: "Spin-Offs", tags: [IOS, AND, WINP, WIN, PS4, VITA, MAC, LIN] }
+- { title: "Lara Croft GO: Mirror of Spirits", year: 2016, group: "Spin-Offs", tags: [IOS, AND, WINP, WIN, PS4, VITA, MAC, LIN], notes: "Additional puzzle campaign." }
+- { title: "Tomb Raider Arcade", year: 2018, group: "Spin-Offs", tags: [COIN] }
+- { title: "Tomb Raider VR: Lara's Escape", year: 2018, group: "Spin-Offs", tags: [VR] }
+- { title: "Tomb Raider", year: 2000, group: "Handheld & Mobile", tags: [GBC], notes: "Game Boy Color adaptation; also subtitled The Nightmare Stone in some regions." }
+- { title: "Tomb Raider: Curse of the Sword", year: 2001, group: "Handheld & Mobile", tags: [GBC] }
+- { title: "Tomb Raider: The Prophecy", year: 2002, group: "Handheld & Mobile", tags: [GBA] }
+- { title: "Tomb Raider: The Osiris Codex", year: 2003, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Tomb Raider: The Quest for Cinnabar", year: 2004, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Tomb Raider: The Elixir of Life", year: 2004, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Tomb Raider: Puzzle Paradox", year: 2006, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Lara Croft's Poker Party", year: 2006, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "Tomb Raider: Legend (Mobile)", year: 2006, group: "Handheld & Mobile", tags: [CELL], notes: "Separate mobile adaptation, not a port of the console and PC game." }
+- { title: "Tomb Raider: Legend - Tokyo", year: 2006, group: "Handheld & Mobile", tags: [CELL], notes: "Separate Java mobile adventure." }
+- { title: "Tomb Raider: Anniversary (Mobile)", year: 2007, group: "Handheld & Mobile", tags: [CELL], notes: "Separate mobile adaptation." }
+- { title: "Tomb Raider: Underworld (Mobile)", year: 2008, group: "Handheld & Mobile", tags: [CELL], notes: "Separate mobile adaptation." }
+- { title: "Tomb Raider: Underworld 3D", year: 2008, group: "Handheld & Mobile", tags: [CELL], notes: "Separate mobile 3D adaptation." }
+- { title: "Lara Croft: Relic Run", year: 2015, group: "Handheld & Mobile", tags: [IOS, AND, WINP] }
+- { title: "Tomb Raider Reloaded", year: 2023, group: "Handheld & Mobile", tags: [IOS, AND] }

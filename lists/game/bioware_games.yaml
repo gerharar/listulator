@@ -1,0 +1,83 @@
+title: BioWare games (grouped by franchise)
+description: All games (co-)developed by BioWare, including remasters, mobile games, browser-based spin-offs, and expansions to BioWare games made by other developers, grouped by franchise; excludes compilations and completely unplayable games
+category: game
+status: complete
+items:
+- { title: "Baldur's Gate", year: 1998, group: "Baldur's Gate", tags: [WIN, MAC] }
+- { title: "Baldur's Gate: Tales of the Sword Coast", year: 1999, group: "Baldur's Gate", tags: [WIN, MAC] }
+- { title: "Baldur's Gate: Enhanced Edition", year: 2012, group: "Baldur's Gate", tags: [WIN, MAC, IOS, AND, LIN, NSW, PS4, XONE], notes: "Enhanced edition of the original game; developed by Overhaul Games" }
+- { title: "Baldur's Gate: Siege of Dragonspear", year: 2012, group: "Baldur's Gate", tags: [WIN, MAC, IOS, AND, LIN, NSW, PS4, XONE], notes: "DLC for Baldur's Gate: Enhanced Edition; developed by Beamdog" }
+- { title: "Baldur's Gate II: Shadows of Amn", year: 2000, group: "Baldur's Gate", tags: [WIN, MAC] }
+- { title: "Baldur's Gate II: Throne of Bhaal", year: 2001, group: "Baldur's Gate", tags: [WIN, MAC] }
+- { title: "Baldur's Gate II: Enhanced Edition", year: 2013, group: "Baldur's Gate", tags: [WIN, MAC, IOS, AND, LIN, NSW, PS4, XONE], notes: "Enhanced edition of the original game; developed by Overhaul Games" }
+- { title: "Neverwinter Nights", year: 2002, group: "Neverwinter Nights", tags: [WIN, MAC, LIN] }
+- { title: "Neverwinter Nights: Shadows of Undrentide", year: 2003, group: "Neverwinter Nights", tags: [WIN, MAC, LIN] }
+- { title: "Neverwinter Nights: Hordes of the Underdark", year: 2003, group: "Neverwinter Nights", tags: [WIN, MAC, LIN] }
+- { title: "Neverwinter Nights: Kingmaker", year: 2004, group: "Neverwinter Nights", tags: [WIN], notes: "Premium module compilation containing Kingmaker, ShadowGuard and Witch's Wake." }
+- { title: "Neverwinter Nights: Enhanced Edition", year: 2018, group: "Neverwinter Nights", tags: [WIN, MAC, LIN, IOS, AND, NSW, PS4, XONE], notes: "Enhanced edition of the original game; developed by Beamdog" }
+- { title: "Star Wars: Knights of the Old Republic", year: 2003, group: "Star Wars (The Old Republic)", tags: [XBOX, WIN, MAC, IOS, AND, NSW] }
+- { title: "Star Wars: Knights of the Old Republic - Yavin Station", year: 2004, group: "Star Wars (The Old Republic)", tags: [XBOX], notes: "Xbox downloadable content; Yavin Station was already included in the original PC release." }
+- { title: "Star Wars: The Old Republic", year: 2011, group: "Star Wars (The Old Republic)", tags: [WIN], notes: "BioWare Austin MMORPG; still playable online." }
+- { title: "Star Wars: The Old Republic - Rise of the Hutt Cartel", year: 2013, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Galactic Starfighter", year: 2014, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Galactic Strongholds", year: 2014, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Shadow of Revan", year: 2014, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Knights of the Fallen Empire", year: 2015, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Knights of the Eternal Throne", year: 2016, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Onslaught", year: 2019, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Star Wars: The Old Republic - Legacy of the Sith", year: 2022, group: "Star Wars (The Old Republic)", tags: [WIN] }
+- { title: "Jade Empire", year: 2005, group: "Jade Empire", tags: [XBOX] }
+- { title: "Jade Empire: Special Edition", year: 2007, group: "Jade Empire", tags: [WIN, MAC, IOS, AND], notes: "Enhanced edition with additional content and features; includes later mobile ports." }
+- { title: "Mass Effect", year: 2007, group: "Mass Effect", tags: [X360, WIN, PS3] }
+- { title: "Mass Effect - Bring Down the Sky", year: 2008, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect - Pinnacle Station", year: 2009, group: "Mass Effect", tags: [WIN, X360], notes: "Not included in Mass Effect Legendary Edition." }
+- { title: "Mass Effect 2", year: 2010, group: "Mass Effect", tags: [WIN, PS3, X360] }
+- { title: "Mass Effect: Genesis", year: 2011, group: "Mass Effect", tags: [WIN, X360, PS3], notes: "Interactive comic allowing players to make major story choices from the first Mass Effect." }
+- { title: "Mass Effect 2 - Normandy Crash Site", year: 2010, group: "Mass Effect", tags: [WIN, X360] }
+- { title: "Mass Effect 2 - Zaeed: The Price of Revenge", year: 2010, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect 2 - Firewalker Pack", year: 2010, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect 2 - Kasumi: Stolen Memory", year: 2010, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect 2 - Overlord", year: 2010, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect 2 - Lair of the Shadow Broker", year: 2010, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect 2 - Arrival", year: 2011, group: "Mass Effect", tags: [WIN, X360, PS3] }
+- { title: "Mass Effect 3", year: 2012, group: "Mass Effect", tags: [WIN, PS3, X360, WIIU] }
+- { title: "Mass Effect: Genesis 2", year: 2013, group: "Mass Effect", tags: [WIN, PS3, X360], notes: "Interactive comic covering major decisions from the first two games." }
+- { title: "Mass Effect 3 - From Ashes", year: 2012, group: "Mass Effect", tags: [WIN, PS3, X360, WIIU] }
+- { title: "Mass Effect 3 - Extended Cut", year: 2012, group: "Mass Effect", tags: [WIN, PS3, X360, WIIU], notes: "Free expanded ending and additional cinematics." }
+- { title: "Mass Effect 3 - Leviathan", year: 2012, group: "Mass Effect", tags: [WIN, PS3, X360] }
+- { title: "Mass Effect 3 - Omega", year: 2012, group: "Mass Effect", tags: [WIN, PS3, X360] }
+- { title: "Mass Effect 3 - Citadel", year: 2013, group: "Mass Effect", tags: [WIN, PS3, X360] }
+- { title: "Mass Effect: Andromeda", year: 2017, group: "Mass Effect", tags: [WIN, PS4, XONE] }
+- { title: "Mass Effect Legendary Edition", year: 2021, group: "Mass Effect", tags: [WIN, PS4, XONE], notes: "Remastered compilation of Mass Effect, Mass Effect 2 and Mass Effect 3; includes most single-player DLC but excludes Pinnacle Station and multiplayer content." }
+- { title: "Mass Effect Galaxy", year: 2009, group: "Mass Effect", tags: [IOS], notes: "Mobile spin-off; delisted from the App Store." }
+- { title: "Mass Effect: Infiltrator", year: 2012, group: "Mass Effect", tags: [IOS, AND, CELL], notes: "Mobile spin-off developed by IronMonkey Studios; delisted." }
+- { title: "Dragon Age: Origins", year: 2009, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Origins - Awakening", year: 2010, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Origins - Warden's Keep", year: 2009, group: "Dragon Age", tags: [WIN, PS3, X360] }
+- { title: "Dragon Age: Origins - The Stone Prisoner", year: 2009, group: "Dragon Age", tags: [WIN, PS3, X360] }
+- { title: "Dragon Age: Origins - Return to Ostagar", year: 2010, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Origins - A Tale of Orzammar", year: 2009, group: "Dragon Age", tags: [WIN], notes: "Promotional bonus quest." }
+- { title: "Dragon Age: Origins - The Darkspawn Chronicles", year: 2010, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Origins - Leliana's Song", year: 2010, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Origins - The Golems of Amgarrak", year: 2010, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Origins - Witch Hunt", year: 2010, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age II", year: 2011, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age II - The Exiled Prince", year: 2011, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age II - The Black Emporium", year: 2011, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age II - Legacy", year: 2011, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age II - Mark of the Assassin", year: 2011, group: "Dragon Age", tags: [WIN, MAC, PS3, X360] }
+- { title: "Dragon Age: Inquisition", year: 2014, group: "Dragon Age", tags: [WIN, PS3, PS4, X360, XONE] }
+- { title: "Dragon Age: Inquisition - Jaws of Hakkon", year: 2015, group: "Dragon Age", tags: [WIN, PS3, PS4, X360, XONE] }
+- { title: "Dragon Age: Inquisition - The Black Emporium", year: 2015, group: "Dragon Age", tags: [WIN, PS3, PS4, X360, XONE] }
+- { title: "Dragon Age: Inquisition - The Descent", year: 2015, group: "Dragon Age", tags: [WIN, PS4, XONE] }
+- { title: "Dragon Age: Inquisition - Trespasser", year: 2015, group: "Dragon Age", tags: [WIN, PS4, XONE] }
+- { title: "Dragon Age: The Veilguard", year: 2024, group: "Dragon Age", tags: [WIN, PS5, XSX] }
+- { title: "Dragon Age Journeys", year: 2009, group: "Dragon Age", tags: [WEB], notes: "2D Flash game." }
+- { title: "Dragon Age Legends", year: 2011, group: "Dragon Age", tags: [WEB, WIN], notes: "Originally a Facebook game; subsequently released as a downloadable offline version." }
+- { title: "Dragon Age Legends: Remix 01", year: 2011, group: "Dragon Age", tags: [WEB], notes: "Developed by Pixelante/EA2D" }
+- { title: "Dragon Age: Heroes of Dragon Age", year: 2013, group: "Dragon Age", tags: [AND, IOS], notes: "Developed by EA Capital Games; delisted." }
+- { title: "Dragon Age: The Last Court", year: 2014, group: "Dragon Age", tags: [WEB], notes: "Developed by Failbetter Games in collaboration with BioWare; delisted." }
+- { title: "Shattered Steel", year: 1996, group: "Other Franchises", tags: [DOS, WIN, MAC] }
+- { title: "MDK2", year: 2000, group: "Other Franchises", tags: [DC, WIN, PS2] }
+- { title: "MDK2 HD", year: 2011, group: "Other Franchises", tags: [WII, WIN], notes: "Remaster of the original game by Overhaul Games/Beamdog" }
+- { title: "Sonic Chronicles: The Dark Brotherhood", year: 2008, group: "Other Franchises", tags: [DS] }
