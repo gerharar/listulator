@@ -2,6 +2,7 @@
 // It reads every stylesheet under web/src and writes a Markdown report; nothing in the app reads it.
 //
 //   node scripts/theme-inventory.mjs [out.md]       (from the repo root; prints to stdout without a path)
+//   node scripts/theme-inventory.mjs --type-roles [out.md]   (59.0: every Quantum rule that sets type, mapped onto H-038's ten roles)
 //
 // eX-Zed side: every rule whose selector names `.theme-exzed` (not inside `:not(...)`), each declaration sorted against the Quantum rules for the same selector
 // with the theme taken off it:
@@ -158,6 +159,16 @@ export function baseSelector(selector) {
 const SHORTHANDS = ['border', 'padding', 'margin', 'font', 'background', 'outline', 'grid', 'flex', 'transition', 'animation', 'inset', 'gap', 'overflow', 'text-decoration', 'list-style', 'mask', '-webkit-mask', 'place', 'columns']
 const family = (property) => SHORTHANDS.find((short) => property === short || property.startsWith(`${short}-`)) ?? property
 
+/**
+ * The line height a `font:` shorthand sets, when it sets one (`font: 600 13px/1 ...`): the part after the slash. A shorthand with no slash sets none (59.0:
+ * it was missed, so a line height written inside Quantum's `font:` was class B for the eX-Zed rule that sets it, and was never counted as type A).
+ */
+export function lineHeightInFont(value) {
+  const found = /\d(?:\.\d+)?(?:px|em|rem|%|pt|ch|vh|vw)?\s*\/\s*(var\([^)]*\)|[\d.]+(?:px|em|rem|%|pt)?|normal)/.exec(value)
+
+  return found ? found[1] : undefined
+}
+
 /** Each eX-Zed declaration with its kind (T, A, A= or B), against the Quantum rules. */
 export function classify(exzedRules, quantumRules) {
   const quantum = new Map()
@@ -169,6 +180,12 @@ export function classify(exzedRules, quantumRules) {
       for (const { property, value } of rule.declarations) {
         props.set(property, value)
         props.set(`family:${family(property)}`, value)
+        // The shorthand's own line height is a line height on this selector, until a later declaration sets another.
+        if (property === 'font') {
+          const inside = lineHeightInFont(value)
+          if (inside !== undefined) props.set('line-height', inside)
+          else props.delete('line-height')
+        }
       }
       quantum.set(key, props)
     }
@@ -183,6 +200,8 @@ export function classify(exzedRules, quantumRules) {
         let kind = 'B'
         if (property.startsWith('--')) kind = 'T'
         else if (props?.has(property)) kind = props.get(property).replace(/\s+/g, ' ') === value.replace(/\s+/g, ' ') ? 'A=' : 'A'
+        // eX-Zed's own `font:` with a line height meets a Quantum `line-height` (the two ways to write one).
+        else if (property === 'font' && lineHeightInFont(value) !== undefined && props?.has('line-height')) kind = 'A'
         else if (props?.has(`family:${family(property)}`)) kind = 'A'
         sorted.push({ file: rule.file, line, ruleLine: rule.line, selector, base, property, value, kind })
       }
@@ -244,6 +263,146 @@ export function quantumLiterals(rules, tokens) {
         const token = tokenFor('size', (t) => t === value)
         if (token) add(rule, d, 'size', value, token)
       }
+    }
+  }
+
+  return found
+}
+
+// ---- 59.0: Quantum's type, mapped onto H-038's ten roles --------------------------------------------------------------------------------------------------------
+
+/** What counts as setting type (H-038: size, weight, tracking and the line height of text that wraps; the family stays in the component, so it is not type here). */
+export const TYPE_PROPERTIES = new Set(['font', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform'])
+
+/**
+ * A selector in the form the table is written in: a state (`:hover`, `:focus-visible`, `:where(:not(:disabled))`) is not another rule, a class and a pseudo-element
+ * (`::after`, `::placeholder`) are; spaces collapsed, `>` spaced the same way.
+ */
+export function typeKey(selector) {
+  let out = ''
+  for (let at = 0; at < selector.length; at++) {
+    const c = selector[at]
+    if (c === ':' && selector[at + 1] !== ':' && selector[at - 1] !== ':') {
+      // A pseudo-class: its name, and its parentheses when it has them, are dropped.
+      let end = at + 1
+      while (end < selector.length && /[\w-]/.test(selector[end])) end++
+      if (selector[end] === '(') {
+        let depth = 0
+        for (; end < selector.length; end++) {
+          if (selector[end] === '(') depth++
+          else if (selector[end] === ')' && --depth === 0) {
+            end++
+            break
+          }
+        }
+      }
+      at = end - 1
+      continue
+    }
+    out += c
+  }
+
+  return out.replace(/\s*>\s*/g, ' > ').replace(/\s+/g, ' ').trim()
+}
+
+/** A key meets an entry when it is that entry or ends with it after a combinator: `.q-btn-other` is not `.q-btn`. */
+const meets = (key, entry) => key === entry || key.endsWith(` ${entry}`)
+/** A selector as its ancestors (with the trailing space) and its last compound. */
+const splitLast = (selector) => {
+  const at = selector.lastIndexOf(' ')
+
+  return [selector.slice(0, at + 1), selector.slice(at + 1)]
+}
+/** The same element with more classes on it (`.q-tabs button.on` for `.q-tabs button`): a variant, to be read by a person. */
+const variantOf = (key, entry) => {
+  const [keyAncestors, keyLast] = splitLast(key)
+  const [entryAncestors, entryLast] = splitLast(entry)
+
+  return keyLast.startsWith(entryLast) && /^\.[\w-]/.test(keyLast.slice(entryLast.length)) && keyAncestors.endsWith(entryAncestors)
+}
+
+/**
+ * Every rule of Quantum's that sets type, one row per selector, mapped onto the role H-038 gives it. `table` is `scripts/type-roles.json`. A row is `mapped` (an entry
+ * of the table), `modifier` (a modifier of a role: the primary button, a kicker's `.section`), `kept` (weight 600 kept inside a role), `glyph` or `off` (off the roles,
+ * as design lists them), `base` (the root and the form resets: not in H-038), `variant` (the same element with another class on it: not listed by design, to be read) or `unmapped` (nothing in the table).
+ * `unused` is the table's entries that no rule matched: set in code, gone, or written with another selector.
+ */
+export function mapTypeRules(rules, table) {
+  const entries = [
+    ...table.mapped.flatMap((entry) => entry.selectors.map((selector) => ({ selector, kind: 'mapped', role: entry.role, change: entry.change, note: entry.note }))),
+    ...table.modifiers.flatMap((entry) => entry.selectors.map((selector) => ({ selector, kind: 'modifier', role: entry.role, change: entry.change, note: entry.note ?? null }))),
+    ...table.keptInRole.map((selector) => ({ selector, kind: 'kept', role: null, change: null, note: 'weight 600 kept inside its role' })),
+    ...table.glyphs.map((selector) => ({ selector, kind: 'glyph', role: null, change: null, note: 'a glyph, off the roles' })),
+    ...table.offRole.map((selector) => ({ selector, kind: 'off', role: null, change: null, note: 'off the roles, as they are' })),
+    ...(table.baseRules ?? []).map((entry) => ({ selector: entry.selector, kind: 'base', role: null, change: null, note: entry.note })),
+  ]
+  const used = new Set()
+  const rows = []
+  for (const rule of rules) {
+    const set = rule.declarations.filter((d) => TYPE_PROPERTIES.has(d.property)).map((d) => [d.property, d.value])
+    if (set.length === 0) continue
+    for (const selector of topLevel(rule.selector)) {
+      if (namesTheme(selector)) continue
+      const key = typeKey(selector)
+      const direct = entries.filter((e) => (e.kind === 'base' ? key === e.selector : meets(key, e.selector))).sort((a, b) => b.selector.length - a.selector.length)[0]
+      const variant = direct ? undefined : entries.filter((e) => variantOf(key, e.selector)).sort((a, b) => b.selector.length - a.selector.length)[0]
+      const entry = direct ?? variant
+      if (direct) used.add(direct.selector)
+      rows.push({
+        file: rule.file,
+        line: rule.line,
+        context: rule.context,
+        selector,
+        key,
+        set,
+        kind: direct ? direct.kind : variant ? 'variant' : 'unmapped',
+        role: entry?.role ?? null,
+        entry: entry?.selector ?? null,
+        change: direct?.change ?? null,
+        note: entry?.note ?? null,
+      })
+    }
+  }
+
+  return { rows, unused: entries.filter((e) => !used.has(e.selector) && (e.kind === 'mapped' || e.kind === 'off')).map((e) => e.selector) }
+}
+
+const CHANGE_PROPERTY = { size: 'font-size', weight: 'font-weight', line: 'line-height', tracking: 'letter-spacing' }
+
+/** What a row sets for one of design's four words (size, weight, line, tracking): a longhand, or what the `font:` shorthand holds; `undefined` when it sets none. */
+function setValue(set, word) {
+  const property = CHANGE_PROPERTY[word]
+  const longhand = [...set].reverse().find(([name]) => name === property)
+  if (longhand) return longhand[1]
+  const shorthand = [...set].reverse().find(([name]) => name === 'font')
+  if (!shorthand) return undefined
+  const found = /^(?:(?:italic|normal)\s+)?(\d{3})\s+([\d.]+px)(?:\s*\/\s*([\d.]+(?:px)?))?/.exec(shorthand[1])
+  if (!found) return undefined
+
+  return { size: found[2], weight: found[1], line: found[3] }[word]
+}
+
+/** Numbers compared as numbers (`0.022em` and `.022em`), the words `none` and `normal` as no value. */
+const same = (a, b) => {
+  const norm = (v) => (v === undefined || v === 'none' || v === 'normal' || v === '0' || v === '0em' ? 'none' : String(v).replace(/^(-?)0\./, '$1.').replace(/px$/, ''))
+
+  return norm(a) === norm(b)
+}
+
+/**
+ * Design's table says, for a rule that changes, what it was (`size 22px→24px, line 1.2→1.1`). The "from" half checked against what the code sets today, for each row of
+ * the table: a mismatch is a row where the table and this branch disagree, to be read before the role is built. A change that is not a plain "from→to" (a note) is skipped.
+ */
+export function fromMismatches(rows) {
+  const found = []
+  for (const row of rows) {
+    if (!row.change) continue
+    for (const part of row.change.split(/,\s*/)) {
+      const m = /^(size|weight|line|tracking)\s+(\S+?)\s*→\s*(\S+)$/.exec(part.trim())
+      if (!m) continue
+      const [, property, from] = m
+      const value = setValue(row.set, property)
+      if (!same(from, value)) found.push({ key: row.key, file: row.file, line: row.line, property, from, found: value ?? 'none' })
     }
   }
 
@@ -334,7 +493,95 @@ export function report() {
   return out.join('\n')
 }
 
+/** The type-roles map (59.0): `node scripts/theme-inventory.mjs --type-roles [out.md]`. Reads `scripts/type-roles.json` (H-038's table). */
+export function typeRolesReport(table = JSON.parse(readFileSync(join(ROOT, 'scripts', 'type-roles.json'), 'utf8'))) {
+  const files = stylesheets().sort()
+  const all = files.flatMap((path) => parseRules(readFileSync(join(SRC, path), 'utf8'), path))
+  const quantum = all.filter((rule) => !TOKEN_FILES.has(rule.file) && !isExzedFile(rule.file) && topLevel(rule.selector).some((s) => !namesTheme(s)))
+  const { rows, unused } = mapTypeRules(quantum, table)
+  const exzedRules = all.filter((rule) => topLevel(rule.selector).some(namesTheme))
+  const typeOnly = (list) => list.filter((d) => TYPE_PROPERTIES.has(d.property))
+  const exzedType = typeOnly(classify(exzedRules, quantum))
+
+  const cell = (text) => String(text ?? '').replace(/\|/g, '\\|')
+  const where = (r) => `\`${r.file.replace(/^components\/quantum\//, '').replace(/^screens\//, '')}:${r.line}\`${r.context ? ` (${r.context})` : ''}`
+  const setText = (r) => r.set.map(([p, v]) => `${p}: ${v}`).join('; ')
+  const byKind = (kind) => rows.filter((r) => r.kind === kind)
+  const out = []
+  out.push('# Type roles map (task 59.0)', '')
+  out.push(`Generated by \`node scripts/theme-inventory.mjs --type-roles\` on ${new Date().toISOString().slice(0, 10)}, from \`scripts/type-roles.json\` (${table.source.what}) and the stylesheets under \`web/src\`. Nothing in the app reads it.`, '')
+  out.push('Every Quantum rule that sets type (size, weight, line height, tracking, case, or the `font:` shorthand; colour and the family alone are not type) is one row per selector, mapped by its last compounds onto the entry of H-038 it ends with, the most specific entry first. A **variant** is the same element with another class on it, which design does not list: read each. **Unmapped** is a rule the table does not name.', '')
+  out.push('## Counts', '')
+  out.push(row(['', 'Design (H-038)', 'This map']), row(['---', '---:', '---:']))
+  out.push(row(['Rules in the table (153 entries + 12 off the roles)', table.source.counts.rules, `${table.mapped.length} + ${table.offRole.length}`]))
+  out.push(row(['Of them that change in Quantum', table.source.counts.change, table.mapped.filter((e) => e.change).length]))
+  out.push(row(['Off the roles, as they are', table.source.counts.offRole, table.offRole.length]), '')
+  out.push(`- Quantum rules (selectors) that set type in the stylesheets: **${rows.length}**: ${['mapped', 'modifier', 'kept', 'glyph', 'off', 'base', 'variant', 'unmapped'].map((k) => `${k} ${byKind(k).length}`).join(', ')}.`)
+  out.push(`- Entries of the table that no rule matched (set in code, gone, or written with another selector): **${unused.length}**.`, '')
+
+  const roleNames = Object.keys(table.roles)
+  for (const role of roleNames) {
+    const spec = table.roles[role]
+    out.push(`## \`${role}\``, '', `${spec.family === 'mono' ? 'mono ' : ''}${spec.weight} / ${spec.size}px / ${spec.line}${spec.tracking ? `, ${spec.tracking}` : ''}${spec.capitals ? ', capitals' : ''}${spec.note ? ` (${spec.note})` : ''}`, '')
+    const mine = rows.filter((r) => r.role === role && ['mapped', 'modifier', 'variant'].includes(r.kind))
+    if (mine.length === 0) {
+      out.push('_No rule._', '')
+      continue
+    }
+    out.push(row(['Selector', 'Kind', 'Where', 'Sets today', "Design's change"]), row(['---', '---', '---', '---', '---']))
+    for (const r of mine) out.push(row([`\`${cell(r.selector)}\``, r.kind === 'variant' ? `variant of \`${cell(r.entry)}\`` : r.kind, where(r), `\`${cell(setText(r))}\``, cell(r.change ?? r.note ?? '')]))
+    out.push('')
+  }
+
+  const section = (title, list, lead) => {
+    out.push(`## ${title}`, '')
+    if (lead) out.push(lead, '')
+    if (list.length === 0) {
+      out.push('_None._', '')
+      return
+    }
+    out.push(row(['Selector', 'Where', 'Sets today', 'Note']), row(['---', '---', '---', '---']))
+    for (const r of list) out.push(row([`\`${cell(r.selector)}\``, where(r), `\`${cell(setText(r))}\``, cell(r.note ?? '')]))
+    out.push('')
+  }
+  // The five families built in 54.2 hold their type in `--type-*` tokens (59.1 takes them to the roles): read through them, as the page does.
+  const tokens = { ...tokensOf('styles/quantum/tokens.css'), ...tokensOf('styles/theme/contract.css') }
+  const resolve = (value) => value.replace(/var\((--[\w-]+)\)/g, (whole, name) => tokens[name] ?? whole)
+  const mismatches = fromMismatches(rows.filter((r) => ['mapped', 'modifier'].includes(r.kind)).map((r) => ({ ...r, set: r.set.map(([property, value]) => [property, resolve(resolve(value))]) })))
+  out.push("## Design's \"from\" values against the code", '')
+  out.push(`Each change in H-038 says what the rule was (\`size 22px→24px\`). Checked against what the rule sets now: **${mismatches.length}** disagree${mismatches.length === 0 ? ', so the table describes this branch as it is' : ''}.`, '')
+  if (mismatches.length > 0) {
+    out.push(row(['Selector', 'Where', 'Property', 'Design says it is', 'The code has']), row(['---', '---', '---', '---', '---']))
+    for (const m of mismatches) out.push(row([`\`${cell(m.key)}\``, `\`${m.file}:${m.line}\``, m.property, m.from, m.found]))
+    out.push('')
+  }
+  section('Off the roles, as design lists them', [...byKind('off'), ...byKind('glyph')], 'The 12 of H-038 and the five glyphs: they keep what they set.')
+  section('Base: the root and the form resets (not in H-038)', byKind('base'), 'What an element with no role inherits, and `font: inherit` on the form controls. Design has not said what `body`\'s 15px / 1.45 becomes once every text has a role.')
+  section('Weight 600 kept inside a role', byKind('kept'))
+  section('Not in the table (to be answered by design or brought onto a role)', byKind('unmapped'), 'Rules that set type and that H-038 does not name. Each is a question for design, or a rule to bring onto the role of its element.')
+  out.push('## Entries of the table that no rule matched', '')
+  out.push(unused.length === 0 ? '_None._' : unused.map((u) => `- \`${u}\``).join('\n'), '')
+  out.push('## Set in code, not in a stylesheet', '', row(['Where', 'Today', 'Role', 'Change']), row(['---', '---', '---', '---']))
+  for (const c of table.codeSet) out.push(row([cell(c.where), cell(c.today), c.role, cell(c.change)]))
+  out.push('')
+  const exKinds = ['A', 'A=', 'B']
+  out.push("## eX-Zed's type declarations, by the classifier of 59.0 (a line height inside Quantum's `font:` is now A)", '')
+  out.push(`Type declarations in rules that name \`.theme-exzed\`: **${exzedType.length}**: ${exKinds.map((k) => `${k} ${exzedType.filter((d) => d.kind === k).length}`).join(', ')}, T ${exzedType.filter((d) => d.kind === 'T').length}. (59.6 takes A to zero where the eX-Zed identity holds; B stays a rule.)`, '')
+  out.push(row(['Stylesheet', ...exKinds]), row(['---', '---:', '---:', '---:']))
+  for (const file of [...new Set(exzedType.map((d) => d.file))].sort()) out.push(row([`\`${file}\``, ...exKinds.map((k) => exzedType.filter((d) => d.file === file && d.kind === k).length)]))
+  out.push('')
+
+  return out.join('\n')
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv[2] === '--type-roles') {
+    const text = typeRolesReport()
+    if (process.argv[3]) writeFileSync(process.argv[3], `${text}\n`)
+    else process.stdout.write(`${text}\n`)
+    process.exit(0)
+  }
+
   const text = report()
   if (process.argv[2]) writeFileSync(process.argv[2], `${text}\n`)
   else process.stdout.write(`${text}\n`)

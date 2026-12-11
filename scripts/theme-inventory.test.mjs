@@ -1,7 +1,7 @@
 // The theme inventory's sorting (task 54.0), on small stylesheets: `node --test scripts/theme-inventory.test.mjs` from the repo root.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { baseSelector, classify, parseRules, quantumLiterals } from './theme-inventory.mjs'
+import { baseSelector, classify, fromMismatches, mapTypeRules, parseRules, quantumLiterals, typeKey } from './theme-inventory.mjs'
 
 test('reads rules inside at-rules, keeps braces in strings and urls out of the structure, and drops comments and keyframes', () => {
   const rules = parseRules(`
@@ -91,3 +91,135 @@ test('gives each sorted declaration its rule\'s line, so declarations can be cou
     ['width', 3, 1],
   ])
 })
+
+// 59.0: a line height written inside the `font:` shorthand is a line height. It was class B, because `line-height` is not in the shorthand's family by name.
+test('a line height inside Quantum\'s font shorthand meets eX-Zed\'s line-height: A, and A= when the value is the same', () => {
+  const quantum = parseRules('.q-btn { font: 600 13px/1 var(--font); } .q-wide { font: 400 14px/1.45 var(--font); line-height: 1.5; } .q-none { font: 400 14px var(--font); }')
+  const exzed = parseRules(`
+    html.theme-exzed .q-btn { line-height: 24px }
+    html.theme-exzed .q-btn.q-btn { line-height: 1 }
+    html.theme-exzed .q-wide { line-height: 1.5 }
+    html.theme-exzed .q-none { line-height: 24px }
+  `)
+  const sorted = classify(exzed, quantum).map((d) => [d.base, d.property, d.value, d.kind])
+
+  assert.deepEqual(sorted, [
+    ['.q-btn', 'line-height', '24px', 'A'],
+    ['.q-btn', 'line-height', '1', 'A='],
+    // An explicit line-height after the shorthand is what Quantum has.
+    ['.q-wide', 'line-height', '1.5', 'A='],
+    // A shorthand with no slash sets no line height: that is a rule of eX-Zed's own.
+    ['.q-none', 'line-height', '24px', 'B'],
+  ])
+})
+
+test('an eX-Zed font shorthand with a line height meets Quantum\'s line-height on the same selector', () => {
+  const sorted = classify(parseRules('html.theme-exzed .a { font: 400 16px/24px var(--font) }'), parseRules('.a { line-height: 1.4 }'))
+
+  assert.equal(sorted[0].kind, 'A')
+})
+
+// 59.0: every Quantum rule that sets type, mapped onto one of H-038's ten roles (or the off-role list), by the rule-by-rule table.
+const TABLE = {
+  mapped: [
+    { role: 't-title', selectors: ['.q-title'], change: 'line 1.02→1.1', note: null },
+    { role: 't-button', selectors: ['.q-btn', '.q-fold'], change: null, note: null },
+    { role: 't-heading', selectors: ['.q-group .name b'], change: 'tracking 0.01em→none', note: null },
+    { role: 't-caps', selectors: ['.q-vb-sort'], change: null, note: null },
+    { role: 't-body', selectors: ['.q-never-used'], change: null, note: null },
+  ],
+  offRole: ['.q-handle'],
+  modifiers: [{ selectors: ['.q-btn.primary'], role: 't-button', change: 'drop the size', note: null }],
+  keptInRole: ['.q-vb-name::after'],
+  glyphs: ['.q-tick'],
+  baseRules: [{ selector: 'body', note: 'the root' }, { selector: 'button', note: 'a reset' }],
+}
+const mapRules = (css) => mapTypeRules(parseRules(css, 'x.css'), TABLE)
+
+test('type is the properties of size, weight, line height, tracking, case and the font shorthand: colour and the family alone are not', () => {
+  const { rows } = mapRules('.q-title { color: red; font-family: var(--font); } .q-btn { font-size: 13px } .q-vb-sort { text-transform: uppercase }')
+
+  assert.deepEqual(rows.map((r) => r.key), ['.q-btn', '.q-vb-sort'])
+})
+
+test('a rule maps onto the entry its selector ends with, by the last compounds, each selector of a list on its own', () => {
+  const { rows } = mapRules('.q-home-head .q-title { line-height: 1.02 } .q-btn, .q-fold { font: 600 13px/1 var(--font) } .q-list .q-group .name b { letter-spacing: .01em }')
+
+  assert.deepEqual(rows.map((r) => [r.key, r.kind, r.role]), [
+    ['.q-home-head .q-title', 'mapped', 't-title'],
+    ['.q-btn', 'mapped', 't-button'],
+    ['.q-fold', 'mapped', 't-button'],
+    ['.q-list .q-group .name b', 'mapped', 't-heading'],
+  ])
+})
+
+test('a state does not make another rule: :hover and :where(:not(:disabled)) come off, a class and ::after stay', () => {
+  assert.equal(typeKey('.q-btn:where(:not(:disabled)):hover'), '.q-btn')
+  assert.equal(typeKey('.q-vb-sort:focus-visible'), '.q-vb-sort')
+  assert.equal(typeKey('.q-a   >   .q-b::after'), '.q-a > .q-b::after')
+  assert.equal(typeKey('.q-vb-cat.on'), '.q-vb-cat.on')
+})
+
+test('the most specific entry wins: a modifier over its base, and an entry is not matched by a longer class that merely starts with it', () => {
+  const { rows } = mapRules('.q-btn.primary { font-size: 14px } .q-btn-other { font-size: 9px } .q-vb-name::after { font-weight: 600 } .q-tick { font-size: 10px } .q-handle { font-size: 11px }')
+
+  assert.deepEqual(rows.map((r) => [r.key, r.kind, r.role ?? null]), [
+    ['.q-btn.primary', 'modifier', 't-button'],
+    ['.q-btn-other', 'unmapped', null],
+    ['.q-vb-name::after', 'kept', null],
+    ['.q-tick', 'glyph', null],
+    ['.q-handle', 'off', null],
+  ])
+})
+
+test('a rule that matches nothing is unmapped, a theme selector is not Quantum\'s, and an entry nothing sets is reported unused', () => {
+  const result = mapRules('.q-new-thing { font-size: 20px } html.theme-exzed .q-title { font-size: 16px }')
+
+  assert.deepEqual(result.rows.map((r) => [r.key, r.kind]), [['.q-new-thing', 'unmapped']])
+  assert.ok(result.unused.includes('.q-title'))
+  assert.ok(result.unused.includes('.q-never-used'))
+  assert.ok(!result.unused.includes('.q-new-thing'))
+})
+
+test('a row carries what the rule sets today and design\'s change for the entry', () => {
+  const { rows } = mapRules('.q-title { font-size: 24px; line-height: 1.02; color: red }')
+
+  assert.deepEqual(rows[0].set, [['font-size', '24px'], ['line-height', '1.02']])
+  assert.equal(rows[0].change, 'line 1.02→1.1')
+  assert.equal(rows[0].file, 'x.css')
+})
+
+test('the same element with another class on it is a variant, for a person to read; the entry it varies is named', () => {
+  const { rows } = mapRules('.q-list .q-btn.wide { font-size: 15px } .q-group .name b.on { font-weight: 700 }')
+
+  assert.deepEqual(rows.map((r) => [r.key, r.kind, r.role, r.entry]), [
+    ['.q-list .q-btn.wide', 'variant', 't-button', '.q-btn'],
+    ['.q-group .name b.on', 'variant', 't-heading', '.q-group .name b'],
+  ])
+})
+
+test('the root and the form resets are base rules: named, not a role, and only on exactly that selector (a rule below another selector is not one)', () => {
+  const { rows } = mapRules('body { font-size: 15px } button { font: inherit } .q-wrap button { font: inherit }')
+
+  assert.deepEqual(rows.map((r) => [r.key, r.kind]), [['body', 'base'], ['button', 'base'], ['.q-wrap button', 'unmapped']])
+})
+
+test('design\'s "from" values are checked against what the code sets today: a longhand, the font shorthand, and "none" for no tracking', () => {
+  const rows = mapRules(`
+    .q-title { font: 700 22px/1.2 var(--font-sans) }
+    .q-btn { font-size: 14px; letter-spacing: 0.02em }
+    .q-fold { font-weight: 600 }
+  `).rows.map((row) => ({ ...row }))
+  const withChange = (key, change) => ({ ...rows.find((r) => r.key === key), change })
+
+  assert.deepEqual(fromMismatches([withChange('.q-title', 'size 22px→24px, line 1.2→1.1, tracking none→-0.022em')]), [])
+  assert.deepEqual(fromMismatches([withChange('.q-btn', 'size 12px→13px, tracking 0.02em→none')]).map((m) => [m.key, m.property, m.from, m.found]), [['.q-btn', 'size', '12px', '14px']])
+  assert.deepEqual(fromMismatches([withChange('.q-fold', 'weight 500→600')]).map((m) => [m.property, m.from, m.found]), [['weight', '500', '600']])
+})
+
+test('a change that is not a plain "from→to" (a note, a word) is not checked', () => {
+  const { rows } = mapRules('.q-title { font-size: 20px }')
+
+  assert.deepEqual(fromMismatches([{ ...rows[0], change: 'drop the size' }]), [])
+})
+
