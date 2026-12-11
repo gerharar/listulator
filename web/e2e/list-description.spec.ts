@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test'
  * A list's description in the header (owner, 2026-10-25): it is not held to a narrow column. A long one runs the width the header has, up to the
  * list's action buttons, so it takes fewer lines.
  */
+// Long enough to fold (past two lines) at the widest list card, 1280px.
+const FOLDS = Array.from({ length: 90 }, (_, n) => `word${n}`).join(' ')
 const LONG = Array.from({ length: 40 }, (_, n) => `word${n}`).join(' ')
 
 test('a long description runs the width of the header, up to the buttons at its right', async ({ page }) => {
@@ -61,4 +63,32 @@ test('the Create layer’s category description runs the width of its header, up
 
   expect(read.width).toBeGreaterThan(700)
   expect(read.gapToClose).toBeLessThanOrEqual(20)
+})
+
+test('the More control is not the colour of the words before it, so it reads as a control (owner, 2026-12-11)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const title = `e2e description control ${Date.now()}`
+  const made = await page.request.post('/api/lists/from-file', {
+    data: { yaml: `title: ${title}\ncategory: movie\ndescription: ${FOLDS}\nitems:\n  - { title: "One", minutes: 30 }\n` },
+  })
+  expect(made.status()).toBe(201)
+  const id = (await made.json()).id as string
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.locator('.q-desc-toggle').waitFor()
+
+    const read = await page.evaluate(() => {
+      const words = getComputedStyle(document.querySelector('.q-list-description')!)
+      const control = getComputedStyle(document.querySelector('.q-desc-toggle')!)
+
+      return { words: words.color, control: control.color, line: control.textDecorationLine }
+    })
+
+    expect(read.control).not.toBe(read.words)
+    expect(read.line).toBe('underline')
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
 })

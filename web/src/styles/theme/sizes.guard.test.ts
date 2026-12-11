@@ -61,7 +61,7 @@ describe('eX-Zed’s sizes: rows and controls', () => {
 })
 
 describe('size tokens: the width of a layer and the stage’s side gap', () => {
-  const WIDTHS = { '--stage-gap': '20px', '--stage-gap-min': '20px', '--layer-min': '1080px', '--layer-max-list': '1080px' } as const
+  const WIDTHS = { '--stage-gap': '20px', '--stage-gap-min': '20px', '--layer-min': '1080px', '--layer-max-list': '1280px' } as const
   // Design, answers 3 and 7: every layer is elastic from 1080px to 1620px (a list and a Preview too); the gap shrinks from 96px to 24px first.
   const EXZED_WIDTHS = { '--stage-gap': '96px', '--stage-gap-min': '24px', '--layer-min': '1080px', '--layer-max': '1620px', '--layer-max-list': '1620px' } as const
   const px = (value: string) => Number.parseFloat(value)
@@ -90,9 +90,10 @@ describe('size tokens: the width of a layer and the stage’s side gap', () => {
 
     expect(QUANTUM_GEOMETRY.cardMax).toBe(px(quantum('--layer-max-list')[0]!))
     expect(QUANTUM_GEOMETRY.inset).toBe(px(quantum('--stage-gap')[0]!))
-    // The plain layer's cap (`--layer-max`) is 1280px since design's tokens of 2026-12-10 and the list keeps its own 1080px (`--layer-max-list`) until 61.4 builds
-    // design's clamp, so the two are no longer the same number in Quantum (they were until then).
+    // The plain layer's cap (`--layer-max`) is 1280px since design's tokens of 2026-12-10, and the list's and the Preview's own cap is the same number (the owner
+    // saw them at 1080 beside every other layer at 1280, 2026-12-11), until 61.4 builds design's clamp for all of them.
     expect(px(quantum('--layer-max')[0]!)).toBe(1280)
+    expect(px(quantum('--layer-max-list')[0]!)).toBe(px(quantum('--layer-max')[0]!))
   })
 })
 

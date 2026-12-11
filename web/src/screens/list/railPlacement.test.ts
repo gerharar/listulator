@@ -1,8 +1,18 @@
-import { describe, expect, it } from 'vitest'
-import { cardMargin, CARRY_FLOOR_WIDTH, carriedRailWidth, carryFloorWidth, layerBorderWidth, listCardWidth, outsideRailWidth, railPlacement, shownRailWidth } from './railPlacement.js'
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { cardMargin, carriedRailWidth, carryFloorWidth, layerBorderWidth, listCardWidth, outsideRailWidth, railPlacement, shownRailWidth } from './railPlacement.js'
 import { QUANTUM_RAIL_LIMITS, railLimitsFor } from './railLimits.js'
 
 /** H-019: the jump rail sits inside the card or outside it, decided by the window and the card alone. */
+
+// H-019's numbers are worked at the 1080px card the rule was drawn with. Quantum's own card is 1280px since 58.0 (railPlacement.geometry.test.ts holds that), so these
+// tests give the page the 1080px token and the rule is the same one at another width.
+const CARD_TOKEN = '--layer-max-list'
+const pinCard1080 = () => document.documentElement.style.setProperty(CARD_TOKEN, '1080px')
+const unpinCard = () => document.documentElement.style.removeProperty(CARD_TOKEN)
+
+beforeEach(pinCard1080)
+afterEach(unpinCard)
 
 describe('cardMargin', () => {
   it('is the room beside the card: the window minus its 40px of inset, minus the card, halved', () => {
@@ -128,11 +138,14 @@ describe('carriedRailWidth (a rail that moved inside as the window narrowed)', (
   })
 })
 
-describe('CARRY_FLOOR_WIDTH', () => {
+describe('the carry floor', () => {
   it('is the window width at which the carried rail reaches its 160px minimum, and below it nothing changes', () => {
-    expect(carriedRailWidth(480, CARRY_FLOOR_WIDTH)).toBe(160)
-    expect(carriedRailWidth(480, CARRY_FLOOR_WIDTH + 2)).toBeGreaterThan(160)
-    expect(carriedRailWidth(480, CARRY_FLOOR_WIDTH - 200)).toBe(160)
+    const floor = carryFloorWidth()
+
+    expect(floor).toBe(2 * (160 + 16) + 1080 + 40)
+    expect(carriedRailWidth(480, floor)).toBe(160)
+    expect(carriedRailWidth(480, floor + 2)).toBeGreaterThan(160)
+    expect(carriedRailWidth(480, floor - 200)).toBe(160)
   })
 })
 

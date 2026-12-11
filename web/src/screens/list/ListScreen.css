@@ -92,6 +92,17 @@
 .q-desc-toggle:where(:not(:disabled)):hover {
   background: transparent;
 }
+/* Not the colour of the words before it (owner, 2026-12-11: grey on grey it did not read as a control): the text colour and underlined, as every text link in Quantum is
+   (the List Vault's Changelog link, About's). The ghost button's own rule is one class heavier than `.q-desc-toggle`, so this names both. eX-Zed draws its own. */
+html:not(.theme-exzed) .q-btn.q-desc-toggle {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+html:not(.theme-exzed) .q-btn.q-desc-toggle:where(:not(:disabled)):hover {
+  text-decoration-color: var(--ink);
+}
 .q-list-desc[data-open='false'] .q-desc-toggle {
   position: absolute;
   right: 0;

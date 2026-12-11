@@ -22,6 +22,11 @@ html.theme-exzed .q-list-desc[data-fold='true'] .q-list-description {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
+/* A cell of paper, like every other thing drawn over the header's banner (50.15, design's answer 10): the control sits at the end of the text, over the art
+   (owner, 2026-12-11: in most skins its label overlapped it). The button's own highlight (hover, open) is more specific and takes the ground. */
+html.theme-exzed .q-btn.q-desc-toggle {
+  background: var(--zx-paper);
+}
 html.theme-exzed .q-desc-toggle {
   height: 24px;
   gap: 0;

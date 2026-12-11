@@ -128,6 +128,22 @@ test.describe('the header’s paper cells', () => {
     })
   }
 
+  // The folded description's More / Less control (H-037, X-017) is the end of the header's text over the banner, so it is a cell of paper like the rest (owner, 2026-12-11: it
+  // overlapped the art in most skins). Its own words are made invisible, so every pixel of the control is paper, where the banner would otherwise be under it.
+  for (const skin of SKINS) {
+    test(`${skin}: the description's More control is a cell of paper over the banner`, async ({ page }) => {
+      const long = Array.from({ length: 60 }, (_, n) => `word${n}`).join(' ')
+      await openList(page, { skin, list: { description: long } })
+      await page.locator('.q-desc-toggle').waitFor()
+      const paper = rgb(await paperOf(page))
+      await page.addStyleTag({ content: `${WORDS_GONE} .q-desc-toggle { color: transparent !important }` })
+      const control = (await page.locator('.q-desc-toggle').boundingBox())!
+      const cell = { left: control.x, top: control.y, right: control.x + control.width, bottom: control.y + control.height }
+
+      expect(await notPaper(page, cell, paper), 'pixels of the control that are not the paper').toBe(0)
+    })
+  }
+
   test('the title and the subline are on paper behind every line of their own words, and the banner shows between and around them', async ({ page }) => {
     await openList(page)
     await page.addStyleTag({ content: WORDS_GONE })

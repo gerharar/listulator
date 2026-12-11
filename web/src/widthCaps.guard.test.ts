@@ -100,7 +100,7 @@ describe('the layer caps, as Quantum has them (H-021, and the tokens of Phase 48
 
   it.each([
     ['--layer-max', '1280px'],
-    ['--layer-max-list', '1080px'],
+    ['--layer-max-list', '1280px'],
     ['--sheet-max', '640px'],
   ])('%s is still %s', (name, value) => {
     expect(token(name)).toBe(value)

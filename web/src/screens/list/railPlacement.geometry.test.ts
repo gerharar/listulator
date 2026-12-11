@@ -5,7 +5,7 @@ import { appWidth, cardMargin, carriedRailWidth, CARRY_FLOOR_WIDTH, carryFloorWi
 /**
  * The rail's rule reads the card's cap and the stage's side gap from the page (Phase 48.4): the same tokens the CSS draws the card with
  * (`--layer-max-list`, `--stage-gap`), so a theme's card and the rule that places the rail cannot disagree. eX-Zed (design, answer 3): a 1620px list
- * card and a 96px gap, which is 1620 + 2 x 96 + 2 x 216 = 2244px before the rail goes outside; Quantum: 1080 and 20, which is 1552.
+ * card and a 96px gap, which is 1620 + 2 x 96 + 2 x 216 = 2244px before the rail goes outside; Quantum: 1280 and 20 (the list is as wide as every layer since 58.0), which is 1752.
  */
 const html = document.documentElement
 const EXZED = { cardMax: 1620, inset: 96 }
@@ -17,9 +17,9 @@ afterEach(() => {
 })
 
 describe('railGeometry', () => {
-  it('is Quantum’s 1080 and 20 where the page sets nothing', () => {
-    expect(railGeometry()).toEqual({ cardMax: 1080, inset: 20 })
-    expect(QUANTUM_GEOMETRY).toEqual({ cardMax: 1080, inset: 20 })
+  it('is Quantum’s 1280 and 20 where the page sets nothing (the list and the Preview are as wide as every other layer, 58.0)', () => {
+    expect(railGeometry()).toEqual({ cardMax: 1280, inset: 20 })
+    expect(QUANTUM_GEOMETRY).toEqual({ cardMax: 1280, inset: 20 })
   })
 
   it('is the page’s tokens when it sets them', () => {
@@ -72,9 +72,9 @@ describe('the rule with eX-Zed’s card and gap', () => {
 })
 
 describe('with no geometry given, the rule reads the page', () => {
-  it('is Quantum’s without a theme: outside from 1552, and the carry floor is the exported constant', () => {
-    expect(railPlacement(1551, 'inside')).toBe('inside')
-    expect(railPlacement(1552, 'inside')).toBe('outside')
+  it('is Quantum’s without a theme: outside from 1752 (1280 + 2 x 20 + 2 x 216), and the carry floor is the exported constant', () => {
+    expect(railPlacement(1751, 'inside')).toBe('inside')
+    expect(railPlacement(1752, 'inside')).toBe('outside')
     expect(carryFloorWidth()).toBe(CARRY_FLOOR_WIDTH)
   })
 

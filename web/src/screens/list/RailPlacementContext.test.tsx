@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { ThemeContext } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import type { Theme } from '../../lib/preferences/theme.js'
@@ -16,6 +16,9 @@ function resizeTo(width: number) {
     window.dispatchEvent(new Event('resize'))
   })
 }
+
+// H-019's numbers are worked at the 1080px card the rule was drawn with; Quantum's own card is 1280px (railPlacement.geometry.test.ts holds that).
+beforeEach(() => document.documentElement.style.setProperty('--layer-max-list', '1080px'))
 
 afterEach(() => {
   window.innerWidth = original
@@ -195,7 +198,8 @@ describe('useWindowRailPlacement when the theme changes (Phase 49.7)', () => {
     html.style.setProperty('--stage-gap', '96px')
   }
   const quantumTokens = () => {
-    for (const name of ['--app-max', '--layer-max-list', '--stage-gap']) html.style.removeProperty(name)
+    for (const name of ['--app-max', '--stage-gap']) html.style.removeProperty(name)
+    html.style.setProperty('--layer-max-list', '1080px')
   }
   const switchTo = (next: Theme, rerender: () => void) => {
     act(() => {

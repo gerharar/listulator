@@ -149,7 +149,7 @@ for (const { window: width, home, list, gap } of WIDTHS) {
   })
 }
 
-test('with the theme quantum, the gap is 20px or more at any width and a list is 1080px at 1920 and 2560, as a plain layer is', async ({ page }) => {
+test('with the theme quantum, the gap is 20px or more at any width and a list is 1280px at 1920 and 2560, as a plain layer is', async ({ page }) => {
   const title = `e2e widths quantum ${Date.now()}`
   const id = await makeList(page.request, title)
 
@@ -158,13 +158,13 @@ test('with the theme quantum, the gap is 20px or more at any width and a list is
       await page.setViewportSize({ width, height: 900 })
       await boot(page, 'quantum')
       await openList(page, title)
-      expect(await layerWidth(page)).toBe(width % 2 === 0 ? 1080 : 1079)
+      expect(await layerWidth(page)).toBe(width % 2 === 0 ? 1280 : 1279)
     }
     for (const width of [800, 1000, 1128, 1272]) {
       await page.setViewportSize({ width, height: 900 })
       await openList(page, title)
-      // Never less than 20px; a layer at its 1080 cap is centred, so wider windows give it more.
-      const expected = Math.min(1080, width - 40)
+      // Never less than 20px; a layer at its 1280 cap is centred, so wider windows give it more.
+      const expected = Math.min(1280, width - 40)
       expect(await layerWidth(page), `the width at ${width}px`).toBe(expected)
       expect(await layerLeft(page), `the gap at ${width}px`).toBe((width - expected) / 2)
     }
@@ -240,10 +240,10 @@ for (const theme of ['exzed', 'quantum'] as const) {
         expect([deepest.tab, middle.tab]).toEqual([34, 34])
         expect(front.top - middle.top).toBe(37)
         expect(front.top - deepest.top).toBe(74)
-        // Since design's tokens of 2026-12-10 a layer is 1280 wide, but the list layer (the middle one here) keeps its own 1080 cap until Phase 61.4 builds the clamp (H-043): each
-        // covered layer recedes from its own width, so the two are read from the caps, and the front layer (Settings) is the 1280 one.
+        // Since design's tokens of 2026-12-10 a layer is 1280 wide, and the list's own cap is the same number since the owner's look of 2026-12-11 (it kept 1080 before):
+        // each covered layer recedes from its own width.
         expect(front.width).toBeCloseTo(1280, 0)
-        expect(middle.width).toBeCloseTo(1080 * 0.959, 0)
+        expect(middle.width).toBeCloseTo(1280 * 0.959, 0)
         expect(deepest.width).toBeCloseTo(1280 * 0.921, 0)
       }
     } finally {

@@ -22,7 +22,7 @@ export interface RailGeometry {
 }
 
 /** Quantum's: the fallbacks of the tokens `--layer-max-list` and `--stage-gap` (`styles/theme/contract.css`, which a test holds equal to these). */
-export const QUANTUM_GEOMETRY: RailGeometry = { cardMax: 1080, inset: 20 }
+export const QUANTUM_GEOMETRY: RailGeometry = { cardMax: 1280, inset: 20 }
 
 /** The card and the gap as the page has them now. */
 export function railGeometry(): RailGeometry {

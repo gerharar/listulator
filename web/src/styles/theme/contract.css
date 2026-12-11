@@ -34,10 +34,10 @@ html {
   --control-h-icon: 36px;
   --control-h-list: 34px;
 
-  /* Widths (48.4). --layer-max (1080px) is in tokens.css; the layers read it. Quantum's list and Preview are 1080px like
-     every layer (the unused `wide` layer and its token are gone, BL-165), so their own cap is a token of its own: eX-Zed's is wider. The stage's side gap is the
-     20px that was written twice, in the stage's CSS and in the rail's rule (railPlacement.ts, which now reads both). */
-  --layer-max-list: 1080px;
+  /* Widths (48.4). --layer-max (1280px since 58.0) is in tokens.css; the layers read it. Quantum's list and Preview are as wide as every layer (they stayed at 1080px
+     beside the 1280px others until the owner's look of 2026-12-11), so their own cap is a token of its own that is the same number: eX-Zed's is 1620. 61.4 replaces both
+     with design's clamp. The stage's side gap is the 20px that was written twice, in the stage's CSS and in the rail's rule (railPlacement.ts, which now reads both). */
+  --layer-max-list: 1280px;
   --stage-gap: 20px;
   /* Where the gap starts to shrink (--layer-min, an input to the gap and not a width on the layer; 1080px in tokens.css since 2026-12-10, where Quantum's
      gap cannot shrink anyway, as it shrinks to the 20px it is) and what it shrinks to. */
