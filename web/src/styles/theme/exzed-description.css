@@ -27,7 +27,8 @@ html.theme-exzed .q-list-desc[data-fold='true'] .q-list-description {
 html.theme-exzed .q-btn.q-desc-toggle {
   background: var(--zx-paper);
 }
-html.theme-exzed .q-desc-toggle {
+/* Named with `.ghost` too: the bracketed ghost button's `padding: 0 16px` is one class heavier than `.q-desc-toggle`, and it won (58.4 built 152px; design's X-023 is 136: 8 + 16 + 16 + 8 + 64 + 16 + 8). */
+html.theme-exzed .q-btn.ghost.q-desc-toggle {
   height: 24px;
   gap: 0;
   padding: 0 8px;

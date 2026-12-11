@@ -128,6 +128,34 @@ test.describe('the header’s paper cells', () => {
     })
   }
 
+  // X-023 (2), design 2026-12-10: "[▾ More]" and "[▴ Less]" are 136px: 8px of padding, "[" 16, the chevron 16, 8px, a four-letter label 64, "]" 16, 8px of padding. The brackets touch
+  // what they hold; the only gap inside is the 8px between the chevron and the label. (58.4 built 152px: the control's padding lost to the bracketed ghost button's 16px.)
+  for (const skin of SKINS) {
+    test(`${skin}: the description's More and Less control measures 136px, the chevron on the bracket's edge (X-023)`, async ({ page }) => {
+      const long = Array.from({ length: 60 }, (_, n) => `word${n}`).join(' ')
+      await openList(page, { skin, list: { description: long } })
+      const control = page.locator('.q-desc-toggle')
+      await control.waitFor()
+      const read = () =>
+        control.evaluate((element) => {
+          const box = element.getBoundingClientRect()
+          const chevron = element.querySelector('.q-triangle')!.getBoundingClientRect()
+          const css = getComputedStyle(element)
+
+          return { width: box.width, padding: [css.paddingLeft, css.paddingRight], chevronFromBox: chevron.left - box.left, chevronWidth: chevron.width }
+        })
+
+      const folded = await read()
+      await control.click()
+      await page.mouse.move(0, 0)
+      const open = await read()
+
+      // 8px of padding, then "[" 16px: the chevron's left edge is on the bracket's right edge.
+      expect(folded).toEqual({ width: 136, padding: ['8px', '8px'], chevronFromBox: 24, chevronWidth: 16 })
+      expect(open).toEqual({ width: 136, padding: ['8px', '8px'], chevronFromBox: 24, chevronWidth: 16 })
+    })
+  }
+
   // The folded description's More / Less control (H-037, X-017) is the end of the header's text over the banner, so it is a cell of paper like the rest (owner, 2026-12-11: it
   // overlapped the art in most skins). Its own words are made invisible, so every pixel of the control is paper, where the banner would otherwise be under it.
   for (const skin of SKINS) {

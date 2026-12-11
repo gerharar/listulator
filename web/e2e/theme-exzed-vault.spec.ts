@@ -41,6 +41,24 @@ const token = (page: Page, name: string) => page.evaluate((n) => getComputedStyl
 const css = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 const style = (locator: Locator, props: string[]) => locator.evaluate((element, names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(element).getPropertyValue(name)])), props)
 
+// X-023 (1), design 2026-12-10: the family's 4px gap, not a space (a space is 16px in the ZX font): "Changelog" is 9 x 16, then 4px, then the 16px arrow = 164px, in every skin.
+// The box is 166: the link family's 2px of padding on the right (the hover highlight's margin beyond the arrow, the owner's find at Checkpoint G2) is part of it, and design's 164
+// is the words, the gap and the arrow (HANDOFF-STATUS, 58.10, asks design whether the box should be 164).
+for (const skin of SKINS) {
+  test(`${skin}: the Changelog link is 164px of words, gap and arrow, the arrow 4px after the "g", plus the family's 2px highlight margin (X-023)`, async ({ page }) => {
+    await openVault(page, skin)
+    const read = await page.locator('.q-vb-changelog').evaluate((link) => {
+      const box = link.getBoundingClientRect()
+      const arrow = link.querySelector('span')!.getBoundingClientRect()
+      const css = getComputedStyle(link)
+
+      return { content: box.width - parseFloat(css.paddingRight), margin: css.paddingRight, gap: arrow.left - (box.left + 9 * 16), fontSize: css.fontSize, letterSpacing: css.letterSpacing, arrowWidth: arrow.width }
+    })
+
+    expect(read).toEqual({ content: 164, margin: '2px', gap: 4, fontSize: '16px', letterSpacing: 'normal', arrowWidth: 16 })
+  })
+}
+
 for (const skin of SKINS) {
   test(`${skin}: the Vault's category column, table head and rows are the board's flat 32px lines with the highlight on hover, the picked category the highlight itself`, async ({ page }) => {
     await openVault(page, skin)
