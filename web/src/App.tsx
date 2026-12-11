@@ -405,7 +405,7 @@ function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme,
               onVeilClick={() => layerStack.pop()}
             >
               {layer.kind === 'home' ? (
-                <Home onMediaTypesLoaded={setMediaTypes} />
+                <Home onMediaTypesLoaded={setMediaTypes} startupCheck />
               ) : layer.kind === 'settings' ? (
                 <SettingsScreen skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} theme={theme} canChooseTheme={canChooseTheme} onThemeChange={onThemeChange} />
               ) : layer.kind === 'about' ? (

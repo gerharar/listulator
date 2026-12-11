@@ -28,7 +28,7 @@ import { JustOneFixSheet } from '../HelperSheet/JustOneFixSheet.js'
 import { SurpriseSheet } from '../HelperSheet/SurpriseSheet.js'
 import { TiredBossSheet } from '../HelperSheet/TiredBossSheet.js'
 import { getPendingUpdates, useChecking, usePendingMap, type PendingUpdates } from '../../../lib/pendingUpdates.js'
-import { applyUpdate, checkLists } from '../../../lib/updateCheck.js'
+import { applyUpdate, checkLists, runStartCheck } from '../../../lib/updateCheck.js'
 import type { LibraryEntry } from '../../../../../server/src/ingestion/customLists.js'
 import type { LayerDescriptor } from '../layerStack/layerStack.js'
 
@@ -58,6 +58,11 @@ const MAX_UPDATE_BANDS = 3
 export interface HomeProps {
   /** For a test; the app's own store otherwise. */
   pendingUpdates?: PendingUpdates
+  /**
+   * Run the check at start (58.6): once, after the first load that has lists, silently, in the background. Off by default, so a test of Home is not
+   * a start; the app's own shell turns it on.
+   */
+  startupCheck?: boolean
   /** Lifts the loaded registry up to `AppShellBody` — the hosted legacy screens (List detail, New list) need it too, and only Home fetches it (task 10.10). */
   onMediaTypesLoaded: (mediaTypes: MediaType[]) => void
 }
@@ -80,7 +85,7 @@ function BackupsNote({ folder }: { folder: string }) {
  * A real Quantum screen, not routed: it talks to `useLayerStack()` directly
  * instead of going through `LegacyRouteHost`'s path-based navigation.
  */
-export function Home({ onMediaTypesLoaded, pendingUpdates }: HomeProps) {
+export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false }: HomeProps) {
   const layerStack = useLayerStack()
   const { showToast } = useToast()
   const isTop = layerStack.stack.length === 1
@@ -121,8 +126,8 @@ export function Home({ onMediaTypesLoaded, pendingUpdates }: HomeProps) {
     return () => window.removeEventListener('resize', measure)
   })
 
-  // What explicit checks have found and nobody has applied or dismissed yet
-  // (persisted; owner rulings, 10.22c). Nothing here checks by itself.
+  // What checks have found and nobody has applied or dismissed yet
+  // (persisted; owner rulings, 10.22c). Only the reader's ⟳ and the one check at start (58.6) look.
   const [pending] = useState(() => pendingUpdates ?? getPendingUpdates())
   const pendingMap = usePendingMap(pending)
   const checkingUpdates = useChecking(pending)
@@ -231,13 +236,23 @@ export function Home({ onMediaTypesLoaded, pendingUpdates }: HomeProps) {
     if (target) layerStack.push(listLayer(target))
   }
 
+  // Lists of different sources are checked together (BL-054), never two of one: a community-library
+  // list by the library, any other by its category's source.
+  const sourceOf = (entry: MediaList): string =>
+    entry.source === 'canonical' ? 'library' : (mediaTypes.find((type) => type.key === entry.mediaType)?.sourceName ?? entry.mediaType)
+
+  // The check at start: once per Home, the first time lists are shown. A later return to Home (a covered layer popped) refetches but does not check.
+  const startCheckDone = useRef(false)
+  useEffect(() => {
+    if (!startupCheck || startCheckDone.current || phase !== 'ready' || lists.length === 0) return
+    startCheckDone.current = true
+    void runStartCheck(lists, { api, pending, sourceOf })
+    // `lists` and `mediaTypes` are the state of the load that made the phase ready; the guard keeps this to one run.
+  }, [startupCheck, phase, lists])
+
   /** Home's explicit check: every list with a source that is not Complete (BL-130), a band appearing as each is answered. */
   async function checkUpdatesNow() {
     try {
-      // Lists of different sources are checked together (BL-054), never two of one: a community-library
-      // list by the library, any other by its category's source.
-      const sourceOf = (entry: MediaList): string =>
-        entry.source === 'canonical' ? 'library' : (mediaTypes.find((type) => type.key === entry.mediaType)?.sourceName ?? entry.mediaType)
       const summary = await checkLists(lists, { api, pending, sourceOf })
       if (!summary) return
 

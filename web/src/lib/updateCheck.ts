@@ -129,6 +129,21 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
   return summary
 }
 
+/**
+ * The check at start (58.6, the owner's request of 2026-12-10): the automatic mode over every list that has a source and is not Complete,
+ * in the background and **silent**. It never throws and says nothing, whatever happens (nothing new, some lists failed, all failed, offline,
+ * a finding that could not be stored): the app's own checks fail silently (10.10), and a band appears as each list is answered, as for ⟳.
+ * It applies nothing: Update List stays the reader's press. It does not start while a check is running, so the explicit one wins; pacing is
+ * `checkLists`' own (BL-054).
+ */
+export async function runStartCheck(lists: readonly MediaList[], deps: Deps): Promise<void> {
+  try {
+    await checkLists(lists, deps, 'automatic')
+  } catch {
+    // Silent by design: a start must never complain about a source it could not reach.
+  }
+}
+
 /** One list's own check: records what it found and says how many. A failure goes through. */
 export async function checkList(listId: string, { api, pending }: Deps, mode: CheckMode = 'explicit'): Promise<number> {
   const result = await api.checkForUpdates(listId, false)

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { MediaList } from './api.js'
 import type { PreferencesStore } from './preferences/store.js'
 import { createPendingUpdates } from './pendingUpdates.js'
-import { applyUpdate, CHECK_CONCURRENCY, checkList, checkLists } from './updateCheck.js'
+import { applyUpdate, CHECK_CONCURRENCY, checkList, checkLists, runStartCheck } from './updateCheck.js'
 
 const memory = (): PreferencesStore => {
   const data = new Map<string, string>()
@@ -515,5 +515,99 @@ describe('dismissed findings (58.5)', () => {
     await expect(applyUpdate('a', { api, pending })).rejects.toThrow('no')
 
     expect(pending.dismissedKeys('a')).toEqual(['x:1'])
+  })
+})
+
+// 58.6 (the start-up check, slice 2): the run itself. Silent, automatic, applies nothing.
+describe('runStartCheck (58.6)', () => {
+  it('checks the lists that have a source and are not Complete, and no other', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+
+    await runStartCheck([list('a'), list('b', null), list('c', 'ref:c', 'C', 'complete'), list('d', 'ref:d', 'D', 'ongoing')], { api, pending })
+
+    expect(api.checkForUpdates.mock.calls).toEqual([['a', false], ['d', false]])
+  })
+
+  it('raises a band for what it finds, in the automatic mode: what the reader dismissed stays out', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    api.checkForUpdates.mockImplementation(async () => upstream('x:1', 'x:2', 'x:3'))
+
+    await runStartCheck([list('a'), list('b')], { api, pending })
+
+    expect(pending.get()['a']).toMatchObject({ count: 1, keys: ['x:3'] })
+    expect(pending.get()['b']).toMatchObject({ count: 3 })
+  })
+
+  it('applies nothing: Update List stays the reader’s press', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn() }
+
+    await runStartCheck([list('a')], { api, pending })
+
+    expect(api.importItems).not.toHaveBeenCalled()
+  })
+
+  it('is silent when a source fails, and still checks the others', async () => {
+    const pending = await setup()
+    const api = {
+      checkForUpdates: vi.fn(async (id: string) => {
+        if (id === 'a') throw new Error('Source is down')
+
+        return found(1)
+      }),
+      importItems: vi.fn(),
+    }
+
+    await expect(runStartCheck([list('a'), list('b')], { api, pending })).resolves.toBeUndefined()
+
+    expect(pending.get()['b']).toMatchObject({ count: 1 })
+    expect(pending.get()['a']).toBeUndefined()
+  })
+
+  it('is silent when every source fails, and when the finding cannot be remembered', async () => {
+    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn() }
+    await expect(runStartCheck([list('a'), list('b')], { api: down, pending: await setup() })).resolves.toBeUndefined()
+
+    const broken = createPendingUpdates({ get: async () => undefined, set: async () => Promise.reject(new Error('disk full')) })
+    await broken.load()
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+    await expect(runStartCheck([list('a')], { api, pending: broken })).resolves.toBeUndefined()
+  })
+
+  it('does not start while a check is running: the explicit one wins', async () => {
+    const pending = await setup()
+    pending.setChecking(true)
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+
+    await runStartCheck([list('a')], { api, pending })
+
+    expect(api.checkForUpdates).not.toHaveBeenCalled()
+    expect(pending.isChecking()).toBe(true)
+  })
+
+  it('keeps BL-054’s pacing: two lists of one source are never asked at once', async () => {
+    const pending = await setup()
+    let running = 0
+    let most = 0
+    const api = {
+      checkForUpdates: vi.fn(async () => {
+        running += 1
+        most = Math.max(most, running)
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        running -= 1
+
+        return found(0)
+      }),
+      importItems: vi.fn(),
+    }
+
+    await runStartCheck([list('a'), list('b'), list('c')], { api, pending, sourceOf: () => 'TMDB' })
+
+    expect(api.checkForUpdates).toHaveBeenCalledTimes(3)
+    expect(most).toBe(1)
   })
 })

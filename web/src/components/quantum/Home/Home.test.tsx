@@ -113,8 +113,8 @@ function TimeLeftToggle() {
   )
 }
 
-function renderHome(onMediaTypesLoaded = vi.fn(), pending?: PendingUpdates, timeLeft?: { on: boolean }) {
-  const home = <Home onMediaTypesLoaded={onMediaTypesLoaded} {...(pending ? { pendingUpdates: pending } : {})} />
+function renderHome(onMediaTypesLoaded = vi.fn(), pending?: PendingUpdates, timeLeft?: { on: boolean }, startupCheck = false) {
+  const home = <Home onMediaTypesLoaded={onMediaTypesLoaded} {...(pending ? { pendingUpdates: pending } : {})} {...(startupCheck ? { startupCheck } : {})} />
 
   return render(
     <LiveRegionProvider>
@@ -553,6 +553,90 @@ describe('Home updates (task 10.22c)', () => {
   }
   const bands = () => Array.from(document.querySelectorAll('.q-banner')) as HTMLElement[]
   const bandFor = (title: string) => bands().find((b) => b.textContent?.includes(title))
+
+  describe('the check at start (58.6)', () => {
+    const toasts = () => document.querySelectorAll('.q-toast')
+
+    it('with the prop on, checks every eligible list once after the lists load, and a band appears with no press', async () => {
+      setupLists([two('a', 'Alpha'), list({ id: 'b', title: 'Bravo', externalRef: null }), two('c', 'Charlie', { status: 'complete' }), two('d', 'Delta')])
+      vi.mocked(api.checkForUpdates).mockImplementation(async (id) => found(id === 'a' ? 2 : 0))
+      const { pending } = await pendingWith()
+
+      renderHome(vi.fn(), pending, undefined, true)
+
+      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
+      expect(bandFor('Alpha')!.textContent).toMatch(/has 2 new items/)
+      expect(vi.mocked(api.checkForUpdates).mock.calls).toEqual([['a', false], ['d', false]])
+    })
+
+    it('says nothing in any outcome: found, nothing new, one list failing, every list failing', async () => {
+      for (const outcome of ['found', 'nothing', 'one fails', 'all fail'] as const) {
+        setupLists([two('a', 'Alpha'), two('b', 'Bravo')])
+        vi.mocked(api.checkForUpdates).mockImplementation(async (id) => {
+          if (outcome === 'all fail' || (outcome === 'one fails' && id === 'a')) throw new Error('Source is down')
+
+          return found(outcome === 'nothing' ? 0 : 1)
+        })
+        const { pending } = await pendingWith()
+        renderHome(vi.fn(), pending, undefined, true)
+        await waitFor(() => expect(api.checkForUpdates).toHaveBeenCalledTimes(2))
+        await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+
+        expect(toasts(), outcome).toHaveLength(0)
+        cleanup()
+        vi.clearAllMocks()
+      }
+    })
+
+    it('does not run again when Home becomes the top layer again', async () => {
+      setupLists([two('a', 'Alpha')])
+      vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
+      const { pending } = await pendingWith()
+
+      function Harness() {
+        const layerStack = useLayerStack()
+
+        return (
+          <>
+            <button onClick={() => layerStack.push({ id: 'x', kind: 'list', tabLabel: 'x', content: '/x' })}>cover home</button>
+            <button onClick={() => layerStack.popToIndex(0)}>back to home</button>
+            <Home onMediaTypesLoaded={vi.fn()} pendingUpdates={pending} startupCheck />
+          </>
+        )
+      }
+
+      render(
+        <LiveRegionProvider>
+          <ToastProvider>
+            <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'My Lists', content: '/' }}>
+              <Harness />
+            </LayerStackProvider>
+          </ToastProvider>
+        </LiveRegionProvider>,
+      )
+      await waitFor(() => expect(api.checkForUpdates).toHaveBeenCalledTimes(1))
+      vi.mocked(api.lists).mockClear()
+
+      act(() => screen.getByText('cover home').click())
+      act(() => screen.getByText('back to home').click())
+      await waitFor(() => expect(api.lists).toHaveBeenCalled())
+      await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+
+      expect(api.checkForUpdates).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not start while the reader’s own check is running', async () => {
+      setupLists([two('a', 'Alpha')])
+      const { pending } = await pendingWith()
+      pending.setChecking(true)
+
+      renderHome(vi.fn(), pending, undefined, true)
+
+      await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
+      await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+      expect(api.checkForUpdates).not.toHaveBeenCalled()
+    })
+  })
 
   it('checks nothing by itself when it opens', async () => {
     setupLists([two('a', 'Alpha')])
