@@ -17,7 +17,7 @@ html.theme-exzed .q-about-source {
   padding: 0;
   border-top: 0;
 }
-/* The type is a token (54.2, exzed.css); the description sets no weight, as in Quantum: it is the row's, 400. */
+/* The type is a role, t-heading and t-body (59.1, exzed.css); the description sets no weight, as in Quantum: it is the row's, 400. */
 html.theme-exzed .q-about-source-name {
   letter-spacing: 0;
   color: var(--zx-ink);

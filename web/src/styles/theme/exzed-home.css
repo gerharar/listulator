@@ -51,7 +51,7 @@ html.theme-exzed .q-home-row::before {
 html.theme-exzed .q-home-row:focus-visible::before {
   visibility: visible;
 }
-/* The title's and the count's type (16px, no bold, a 16px line) are --type-home-title and --type-home-count, set in exzed.css (54.2); the tracking stays here. */
+/* The title's and the count's type (16px, no bold, a 16px line) are the roles t-name and t-figure (`--type-name`, `--type-figure`), set in exzed.css (59.1); the tracking stays here. */
 html.theme-exzed .q-home-row .title {
   letter-spacing: 0;
 }

@@ -90,13 +90,15 @@
 .q-about-update-text {
   display: grid;
   gap: 3px;
-  font-size: var(--type-about-update-text-size);
-  line-height: var(--type-about-update-text-line);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink);
   white-space: nowrap;
 }
 .q-about-version-line {
-  font: var(--type-about-version) var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
+  /* It wraps: the line of a wrapping secondary text, t-small's, not t-meta's one line. */
+  line-height: var(--type-small-line);
   font-variant-numeric: tabular-nums;
   color: var(--ink2);
 }
@@ -117,7 +119,7 @@
   gap: 6px;
   /* The card's column gap is counted once more for a third item when the card sizes itself to its content; the negative margin takes it back, so the card is as wide with the row as without. */
   margin: 0 calc(-1 * var(--q-update-gap)) 0 0;
-  font: var(--type-about-notice) var(--font-sans);
+  font: var(--type-small) var(--font-sans);
   color: var(--ink2);
   white-space: normal;
   text-wrap: var(--q-text-wrap, pretty);
@@ -230,15 +232,16 @@
 }
 
 .q-about-source-name {
-  font-weight: var(--type-about-source-name-weight);
-  font-size: var(--type-about-source-name-size);
-  line-height: var(--type-about-source-name-line);
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  /* A name in a row that never wraps: t-name's line, not t-heading's. */
+  line-height: var(--type-name-line);
   color: var(--ink);
 }
 
 .q-about-source-powers {
-  font-size: var(--type-about-source-powers-size);
-  line-height: var(--type-about-source-powers-line);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink2);
   text-wrap: var(--q-text-wrap, pretty);
 }

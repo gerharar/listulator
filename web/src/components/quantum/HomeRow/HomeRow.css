@@ -35,7 +35,7 @@
 .q-home-row .title {
   flex: 0 1 auto;
   min-width: 0;
-  font: var(--type-home-title) var(--font-sans);
+  font: var(--type-name) var(--font-sans);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -53,7 +53,9 @@
   gap: 8px;
 }
 .q-home-count {
-  font: var(--type-home-count) var(--font-mono);
+  font: var(--type-figure) var(--font-mono);
+  /* One line in a row: the one-line mono box's line, not t-figure's own (layout, as design's rule says). */
+  line-height: var(--type-meta-line);
   color: var(--ink2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

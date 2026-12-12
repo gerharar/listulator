@@ -46,7 +46,7 @@ html.theme-exzed .q-item.is-done .title {
   text-decoration-thickness: 2px;
 }
 
-/* Settings' checkboxes. The label's size is a token (54.2, exzed.css); its line height stays here: Quantum sets none (the label inherits 1.5). */
+/* Settings' checkboxes. The label's type is the role t-body (59.1, exzed.css); its line height stays here: t-body's line is 24px for text that wraps and this label is one line in a 16px box. */
 html.theme-exzed .q-settings-check {
   margin: 0 0 0 -8px;
   padding: 8px;

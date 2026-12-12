@@ -22,7 +22,7 @@ html.theme-exzed .q-btn {
   border: 2px solid transparent;
   background: transparent;
   color: var(--zx-ctl);
-  /* The type (16px, no bold, a 16px line) is --type-btn, set in exzed.css (54.2); the tracking stays here: Quantum's button inherits its own. */
+  /* The type (16px, no bold, a 16px line) is the role t-button (`--type-button`), set in exzed.css (59.1); the tracking stays here: Quantum's button inherits its own. */
   letter-spacing: 0;
 }
 

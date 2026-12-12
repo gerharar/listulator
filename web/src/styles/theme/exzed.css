@@ -70,34 +70,37 @@ html.theme-exzed {
 }
 
 /*
- * Type (54.2): eX-Zed's value of each type token in contract.css, one component family a task. The font has one size worth drawing (16px), one weight
- * and no italic, so most of these are `400 16px/…`; the line height is what each element's own card gives.
+ * Type (59.1, X-018): eX-Zed's value of each of the ten roles, from design's eX-Zed `tokens.json` `type.groups`. One family (the Spectrum font), no weights, 16px for
+ * all text but the title (24px); the line is the 16px of a box that never wraps (t-name, t-button, t-figure, t-meta, t-caps) or the 24px of text that wraps (the
+ * rest). No tracking: the font is fixed-width, so the three tracking tokens are 0. The gradient of t-title and t-subtitle, the capitals of t-caps and the italic of a
+ * stand-in are rules of the components that draw them (59.2 to 59.5), not values.
  */
 html.theme-exzed {
-  /* Buttons (design's Button card: 16px type, no bold, a 16px line). */
-  --type-btn: 400 16px/16px;
-  --type-btn-primary-size: 16px;
-  --type-btn-primary-sm-size: 16px;
-  /* The ⋯ menu's rows and the export and Reorder choices: buttons too. */
-  --type-pop-menu-btn: 400 16px/16px;
-  /* Home's rows: the title and the count, 16px on a 16px line, as exzed-home.css drew them. */
-  --type-home-title: 400 16px/16px;
-  --type-home-count: 400 16px/16px;
-  /* About's update block (the About board, D35): 16px type on 24px leading for the status, the version line and the notice, as exzed-about-status.css drew them. */
-  --type-about-update-text-size: 16px;
-  --type-about-update-text-line: 24px;
-  --type-about-version: 400 16px/24px;
-  --type-about-notice: 400 16px/24px;
-  /* About's data-source rows (51.8, the About board): the name 16px regular on a 16px line, the description 16px on 24px leading where it wraps, as exzed-about-rows.css drew them. */
-  --type-about-source-name-size: 16px;
-  --type-about-source-name-weight: 400;
-  --type-about-source-name-line: 16px;
-  --type-about-source-powers-size: 16px;
-  --type-about-source-powers-line: 24px;
-  /* The done box: its glyph at 0, as exzed-checkbox-links.css hid it; the tick is the card's pixel mask, drawn there. */
-  --type-done: 600 0px/1;
-  /* Settings' checkboxes: the label 16px (its 16px line stays a rule in exzed-checkbox-links.css: Quantum sets none). */
-  --type-settings-check-size: 16px;
+  --type-title: 400 24px/24px;
+  --type-title-line: 24px;
+  --type-title-tracking: 0;
+  --type-subtitle: 400 16px/24px;
+  --type-subtitle-line: 24px;
+  --type-subtitle-tracking: 0;
+  --type-heading: 400 16px/24px;
+  --type-heading-line: 24px;
+  --type-name: 400 16px/16px;
+  --type-name-line: 16px;
+  --type-body: 400 16px/24px;
+  --type-body-line: 24px;
+  --type-small: 400 16px/24px;
+  --type-small-line: 24px;
+  --type-button: 400 16px/16px;
+  --type-button-line: 16px;
+  --type-figure: 400 16px/16px;
+  --type-figure-line: 16px;
+  --type-meta: 400 16px/16px;
+  --type-meta-line: 16px;
+  --type-caps: 400 16px/16px;
+  --type-caps-line: 16px;
+  --type-caps-tracking: 0;
+  /* The done box's glyph at 0, as exzed-checkbox-links.css hid it; the tick is the card's pixel mask, drawn there. */
+  --glyph-done-size: 0px;
 }
 
 /*

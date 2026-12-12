@@ -2,16 +2,49 @@ import { describe, expect, it } from 'vitest'
 import { customProperties, declarations, plain, read } from './cssGuard.js'
 
 /**
- * Task 54.2 (Phase 54, the owner's option 1): a theme's type is a token value, not a rule of its own. Each Quantum type set of an element is a token in
- * `contract.css` holding Quantum's literal, character for character; the component reads it; `exzed.css` gives eX-Zed's value; and eX-Zed's stylesheet for
- * that element no longer sets the type. One component family per task; this file grows by one `describe` a family.
+ * Task 59.1 (Phase 59, design's H-038 and X-018): the ten type roles are tokens. Each theme fills the same ten, so a component says which role its text is and the theme gives
+ * the values, not a rule of its own (this replaces 54.2's one token per element).
  *
- * The naming (written once, in `contract.css`): `--type-<element>` holds what Quantum's `font:` shorthand held before the family (weight, size, line
- * height: `600 13px/1`), and the component keeps `var(--font-sans)` itself, so the shorthand still resets `font-variant-numeric` and a skin's font still
- * reaches it; `--type-<element>-size`, `-weight`, `-line` and `-tracking` hold a longhand Quantum writes alone. A type token's value never holds a `var()`.
+ * The naming (written once, in `contract.css`): `--type-<role>` holds what a `font:` shorthand holds, the weight and the size over the line height (`600 13px/1`), and the
+ * component keeps `var(--font-sans)` or `var(--font-mono)` after it, so the shorthand still resets `font-variant-numeric` and a skin's font still reaches it;
+ * `--type-<role>-line` is the line alone (a box that never wraps can take another role's line, as design's rule says: such a line is layout); `--type-<role>-tracking`
+ * is the letter spacing, only for the roles that have one. A type token's value never holds a `var()`.
  */
 const contract = customProperties(read('styles/theme/contract.css'))
 const exzed = customProperties(read('styles/theme/exzed.css'))
+
+const ROLES = ['title', 'subtitle', 'heading', 'name', 'body', 'small', 'button', 'figure', 'meta', 'caps'] as const
+
+/** Design's tokens.json `type.groups`, Quantum (H-038; `t-small` is 12px since H-043) as the weight and size over the line. */
+const QUANTUM: Record<(typeof ROLES)[number], string> = {
+  title: '700 24px/1.1',
+  subtitle: '700 19px/1.2',
+  heading: '600 15px/1.3',
+  name: '400 15px/1.25',
+  body: '400 14px/1.45',
+  small: '400 12px/1.4',
+  button: '600 13px/1',
+  figure: '500 14px/1.25',
+  meta: '500 12px/1',
+  caps: '500 11px/1',
+}
+const QUANTUM_TRACKING = { title: '-0.022em', subtitle: '-0.012em', caps: '0.1em' } as const
+
+/** eX-Zed's `tokens.json` (X-018): one family, no weights, 16px for all text but the title; the line is the box's (16px) or the wrapped text's (24px). */
+const EXZED: Record<(typeof ROLES)[number], string> = {
+  title: '400 24px/24px',
+  subtitle: '400 16px/24px',
+  heading: '400 16px/24px',
+  name: '400 16px/16px',
+  body: '400 16px/24px',
+  small: '400 16px/24px',
+  button: '400 16px/16px',
+  figure: '400 16px/16px',
+  meta: '400 16px/16px',
+  caps: '400 16px/16px',
+}
+
+const lineOf = (shorthand: string) => shorthand.split('/')[1]
 
 /** The declarations of the rules whose whole selector list is exactly `selector`. */
 const ruleOf = (path: string, selector: string) => declarations(read(path)).filter((d) => plain(d.selector) === plain(selector))
@@ -31,7 +64,55 @@ function exzedTypeOn(path: string, bases: readonly string[]): string[] {
     )
 }
 
-describe('the type tokens (54.2)', () => {
+describe('the ten type roles as tokens (59.1)', () => {
+  it('are in the contract with Quantum’s value of each, the weight and the size over the line height', () => {
+    for (const role of ROLES) expect(contract.get(`--type-${role}`), role).toEqual([QUANTUM[role]])
+  })
+
+  it('equal what design’s tokens.json gives (the generated `.t-*` classes of quantum/tokens.css): weight, size, line, tracking', () => {
+    const tokens = declarations(read('styles/quantum/tokens.css'))
+    for (const role of ROLES) {
+      const own = (property: string) => tokens.find((d) => d.selector === `.t-${role}` && d.property === property)?.value
+      const [weight, rest] = QUANTUM[role].split(' ')
+
+      expect(own('font-weight'), role).toBe(weight)
+      expect(own('font-size'), role).toBe(rest!.split('/')[0])
+      expect(own('line-height'), role).toBe(lineOf(QUANTUM[role]))
+      expect(own('letter-spacing'), role).toBe(QUANTUM_TRACKING[role as keyof typeof QUANTUM_TRACKING])
+    }
+  })
+
+  it('have the line alone as a token each, the same as the shorthand’s, in both themes', () => {
+    for (const role of ROLES) {
+      expect(contract.get(`--type-${role}-line`), role).toEqual([lineOf(QUANTUM[role])])
+      expect(exzed.get(`--type-${role}-line`), role).toEqual([lineOf(EXZED[role])])
+    }
+  })
+
+  it('have a tracking token only for the three roles that have tracking: Quantum’s value, and none in eX-Zed (its font is fixed-width)', () => {
+    for (const role of ROLES) {
+      const tracked = role in QUANTUM_TRACKING
+
+      expect(contract.has(`--type-${role}-tracking`), role).toBe(tracked)
+      expect(exzed.has(`--type-${role}-tracking`), role).toBe(tracked)
+      if (tracked) {
+        expect(contract.get(`--type-${role}-tracking`), role).toEqual([QUANTUM_TRACKING[role as keyof typeof QUANTUM_TRACKING]])
+        expect(exzed.get(`--type-${role}-tracking`), role).toEqual(['0'])
+      }
+    }
+  })
+
+  it('are given by eX-Zed as design’s eX-Zed tokens.json has them (X-018)', () => {
+    for (const role of ROLES) expect(exzed.get(`--type-${role}`), role).toEqual([EXZED[role]])
+  })
+
+  it('are the only type tokens: none is left for an element', () => {
+    const allowed = new RegExp(`^--type-(${ROLES.join('|')})(-line|-tracking)?$`)
+    const stray = [...contract.keys(), ...exzed.keys()].filter((token) => token.startsWith('--type-') && !allowed.test(token))
+
+    expect(stray).toEqual([])
+  })
+
   it('never hold a var(): the component adds the family itself', () => {
     const nested = [...contract, ...exzed].filter(([token, values]) => token.startsWith('--type-') && values.some((v) => v.includes('var(')))
 
@@ -39,30 +120,17 @@ describe('the type tokens (54.2)', () => {
   })
 })
 
-describe('the buttons’ type (54.2, `Button.css` and `exzed-buttons.css`)', () => {
+describe('the buttons’ type is t-button (`Button.css` and `exzed-buttons.css`)', () => {
   const BUTTON = 'components/quantum/Button/Button.css'
 
-  it('is read from a token in each Quantum rule that sets it', () => {
-    expect(valueOf(BUTTON, '.q-btn', 'font')).toBe('var(--type-btn) var(--font-sans)')
-    expect(valueOf(BUTTON, '.q-btn.primary', 'font-size')).toBe('var(--type-btn-primary-size)')
-    expect(valueOf(BUTTON, '.q-btn.primary.sm', 'font-size')).toBe('var(--type-btn-primary-sm-size)')
+  it('is read from the role in `.q-btn`, and the primary button no longer sets a size: it is told apart by its fill, and is 13px (H-038)', () => {
+    expect(valueOf(BUTTON, '.q-btn', 'font')).toBe('var(--type-button) var(--font-sans)')
+    expect(valueOf(BUTTON, '.q-btn.primary', 'font-size')).toBeUndefined()
+    expect(valueOf(BUTTON, '.q-btn.primary.sm', 'font-size')).toBeUndefined()
   })
 
-  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
-    expect(contract.get('--type-btn')).toEqual(['600 13px/1'])
-    expect(contract.get('--type-btn-primary-size')).toEqual(['14px'])
-    expect(contract.get('--type-btn-primary-sm-size')).toEqual(['13px'])
-    expect(exzed.get('--type-btn')).toEqual(['400 16px/16px'])
-    expect(exzed.get('--type-btn-primary-size')).toEqual(['16px'])
-    expect(exzed.get('--type-btn-primary-sm-size')).toEqual(['16px'])
-  })
-
-  it('gives the ⋯ menu’s rows a token of their own: Quantum’s `.q-pop-menu button` (AppHeader.css) outranks `.q-btn`, so the rows are their own element', () => {
-    // Before 54.2 eX-Zed's `html.theme-exzed .q-btn` outranked AppHeader's rule; with the type on `.q-btn` as a token it no longer does (the identity
-    // run showed it: the rows went 400 16px/16px to 600 13px/1 in eX-Zed). Quantum's value is what the rows computed from AppHeader's rule.
-    expect(valueOf('screens/list/ListMorePopover.css', '.q-pop-menu .q-btn', 'font')).toBe('var(--type-pop-menu-btn) var(--font-sans)')
-    expect(contract.get('--type-pop-menu-btn')).toEqual(['600 13px/1'])
-    expect(exzed.get('--type-pop-menu-btn')).toEqual(['400 16px/16px'])
+  it('gives the ⋯ menu’s rows the same role: Quantum’s `.q-pop-menu button` (AppHeader.css) outranks `.q-btn`, so the rows are their own element', () => {
+    expect(valueOf('screens/list/ListMorePopover.css', '.q-pop-menu .q-btn', 'font')).toBe('var(--type-button) var(--font-sans)')
   })
 
   it('is no longer set by eX-Zed’s button rules', () => {
@@ -70,19 +138,13 @@ describe('the buttons’ type (54.2, `Button.css` and `exzed-buttons.css`)', () 
   })
 })
 
-describe('the Home rows’ type (54.2, `HomeRow.css` and `exzed-home.css`)', () => {
+describe('the Home rows’ type is t-name and t-figure (`HomeRow.css` and `exzed-home.css`)', () => {
   const HOME = 'components/quantum/HomeRow/HomeRow.css'
 
-  it('is read from a token in each Quantum rule that sets it, the family kept in the rule', () => {
-    expect(valueOf(HOME, '.q-home-row .title', 'font')).toBe('var(--type-home-title) var(--font-sans)')
-    expect(valueOf(HOME, '.q-home-count', 'font')).toBe('var(--type-home-count) var(--font-mono)')
-  })
-
-  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
-    expect(contract.get('--type-home-title')).toEqual(['500 15px/1.25'])
-    expect(contract.get('--type-home-count')).toEqual(['500 13px/1'])
-    expect(exzed.get('--type-home-title')).toEqual(['400 16px/16px'])
-    expect(exzed.get('--type-home-count')).toEqual(['400 16px/16px'])
+  it('reads the roles, the family kept in the rule; a count is one line, so it takes the one-line mono box’s line, not t-figure’s 1.25', () => {
+    expect(valueOf(HOME, '.q-home-row .title', 'font')).toBe('var(--type-name) var(--font-sans)')
+    expect(valueOf(HOME, '.q-home-count', 'font')).toBe('var(--type-figure) var(--font-mono)')
+    expect(valueOf(HOME, '.q-home-count', 'line-height')).toBe('var(--type-meta-line)')
   })
 
   it('is no longer set by eX-Zed’s Home rules', () => {
@@ -90,31 +152,27 @@ describe('the Home rows’ type (54.2, `HomeRow.css` and `exzed-home.css`)', () 
   })
 })
 
-describe('About’s update block type (54.2, `AboutScreen.css` and `exzed-about-status.css`)', () => {
+describe('About’s update block and source rows read the roles (`AboutScreen.css`, `exzed-about-status.css`, `exzed-about-rows.css`)', () => {
   const ABOUT = 'screens/about/AboutScreen.css'
   const STATUS = 'styles/theme/exzed-about-status.css'
+  const ROWS = 'styles/theme/exzed-about-rows.css'
 
-  it('is read from a token in each Quantum rule that sets it, the family kept in the rule', () => {
-    expect(valueOf(ABOUT, '.q-about-update-text', 'font-size')).toBe('var(--type-about-update-text-size)')
-    expect(valueOf(ABOUT, '.q-about-update-text', 'line-height')).toBe('var(--type-about-update-text-line)')
-    // Quantum's version line is mono; eX-Zed drew it in the status's font, which is the same font: its --font-sans and --font-mono are one family.
-    expect(valueOf(ABOUT, '.q-about-version-line', 'font')).toBe('var(--type-about-version) var(--font-mono)')
-    expect(valueOf(ABOUT, '.q-about-update-notice', 'font')).toBe('var(--type-about-notice) var(--font-sans)')
+  it('takes t-body for the status text and a source’s description, t-meta (mono) for the version line, t-small for the notice, t-heading for a source’s name', () => {
+    expect(valueOf(ABOUT, '.q-about-update-text', 'font')).toBe('var(--type-body) var(--font-sans)')
+    expect(valueOf(ABOUT, '.q-about-version-line', 'font')).toBe('var(--type-meta) var(--font-mono)')
+    expect(valueOf(ABOUT, '.q-about-update-notice', 'font')).toBe('var(--type-small) var(--font-sans)')
+    expect(valueOf(ABOUT, '.q-about-source-name', 'font')).toBe('var(--type-heading) var(--font-sans)')
+    expect(valueOf(ABOUT, '.q-about-source-powers', 'font')).toBe('var(--type-body) var(--font-sans)')
   })
 
-  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
-    expect(contract.get('--type-about-update-text-size')).toEqual(['13.5px'])
-    expect(contract.get('--type-about-update-text-line')).toEqual(['1.4'])
-    expect(contract.get('--type-about-version')).toEqual(['500 12.5px/1.4'])
-    expect(contract.get('--type-about-notice')).toEqual(['400 12.5px/1.4'])
-    expect(exzed.get('--type-about-update-text-size')).toEqual(['16px'])
-    expect(exzed.get('--type-about-update-text-line')).toEqual(['24px'])
-    expect(exzed.get('--type-about-version')).toEqual(['400 16px/24px'])
-    expect(exzed.get('--type-about-notice')).toEqual(['400 16px/24px'])
+  it('keeps the line of the box where the text does not wrap as the box needs it, as another role’s line: the version line wraps like t-small, a source’s name sits in a row like t-name', () => {
+    expect(valueOf(ABOUT, '.q-about-version-line', 'line-height')).toBe('var(--type-small-line)')
+    expect(valueOf(ABOUT, '.q-about-source-name', 'line-height')).toBe('var(--type-name-line)')
   })
 
-  it('is no longer set by eX-Zed’s About rules (the notice’s line height too, which the inventory sorted as B)', () => {
+  it('is no longer set by eX-Zed’s About rules', () => {
     expect(exzedTypeOn(STATUS, ['.q-about-update-text', '.q-about-version-line', '.q-about-update-notice'])).toEqual([])
+    expect(exzedTypeOn(ROWS, ['.q-about-source-name', '.q-about-source-powers'])).toEqual([])
   })
 
   it('keeps eX-Zed’s version line without tabular figures: its `font:` shorthand used to reset Quantum’s `tabular-nums`, and the rule now says so itself', () => {
@@ -122,64 +180,33 @@ describe('About’s update block type (54.2, `AboutScreen.css` and `exzed-about-
   })
 })
 
-describe('About’s data-source rows’ type (54.2, `AboutScreen.css` and `exzed-about-rows.css`)', () => {
-  const ABOUT = 'screens/about/AboutScreen.css'
-  const ROWS = 'styles/theme/exzed-about-rows.css'
-
-  it('is read from a token for each longhand Quantum writes (the name, TMDB’s toggle with it, and the description)', () => {
-    expect(valueOf(ABOUT, '.q-about-source-name', 'font-size')).toBe('var(--type-about-source-name-size)')
-    expect(valueOf(ABOUT, '.q-about-source-name', 'font-weight')).toBe('var(--type-about-source-name-weight)')
-    expect(valueOf(ABOUT, '.q-about-source-name', 'line-height')).toBe('var(--type-about-source-name-line)')
-    expect(valueOf(ABOUT, '.q-about-source-powers', 'font-size')).toBe('var(--type-about-source-powers-size)')
-    expect(valueOf(ABOUT, '.q-about-source-powers', 'line-height')).toBe('var(--type-about-source-powers-line)')
-  })
-
-  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css', () => {
-    expect(contract.get('--type-about-source-name-size')).toEqual(['15px'])
-    expect(contract.get('--type-about-source-name-weight')).toEqual(['600'])
-    expect(contract.get('--type-about-source-name-line')).toEqual(['1.25'])
-    expect(contract.get('--type-about-source-powers-size')).toEqual(['14px'])
-    expect(contract.get('--type-about-source-powers-line')).toEqual(['1.4'])
-    expect(exzed.get('--type-about-source-name-size')).toEqual(['16px'])
-    expect(exzed.get('--type-about-source-name-weight')).toEqual(['400'])
-    expect(exzed.get('--type-about-source-name-line')).toEqual(['16px'])
-    expect(exzed.get('--type-about-source-powers-size')).toEqual(['16px'])
-    expect(exzed.get('--type-about-source-powers-line')).toEqual(['24px'])
-  })
-
-  it('has no weight token for the description: Quantum sets none there, and eX-Zed’s 400 is what the row gives it', () => {
-    expect(valueOf(ABOUT, '.q-about-source-powers', 'font-weight')).toBeUndefined()
-    expect(contract.has('--type-about-source-powers-weight')).toBe(false)
-  })
-
-  it('is no longer set by eX-Zed’s About rows', () => {
-    expect(exzedTypeOn(ROWS, ['.q-about-source-name', '.q-about-source-powers'])).toEqual([])
+describe('a role’s `font:` shorthand keeps the page’s tabular figures (found by the identity compare of 59.1)', () => {
+  // `body` sets `font-variant-numeric: tabular-nums` (base.css), and the shorthand resets it to `normal` for the element and everything inside it. The text these rules had before
+  // inherited the figures, and design's H-038 lists no change of them, so each says `inherit` after its shorthand (the same two words base.css gives a button).
+  it.each([
+    ['screens/about/AboutScreen.css', '.q-about-update-text'],
+    ['screens/about/AboutScreen.css', '.q-about-source-name'],
+    ['screens/about/AboutScreen.css', '.q-about-source-powers'],
+    ['screens/settings/SettingsScreen.css', '.q-settings-check'],
+  ])('%s: %s inherits font-variant-numeric', (file, selector) => {
+    expect(valueOf(file, selector, 'font-variant-numeric')).toBe('inherit')
   })
 })
 
-describe('the done box’s and Settings’ checks’ type (54.2, `DoneCheckbox.css`, `SettingsScreen.css` and `exzed-checkbox-links.css`; the links wait for design)', () => {
+describe('the done box’s glyph and Settings’ check labels (`DoneCheckbox.css`, `SettingsScreen.css`, `exzed-checkbox-links.css`)', () => {
   const DONE = 'components/quantum/DoneCheckbox/DoneCheckbox.css'
   const SETTINGS = 'screens/settings/SettingsScreen.css'
   const CHECKS = 'styles/theme/exzed-checkbox-links.css'
 
-  it('is read from a token in each Quantum rule that sets it, the family kept in the rule', () => {
-    expect(valueOf(DONE, '.q-done > span', 'font')).toBe('var(--type-done) var(--font-mono)')
-    expect(valueOf(SETTINGS, '.q-settings-check', 'font-size')).toBe('var(--type-settings-check-size)')
-  })
-
-  it('keeps Quantum’s literals in the contract and gives eX-Zed’s in exzed.css (the done box’s glyph at 0: eX-Zed draws its tick as a mask)', () => {
-    expect(contract.get('--type-done')).toEqual(['600 13px/1'])
-    expect(contract.get('--type-settings-check-size')).toEqual(['14px'])
-    expect(exzed.get('--type-done')).toEqual(['600 0px/1'])
-    expect(exzed.get('--type-settings-check-size')).toEqual(['16px'])
-  })
-
-  it('is no longer set by eX-Zed’s done box', () => {
+  it('keeps the ✓ off the roles, as design lists it (a glyph): its size is a glyph token, 13px, and 0 in eX-Zed, which draws its tick as a mask', () => {
+    expect(valueOf(DONE, '.q-done > span', 'font')).toBe('600 var(--glyph-done-size)/1 var(--font-mono)')
+    expect(contract.get('--glyph-done-size')).toEqual(['13px'])
+    expect(exzed.get('--glyph-done-size')).toEqual(['0px'])
     expect(exzedTypeOn(CHECKS, ['.q-done > span'])).toEqual([])
   })
 
-  it('leaves eX-Zed’s Settings check only its line height, which Quantum does not set (it inherits 1.5): a rule, as the buttons’ tracking', () => {
+  it('reads t-body for a Settings label, and leaves eX-Zed only its line height, a rule (Quantum’s label takes the role’s line)', () => {
+    expect(valueOf(SETTINGS, '.q-settings-check', 'font')).toBe('var(--type-body) var(--font-sans)')
     expect(exzedTypeOn(CHECKS, ['.q-settings-check'])).toEqual(['.q-settings-check { line-height: 16px }'])
-    expect(valueOf(SETTINGS, '.q-settings-check', 'line-height')).toBeUndefined()
   })
 })

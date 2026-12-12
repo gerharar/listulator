@@ -16,7 +16,8 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--rule);
-  font: var(--type-done) var(--font-mono);
+  /* The ✓ is a glyph, off the roles (H-038): 600, 1, mono, and its size is the theme's (eX-Zed draws its tick as a mask and sets it to 0). */
+  font: 600 var(--glyph-done-size)/1 var(--font-mono);
   color: var(--accentInk);
   background: transparent;
 }
