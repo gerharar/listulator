@@ -69,7 +69,7 @@
   outline-offset: 2px;
 }
 .q-vault-title {
-  font: 600 15px/1.3 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
 }
 .q-vault-meta {
   font: 500 12px/1 var(--font-mono);

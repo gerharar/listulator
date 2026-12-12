@@ -107,7 +107,7 @@
   justify-content: space-between;
 }
 .q-pop-q {
-  font: 600 15px/1.3 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
   color: var(--ink);
 }
 .q-pop-note {

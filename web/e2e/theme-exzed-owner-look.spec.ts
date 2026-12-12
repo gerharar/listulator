@@ -120,7 +120,10 @@ test('Lotus: a tile names its source in the category colour (ink), not the art b
   await source.waitFor()
   await page.mouse.move(0, 0)
   expect((await style(source, ['color'])).color).toBe(rgbOf(await token(page, '--zx-ink')))
-  expect((await style(page.locator('.q-tile-name b').first(), ['color'])).color, 'the same as the name beside it').toBe((await style(source, ['color'])).color)
+  // The name beside it is a subtitle with the two-band fill (X-018, 59.2): its colour is clear and the fill is the gradient, not the art blue's flat colour.
+  const name = await style(page.locator('.q-tile-name b').first(), ['color', 'background-image'])
+  expect(name.color, 'the name is drawn by its fill').toBe('rgba(0, 0, 0, 0)')
+  expect(name['background-image'], 'the name has the gradient').toContain('linear-gradient')
 })
 
 /** The list screen, with a group and a game list (its items have a Platform field). */

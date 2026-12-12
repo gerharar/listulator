@@ -35,7 +35,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 600 14px/1.25 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
+  line-height: 1.25;
 }
 .q-platpanel-note {
   font-size: 12.5px;

@@ -45,13 +45,13 @@
 .q-group .name { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
 .q-group .name.editing { flex: 1; }
 .q-group-fill { flex: 1; min-width: 0; }
-.q-group .name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/1.15 var(--font-sans); letter-spacing: .01em; }
+.q-group .name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-heading) var(--font-sans); line-height: 1.15; }
 .q-group .gcount { flex: none; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink2); }
 /* A group's trash (with items or empty, H-035) sits in the items' trash column (the group row pads 18px right, an item 8px). */
 .q-group .q-group-remove { flex: none; height: 26px; margin-right: -10px; } /* the handle's height: a row-size button is 46px and would fatten the row */
 /* Rename (11.18): the pencil is the handle's height so it does not fatten the row; the editor is as tall as the name. */
 .q-group .q-group-rename { flex: none; width: 26px; height: 26px; margin-left: -4px; }
-.q-group-input { flex: 1; min-width: 0; padding: 3px 8px; border: 1px solid var(--rule); background: var(--field); color: var(--ink); font: 600 15px/1.15 var(--font-sans); letter-spacing: .01em; }
+.q-group-input { flex: 1; min-width: 0; padding: 3px 8px; border: 1px solid var(--rule); background: var(--field); color: var(--ink); font: var(--type-heading) var(--font-sans); line-height: 1.15; }
 .q-group-input[aria-invalid='true'] { border: 2px solid var(--ink); padding: 2px 7px; }
 /* The refusal of a taken name, under the header (H-006): over the rows below, so nothing moves. */
 .q-group-msg { position: absolute; left: 4px; right: 18px; top: 100%; z-index: 3; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); }

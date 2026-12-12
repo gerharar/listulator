@@ -35,10 +35,9 @@
   flex-wrap: wrap;
   gap: 10px;
   margin: 4px 0 0;
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 .q-preview-summary {
   margin: 8px 0 0;
@@ -87,7 +86,9 @@
   border: 0;
   border-bottom: 1px solid var(--line);
   background: none;
-  font: 600 14px/1.2 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
+  line-height: 1.2;
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -97,8 +98,9 @@
 .q-preview-group .name {
   flex: 1;
   min-width: 0;
-  font: 600 15px/1.15 var(--font-sans);
-  letter-spacing: .01em;
+  font: var(--type-heading) var(--font-sans);
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
+  line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

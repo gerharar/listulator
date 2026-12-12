@@ -37,7 +37,8 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
 
   it('draws a card as a 2px frame box with 8px between its lines, its title and line at 16px on 24px, weight 400', () => {
     expect(rule('.q-vault-card')).toEqual({ gap: '8px', border: '2px solid var(--zx-frame)' })
-    expect(rule('.q-vault-title')).toEqual({ 'font-size': '16px', 'font-weight': '400', 'line-height': '24px' })
+    // The title is `t-heading` since 59.2 (16px, 24px line, weight 400 from the role): no rule of its own. The line keeps its 16px on 24px at weight 400.
+    expect(rule('.q-vault-title')).toEqual({})
   })
 
   it('keeps every rule under html.theme-exzed and borrows no var() fallback', () => {

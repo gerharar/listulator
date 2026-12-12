@@ -37,7 +37,6 @@ html.theme-exzed .q-filter-note,
 html.theme-exzed .q-platpanel-note,
 html.theme-exzed .q-platpanel-code,
 html.theme-exzed .q-platpanel-name,
-html.theme-exzed .q-platpanel-title,
 html.theme-exzed .q-about-source,
 html.theme-exzed :has(> .q-about-link),
 html.theme-exzed .q-about-sep,
@@ -67,7 +66,6 @@ html.theme-exzed .q-left {
   font-weight: 400;
 }
 
-html.theme-exzed .q-tile-name b,
 html.theme-exzed .q-tile-src,
 html.theme-exzed .q-layer-tab > span {
   font-size: 16px;
@@ -80,9 +78,7 @@ html.theme-exzed .q-tile-name b {
   line-height: 16px;
 }
 
-html.theme-exzed .q-vb-empty-title {
-  font-size: 16px;
-  font-weight: 400;
+/* A platform panel's title is a one-line box in Quantum (1.25, a rule there); eX-Zed's is the 24px line of its wrapped neighbours. */
+html.theme-exzed .q-platpanel-title {
   line-height: 24px;
-  letter-spacing: 0;
 }

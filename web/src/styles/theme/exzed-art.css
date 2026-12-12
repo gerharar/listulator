@@ -428,7 +428,11 @@ html.theme-exzed .q-list-head .q-list-titles .q-kicker {
   background: var(--zx-paper);
 }
 html.theme-exzed .q-list-head .q-run {
-  background: var(--zx-paper);
+  /* The list's name is `t-title` with the gradient (59.2, X-018): the gradient is the first layer, clipped to the glyphs, and the paper the second, clipped to the box, so the cell stays. */
+  background: var(--title-fill), var(--zx-paper);
+  -webkit-background-clip: text, border-box;
+  background-clip: text, border-box;
+  color: transparent;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }

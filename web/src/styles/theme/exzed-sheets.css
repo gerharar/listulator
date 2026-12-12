@@ -139,11 +139,7 @@ html.theme-exzed .q-sheet-body > .q-kicker {
 }
 html.theme-exzed .q-pick-item {
   margin-top: 0;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
-  letter-spacing: 0;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-pick-list {
   margin-top: 0;
@@ -216,10 +212,7 @@ html.theme-exzed .q-reel-result {
 }
 html.theme-exzed .q-reel-name {
   gap: 8px;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
-  letter-spacing: 0;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-reel-meta,

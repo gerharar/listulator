@@ -106,14 +106,14 @@ for (const dsf of [1, 2]) {
         for (const length of runs(k.png, kg)) expect(length % (2 * k.scale), `a kicker run of ${length}`).toBe(0)
       })
 
-      test(`${skin}: a 24px list name and a 32px screen title: three or four colours at most and every stem a whole number of font pixels`, async ({ page }) => {
+      test(`${skin}: a 24px list name and a 24px screen title, both in the three bands: four colours at most and every stem a whole number of font pixels`, async ({ page }) => {
         await open(page, skin)
         const title = page.getByRole('heading', { name: 'My Lists' })
         const t = await read(page, title)
-        // The ground and the title's three bands: nothing between them.
+        // The ground and the title's three bands: nothing between them. Both titles are 24px now (X-018, 59.2): a font pixel is 3px.
         expect([...t.colours.keys()].length, `colours in the screen title's box: ${[...t.colours.keys()].join(' | ')}`).toBeLessThanOrEqual(4)
         const tg = [...t.colours.entries()].sort((a, b) => b[1] - a[1])[0]![0]
-        for (const length of runs(t.png, tg)) expect(length % (4 * t.scale), `a title run of ${length} (the unit is ${4 * t.scale})`).toBe(0)
+        for (const length of runs(t.png, tg)) expect(length % (3 * t.scale), `a title run of ${length} (the unit is ${3 * t.scale})`).toBe(0)
 
         await page.locator('.q-home-row').first().click()
         const name = page.locator('.q-list-title')
@@ -121,7 +121,7 @@ for (const dsf of [1, 2]) {
         await page.evaluate(() => document.fonts.ready)
         await page.mouse.move(0, 0)
         const n = await read(page, name)
-        expect([...n.colours.keys()].length, `colours in the list name's box: ${[...n.colours.keys()].join(' | ')}`).toBeLessThanOrEqual(2)
+        expect([...n.colours.keys()].length, `colours in the list name's box: ${[...n.colours.keys()].join(' | ')}`).toBeLessThanOrEqual(4)
         const ng = [...n.colours.entries()].sort((a, b) => b[1] - a[1])[0]![0]
         for (const length of runs(n.png, ng)) expect(length % (3 * n.scale), `a list-name run of ${length} (the unit is ${3 * n.scale})`).toBe(0)
       })

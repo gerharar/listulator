@@ -2,9 +2,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { decodePng } from './pngPixels.js'
 
 /**
- * Screen titles (51.1b, X-007; design's X-004, the Window card and `bundle.css`), in both engines and all six skins, under eX-Zed only. A screen title is **32px with the
- * three-band gradient clipped to the letters** (`t1` to 30% of the line, `t2` to 62%, `t3` below): My Lists, Choose Your Fighter, New List, List Vault, Settings and About
- * (the boards draw exactly these six). A list's name and a sheet's title are **24px plain `ink`**; the header's wordmark is 24px and the About's is 32px, LIST on a `skin`
+ * Screen titles (51.1b, X-007; design's X-004, the Window card and `bundle.css`; 59.2, X-018), in both engines and all six skins, under eX-Zed only. A title is **`t-title`: 24px on a 24px
+ * line with the three-band gradient clipped to the letters** (`t1` to row 6 of the line, `t2` to row 15, `t3` below; 9 and 15 on 1L Lotus): My Lists, Choose Your Fighter, New List, List Vault,
+ * Settings and About (they were 32px until 59.2), a list's name and a sheet's title too (a sheet's was 16px, a list's plain `ink`). The header's wordmark is 24px and the About's is 32px, LIST on a `skin`
  * block. The window head is the card's: 24px gutters (top 24, bottom 16) and a 2px `frame` rule 24px in from each side. Quantum draws none of it.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
@@ -70,7 +70,7 @@ async function solid(page: Page, locator: Locator, from: number, to: number, col
 test.describe('the six screen titles', () => {
   for (const skin of SKINS) {
     for (const screen of Object.keys(SCREENS) as Screen[]) {
-      test(`${skin}: ${screen} is 32px with the three-band gradient clipped to its letters`, async ({ page }) => {
+      test(`${skin}: ${screen} is 24px with the three-band gradient clipped to its letters`, async ({ page }) => {
         await boot(page, { skin })
         await SCREENS[screen].open(page)
         const title = page.locator(SCREENS[screen].title).first()
@@ -82,7 +82,7 @@ test.describe('the six screen titles', () => {
 
           return { size: css.fontSize, line: css.lineHeight, weight: css.fontWeight, clip: css.backgroundClip, webkitClip: css.getPropertyValue('-webkit-background-clip'), colour: css.color, image: css.backgroundImage, spacing: css.letterSpacing }
         })
-        expect([style.size, style.line, style.weight]).toEqual(['32px', '32px', '400'])
+        expect([style.size, style.line, style.weight]).toEqual(['24px', '24px', '400'])
         expect([style.clip, style.webkitClip].includes('text'), 'the background is clipped to the text').toBe(true)
         expect(style.colour, 'the letters are transparent, the gradient shows through').toBe('rgba(0, 0, 0, 0)')
         for (const role of ['--zx-t1', '--zx-t2', '--zx-t3']) {
@@ -95,32 +95,36 @@ test.describe('the six screen titles', () => {
         // Read in pixels: the top rows show `t1`, the middle `t2`, the bottom `t3` (a band's colour is absent from the others unless the skin gives two bands one colour).
         const [t1, t2, t3] = (await Promise.all(['--zx-t1', '--zx-t2', '--zx-t3'].map(async (name) => rgbOf(await token(page, name))))) as [[number, number, number], [number, number, number], [number, number, number]]
         const same = (a: number[], b: number[]) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
-        const top = await count(page, title, 0, 0.26, [t1, t2, t3])
-        const middle = await count(page, title, 0.36, 0.58, [t1, t2, t3])
-        const bottom = await count(page, title, 0.68, 1, [t1, t2, t3])
+        // The bands are rows of the 24px line (the tokens: 6px and 15px, 9px and 15px on Lotus); each region keeps a pixel clear of the edges.
+        const edge1 = skin === 'exzed-1l' ? 9 : 6
+        const edge2 = 15
+        expect(await token(page, '--title-band-1')).toBe(`${edge1}px`)
+        expect(await token(page, '--title-band-2')).toBe(`${edge2}px`)
+        const top = await count(page, title, 0, (edge1 - 1) / 24, [t1, t2, t3])
+        const middle = await count(page, title, (edge1 + 1) / 24, (edge2 - 1) / 24, [t1, t2, t3])
+        const bottom = await count(page, title, (edge2 + 1) / 24, 1, [t1, t2, t3])
         expect(top[0], 'the top band is `t1`').toBeGreaterThan(0)
         expect(middle[1], 'the middle band is `t2`').toBeGreaterThan(0)
         expect(bottom[2], 'the bottom band is `t3`').toBeGreaterThan(0)
         if (!same(t1, t2)) expect([top[1], middle[0]], 't1 and t2 stay in their bands').toEqual([0, 0])
         if (!same(t2, t3)) expect([middle[2], bottom[1]], 't2 and t3 stay in their bands').toEqual([0, 0])
 
-        // The control: with the clip taken away the same background is a block, and its rows are the bands at 30% and 62% of the line.
+        // The control: with the clip taken away the same background is a block, and its rows are the bands at the two edges.
         await title.evaluate((element) => {
           element.style.setProperty('background-clip', 'border-box', 'important')
           element.style.setProperty('-webkit-background-clip', 'border-box', 'important')
         })
-        // 30% of a 32px line is row 9.6 and 62% is row 19.8: each region keeps a row and a bit clear of the edges and must hold its own band's colour and no other's.
-        const block = [await count(page, title, 0.04, 0.27, [t1, t2, t3]), await count(page, title, 0.34, 0.58, [t1, t2, t3]), await count(page, title, 0.66, 0.96, [t1, t2, t3])]
+        const block = [await count(page, title, 0, (edge1 - 1) / 24, [t1, t2, t3]), await count(page, title, (edge1 + 1) / 24, (edge2 - 1) / 24, [t1, t2, t3]), await count(page, title, (edge2 + 1) / 24, 1, [t1, t2, t3])]
         expect(block[0]![0], 'block, top rows: t1').toBeGreaterThan(0)
         expect(block[1]![1], 'block, middle rows: t2').toBeGreaterThan(0)
         expect(block[2]![2], 'block, bottom rows: t3').toBeGreaterThan(0)
-        if (!same(t1, t2)) expect([block[0]![1], block[1]![0]], 'the t1/t2 edge is at 30%').toEqual([0, 0])
-        if (!same(t2, t3)) expect([block[1]![2], block[2]![1]], 'the t2/t3 edge is at 62%').toEqual([0, 0])
+        if (!same(t1, t2)) expect([block[0]![1], block[1]![0]], 'the t1/t2 edge is the first band token').toEqual([0, 0])
+        if (!same(t2, t3)) expect([block[1]![2], block[2]![1]], 'the t2/t3 edge is the second band token').toEqual([0, 0])
         if (!same(t1, t3)) expect([block[0]![2], block[2]![0]]).toEqual([0, 0])
         // And the stops are hard: each band, right up to its edges, is one colour (a gap between stops would blend).
-        expect(await solid(page, title, 0.04, 0.27, t1), 'the top band is solid t1').toBe(true)
-        expect(await solid(page, title, 0.33, 0.59, t2), 'the middle band is solid t2').toBe(true)
-        expect(await solid(page, title, 0.66, 0.96, t3), 'the bottom band is solid t3').toBe(true)
+        expect(await solid(page, title, 0, (edge1 - 1) / 24, t1), 'the top band is solid t1').toBe(true)
+        expect(await solid(page, title, (edge1 + 1) / 24, (edge2 - 1) / 24, t2), 'the middle band is solid t2').toBe(true)
+        expect(await solid(page, title, (edge2 + 1) / 24, 1, t3), 'the bottom band is solid t3').toBe(true)
       })
 
       test(`${skin}: the ${screen} head is the card’s: 24px gutters (top 24, bottom 16) and a 2px \`frame\` rule 24px in from each side`, async ({ page }) => {
@@ -147,22 +151,29 @@ test.describe('the six screen titles', () => {
 })
 
 test.describe('the other titles and the wordmarks', () => {
-  test('a list’s name is 24px plain `ink`, no gradient; a sheet’s title is 16px plain `ink` (D50)', async ({ page }) => {
+  test('a list’s name and a sheet’s title are `t-title` too: 24px on a 24px line with the gradient, the list’s on the header’s paper cell (X-018, 59.2)', async ({ page }) => {
     await boot(page)
     await page.goto('/')
     await page.locator('.q-home-row').first().click()
     await page.locator('.q-list-title').waitFor()
-    const name = await page.locator('.q-list-title').evaluate((element) => ({ size: getComputedStyle(element).fontSize, weight: getComputedStyle(element).fontWeight, image: getComputedStyle(element).backgroundImage, colour: getComputedStyle(element).color }))
-    expect([name.size, name.weight, name.image]).toEqual(['24px', '400', 'none'])
-    const ink = rgbOf(await token(page, '--zx-ink'))
-    expect(name.colour).toBe(`rgb(${ink.join(', ')})`)
+    const name = await page.locator('.q-list-head .q-run').first().evaluate((element) => {
+      const css = getComputedStyle(element)
+
+      return { size: css.fontSize, line: css.lineHeight, weight: css.fontWeight, colour: css.color, clip: css.backgroundClip, image: css.backgroundImage, ground: css.backgroundColor }
+    })
+    expect([name.size, name.line, name.weight, name.colour]).toEqual(['24px', '24px', '400', 'rgba(0, 0, 0, 0)'])
+    expect(name.clip, 'the gradient is clipped to the glyphs and the paper to the box').toBe('text, border-box')
+    expect(name.image.startsWith('linear-gradient')).toBe(true)
+    const paper = rgbOf(await token(page, '--zx-paper'))
+    expect(name.ground, 'the paper cell stays').toBe(`rgb(${paper.join(', ')})`)
 
     await page.goto('/')
     await page.locator('.q-home-row').first().waitFor()
     await page.getByRole('button', { name: /Hold My Beer|I.m Tired, Boss|Finalizer|Just One Fix|Surprise Me/ }).first().click()
-    const sheet = await page.locator('.q-sheet-title').first().evaluate((element) => ({ size: getComputedStyle(element).fontSize, line: getComputedStyle(element).lineHeight, weight: getComputedStyle(element).fontWeight, image: getComputedStyle(element).backgroundImage }))
-    // 16px on a 24px line (design's D50, 57.2: every helper size is 16px; the Home-Helpers board's 24px is superseded): the explanation sits 8px under it.
-    expect([sheet.size, sheet.line, sheet.weight, sheet.image]).toEqual(['16px', '24px', '400', 'none'])
+    const sheet = await page.locator('.q-sheet-title').first().evaluate((element) => ({ size: getComputedStyle(element).fontSize, line: getComputedStyle(element).lineHeight, weight: getComputedStyle(element).fontWeight, image: getComputedStyle(element).backgroundImage, colour: getComputedStyle(element).color }))
+    // 24px on a 24px line with the gradient (X-018: a helper sheet's title grows from 16px, D50 superseded).
+    expect([sheet.size, sheet.line, sheet.weight, sheet.colour]).toEqual(['24px', '24px', '400', 'rgba(0, 0, 0, 0)'])
+    expect(sheet.image.startsWith('linear-gradient')).toBe(true)
   })
 
   for (const skin of SKINS) {
@@ -197,7 +208,7 @@ test.describe('the other titles and the wordmarks', () => {
     })
   }
 
-  test('Quantum draws none of it: bold titles at 24 and 22px, no gradient, the 19px wordmark, the plain name in About', async ({ page }) => {
+  test('Quantum draws none of it: bold titles at 24px (the About and Settings titles were 22px until 59.2), no gradient, the 19px wordmark, the plain name in About', async ({ page }) => {
     await boot(page, { theme: 'quantum' })
     await page.goto('/')
     const home = await page.locator('.q-home-title').evaluate((element) => ({ size: getComputedStyle(element).fontSize, weight: getComputedStyle(element).fontWeight, image: getComputedStyle(element).backgroundImage }))
@@ -205,7 +216,7 @@ test.describe('the other titles and the wordmarks', () => {
     expect(await page.locator('.q-appheader .q-wordmark').evaluate((element) => getComputedStyle(element).fontSize)).toBe('19px')
     await page.getByRole('button', { name: 'About', exact: true }).click()
     await page.locator('.q-about-title').waitFor()
-    expect(await page.locator('.q-about-title').evaluate((element) => getComputedStyle(element).fontSize)).toBe('22px')
+    expect(await page.locator('.q-about-title').evaluate((element) => getComputedStyle(element).fontSize)).toBe('24px')
     expect(await page.locator('.q-about .q-wordmark').count()).toBe(0)
     expect(await page.locator('.q-about-name').textContent()).toBe('Listulator')
   })

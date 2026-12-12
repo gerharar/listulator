@@ -88,7 +88,8 @@ describe('ItemInfoCard (H-003): the notes of an item, and whose they are', () =>
   it('has the title bold, in the sans family the prototype names (the app’s --font does not exist)', () => {
     const css = readFileSync(join(import.meta.dirname, 'ItemInfoCard.css'), 'utf8')
 
-    expect(css).toMatch(/\.q-info-title\s*\{[^}]*font:\s*600 15px\/1\.25 var\(--font-sans\)/)
+    // `t-heading` since 59.2 (600 15px/1.3); design's list changes this title's size and weight but not its line, so the one-line box keeps 1.25.
+    expect(css).toMatch(/\.q-info-title\s*\{[^}]*font:\s*var\(--type-heading\) var\(--font-sans\);[^}]*line-height:\s*1\.25;/)
   })
 
   it('shows no cover, year or length any more: the row has those', () => {

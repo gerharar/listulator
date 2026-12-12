@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { read } from './cssGuard.js'
 
 /**
- * eX-Zed's titles, window heads and wordmarks (51.1b, X-007), `styles/theme/exzed-titles.css`: the six screen titles at 32px with the three-band gradient, a list's name,
- * a sheet's title and the Preview's at 24px plain `ink`, the card's head gutters and inset rule, the wordmark at 24 and 32px with LIST on the skin's block. Under
- * `html.theme-exzed` only, in the skin's roles only, with none of the things eX-Zed has no use for (design, X-004), and with no size but the type scale (16, 24, 32) and the grid.
+ * eX-Zed's titles, window heads and wordmarks (51.1b, X-007), `styles/theme/exzed-titles.css`: the six screen titles, a list's name,
+ * a sheet's title and the Preview's as `t-title` (24px, the three-band gradient since 59.2, X-018), the card's head gutters and inset rule, the wordmark at 24 and 32px with LIST on the skin's block. Under
+ * `html.theme-exzed` only, in the skin's roles only, with none of the things eX-Zed has no use for (design, X-004), and with no size but the type scale (16, 24, 32) and the grid (the gradient's bands are the font's pixel rows).
  */
 const FILE = 'styles/theme/exzed-titles.css'
 const exists = existsSync(join(import.meta.dirname, 'exzed-titles.css'))
@@ -28,37 +28,47 @@ describe('eX-Zed’s titles', () => {
     for (const selector of selectors) expect(selector, selector).toMatch(/^html\.theme-exzed\b/)
   })
 
-  it('draws the six screen titles at 32px on a 32px line with the gradient `t1` to 30%, `t2` to 62%, `t3` below, clipped to the letters', () => {
+  it('has the title gradient as tokens: the bands on the font’s pixel rows of a 24px line (2/3/3 of 8: 6px and 15px; a subtitle’s 8px and 14px), 3/2/3 on 1L Lotus (X-018)', () => {
+    const root = body('html.theme-exzed')
+    expect(root).toMatch(/--title-band-1:\s*6px;/)
+    expect(root).toMatch(/--title-band-2:\s*15px;/)
+    expect(root).toMatch(/--subtitle-band-1:\s*8px;/)
+    expect(root).toMatch(/--subtitle-band-2:\s*14px;/)
+    expect(root).toMatch(/--title-fill:\s*linear-gradient\(var\(--zx-t1\) 0 var\(--title-band-1\),\s*var\(--zx-t2\) var\(--title-band-1\) var\(--title-band-2\),\s*var\(--zx-t3\) var\(--title-band-2\) 24px\) 0 0 \/ 100% 24px repeat-y;/)
+    expect(root).toMatch(/--subtitle-fill:\s*linear-gradient\(var\(--zx-t1\) 0 var\(--subtitle-band-1\),\s*var\(--zx-t2\) var\(--subtitle-band-1\) var\(--subtitle-band-2\),\s*var\(--zx-t3\) var\(--subtitle-band-2\) 24px\) 0 0 \/ 100% 24px repeat-y;/)
+    // On a 16px box the same fill moves up 4px, so its bands fall on the glyph's rows as on a 24px line.
+    expect(root).toMatch(/--subtitle-fill-box:[^;]*24px\) 0 -4px \/ 100% 24px repeat-y;/)
+
+    const lotus = body("html.theme-exzed[data-theme='exzed-1l']")
+    expect(lotus).toMatch(/--title-band-1:\s*9px;/)
+    expect(lotus).toMatch(/--subtitle-band-1:\s*10px;/)
+  })
+
+  it('draws the six screen titles with the gradient clipped to the letters; their type is the `t-title` role (24px on 24px, since 59.2), no rule of their own', () => {
     for (const selector of ['.q-home-title', '.q-picker-title', '.q-create-title', '.q-vb-title', '.q-settings-title', '.q-about-title']) {
       const rule = body(`html.theme-exzed ${selector}`)
-      expect(rule, selector).toMatch(/font-size:\s*32px;/)
-      expect(rule, selector).toMatch(/line-height:\s*32px;/)
-      expect(rule, selector).toMatch(/font-weight:\s*400;/)
-      expect(rule, selector).toMatch(/background:\s*linear-gradient\(var\(--zx-t1\) 0 30%,\s*var\(--zx-t2\) 30% 62%,\s*var\(--zx-t3\) 62%\);/)
+      expect(rule, selector).not.toMatch(/font-size|line-height|font-weight|letter-spacing/)
+      expect(rule, selector).toMatch(/background:\s*var\(--title-fill\);/)
       expect(rule, selector).toMatch(/-webkit-background-clip:\s*text;/)
       expect(rule, selector).toMatch(/background-clip:\s*text;/)
       expect(rule, selector).toMatch(/color:\s*transparent;/)
     }
   })
 
-  it('draws a sheet’s title at 16px plain `ink` on a 24px line (D50, 57.2: every helper size is 16px), no gradient', () => {
-    const rule = body('html.theme-exzed .q-sheet-title')
-    expect(rule).toMatch(/font-size:\s*16px;/)
-    expect(rule).toMatch(/line-height:\s*24px;/)
-    expect(rule).toMatch(/font-weight:\s*400;/)
-    expect(rule).toMatch(/color:\s*var\(--zx-ink\);/)
-    expect(rule).not.toMatch(/gradient|background/)
+  it('draws a sheet’s title and the Preview’s with the same gradient, in the role’s 24px (the sheet’s grew from 16px, D50 superseded by X-018)', () => {
+    for (const selector of ['.q-sheet-title', '.q-preview-title']) {
+      const rule = body(`html.theme-exzed ${selector}`)
+      expect(rule, selector).not.toMatch(/font-size|line-height|font-weight|letter-spacing/)
+      expect(rule, selector).toMatch(/background:\s*var\(--title-fill\);/)
+      expect(rule, selector).toMatch(/background-clip:\s*text;/)
+      expect(rule, selector).toMatch(/color:\s*transparent;/)
+    }
   })
 
-  it('draws a list’s name and the Preview’s title at 24px plain `ink`, no gradient', () => {
-    for (const [selector, line] of [['.q-list-title', '24px'], ['.q-preview-title', '32px']] as const) {
-      const rule = body(`html.theme-exzed ${selector}`)
-      expect(rule, selector).toMatch(/font-size:\s*24px;/)
-      expect(rule, selector).toMatch(new RegExp(`line-height:\\s*${line};`))
-      expect(rule, selector).toMatch(/font-weight:\s*400;/)
-      expect(rule, selector).toMatch(/color:\s*var\(--zx-ink\);/)
-      expect(rule, selector).not.toMatch(/gradient|background/)
-    }
+  it('leaves a list’s name to the header’s paper cells: the gradient is the first background layer, the paper the second (exzed-art.css), and this file has no rule for it', () => {
+    expect(body('html.theme-exzed .q-list-title')).toBe('')
+    const art = read('styles/theme/exzed-art.css')
+    expect(art).toMatch(/\.q-list-head \.q-run \{[^}]*background:\s*var\(--title-fill\),\s*var\(--zx-paper\);[^}]*background-clip:\s*text,\s*border-box;[^}]*color:\s*transparent;/)
   })
 
   it('gives the heads the card’s gutters (24px above and at the sides, 16px below) and the 2px `frame` rule 24px in from each side', () => {
@@ -78,6 +88,7 @@ describe('eX-Zed’s titles', () => {
 
   it('uses no shadow, alpha, radius, opacity, filter or literal colour, and only the type scale and the grid’s sizes', () => {
     expect(css).not.toMatch(/box-shadow|text-shadow|border-radius|opacity|filter|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
-    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '16', '24', '32']).toContain(size)
+    const withoutBands = css.replace(/^\s*--[\w-]*(band|fill)[\w-]*:[^;]*;/gm, '')
+    for (const [, size] of withoutBands.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '16', '24', '32']).toContain(size)
   })
 })

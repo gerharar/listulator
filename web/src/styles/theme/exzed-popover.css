@@ -25,11 +25,18 @@ html.theme-exzed .q-info {
 }
 html.theme-exzed .q-info-title,
 html.theme-exzed .q-info-text {
+  color: var(--zx-ink);
+}
+/* The title's line is a rule: Quantum's one-line box keeps its 1.25 (design's list changes the heading's size only), and eX-Zed's note beside it wraps on 24px lines. */
+html.theme-exzed .q-info-title,
+html.theme-exzed .q-info-text {
+  line-height: 24px;
+}
+/* The note is body text, a role of 59.3: its type stays here until that task reads the role (only the title above is a heading of 59.2). */
+html.theme-exzed .q-info-text {
   font-size: 16px;
   font-weight: 400;
-  line-height: 24px;
   letter-spacing: 0;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-info hr {
   height: 2px;
@@ -79,10 +86,6 @@ html.theme-exzed .q-edit-actions {
   margin-top: 0;
 }
 html.theme-exzed .q-pop-q {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: 0;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-pop-note {

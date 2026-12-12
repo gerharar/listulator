@@ -183,7 +183,7 @@ for (const skin of SKINS) {
       expect(dots, 'chip-ink cells of 8 in the first row').toBe(4)
     })
 
-    test('the head: padding 16px 16px 16px 24px, a 2px frame rule under it, the title 16px on 24px lines in ink (D50), the explanation 16px in ink2, and a 40px ✕ drawn in pixels', async ({ page }) => {
+    test('the head: padding 16px 16px 16px 24px, a 2px frame rule under it, the title 24px on 24px lines in the three-band gradient (X-018), the explanation 16px in ink2, and a 40px ✕ drawn in pixels', async ({ page }) => {
       await openHelper(page, skin, 'Finalizer')
       const r = await roles(page)
       const head = page.locator('.q-sheet-head')
@@ -196,7 +196,9 @@ for (const skin of SKINS) {
         'border-bottom-color': css(r.frame),
         'column-gap': '16px',
       })
-      expect(await style(head.locator('.q-sheet-title'), ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: css(r.ink) })
+      // X-018 (59.2): the title is 24px with the bands as a fill, so its colour is clear and the fill is the gradient.
+      expect(await style(head.locator('.q-sheet-title'), ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '24px', 'line-height': '24px', 'font-weight': '400', color: 'rgba(0, 0, 0, 0)' })
+      expect((await style(head.locator('.q-sheet-title'), ['background-image']))['background-image']).toContain('linear-gradient')
       expect(await style(head.locator('.q-sheet-explain'), ['font-size', 'line-height', 'font-weight', 'color', 'margin-top'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: css(r.ink2), 'margin-top': '0px' })
       const title = await box(head.locator('.q-sheet-title'))
       const explain = await box(head.locator('.q-sheet-explain'))
@@ -225,7 +227,9 @@ for (const skin of SKINS) {
       const pick = body.locator('.q-pick')
       expect(await style(pick, ['border-top-width', 'padding-top', 'row-gap', 'display'])).toEqual({ 'border-top-width': '0px', 'padding-top': '0px', 'row-gap': '8px', display: 'flex' })
       expect(await style(pick.locator('.q-kicker'), ['color', 'font-size', 'line-height', 'text-transform'])).toEqual({ color: css(r.lab), 'font-size': '16px', 'line-height': '24px', 'text-transform': 'uppercase' })
-      expect(await style(pick.locator('.q-pick-item'), ['color', 'font-size', 'line-height', 'font-weight', 'margin-top'])).toEqual({ color: css(r.ink), 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', 'margin-top': '0px' })
+      // The pick is a subtitle (X-018): the two bands as a fill, so its colour is clear.
+      expect(await style(pick.locator('.q-pick-item'), ['color', 'font-size', 'line-height', 'font-weight', 'margin-top'])).toEqual({ color: 'rgba(0, 0, 0, 0)', 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', 'margin-top': '0px' })
+      expect((await style(pick.locator('.q-pick-item'), ['background-image']))['background-image']).toContain('linear-gradient')
       expect(await style(pick.locator('.q-pick-list'), ['color', 'font-size', 'line-height', 'margin-top'])).toEqual({ color: css(r.ink2), 'font-size': '16px', 'line-height': '24px', 'margin-top': '0px' })
       expect(await style(pick.locator('.q-pick-why'), ['color', 'font-size', 'line-height', 'margin-top'])).toEqual({ color: css(r.ink2), 'font-size': '16px', 'line-height': '24px', 'margin-top': '0px' })
       const actions = pick.locator('.q-pick-actions')

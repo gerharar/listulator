@@ -39,10 +39,6 @@ html.theme-exzed .q-help-pop {
   color: var(--zx-ink);
 }
 html.theme-exzed .q-help-pop strong {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--zx-lab);
 }
@@ -64,10 +60,6 @@ html.theme-exzed .q-key-pop {
   color: var(--zx-ink);
 }
 html.theme-exzed .q-key-pop strong {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: 0;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-key-pop .dim {

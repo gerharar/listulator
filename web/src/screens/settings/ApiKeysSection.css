@@ -18,8 +18,9 @@
   gap: 4px;
 }
 .q-key-name {
-  font-weight: 600;
-  font-size: 14px;
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
   line-height: 1.2;
 }
 .q-key-info {
@@ -103,7 +104,9 @@
   color: var(--ink2);
 }
 .q-key-pop strong {
-  font-size: 14px;
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: inherit;
   color: var(--ink);
 }
 .q-key-pop .dim {

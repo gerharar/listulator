@@ -94,12 +94,13 @@ for (const skin of SKINS) {
     })
 
     for (const phase of ['ready', 'loading', 'out'] as const) {
-      test(`${phase}: the headline is 16px ink on 24px lines, the words under it 8px below and capped at 960px, ink2 (VT3, VT4)`, async ({ page }) => {
+      test(`${phase}: the headline is 16px on 24px lines in the two-band fill (X-018), the words under it 8px below and capped at 960px, ink2 (VT3, VT4)`, async ({ page }) => {
         await openVault(page, skin, phase)
-        const [ink, ink2] = (await Promise.all(['--zx-ink', '--zx-ink2'].map((n) => token(page, n)))).map((hex) => css(hex))
+        const ink2 = css(await token(page, '--zx-ink2'))
         const title = page.locator('.q-vb-empty-title')
         const line = page.locator('.q-vb-empty-line')
-        expect(await style(title, ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: ink })
+        expect(await style(title, ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: 'rgba(0, 0, 0, 0)' })
+        expect((await style(title, ['background-image']))['background-image']).toContain('linear-gradient')
         expect(await style(line, ['font-size', 'line-height', 'max-width', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'max-width': '960px', color: ink2 })
         const t = await box(title)
         const l = await box(line)

@@ -27,6 +27,7 @@
   color: var(--ink);
 }
 .q-help-pop strong {
-  font-size: 14px;
-  font-weight: 600;
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: inherit;
 }

@@ -8,7 +8,7 @@
   background: var(--fill);
 }
 .q-keycard-title {
-  font: 600 15px/1.3 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
   color: var(--ink);
 }
 .q-keycard-body {

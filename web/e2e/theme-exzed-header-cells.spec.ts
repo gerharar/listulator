@@ -93,7 +93,7 @@ async function notPaper(page: Page, rect: Rect, paper: [number, number, number])
   return different
 }
 
-const WORDS_GONE = '.q-list-head .q-kicker, .q-list-head .q-list-title, .q-list-head .q-list-description, .q-list-head .q-progress, .q-list-head .q-progress * , .q-list-head .q-icon-btn { color: transparent !important } .q-list-head svg { visibility: hidden !important }'
+const WORDS_GONE = '.q-list-head .q-kicker, .q-list-head .q-list-title, .q-list-head .q-list-description, .q-list-head .q-progress, .q-list-head .q-progress * , .q-list-head .q-icon-btn { color: transparent !important } .q-list-head svg { visibility: hidden !important } /* The list name is drawn by a gradient fill clipped to its letters (X-018, 59.2): the words are gone only when the fill is too, and the paper layer then keeps its own box. */ .q-list-head .q-run { background-image: none !important; background-clip: border-box !important; -webkit-background-clip: border-box !important }'
 const NO_CELLS = '.q-list-head [class*="q-run"], .q-list-head .q-kicker, .q-list-head .q-progress > *, .q-list-head .q-icon-btn { background: transparent !important; outline: none !important }'
 
 test.describe('the header’s paper cells', () => {

@@ -1,11 +1,28 @@
 /*
  * eX-Zed's titles, window heads and wordmarks (Phase 51, 51.1b, X-007; design's X-004, the Window and Header cards, `bundle.css`). A screen title (My Lists, Choose Your Fighter,
  * New List, List Vault, Settings, About: the six the boards draw) is 32px with the three-band gradient clipped to the letters: `t1` to 30% of the line, `t2` to 62%, `t3` below.
- * A list's name, a sheet's title and the Preview's title are 24px plain `ink` (the lists' are already drawn in the list header; the sheet's here); the header's wordmark is 24px
+ * Since 59.2 (X-018, the owner's answer of 2026-12-03) every title is `t-title`: 24px on a 24px line with the gradient, a list's name and a sheet's title too (the six screen titles shrank from 32px, a sheet's
+ * grew from 16px, a list's name gained the gradient; the Preview's title has it too). The type comes from the role (exzed.css); the gradient's bands are the tokens `--title-fill` (exzed.css). The header's wordmark is 24px
  * and the About's 32px, LIST on a `skin` block. Nothing is bold. A window head is the card's: 24px gutters (24 above, 16 below) and a 2px `frame` rule 24px in from each side,
  * the head's own `::after` (the New List head has its tab strip's rule instead: 51.3). Everything is under `html.theme-exzed`; Quantum is as it was.
  * exzedTitles.guard.test.ts pins it.
  */
+html.theme-exzed {
+  /* The title gradient (X-018): the three bands `t1`, `t2`, `t3` laid on the font's pixel rows of a 24px line, 2/3/3 of its 8 (a title's 6px and 15px, a subtitle's 8px and 14px); 1L Lotus has
+     3/2/3 (the black band thinner, "for now", the owner 2026-12-03). The fill repeats per 24px line, so a wrapped title has the bands on every line; a subtitle on a 16px box moves it up 4px
+     (`--subtitle-fill-box`) so the bands still fall on the glyph's rows. design's `bundle.css`, `.zx-screen-title` and `.zx-subtitle`. */
+  --title-band-1: 6px;
+  --title-band-2: 15px;
+  --subtitle-band-1: 8px;
+  --subtitle-band-2: 14px;
+  --title-fill: linear-gradient(var(--zx-t1) 0 var(--title-band-1), var(--zx-t2) var(--title-band-1) var(--title-band-2), var(--zx-t3) var(--title-band-2) 24px) 0 0 / 100% 24px repeat-y;
+  --subtitle-fill: linear-gradient(var(--zx-t1) 0 var(--subtitle-band-1), var(--zx-t2) var(--subtitle-band-1) var(--subtitle-band-2), var(--zx-t3) var(--subtitle-band-2) 24px) 0 0 / 100% 24px repeat-y;
+  --subtitle-fill-box: linear-gradient(var(--zx-t1) 0 var(--subtitle-band-1), var(--zx-t2) var(--subtitle-band-1) var(--subtitle-band-2), var(--zx-t3) var(--subtitle-band-2) 24px) 0 -4px / 100% 24px repeat-y;
+}
+html.theme-exzed[data-theme='exzed-1l'] {
+  --title-band-1: 9px;
+  --subtitle-band-1: 10px;
+}
 html.theme-exzed .q-home-title,
 html.theme-exzed .q-picker-title,
 html.theme-exzed .q-create-title,
@@ -13,11 +30,7 @@ html.theme-exzed .q-vb-title,
 html.theme-exzed .q-settings-title,
 html.theme-exzed .q-about-title {
   margin: 0;
-  font-weight: 400;
-  font-size: 32px;
-  line-height: 32px;
-  letter-spacing: 0;
-  background: linear-gradient(var(--zx-t1) 0 30%, var(--zx-t2) 30% 62%, var(--zx-t3) 62%);
+  background: var(--title-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -67,30 +80,42 @@ html.theme-exzed .q-create-body {
   padding: 24px;
 }
 
-/* A list's name is 24px plain `ink` (the Window card: `.zx-list-name`); the Preview's title, 24px on a 32px line as its board draws it. */
-html.theme-exzed .q-list-title {
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 24px;
-  letter-spacing: 0;
-  color: var(--zx-ink);
-}
+/* A list's name has the gradient too (X-018, Q1: the Window card's plain `.zx-list-name` is superseded); its words sit on the header's paper cells, so the rule is in exzed-art.css (`.q-run`: the gradient is the
+   first background layer clipped to the glyphs, the paper the second). The Preview's title (a flex row of the title and its chip) is as a screen's, the chip keeping its own colour. */
 html.theme-exzed .q-preview-title {
   margin-top: 8px;
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 32px;
-  letter-spacing: 0;
-  color: var(--zx-ink);
+  background: var(--title-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* A sheet's title is 16px plain `ink` on a 24px line (design's D50, 57.2: every helper size is 16px; D5's 24px is superseded). */
+/* A sheet's title is `t-title` (24px, the gradient) since 59.2; it was 16px plain `ink` (design's D50), and X-018 grows it. */
 html.theme-exzed .q-sheet-title {
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 24px;
-  letter-spacing: 0;
-  color: var(--zx-ink);
+  background: var(--title-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The subtitle's gradient (X-018, `t-subtitle`: tile names, the top pick, the empty-state headline), on the tile's 16px line moved up 4px so its bands fall on the glyph's rows as on a 24px line. A highlighted tile
+   drops it: the name is `acc-ink` on the `acc` block. */
+html.theme-exzed .q-tile-name b {
+  background: var(--subtitle-fill-box);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html.theme-exzed .q-tile:hover .q-tile-name b {
+  background: none;
+  color: var(--zx-acc-ink);
+}
+html.theme-exzed .q-vb-empty-title,
+html.theme-exzed .q-pick-item {
+  background: var(--subtitle-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* The wordmark: LIST on a `skin` block, ULATOR in `ink`; 24px in the header, 32px (`lg`) in About. */

@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { customProperties, declarations, plain, read } from './cssGuard.js'
 
@@ -190,6 +192,87 @@ describe('a role’s `font:` shorthand keeps the page’s tabular figures (found
     ['screens/settings/SettingsScreen.css', '.q-settings-check'],
   ])('%s: %s inherits font-variant-numeric', (file, selector) => {
     expect(valueOf(file, selector, 'font-variant-numeric')).toBe('inherit')
+  })
+})
+
+describe('titles, subtitles and headings read their roles (59.2: `t-title`, `t-subtitle`, `t-heading`)', () => {
+  const C = 'components/quantum/'
+  // [file, selector, role, the line the rule keeps for a one-line box where design's list changes no line (H-038), the tracking token if the role has one and the rule used one].
+  type Row = [file: string, selector: string, role: 'title' | 'subtitle' | 'heading', keepLine: string | null]
+  const TITLES: Row[] = [
+    [`${C}CategoryPicker/CategoryPicker.css`, '.q-picker-title', 'title', null],
+    [`${C}CreateList/CreateList.css`, '.q-create-title', 'title', null],
+    [`${C}Home/Home.css`, '.q-home-title', 'title', null],
+    [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-title', 'title', null],
+    [`${C}Sheet/Sheet.css`, '.q-sheet-title', 'title', null],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-title', 'title', null],
+    ['screens/about/AboutScreen.css', '.q-about-title', 'title', null],
+    ['screens/list/ListScreen.css', '.q-list-title', 'title', null],
+    ['screens/settings/SettingsScreen.css', '.q-settings-title', 'title', null],
+  ]
+  const SUBTITLES: Row[] = [
+    [`${C}CategoryPicker/CategoryPicker.css`, '.q-tile-name b', 'subtitle', '1.15'],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-pick-item', 'subtitle', '1.25'],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-reel-name', 'subtitle', '1.25'],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-empty-title', 'subtitle', null],
+  ]
+  const HEADINGS: Row[] = [
+    [`${C}ErrorBlock/ErrorBlock.css`, '.q-error-block b', 'heading', null],
+    [`${C}HelpButton/HelpButton.css`, '.q-help-pop strong', 'heading', 'inherit'],
+    [`${C}KeyCard/KeyCard.css`, '.q-keycard-title', 'heading', null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-title', 'heading', '1.25'],
+    [`${C}Popover/Popover.css`, '.q-pop-q', 'heading', null],
+    [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-group', 'heading', '1.2'],
+    [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-group .name', 'heading', '1.15'],
+    [`${C}VaultShelf/VaultShelf.css`, '.q-vault-title', 'heading', null],
+    ['screens/about/AboutScreen.css', '.q-about-source-name', 'heading', 'var(--type-name-line)'],
+    ['screens/list/ItemInfoCard.css', '.q-info-title', 'heading', '1.25'],
+    ['screens/list/Spine.css', '.q-group .name b', 'heading', '1.15'],
+    ['screens/list/Spine.css', '.q-group-input', 'heading', '1.15'],
+    ['screens/settings/ApiKeysSection.css', '.q-key-name', 'heading', '1.2'],
+    ['screens/settings/ApiKeysSection.css', '.q-key-pop strong', 'heading', 'inherit'],
+  ]
+  const ALL = [...TITLES, ...SUBTITLES, ...HEADINGS]
+
+  it.each(ALL)('%s: %s is the role in `font:` and sets no size, weight or tracking of its own', (file, selector, role, keepLine) => {
+    expect(valueOf(file, selector, 'font'), selector).toMatch(new RegExp(`^var\\(--type-${role}\\) var\\(--font-sans\\)$`))
+    for (const property of ['font-size', 'font-weight']) expect(valueOf(file, selector, property), `${selector} ${property}`).toBeUndefined()
+    // The tracking is the role's token, and only where the role has one (heading has none: design drops the .01em of a group's name).
+    const tracking = valueOf(file, selector, 'letter-spacing')
+    if (role === 'heading') expect(tracking, `${selector} letter-spacing`).toBeUndefined()
+    else expect(tracking, `${selector} letter-spacing`).toBe(`var(--type-${role}-tracking)`)
+    // A line is the role's (inside `font:`) unless design's list changes no line and the box is one line, which keeps its own.
+    expect(valueOf(file, selector, 'line-height'), `${selector} line-height`).toBe(keepLine ?? undefined)
+  })
+
+  it('keeps the page’s tabular figures where the rule used longhands (a `font:` shorthand resets them)', () => {
+    const longhand = [
+      ...TITLES.filter(([, selector]) => selector !== '.q-sheet-title'),
+      ...ALL.filter(([, selector]) => ['.q-pick-item', '.q-reel-name', '.q-help-pop strong', '.q-key-name', '.q-key-pop strong'].includes(selector)),
+    ]
+    for (const [file, selector] of longhand) expect(valueOf(file, selector, 'font-variant-numeric'), selector).toBe('inherit')
+  })
+
+  it('leaves the sheet’s title with the figures it always had (its shorthand reset them: no inherit)', () => {
+    expect(valueOf(`${C}Sheet/Sheet.css`, '.q-sheet-title', 'font-variant-numeric')).toBeUndefined()
+  })
+
+  it('leaves no type of eX-Zed’s own on them but a line (a one-line box or a wrapped neighbour’s 24px, a rule) and what is eX-Zed’s alone: no size, weight or tracking', () => {
+    const base = (selector: string) => selector
+    const files = readdirSync(join(import.meta.dirname)).filter((f) => /^exzed.*\.css$/.test(f) && !f.startsWith('exzed-tokens'))
+    const bases = ALL.map(([, selector]) => base(selector))
+    const found = files.flatMap((f) =>
+      exzedTypeOn(`styles/theme/${f}`, bases).map((d) => `${f}: ${d}`).filter((d) => !/\{ line-height: \d+px \}$/.test(d)),
+    )
+
+    expect(found).toEqual([])
+  })
+
+  it('draws the gradient by the role: eX-Zed’s titles, a list’s name, a sheet’s title and the tiles’ and the pick’s subtitles read the fill tokens (X-018)', () => {
+    const titles = read('styles/theme/exzed-titles.css')
+    expect(titles).toMatch(/\.q-vb-empty-title,\s*html\.theme-exzed \.q-pick-item \{[^}]*background:\s*var\(--subtitle-fill\)/)
+    expect(titles).toMatch(/\.q-tile-name b \{[^}]*background:\s*var\(--subtitle-fill-box\)/)
+    expect(titles).toMatch(/\.q-tile:hover \.q-tile-name b \{[^}]*background:\s*none;[^}]*color:\s*var\(--zx-acc-ink\)/)
   })
 })
 

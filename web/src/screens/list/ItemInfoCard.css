@@ -8,7 +8,9 @@
   margin: 0;
 }
 .q-info-title {
-  font: 600 15px/1.25 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
+  line-height: 1.25;
   color: var(--ink);
 }
 /* A note as it was typed: its line breaks kept, long words wrapped inside the card. */

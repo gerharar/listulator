@@ -62,7 +62,8 @@ async function notGround(page: Page, locator: Locator, ground: string) {
   return different
 }
 
-const WORDS_GONE = '.q-tile-name b, .q-tile-src, .q-count-chip, .q-key-chip { color: transparent !important }'
+// The tile's name is drawn by a gradient fill clipped to its letters (X-018, 59.2): the words are gone only when the fill is too.
+const WORDS_GONE = '.q-tile-name b, .q-tile-src, .q-count-chip, .q-key-chip { color: transparent !important } .q-tile-name b { background-image: none !important }'
 
 test.describe('the tile text plates', () => {
   test('the name and the source line each sit on a paper plate with the board’s padding, hugging the words, not the tile’s width', async ({ page }) => {

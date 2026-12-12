@@ -15,11 +15,12 @@ const rule = (selector: string): string => {
 }
 
 describe('the Preview group head', () => {
-  it('names the group in 600 15px/1.15 with .01em letter-spacing, like the list’s head', () => {
+  it('names the group as `t-heading` (600 15px, no tracking since 59.2: H-038 drops the .01em) on the 1.15 line, like the list’s head', () => {
     const name = rule('.q-preview-group .name')
 
-    expect(name).toMatch(/font:\s*600 15px\/1\.15 var\(--font-sans\)/)
-    expect(name).toMatch(/letter-spacing:\s*\.01em/)
+    expect(name).toMatch(/font:\s*var\(--type-heading\) var\(--font-sans\)/)
+    expect(name).toMatch(/line-height:\s*1\.15/)
+    expect(name).not.toMatch(/letter-spacing/)
   })
 
   it('keeps the count out of that spacing, and the row at 40px', () => {

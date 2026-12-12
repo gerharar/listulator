@@ -35,7 +35,8 @@ describe('the (?) buttons in eX-Zed: Settings options and API keys', () => {
 
   it('the explanation is 16px on 24px lines in ink, and its label a kicker: 16px capitals in lab, weight 400 (D63: the Popover card)', () => {
     expect(of('html.theme-exzed .q-help-pop')).toMatchObject({ 'font-size': '16px', 'line-height': '24px', color: 'var(--zx-ink)' })
-    expect(of('html.theme-exzed .q-help-pop strong')).toMatchObject({ 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', 'letter-spacing': '0', 'text-transform': 'uppercase', color: 'var(--zx-lab)' })
+    // The label's size, weight and line are `t-heading` (59.2: 16px, 400, inherited 24px line); the rule keeps what is eX-Zed's own, the capitals and `lab`.
+    expect(of('html.theme-exzed .q-help-pop strong')).toEqual({ 'text-transform': 'uppercase', color: 'var(--zx-lab)' })
   })
 
   it('an API key’s mark is its own 32px block that overlaps nothing, in a 200px name column with 8px after the name (D63)', () => {

@@ -26,10 +26,9 @@
 
 .q-about-title {
   margin: 0;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 
 .q-about-body {

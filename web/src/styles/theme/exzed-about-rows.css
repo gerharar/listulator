@@ -19,7 +19,6 @@ html.theme-exzed .q-about-source {
 }
 /* The type is a role, t-heading and t-body (59.1, exzed.css); the description sets no weight, as in Quantum: it is the row's, 400. */
 html.theme-exzed .q-about-source-name {
-  letter-spacing: 0;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-about-source-powers {

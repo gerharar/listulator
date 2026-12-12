@@ -42,10 +42,9 @@
   flex-wrap: wrap;
   gap: 10px;
   margin: 0;
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 .q-list-desc {
   position: relative;
