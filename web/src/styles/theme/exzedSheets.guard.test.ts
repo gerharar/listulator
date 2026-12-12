@@ -56,13 +56,13 @@ describe('eX-Zed’s helper sheets', () => {
     expect(body('html.theme-exzed .q-digit.ticking')).toMatch(/animation:\s*none;/)
   })
 
-  it('draws the pick and the picked list’s name at 16px on a 24px line (D50): the same size as a list row; the size is the `t-subtitle` role since 59.2 (the pick has its gradient in exzed-titles.css, the picked name stays `ink`)', () => {
+  it('draws the pick and the picked list’s name at 16px on a 24px line (D50): the same size as a list row; the size is the `t-subtitle` role since 59.2 (both have their gradient in exzed-titles.css, X-025: the picked name too; no flat `ink` here to override it)', () => {
     for (const selector of ['.q-pick-item', '.q-reel-name']) {
       const rule = body(`html.theme-exzed ${selector}`)
       expect(rule, selector).not.toMatch(/font-size|font-weight|letter-spacing/)
       expect(rule, selector).toMatch(/line-height:\s*24px;/)
     }
-    expect(body('html.theme-exzed .q-reel-name')).toMatch(/color:\s*var\(--zx-ink\);/)
+    expect(body('html.theme-exzed .q-reel-name')).not.toMatch(/color:/)
   })
 
   it('draws the pick’s list line and its why in ink2 (D50: the title stands first, the rest is dim)', () => {

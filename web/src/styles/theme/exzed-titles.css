@@ -110,8 +110,10 @@ html.theme-exzed .q-tile:hover .q-tile-name b {
   background: none;
   color: var(--zx-acc-ink);
 }
+/* The pick and Surprise Me's picked name are both `t-subtitle` with the fill (design's X-025: every helper sheet's pick). */
 html.theme-exzed .q-vb-empty-title,
-html.theme-exzed .q-pick-item {
+html.theme-exzed .q-pick-item,
+html.theme-exzed .q-reel-name {
   background: var(--subtitle-fill);
   -webkit-background-clip: text;
   background-clip: text;

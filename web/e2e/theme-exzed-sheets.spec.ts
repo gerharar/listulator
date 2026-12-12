@@ -301,14 +301,15 @@ for (const skin of SKINS) {
       expect(await style(page.locator('.q-reel'), ['border-top-width', 'padding-top'])).toEqual({ 'border-top-width': '0px', 'padding-top': '0px' })
     })
 
-    test('Hold My Beer: the picked list’s name is 16px in ink on one 24px line, as a list row is (D50), and the dials are 32px square', async ({ page }) => {
+    test('Hold My Beer: the picked list’s name is 16px in the two-band fill (X-025) on one 24px line, as a list row is (D50), and the dials are 32px square', async ({ page }) => {
       await openHelper(page, skin, 'Surprise Me')
       const r = await roles(page)
       await page.getByRole('button', { name: 'Spin To Win!' }).click()
       await expect(page.locator('.q-digit.on')).toHaveCount(3)
       const name = page.locator('.q-reel-name')
       await expect(name).toContainText('Breaking Bad')
-      expect(await style(name, ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: css(r.ink) })
+      expect(await style(name, ['font-size', 'line-height', 'font-weight', 'color'])).toEqual({ 'font-size': '16px', 'line-height': '24px', 'font-weight': '400', color: 'rgba(0, 0, 0, 0)' })
+      expect((await style(name, ['background-image']))['background-image'], 'the fill is the gradient').toContain('linear-gradient')
       expect((await box(name)).height, 'a normal name is one line').toBe(24)
       for (const at of [0, 5]) {
         const d = await box(page.locator('.q-digit').nth(at))

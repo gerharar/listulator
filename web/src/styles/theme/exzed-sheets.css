@@ -213,7 +213,6 @@ html.theme-exzed .q-reel-result {
 html.theme-exzed .q-reel-name {
   gap: 8px;
   line-height: 24px;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-reel-meta,
 html.theme-exzed .q-reel-desc {

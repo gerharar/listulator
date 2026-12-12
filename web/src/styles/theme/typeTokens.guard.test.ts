@@ -270,7 +270,7 @@ describe('titles, subtitles and headings read their roles (59.2: `t-title`, `t-s
 
   it('draws the gradient by the role: eX-Zed’s titles, a list’s name, a sheet’s title and the tiles’ and the pick’s subtitles read the fill tokens (X-018)', () => {
     const titles = read('styles/theme/exzed-titles.css')
-    expect(titles).toMatch(/\.q-vb-empty-title,\s*html\.theme-exzed \.q-pick-item \{[^}]*background:\s*var\(--subtitle-fill\)/)
+    expect(titles).toMatch(/\.q-vb-empty-title,\s*html\.theme-exzed \.q-pick-item,\s*html\.theme-exzed \.q-reel-name \{[^}]*background:\s*var\(--subtitle-fill\)/)
     expect(titles).toMatch(/\.q-tile-name b \{[^}]*background:\s*var\(--subtitle-fill-box\)/)
     expect(titles).toMatch(/\.q-tile:hover \.q-tile-name b \{[^}]*background:\s*none;[^}]*color:\s*var\(--zx-acc-ink\)/)
   })
