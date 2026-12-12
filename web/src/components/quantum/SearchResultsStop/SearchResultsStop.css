@@ -16,8 +16,8 @@
 }
 .q-search-stop-note {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink2);
 }
 .q-search-stop-actions {

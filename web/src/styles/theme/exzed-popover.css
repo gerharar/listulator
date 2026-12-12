@@ -34,8 +34,6 @@ html.theme-exzed .q-info-text {
 }
 /* The note is body text, a role of 59.3: its type stays here until that task reads the role (only the title above is a heading of 59.2). */
 html.theme-exzed .q-info-text {
-  font-size: 16px;
-  font-weight: 400;
   letter-spacing: 0;
 }
 html.theme-exzed .q-info hr {
@@ -89,8 +87,6 @@ html.theme-exzed .q-pop-q {
   color: var(--zx-ink);
 }
 html.theme-exzed .q-pop-note {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
   letter-spacing: 0;
   color: var(--zx-ink2);

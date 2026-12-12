@@ -50,7 +50,8 @@
   border: 0;
   background: transparent;
   color: var(--ink2);
-  font: 500 13px/1.2 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.2;
   text-align: left;
   cursor: pointer;
 }

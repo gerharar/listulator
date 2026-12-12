@@ -19,8 +19,6 @@ html.theme-exzed .q-toast {
   border: 2px solid var(--zx-frame-hi);
   background: var(--zx-paper);
   color: var(--zx-ink);
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
 }
 /* The waiting message's spinner is 8px from its words, the Spinner card's gap (D66, 2026-11-29): the toast's 16px between its parts less a margin of -8. */
@@ -58,7 +56,6 @@ html.theme-exzed .q-banner {
   border: 2px solid var(--zx-info-line);
   background: var(--zx-paper);
   color: var(--zx-ink2);
-  font-size: 16px;
   line-height: 24px;
 }
 html.theme-exzed .q-banner b {
@@ -130,7 +127,6 @@ html.theme-exzed .q-error-strip {
   border: 2px solid var(--zx-frame);
   background: var(--zx-paper);
   color: var(--zx-ink);
-  font-size: 16px;
   line-height: 24px;
 }
 html.theme-exzed .q-error-strip > span {
@@ -154,8 +150,6 @@ html.theme-exzed .q-error-block b {
 }
 html.theme-exzed .q-error-block p {
   margin: 0;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
   color: var(--zx-ink2);
 }

@@ -27,7 +27,7 @@
 .q-item .tags { flex: none; display: flex; align-items: center; gap: 6px; margin-right: 12px; }
 .q-item .body { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; height: var(--row-h); }
 .q-item .tt { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
-.q-item .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/1.2 var(--font-sans); }
+.q-item .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name) var(--font-sans); line-height: 1.2; }
 .q-item .spacer { flex: 1; min-width: 8px; }
 .q-mins { flex: none; margin-left: 14px; width: 7ch; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--ink2); }
 .q-mins.pending { color: var(--ink3); }

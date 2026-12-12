@@ -48,11 +48,10 @@ html[data-theme^="light"] {
 }
 
 body {
-  font-family: var(--font-sans);
-  /* Tabular figures keep counts, percentages and durations from jittering as they change. */
+  /* The root is `t-body` (design, 2026-12-12): what a text with no role of its own falls back to is a role, not a size no role has (it was 15px). */
+  font: var(--type-body) var(--font-sans);
+  /* Tabular figures keep counts, percentages and durations from jittering as they change. After the shorthand, which resets them. */
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
-  line-height: 1.45;
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;

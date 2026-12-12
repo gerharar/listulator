@@ -276,6 +276,135 @@ describe('titles, subtitles and headings read their roles (59.2: `t-title`, `t-s
   })
 })
 
+describe('names, body and small text read their roles (59.3: `t-name`, `t-body`, `t-small`), and the root is `t-body`', () => {
+  const C = 'components/quantum/'
+  // [file, selector, role, the line the rule keeps where design's list changes no line (a one-line box, or the line it inherits), what else the `font:` shorthand needs after it]:
+  // `tab`: the rule used longhands, so it says `font-variant-numeric: inherit` (a shorthand resets the page's tabular figures); `italic`: a helper's italic, which the shorthand also resets.
+  type Row = [file: string, selector: string, role: 'name' | 'body' | 'small', keepLine: string | null, extra: { tab: boolean; italic?: boolean; letter?: string }]
+  const NAME: Row[] = [
+    [`${C}CrossHintRow/CrossHintRow.css`, '.q-hint-list .title', 'name', null, { tab: false }],
+    [`${C}Field/Field.css`, '.q-input', 'name', '1.2', { tab: false }],
+    [`${C}PreviewRow/PreviewRow.css`, '.q-preview-row .title', 'name', '1.2', { tab: false }],
+    [`${C}SearchResultRow/SearchResultRow.css`, '.q-result .title', 'name', null, { tab: false }],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-rowname', 'name', '1.3', { tab: false }],
+    ['screens/list/Spine.css', '.q-item .title', 'name', '1.2', { tab: false }],
+  ]
+  const BODY: Row[] = [
+    [`${C}Banner/Banner.css`, '.q-banner', 'body', null, { tab: true }],
+    [`${C}CategoryPicker/CategoryPicker.css`, '.q-picker-sub', 'body', null, { tab: true }],
+    [`${C}CreateList/CreateList.css`, '.q-create-sub', 'body', null, { tab: true }],
+    [`${C}ErrorBlock/ErrorBlock.css`, '.q-error-block p', 'body', null, { tab: false }],
+    [`${C}ErrorStrip/ErrorStrip.css`, '.q-error-strip', 'body', null, { tab: true }],
+    [`${C}Field/Field.css`, '.q-input::placeholder', 'body', '1.2', { tab: false, italic: true }],
+    [`${C}Field/Field.css`, '.q-input.sm', 'body', '1.2', { tab: false }],
+    // Text that had no type of its own and took the root: now the role by name, its box unchanged (the dot's line holds the sentence's height; the loading text sits in a 56px box).
+    [`${C}ProgressSentence/ProgressSentence.css`, '.q-sep', 'body', '21.75px', { tab: true }],
+    [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-progress', 'body', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-helper-note', 'body', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-helper-progress', 'body', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-tired-target', 'body', '1.2', { tab: false }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-tired-picker .filter', 'body', '1.2', { tab: false }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-tired-picker .option', 'body', '1.25', { tab: false }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-pick-list', 'body', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-pick-why', 'body', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-reel-desc', 'body', null, { tab: true }],
+    [`${C}KeyCard/KeyCard.css`, '.q-keycard-body', 'body', null, { tab: false }],
+    [`${C}KeyCard/KeyCard.css`, '.q-keycard-link', 'body', '1.2', { tab: false }],
+    [`${C}PlatformChip/PlatformCard.css`, '.q-platcard-row .name', 'body', '1.3', { tab: false }],
+    [`${C}PlatformChip/PlatformCard.css`, '.q-platcard-note', 'body', null, { tab: true, italic: true }],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-search', 'body', '1.2', { tab: false }],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-name', 'body', '1.2', { tab: false }],
+    [`${C}ProgressBar/ProgressBar.css`, '.q-pbar-head', 'body', '1', { tab: false }],
+    [`${C}SearchResultRow/SearchResultRow.css`, '.q-result-more .desc', 'body', null, { tab: false }],
+    [`${C}SearchResultsStop/SearchResultsStop.css`, '.q-search-stop-note', 'body', null, { tab: true }],
+    [`${C}SearchTab/SearchTab.css`, '.q-search-progress', 'body', null, { tab: true }],
+    [`${C}Sheet/Sheet.css`, '.q-sheet-explain', 'body', null, { tab: false }],
+    [`${C}Sheet/Sheet.css`, '.q-sheet-bar', 'body', '1.3', { tab: false }],
+    [`${C}Toast/Toast.css`, '.q-toast', 'body', '1.3', { tab: false }],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-sub', 'body', null, { tab: true }],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-cat', 'body', '1.3', { tab: false }],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-empty-line', 'body', null, { tab: false }],
+    [`${C}VaultShelf/VaultShelf.css`, '.q-vault-line', 'body', null, { tab: false }],
+    ['screens/about/AboutScreen.css', '.q-about-credits', 'body', null, { tab: true }],
+    ['screens/about/AboutScreen.css', '.q-about-link', 'body', '1.2', { tab: false }],
+    ['screens/about/AboutScreen.css', '.q-about-attribution p', 'body', null, { tab: true }],
+    ['screens/list/AddItemForm.css', '.q-add-plat-value.empty', 'body', '1.2', { tab: false, italic: true, letter: '0' }],
+    ['screens/list/GroupCombobox.css', '.q-combo-list li', 'body', null, { tab: true }],
+    ['screens/list/ItemEditPopover.css', '.q-edit-note', 'body', null, { tab: false }],
+    ['screens/list/ItemEditPopover.css', '.q-platfield-value.empty, .q-tagchoice-value.empty', 'body', '1.2', { tab: false, italic: true, letter: '0' }],
+    ['screens/list/ItemInfoCard.css', '.q-info-text', 'body', null, { tab: true }],
+    ['screens/list/JumpRail.css', '.q-rail-entry', 'body', '1.2', { tab: false }],
+    ['screens/list/ListScreen.css', '.q-list-desc', 'body', null, { tab: true }],
+    ['screens/list/ListScreen.css', '.q-list-description', 'body', null, { tab: true }],
+    ['screens/list/ListScreen.css', '.q-filter-input', 'body', '1.2', { tab: false }],
+  ]
+  const SMALL: Row[] = [
+    [`${C}CrossHintRow/CrossHintRow.css`, '.q-hint-list .sub', 'small', null, { tab: false }],
+    [`${C}Field/Field.css`, '.q-field-msg', 'small', null, { tab: true }],
+    [`${C}HelpButton/HelpButton.css`, '.q-help-pop', 'small', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-tired-picker .none', 'small', null, { tab: true }],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-reel-note', 'small', 'inherit', { tab: true }],
+    [`${C}KeyCard/KeyCard.css`, '.q-keycard-failed', 'small', null, { tab: true }],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-note', 'small', null, { tab: true }],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-sub', 'small', '1.3', { tab: true }],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-foot', 'small', null, { tab: true }],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-source span', 'small', null, { tab: true }],
+    [`${C}Popover/Popover.css`, '.q-pop-note', 'small', null, { tab: false }],
+    [`${C}SearchResultRow/SearchResultRow.css`, '.q-result .meta', 'small', 'inherit', { tab: true }],
+    [`${C}SearchResultRow/SearchResultRow.css`, '.q-result-more .prov', 'small', null, { tab: false }],
+    [`${C}SearchResultRow/SearchResultRow.css`, '.q-result-more .unavailable', 'small', null, { tab: false }],
+    [`${C}Tooltip/Tooltip.css`, '.q-tooltip', 'small', null, { tab: false }],
+    [`${C}VaultShelf/VaultShelf.css`, '.q-vault-failed', 'small', null, { tab: true }],
+    [`${C}VaultShelf/VaultShelf.css`, '.q-vault-caption', 'small', null, { tab: false }],
+    ['screens/list/ListScreen.css', '.q-list-linkback', 'small', null, { tab: true }],
+    ['screens/settings/ApiKeysSection.css', '.q-key-pop', 'small', null, { tab: true }],
+  ]
+  const ALL = [...NAME, ...BODY, ...SMALL]
+
+  it.each(ALL)('%s: %s is the role in `font:` and sets no size, weight or tracking of its own', (file, selector, role, keepLine, extra) => {
+    expect(valueOf(file, selector, 'font'), selector).toMatch(new RegExp(`^var\\(--type-${role}\\) var\\(--font-sans\\)$`))
+    for (const property of ['font-size', 'font-weight']) expect(valueOf(file, selector, property), `${selector} ${property}`).toBeUndefined()
+    // These roles have no tracking: only a helper's reset to none (`letter-spacing: 0`, against the mono field's .04em it follows) stays.
+    expect(valueOf(file, selector, 'letter-spacing'), `${selector} letter-spacing`).toBe(extra.letter)
+    expect(valueOf(file, selector, 'line-height'), `${selector} line-height`).toBe(keepLine ?? undefined)
+    expect(valueOf(file, selector, 'font-variant-numeric'), `${selector} font-variant-numeric`).toBe(extra.tab ? 'inherit' : undefined)
+    expect(valueOf(file, selector, 'font-style'), `${selector} font-style`).toBe(extra.italic ? 'italic' : undefined)
+  })
+
+  it('leaves no type of eX-Zed’s own on them but a line (a one-line box or a wrapped neighbour’s 24px, a rule): no size or weight (X-018: 16px, one weight)', () => {
+    const files = readdirSync(join(import.meta.dirname)).filter((f) => /^exzed.*\.css$/.test(f) && !f.startsWith('exzed-tokens'))
+    const bases = ALL.flatMap(([, selector]) => selector.split(',').map((s) => s.trim()))
+    const found = files.flatMap((f) =>
+      exzedTypeOn(`styles/theme/${f}`, bases)
+        .map((d) => `${f}: ${d}`)
+        // Not an A: a line (a rule), an `inherit` (a link takes its sentence's type) and a helper's italic (the role has no style: `font-style` is the rule's own).
+        .filter((d) => !/\{ line-height: \d+px \}$/.test(d) && !/: inherit \}$/.test(d) && !/\{ font-style: (italic|normal) \}$/.test(d)),
+    )
+
+    expect(found).toEqual([])
+  })
+
+  it('makes the root `t-body` (design, 2026-12-12): the role in `font:`, the page’s tabular figures after it, no size, line or family of its own', () => {
+    const root = 'styles/quantum/base.css'
+    expect(valueOf(root, 'body', 'font')).toBe('var(--type-body) var(--font-sans)')
+    expect(valueOf(root, 'body', 'font-variant-numeric')).toBe('tabular-nums')
+    for (const property of ['font-size', 'line-height', 'font-family']) expect(valueOf(root, 'body', property), property).toBeUndefined()
+  })
+
+  it('keeps the two off-role fields at 16px in eX-Zed, one weight (the import buffer and the key field: Quantum’s `.q-input.code` and `.q-input.key` are heavier than the field rule that gave up its size)', () => {
+    const fields = 'styles/theme/exzed-fields.css'
+    expect(valueOf(fields, 'html.theme-exzed .q-input.code, html.theme-exzed .q-input.key', 'font-size')).toBe('16px')
+    expect(valueOf(fields, 'html.theme-exzed .q-input.code, html.theme-exzed .q-input.key', 'font-weight')).toBe('400')
+  })
+
+  it('does not hand a form control the page’s tabular figures: a field’s role is said without `inherit` (its figures were `normal`) and keeps its 1.2 line', () => {
+    for (const selector of ['.q-input.sm', '.q-input::placeholder']) {
+      expect(valueOf('components/quantum/Field/Field.css', selector, 'font-variant-numeric'), selector).toBeUndefined()
+      expect(valueOf('components/quantum/Field/Field.css', selector, 'line-height'), selector).toBe('1.2')
+    }
+  })
+})
+
 describe('the done box’s glyph and Settings’ check labels (`DoneCheckbox.css`, `SettingsScreen.css`, `exzed-checkbox-links.css`)', () => {
   const DONE = 'components/quantum/DoneCheckbox/DoneCheckbox.css'
   const SETTINGS = 'screens/settings/SettingsScreen.css'

@@ -14,8 +14,6 @@
 html.theme-exzed .q-platpanel-foot,
 html.theme-exzed .q-platpanel-sub,
 html.theme-exzed .q-platpanel-source span {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
   letter-spacing: 0;
 }
@@ -59,8 +57,6 @@ html.theme-exzed .q-platpanel-search {
   border: 2px solid var(--zx-frame);
   background: var(--zx-paper);
   color: var(--zx-ink);
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
   letter-spacing: 0;
 }

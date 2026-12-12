@@ -10,7 +10,7 @@
   color: var(--ink);
   border: 1px solid var(--rule);
   box-shadow: var(--e-tooltip);
-  font: 400 12px/1.4 var(--font-sans);
+  font: var(--type-small) var(--font-sans);
   overflow-wrap: anywhere;
   pointer-events: none;
 }

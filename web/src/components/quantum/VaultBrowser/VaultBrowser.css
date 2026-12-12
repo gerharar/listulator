@@ -33,8 +33,8 @@
 }
 .q-vb-sub {
   margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink2);
   text-wrap: var(--q-text-wrap, pretty);
   /* A word that does not fit breaks rather than overlap the ✕ (H-021). */
@@ -98,7 +98,8 @@
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  font: 400 14px/1.3 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.3;
 }
 .q-vb-cat:hover { background: var(--hover); }
 .q-vb-cat.on {
@@ -214,7 +215,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 600 14.5px/1.3 var(--font-sans);
+  font: var(--type-name) var(--font-sans);
+  line-height: 1.3;
 }
 .q-vb-mine {
   flex: none;
@@ -267,7 +269,7 @@
   /* A centred line needs a short measure (design, H-021: the one cap the browser keeps). */
   max-width: 440px;
   margin: 0;
-  font: 400 14px/1.45 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
   color: var(--ink2);
   text-wrap: var(--q-text-wrap, pretty);
 }

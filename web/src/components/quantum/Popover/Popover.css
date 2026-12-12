@@ -111,7 +111,7 @@
   color: var(--ink);
 }
 .q-pop-note {
-  font: 400 12.5px/1.4 var(--font-sans);
+  font: var(--type-small) var(--font-sans);
   color: var(--ink2);
 }
 .q-pop-actions {

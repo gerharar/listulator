@@ -17,7 +17,7 @@
 .q-error-block p {
   margin: 7px 0 0;
   /* No column cap (design, H-021): the explanation runs to the block's padding; the crash screen's own 480px block (AppErrorBoundary.css) is what narrows it there. */
-  font: 400 13px/1.5 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
   color: var(--ink2);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks (H-021). */
   text-wrap: var(--q-text-wrap, pretty);

@@ -8,7 +8,8 @@
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--e-toast);
-  font: 400 14px/1.3 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.3;
   color: var(--ink);
 }
 .q-toast.fixed {

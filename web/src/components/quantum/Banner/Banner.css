@@ -10,7 +10,8 @@
   padding: 11px 24px;
   background: var(--fill);
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
 }
 .q-banner b {
   font-weight: 600;

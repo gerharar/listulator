@@ -14,8 +14,6 @@ html.theme-exzed .q-preview-row.in-group {
   padding-left: 32px;
 }
 html.theme-exzed .q-preview-row .title {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }
@@ -99,7 +97,6 @@ html.theme-exzed .q-preview-progress {
   gap: 8px;
   min-height: 0;
   margin: 24px;
-  font-size: 16px;
   line-height: 24px;
   color: var(--zx-ink2);
 }

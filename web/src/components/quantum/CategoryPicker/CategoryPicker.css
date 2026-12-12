@@ -39,8 +39,8 @@
 }
 .q-picker-sub {
   margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 1.4;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink2);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
   text-wrap: var(--q-text-wrap, pretty);

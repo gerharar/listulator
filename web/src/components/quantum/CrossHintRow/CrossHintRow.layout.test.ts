@@ -23,8 +23,8 @@ describe('the hint row’s styling', () => {
     expect(css).not.toMatch(/--accent/)
   })
 
-  it('shows the list titles one size below a result title (14px against 15px)', () => {
-    expect(rule('.q-hint-list .title')).toMatch(/font:\s*500 14px/)
+  it('shows the list titles in the name role, a result title’s size (H-038: they were 14px against 15px)', () => {
+    expect(rule('.q-hint-list .title')).toMatch(/font:\s*var\(--type-name\)/)
   })
 
   it('sets the row’s title in 600, one step heavier than a result title', () => {

@@ -30,8 +30,6 @@ html.theme-exzed .q-vb-cat {
   height: 32px;
   gap: 8px;
   padding: 0 16px;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink);
@@ -149,8 +147,6 @@ html.theme-exzed .q-vb-nm {
   gap: 16px;
 }
 html.theme-exzed .q-vb-rowname {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }

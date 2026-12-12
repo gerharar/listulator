@@ -50,8 +50,8 @@
   position: relative;
   min-width: 0;
   /* Open, the text is inline in this box and the control follows it: the box's own line must be the text's line, or the last one grows. */
-  font-size: 14px;
-  line-height: 1.4;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
 }
 /* Folded (H-037): two lines. The fold is drawing only: the text node holds the whole description, and a screen reader reads it all. */
 .q-list-desc[data-open='false'] .q-list-description {
@@ -66,12 +66,12 @@
   display: inline;
 }
 /* The end of the second line fades out under the control by a mask on the text, never a painted patch (the header sits on a plate and a wash): the last line goes from opaque to
-   transparent over its last 104px, fully transparent for the last 64. The first line is whole. A line is 1.4em of the text's own size. */
+   transparent over its last 104px, fully transparent for the last 64. The first line is whole. A line is 1.45em of the text (the body role's line)'s own size. */
 .q-list-desc[data-fold='true'] .q-list-description {
   -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 104px), transparent calc(100% - 64px));
   mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 104px), transparent calc(100% - 64px));
-  -webkit-mask-size: 100% 1.4em, 100% 1.4em;
-  mask-size: 100% 1.4em, 100% 1.4em;
+  -webkit-mask-size: 100% 1.45em, 100% 1.45em;
+  mask-size: 100% 1.45em, 100% 1.45em;
   -webkit-mask-position: 0 0, 0 100%;
   mask-position: 0 0, 0 100%;
   -webkit-mask-repeat: no-repeat;
@@ -83,8 +83,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  /* One line of the description (14px at 1.4). */
-  height: calc(14px * 1.4);
+  /* One line of the description (14px at 1.45, the body role). */
+  height: calc(14px * 1.45);
   padding: 0 2px;
   border: 0;
 }
@@ -111,8 +111,8 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
 .q-list-description {
   margin: 0;
   /* No column cap (owner, 2026-10-25): a long description runs as wide as the header allows, up to the action buttons, and takes fewer lines. */
-  font-size: 14px;
-  line-height: 1.4;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink2);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
   text-wrap: var(--q-text-wrap, pretty);
@@ -192,7 +192,8 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   border: 1px solid var(--line);
   background: var(--field);
   color: var(--ink);
-  font: 400 14px/1.2 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.2;
 }
 .q-filter-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* The ✕ inside the field, at its right edge (H-008): the API-key reveal button's size and place, quiet until hovered. */
@@ -257,8 +258,8 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
 /* Under the add band of a fetched list: where it arrived from, linked (owner, 2026-09-30). Small and quiet. */
 .q-list-linkback {
   margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink3);
 }
 .q-list-linkback a {

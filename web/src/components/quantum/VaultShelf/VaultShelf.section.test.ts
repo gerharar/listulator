@@ -44,10 +44,10 @@ describe('the List Vault section (H-033), Quantum', () => {
     expect(css.some((d) => d.selector === '.q-vault-head')).toBe(false)
   })
 
-  it('has a caption of 13px / 1.45 in ink3, 22px under the lane', () => {
+  it('has a caption in the small role (12px / 1.4 since H-038, was 13px / 1.45) in ink3, 22px under the lane', () => {
     const caption = of('.q-vault-caption')
 
-    expect(caption['font']).toBe('400 13px/1.45 var(--font-sans)')
+    expect(caption['font']).toBe('var(--type-small) var(--font-sans)')
     expect(caption['color']).toBe('var(--ink3)')
     expect(caption['margin']).toBe('22px 0 0')
   })

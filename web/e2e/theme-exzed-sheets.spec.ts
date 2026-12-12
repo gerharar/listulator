@@ -303,7 +303,6 @@ for (const skin of SKINS) {
 
     test('Hold My Beer: the picked list’s name is 16px in the two-band fill (X-025) on one 24px line, as a list row is (D50), and the dials are 32px square', async ({ page }) => {
       await openHelper(page, skin, 'Surprise Me')
-      const r = await roles(page)
       await page.getByRole('button', { name: 'Spin To Win!' }).click()
       await expect(page.locator('.q-digit.on')).toHaveCount(3)
       const name = page.locator('.q-reel-name')

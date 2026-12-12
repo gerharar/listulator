@@ -8,7 +8,8 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  font: 400 14px/1 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1;
   color: var(--ink);
 }
 .q-pbar-pct {

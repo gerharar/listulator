@@ -24,7 +24,8 @@
 }
 .q-combo-list li {
   padding: 8px 12px;
-  font-size: 13.5px;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   cursor: pointer;
   /* A long group name wraps inside the list instead of running out of it (11.18). */
   overflow-wrap: anywhere;

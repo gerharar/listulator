@@ -20,7 +20,7 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
   })
 
   it('has a description of 16px on 24px in ink2, 16px under the heading, with no width cap (D67: H-021 holds in every theme)', () => {
-    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', color: 'var(--zx-ink2)' })
+    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', 'line-height': '24px', color: 'var(--zx-ink2)' })
   })
 
   it('has a lane 16px under the description with 8px between its buttons', () => {
@@ -28,7 +28,7 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
   })
 
   it('has a caption 24px under the lane of 16px on 24px in ink2, not italic', () => {
-    expect(rule('.q-vault-caption')).toEqual({ 'margin-top': '24px', 'font-size': '16px', 'font-style': 'normal', 'font-weight': '400', 'line-height': '24px', color: 'var(--zx-ink2)' })
+    expect(rule('.q-vault-caption')).toEqual({ 'margin-top': '24px', 'font-style': 'normal', 'line-height': '24px', color: 'var(--zx-ink2)' })
   })
 
   it('has the cards 8px under the caption in columns of at least 360px with 16px gaps', () => {

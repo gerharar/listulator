@@ -50,12 +50,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 15px/1.25 var(--font-sans);
+  font: var(--type-name) var(--font-sans);
 }
 .q-result .meta {
   display: block;
   margin-top: 4px;
-  font-size: 13px;
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: inherit;
   color: var(--ink2);
 }
 .q-result .n {
@@ -83,15 +85,15 @@
   border-bottom: 1px solid var(--line);
 }
 .q-result-more .desc {
-  font: 400 13.5px/1.5 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
   color: var(--ink2);
 }
 .q-result-more .prov {
-  font: 400 13px/1.4 var(--font-sans);
+  font: var(--type-small) var(--font-sans);
   color: var(--ink2);
 }
 .q-result-more .unavailable {
-  font: 400 12.5px/1.4 var(--font-sans);
+  font: var(--type-small) var(--font-sans);
   color: var(--ink3);
 }
 .q-result-more .actions {

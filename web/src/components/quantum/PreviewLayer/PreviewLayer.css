@@ -73,6 +73,9 @@
   align-items: center;
   gap: 10px;
   min-height: 56px;
+  /* "Listing the items…" had no type of its own (the root's 15px); it is the body role now (14px), listed to design. The box's 56px holds its height. */
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
 }
 
 /* Group heads here are plain toggles: not sticky, not draggable. */

@@ -62,7 +62,7 @@
   min-width: 0;
 }
 .q-hint-list .title {
-  font: 500 14px/1.25 var(--font-sans);
+  font: var(--type-name) var(--font-sans);
   color: var(--ink);
 }
 .q-hint-list .sub {
@@ -70,7 +70,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 13px/1.4 var(--font-sans);
+  font: var(--type-small) var(--font-sans);
   color: var(--ink2);
 }
 .q-hint-list .q-btn {

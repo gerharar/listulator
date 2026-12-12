@@ -36,7 +36,7 @@ describe('eX-Zed’s notices', () => {
   })
 
   it('draws the toast: a 2px frame-hi border on paper, 16px ink on 24px lines, 16px gaps, 52px high, 4px 4px 4px 16px', () => {
-    expect(body('html.theme-exzed .q-toast')).toMatch(/gap:\s*16px;\s*min-height:\s*52px;\s*padding:\s*4px 4px 4px 16px;\s*border:\s*2px solid var\(--zx-frame-hi\);\s*background:\s*var\(--zx-paper\);\s*color:\s*var\(--zx-ink\);\s*font-size:\s*16px;\s*font-weight:\s*400;\s*line-height:\s*24px;/)
+    expect(body('html.theme-exzed .q-toast')).toMatch(/gap:\s*16px;\s*min-height:\s*52px;\s*padding:\s*4px 4px 4px 16px;\s*border:\s*2px solid var\(--zx-frame-hi\);\s*background:\s*var\(--zx-paper\);\s*color:\s*var\(--zx-ink\);\s*line-height:\s*24px;/)
     expect(body('html.theme-exzed .q-toast:not(:has(.q-btn))')).toMatch(/padding-right:\s*16px;/)
   })
 

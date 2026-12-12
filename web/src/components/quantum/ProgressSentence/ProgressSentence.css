@@ -16,6 +16,11 @@
   color: var(--ink);
 }
 .q-sep {
+  /* The dot between the parts had no type of its own: it took the page's root, which was 15px, and its line (1.45 of that, 21.75px) is what holds the sentence's height, the header's and every group head's.
+     Since 59.3 the root is the body role and the dot says so (14px); the line stays the 21.75px it was, a one-line box keeps the line it needs (design's rule), so no row moves. Listed to design. */
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: 21.75px;
   color: var(--ink3);
 }
 .q-left {

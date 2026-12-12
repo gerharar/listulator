@@ -29,7 +29,7 @@
   resize: none;
   overflow-y: auto;
   max-height: calc(8 * 1.45em + 24px);
-  font: 400 14px/1.45 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
 }
 .q-edit-actions {
   display: flex;
@@ -69,7 +69,9 @@
 .q-platfield-value.empty,
 .q-tagchoice-value.empty {
   /* A helper like the Group field's "No group": regular, italic, dimmed (owner). */
-  font: italic 400 14px/1.2 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  font-style: italic;
+  line-height: 1.2;
   letter-spacing: 0;
   color: var(--ink3);
 }

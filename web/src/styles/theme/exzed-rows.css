@@ -68,8 +68,6 @@ html.theme-exzed .q-group:focus-visible::before {
 
 /* Text. */
 html.theme-exzed .q-item .title {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }

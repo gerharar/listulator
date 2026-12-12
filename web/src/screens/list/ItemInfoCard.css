@@ -16,8 +16,8 @@
 /* A note as it was typed: its line breaks kept, long words wrapped inside the card. */
 .q-info-text {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink);
   white-space: pre-line;
   overflow-wrap: anywhere;

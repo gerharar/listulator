@@ -14,8 +14,9 @@ const value = (selector: string, property: string) => panel(selector).find((d) =
 describe('the Platform panel’s lines that no captured state reaches (57.9d: the source row, the foot lines)', () => {
   it('sets the foot lines, the sub line and the source row at 16px, weight 400, no letter-spacing', () => {
     for (const selector of ['.q-platpanel-foot', '.q-platpanel-sub', '.q-platpanel-source span']) {
-      expect(value(selector, 'font-size'), `${selector} size`).toBe('16px')
-      expect(value(selector, 'font-weight'), `${selector} weight`).toBe('400')
+      // The size and weight are the role's since 59.3 (`t-small` and `t-body` are 16px, weight 400 in eX-Zed): the rule keeps the line and the spacing.
+      expect(value(selector, 'font-size'), `${selector} size`).toBeUndefined()
+      expect(value(selector, 'font-weight'), `${selector} weight`).toBeUndefined()
       expect(value(selector, 'letter-spacing'), `${selector} spacing`).toBe('0')
       expect(value(selector, 'line-height'), `${selector} leading`).toBe('24px')
     }

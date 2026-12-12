@@ -44,7 +44,8 @@
   padding: 0 14px;
   border: 1px solid var(--line);
   background: var(--fill);
-  font-size: 14px;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink2);
 }
 

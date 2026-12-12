@@ -22,7 +22,8 @@
   border: 1px solid var(--line);
   background: var(--field);
   color: var(--ink);
-  font: 400 15px/1.2 var(--font-sans);
+  font: var(--type-name) var(--font-sans);
+  line-height: 1.2;
 }
 /* A field whose value is wrong (H-004, H-006; DS card Field, state Invalid): a 2px ink border with the padding one pixel
    less, so the field keeps its size; never red (README: errors are never red). */
@@ -42,22 +43,26 @@
   align-items: flex-start;
   gap: 7px;
   margin-top: -2px;
-  font-size: 12.5px;
-  line-height: 1.4;
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
   color: var(--ink);
 }
 .q-field-msg svg {
   flex: none;
   margin-top: 1px;
 }
+/* A form control's computed `font-variant-numeric` is `normal` (the browser's own control font resets it), so these two take no `inherit`: the page's tabular figures
+   would reach the fields' values, which the roles' shorthand did not do before. And the shorthand resets the field's 1.2 line (a field's line is its box), so it is said again. */
 .q-input::placeholder {
+  font: var(--type-body) var(--font-sans);
   font-style: italic;
-  font-size: 14px;
+  line-height: 1.2;
   color: var(--ink3);
 }
 .q-input.sm {
   padding: 9px 11px;
-  font-size: 14px;
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.2;
 }
 .q-input.key {
   padding: 9px 36px 9px 11px;
