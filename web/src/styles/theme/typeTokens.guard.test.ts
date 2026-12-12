@@ -545,3 +545,18 @@ describe('the done box’s glyph and Settings’ check labels (`DoneCheckbox.css
     expect(exzedTypeOn(CHECKS, ['.q-settings-check'])).toEqual(['.q-settings-check { line-height: 16px }'])
   })
 })
+
+describe('eX-Zed’s answers to the calls of 59.3 and 59.4 (design’s X-026, 2026-12-12)', () => {
+  it('draws a progress sentence’s count and time slots as one-line boxes of the 16px line, not the root’s 24px (no fractional box)', () => {
+    expect(valueOf('styles/theme/exzed-type.css', 'html.theme-exzed .q-slot', 'line-height')).toBe('16px')
+  })
+
+  it('holds the key field at 16px and weight 400 by a rule of its own, and the import buffer (the figure role: 16px, weight 400) on the fields’ 24px lines', () => {
+    const fields = 'styles/theme/exzed-fields.css'
+    expect(valueOf(fields, 'html.theme-exzed .q-input.key', 'font-size')).toBe('16px')
+    expect(valueOf(fields, 'html.theme-exzed .q-input.key', 'font-weight')).toBe('400')
+    expect(valueOf(fields, 'html.theme-exzed .q-input, html.theme-exzed .q-filter-input', 'line-height')).toBe('24px')
+    expect(exzed.get('--type-figure')).toEqual([EXZED.figure.split('/')[0]!.concat('/', lineOf(EXZED.figure)!)])
+    expect(valueOf(fields, 'html.theme-exzed .q-input.code', 'font-size')).toBeUndefined()
+  })
+})

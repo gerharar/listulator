@@ -84,3 +84,8 @@ html.theme-exzed .q-tile-name b {
 html.theme-exzed .q-platpanel-title {
   line-height: 24px;
 }
+
+/* The progress sentence's count and time slots are one-line boxes (design's X-026, 2026-12-12): the line is the role's 16px, not the root's 24px, so no box is a fraction of a pixel taller than the checkpoint's (59.3 had them 0.81px taller). */
+html.theme-exzed .q-slot {
+  line-height: 16px;
+}
