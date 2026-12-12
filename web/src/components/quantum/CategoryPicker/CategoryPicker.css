@@ -111,15 +111,14 @@
 }
 .q-tile-src {
   position: relative;
-  font: 500 12px/1 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: var(--type-meta) var(--font-mono);
   color: var(--ink3);
 }
 .q-count-chip {
   flex: none;
   padding: 4px 7px;
   border: 1px solid var(--rule);
-  font: 600 12px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -131,8 +130,8 @@
   border: 1px solid var(--rule);
   background: var(--card);
   color: var(--ink);
-  font: 500 10.5px/1 var(--font-mono);
-  letter-spacing: 0.08em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   white-space: nowrap;
 }

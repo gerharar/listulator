@@ -421,7 +421,8 @@ test('a “Free key needed” chip fits the tile’s bottom row: at its right, l
   expect(Math.abs(read.after - read.other)).toBeLessThanOrEqual(1)
   expect(read.chipRight).toBe(0)
   expect(read.centreGap).toBeLessThanOrEqual(1)
-  expect([read.font, read.upper, read.border]).toEqual(['500 10.5px', 'uppercase', '1px'])
+  // The caps role since 59.4 (H-038): 500 11px, was 10.5.
+  expect([read.font, read.upper, read.border]).toEqual(['500 11px', 'uppercase', '1px'])
 })
 
 test('a tile’s source name and the count chip are in the mono font, as designed (the stylesheet named a token that does not exist)', async ({ page }) => {

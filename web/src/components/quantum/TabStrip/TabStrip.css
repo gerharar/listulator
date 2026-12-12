@@ -9,7 +9,7 @@
   border: 0;
   background: transparent;
   color: var(--ink3);
-  font: 600 14px/1 var(--font-sans);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   text-align: left;
   cursor: pointer;

@@ -71,8 +71,6 @@ html.theme-exzed .q-result .n {
   width: 200px;
   justify-content: flex-end;
   gap: 8px;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }
@@ -299,8 +297,6 @@ html.theme-exzed .q-search-stop {
   line-height: 24px;
 }
 html.theme-exzed .q-search-stop-caption {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
   letter-spacing: 0;
   color: var(--zx-lab);

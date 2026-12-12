@@ -224,7 +224,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink2);
-  font: 600 12.5px/1 var(--font-sans);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -242,7 +242,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   margin-left: auto;
   /* A slot as wide as the longest form (the inline min-width, in ch: mono, so exact), the text at its right edge. */
   text-align: right;
-  font: 500 12px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   color: var(--ink3);
 }
 /* A word that keeps the room of its other form (data-room), drawn invisibly in the same cell: fold-all's

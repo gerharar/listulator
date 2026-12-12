@@ -20,7 +20,7 @@
 .q-droppin { position: absolute; z-index: 6; height: 3px; background: var(--accent); pointer-events: none; }
 .q-droppin.top { top: 0; }
 .q-droppin.bottom { bottom: 0; }
-.q-droppin > span { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 8px; background: var(--accent); color: var(--accentInk); font: 500 11px/1 var(--font-mono); letter-spacing: .06em; white-space: nowrap; }
+.q-droppin > span { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 8px; background: var(--accent); color: var(--accentInk); font: var(--type-meta) var(--font-mono);  white-space: nowrap; }
 .q-droppin.top > span { top: 3px; }
 .q-droppin.bottom > span { bottom: 3px; }
 .q-handle { flex: none; width: var(--handle-w); height: var(--row-h); display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; color: var(--ink3); font: 500 15px/1 var(--font-mono); letter-spacing: -3px; }
@@ -29,7 +29,7 @@
 .q-item .tt { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
 .q-item .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name) var(--font-sans); line-height: 1.2; }
 .q-item .spacer { flex: 1; min-width: 8px; }
-.q-mins { flex: none; margin-left: 14px; width: 7ch; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--ink2); }
+.q-mins { flex: none; margin-left: 14px; width: 7ch; font: var(--type-meta) var(--font-mono); font-variant-numeric: tabular-nums;  white-space: nowrap; text-align: right; color: var(--ink2); }
 .q-mins.pending { color: var(--ink3); }
 /* Where a row is, for a screen reader, on a list drawn as a window (Phase 25.6): the standard sr-only clip; it takes no room (the rows are fixed heights). */
 .q-place { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; margin: -1px; padding: 0; }
@@ -46,7 +46,7 @@
 .q-group .name.editing { flex: 1; }
 .q-group-fill { flex: 1; min-width: 0; }
 .q-group .name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-heading) var(--font-sans); line-height: 1.15; }
-.q-group .gcount { flex: none; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink2); }
+.q-group .gcount { flex: none; font: var(--type-meta) var(--font-mono); font-variant-numeric: tabular-nums;  color: var(--ink2); }
 /* A group's trash (with items or empty, H-035) sits in the items' trash column (the group row pads 18px right, an item 8px). */
 .q-group .q-group-remove { flex: none; height: 26px; margin-right: -10px; } /* the handle's height: a row-size button is 46px and would fatten the row */
 /* Rename (11.18): the pencil is the handle's height so it does not fatten the row; the editor is as tall as the name. */

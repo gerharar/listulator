@@ -26,8 +26,6 @@ html.theme-exzed .q-new {
   outline: 2px solid var(--zx-chip-ink);
   outline-offset: 0;
   color: var(--zx-chip-ink);
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -45,8 +43,6 @@ html.theme-exzed .q-key-pill {
   border: 2px solid var(--zx-ink2);
   background: transparent;
   color: var(--zx-ink2);
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }
@@ -138,8 +134,6 @@ html.theme-exzed .q-vb-mine {
   border: 2px solid var(--zx-ink2);
   background: transparent;
   color: var(--zx-ink2);
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }
@@ -200,7 +194,6 @@ html.theme-exzed .q-left .q-done-icon {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h1v1H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM0 4h1v1H0zM1 5h1v1H1zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 html.theme-exzed .q-left.all-done {
-  font-weight: 400;
   letter-spacing: 0;
 }
 
@@ -223,8 +216,6 @@ html.theme-exzed .q-key-chip {
   border: 2px solid var(--zx-frame);
   background: transparent;
   color: var(--zx-ink);
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
 }

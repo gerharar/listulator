@@ -72,16 +72,18 @@ html.theme-exzed .q-item .title {
   letter-spacing: 0;
 }
 html.theme-exzed .q-year {
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-mins.pending {
   font-size: 16px;
   font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
-html.theme-exzed .q-mins,
-html.theme-exzed .q-mins.pending {
-  font-size: 16px;
-  font-weight: 400;
+html.theme-exzed .q-mins {
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink2);

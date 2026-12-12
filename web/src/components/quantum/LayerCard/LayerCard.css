@@ -81,8 +81,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--fill);
   color: var(--ink2);
-  font: 600 13px/1 var(--font-sans);
-  letter-spacing: 0.02em;
+  font: var(--type-button) var(--font-sans);
   text-align: left;
   cursor: pointer;
   animation: q-tabIn 260ms ease-out;

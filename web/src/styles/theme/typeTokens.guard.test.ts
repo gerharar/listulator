@@ -297,8 +297,8 @@ describe('names, body and small text read their roles (59.3: `t-name`, `t-body`,
     [`${C}ErrorStrip/ErrorStrip.css`, '.q-error-strip', 'body', null, { tab: true }],
     [`${C}Field/Field.css`, '.q-input::placeholder', 'body', '1.2', { tab: false, italic: true }],
     [`${C}Field/Field.css`, '.q-input.sm', 'body', '1.2', { tab: false }],
-    // Text that had no type of its own and took the root: now the role by name, its box unchanged (the dot's line holds the sentence's height; the loading text sits in a 56px box).
-    [`${C}ProgressSentence/ProgressSentence.css`, '.q-sep', 'body', '21.75px', { tab: true }],
+    // Text that had no type of its own and took the root: now the role by name, its box unchanged (the dot takes the role's line, as design answered 2026-12-12: the sentence is as tall as its parts' roles make it; the loading text sits in a 56px box).
+    [`${C}ProgressSentence/ProgressSentence.css`, '.q-sep', 'body', null, { tab: true }],
     [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-progress', 'body', null, { tab: true }],
     [`${C}HelperSheet/HelperSheet.css`, '.q-helper-note', 'body', null, { tab: true }],
     [`${C}HelperSheet/HelperSheet.css`, '.q-helper-progress', 'body', null, { tab: true }],
@@ -391,10 +391,10 @@ describe('names, body and small text read their roles (59.3: `t-name`, `t-body`,
     for (const property of ['font-size', 'line-height', 'font-family']) expect(valueOf(root, 'body', property), property).toBeUndefined()
   })
 
-  it('keeps the two off-role fields at 16px in eX-Zed, one weight (the import buffer and the key field: Quantum’s `.q-input.code` and `.q-input.key` are heavier than the field rule that gave up its size)', () => {
+  it('keeps the off-role key field at 16px in eX-Zed, one weight (Quantum’s `.q-input.key` is heavier than the field rule that gave up its size; the import buffer is the figure role since 59.4)', () => {
     const fields = 'styles/theme/exzed-fields.css'
-    expect(valueOf(fields, 'html.theme-exzed .q-input.code, html.theme-exzed .q-input.key', 'font-size')).toBe('16px')
-    expect(valueOf(fields, 'html.theme-exzed .q-input.code, html.theme-exzed .q-input.key', 'font-weight')).toBe('400')
+    expect(valueOf(fields, 'html.theme-exzed .q-input.key', 'font-size')).toBe('16px')
+    expect(valueOf(fields, 'html.theme-exzed .q-input.key', 'font-weight')).toBe('400')
   })
 
   it('does not hand a form control the page’s tabular figures: a field’s role is said without `inherit` (its figures were `normal`) and keeps its 1.2 line', () => {
@@ -402,6 +402,129 @@ describe('names, body and small text read their roles (59.3: `t-name`, `t-body`,
       expect(valueOf('components/quantum/Field/Field.css', selector, 'font-variant-numeric'), selector).toBeUndefined()
       expect(valueOf('components/quantum/Field/Field.css', selector, 'line-height'), selector).toBe('1.2')
     }
+  })
+})
+
+describe('buttons, figures, meta and caps read their roles (59.4: `t-button`, `t-figure`, `t-meta`, `t-caps`)', () => {
+  const C = 'components/quantum/'
+  // [file, the rule's whole selector list, role, the line the rule keeps where design's list changes no line (a one-line box, or the line a wrapped text has), the figures it says after the shorthand]:
+  // a role's `font:` shorthand resets the page's tabular figures, so a rule that had them says `tabular-nums` again (these rules used the shorthand, so none needs `inherit`).
+  type Row = [file: string, selector: string, role: 'button' | 'figure' | 'meta' | 'caps', keepLine: string | null, figures: string | null]
+  const ROWS: Row[] = [
+    [`${C}AppHeader/AppHeader.css`, '.q-pop-menu button', 'button', null, null],
+    [`${C}FacetToggle/FacetToggle.css`, '.q-facet button', 'button', null, null],
+    [`${C}LayerCard/LayerCard.css`, '.q-layer-tab', 'button', null, null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-source button', 'button', null, null],
+    [`${C}StatusPicker/StatusPicker.css`, '.q-status-picker button', 'button', null, null],
+    [`${C}TabStrip/TabStrip.css`, '.q-tabs button', 'button', null, null],
+    [`${C}ToggleChip/ToggleChip.css`, '.q-chip', 'button', null, null],
+    ['screens/list/ListScreen.css', '.q-fold, .q-hide-done', 'button', null, null],
+    [`${C}Field/Field.css`, '.q-input.code', 'figure', '1.55', null],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-reel-meta', 'figure', '1', null],
+    [`${C}Home/Home.css`, '.q-home-summary', 'figure', null, 'tabular-nums'],
+    [`${C}MeterBar/MeterBar.css`, '.q-pct', 'figure', '1', 'tabular-nums'],
+    [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-summary', 'figure', '1.3', null],
+    [`${C}ProgressBar/ProgressBar.css`, '.q-pbar-pct', 'figure', '1', 'tabular-nums'],
+    [`${C}ProgressSentence/ProgressSentence.css`, '.q-count', 'figure', '1', 'tabular-nums'],
+    [`${C}ProgressSentence/ProgressSentence.css`, '.q-left', 'figure', '1', 'tabular-nums'],
+    [`${C}SearchResultRow/SearchResultRow.css`, '.q-result .n', 'figure', '1', 'tabular-nums'],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-items, .q-vb-time', 'figure', '1', 'tabular-nums'],
+    [`${C}CategoryPicker/CategoryPicker.css`, '.q-tile-src', 'meta', null, null],
+    [`${C}CategoryPicker/CategoryPicker.css`, '.q-count-chip', 'meta', null, 'tabular-nums'],
+    [`${C}Field/Field.css`, '.q-field-meta', 'meta', null, 'tabular-nums'],
+    [`${C}HelperSheet/HelperSheet.css`, '.q-tired-picker .count', 'meta', null, null],
+    [`${C}ImportFileTab/ImportFileTab.css`, '.q-import-readout', 'meta', '1.4', null],
+    [`${C}Marks/Marks.css`, '.q-tag', 'meta', null, null],
+    [`${C}Marks/Marks.css`, '.q-year', 'meta', null, 'tabular-nums'],
+    [`${C}PlatformChip/PlatformCard.css`, '.q-platcard-row .code', 'meta', null, null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-token', 'meta', '14px', null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-box', 'meta', null, null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-code', 'meta', '1.2', null],
+    [`${C}PreviewLayer/PreviewLayer.css`, '.q-preview-group .count', 'meta', null, null],
+    [`${C}PreviewRow/PreviewRow.css`, '.q-preview-row .mins', 'meta', null, 'tabular-nums'],
+    [`${C}Tooltip/Tooltip.css`, '.q-tooltip.mono', 'meta', '1.2', 'tabular-nums'],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-count', 'meta', null, 'tabular-nums'],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-caption', 'meta', null, null],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-unknown', 'meta', null, null],
+    [`${C}VaultShelf/VaultShelf.css`, '.q-vault-meta', 'meta', null, null],
+    ['screens/list/JumpRail.css', '.q-rail-entry .count', 'meta', null, 'tabular-nums'],
+    ['screens/list/ListScreen.css', '.q-filter-note', 'meta', null, null],
+    ['screens/list/Spine.css', '.q-droppin > span', 'meta', null, null],
+    ['screens/list/Spine.css', '.q-mins', 'meta', null, 'tabular-nums'],
+    ['screens/list/Spine.css', '.q-group .gcount', 'meta', null, 'tabular-nums'],
+    ['screens/settings/ApiKeysSection.css', '.q-key-pop .host', 'meta', null, null],
+    [`${C}CategoryPicker/CategoryPicker.css`, '.q-key-chip', 'caps', null, null],
+    [`${C}Field/Field.css`, '.q-buffer-hint', 'caps', null, null],
+    [`${C}Marks/Marks.css`, '.q-new', 'caps', null, null],
+    [`${C}Marks/Marks.css`, '.q-tag.kind', 'caps', null, null],
+    [`${C}Marks/Marks.css`, '.q-alldone', 'caps', null, null],
+    [`${C}PlatformChip/PlatformChip.css`, '.q-plat, .q-plat-gap', 'caps', null, null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-kicker', 'caps', null, null],
+    [`${C}PlatformPanel/PlatformPanel.css`, '.q-platpanel-section', 'caps', null, null],
+    [`${C}SearchResultsStop/SearchResultsStop.css`, '.q-search-stop-caption', 'caps', null, null],
+    [`${C}StatusChip/StatusChip.css`, '.q-status', 'caps', null, null],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-sort', 'caps', null, null],
+    [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-mine', 'caps', null, null],
+    ['screens/list/JumpRail.css', '.q-rail-stub .label, .q-rail-fold .label', 'caps', null, null],
+    ['screens/settings/ApiKeysSection.css', '.q-key-pill', 'caps', null, null],
+    ['styles/quantum/base.css', '.q-kicker', 'caps', null, null],
+  ]
+  const FAMILY = { button: 'sans', figure: 'mono', meta: 'mono', caps: 'mono' } as const
+
+  it.each(ROWS)('%s: %s is the role in `font:` and sets no size or weight of its own', (file, selector, role, keepLine, figures) => {
+    expect(valueOf(file, selector, 'font'), selector).toBe(`var(--type-${role}) var(--font-${FAMILY[role]})`)
+    for (const property of ['font-size', 'font-weight']) expect(valueOf(file, selector, property), `${selector} ${property}`).toBeUndefined()
+    expect(valueOf(file, selector, 'line-height'), `${selector} line-height`).toBe(keepLine ?? undefined)
+    expect(valueOf(file, selector, 'font-variant-numeric'), `${selector} font-variant-numeric`).toBe(figures ?? undefined)
+  })
+
+  it('gives every caps text the role’s one tracking (0.1em, `--type-caps-tracking`) and capitals; the other roles have none, so a rule’s own spacing is gone (design: 0.02em, 0.04em, 0.06em)', () => {
+    for (const [file, selector, role] of ROWS) {
+      const tracking = valueOf(file, selector, 'letter-spacing')
+      if (role === 'caps') expect(tracking, selector).toBe('var(--type-caps-tracking)')
+      else expect(tracking, selector).toBeUndefined()
+    }
+    for (const [file, selector] of ROWS.filter(([, , role]) => role === 'caps')) expect(valueOf(file, selector, 'text-transform'), selector).toBe('uppercase')
+  })
+
+  it('takes the sizes off the modifiers that restated one: the chips (13px), the item’s New mark (10px) and the short status (9.5px, .09em); a modifier’s own colours and padding stay', () => {
+    for (const selector of ['.q-chip.help', '.q-chip.choice']) expect(valueOf(`${C}ToggleChip/ToggleChip.css`, selector, 'font-size'), selector).toBeUndefined()
+    expect(valueOf(`${C}Marks/Marks.css`, '.q-new.item', 'font-size')).toBeUndefined()
+    for (const property of ['font-size', 'letter-spacing']) expect(valueOf(`${C}StatusChip/StatusChip.css`, '.q-status.short', property), property).toBeUndefined()
+  })
+
+  it('has one tracking for the kickers: the section and strong kickers no longer set their own 0.14em', () => {
+    for (const selector of ['.q-kicker.section', '.q-kicker.strong']) expect(valueOf('styles/quantum/base.css', selector, 'letter-spacing'), selector).toBeUndefined()
+  })
+
+  it('sets the all-done mark by the caps role: 500, 11px and 0.1em in the header too (`.q-left.all-done`), the sentence no longer sizes it in code', () => {
+    const rule = 'components/quantum/ProgressSentence/ProgressSentence.css'
+    expect(valueOf(rule, '.q-left.all-done', 'font')).toBe('var(--type-caps) var(--font-mono)')
+    expect(valueOf(rule, '.q-left.all-done', 'letter-spacing')).toBe('var(--type-caps-tracking)')
+    expect(valueOf(rule, '.q-left.all-done', 'font-weight')).toBeUndefined()
+    expect(read('components/quantum/ProgressSentence/ProgressSentence.tsx')).not.toMatch(/Math\.max\(11/)
+  })
+
+  it('sizes the header’s sentence at 14 (t-figure) in all three parts, the group head’s at 12 (t-meta), by the code set', () => {
+    const source = read('components/quantum/ProgressSentence/ProgressSentence.tsx')
+    expect(source).toMatch(/header: \{ count: 14, time: 14, percent: 14 \}/)
+    expect(source).toMatch(/group: \{ count: 12, time: 12, percent: 12 \}/)
+  })
+
+  it('leaves no size or weight of eX-Zed’s own on them (X-018: 16px, one weight), but a line, a tracking of 0 and an `inherit`, which are rules', () => {
+    const files = readdirSync(join(import.meta.dirname)).filter((f) => /^exzed.*\.css$/.test(f) && !f.startsWith('exzed-tokens'))
+    const bases = [
+      ...ROWS.flatMap(([, selector]) => selector.split(',').map((s) => s.trim())),
+      '.q-btn', '.q-btn.primary', '.q-btn.primary.sm', '.q-chip.help', '.q-chip.choice', '.q-new.item', '.q-status.short', '.q-left.all-done', '.q-kicker.section', '.q-kicker.strong',
+    ]
+    const found = files.flatMap((f) =>
+      exzedTypeOn(`styles/theme/${f}`, bases)
+        .map((d) => `${f}: ${d}`)
+        // A `font-size: 0` is not a size of the theme's: it hides the glyph a box is drawn instead of (the platform panel's tick box).
+        .filter((d) => !/\{ line-height: \d+px \}$/.test(d) && !/: inherit \}$/.test(d) && !/\{ font-size: 0 \}$/.test(d)),
+    )
+
+    expect(found).toEqual([])
   })
 })
 

@@ -11,7 +11,8 @@
   justify-content: center;
   width: calc(var(--plat-ch, 5) * 1ch + 16px);
   height: 20px;
-  font: 600 11px/1 var(--font-mono);
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
 }
 .q-plat {

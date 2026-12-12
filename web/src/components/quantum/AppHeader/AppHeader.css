@@ -55,7 +55,7 @@
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font: 600 13px/1 var(--font-sans);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   text-align: left;
   cursor: pointer;

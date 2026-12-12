@@ -9,8 +9,8 @@
   border-top: 1px solid var(--rule);
 }
 .q-search-stop-caption {
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.14em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink2);
 }

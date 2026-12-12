@@ -44,11 +44,10 @@
   flex: none;
   width: 4ch;
   text-align: right;
-  font-family: var(--font-mono);
-  font-weight: 600;
+  font: var(--type-figure) var(--font-mono);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 .q-pct.full {
   color: var(--gold);

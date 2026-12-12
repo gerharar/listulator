@@ -23,7 +23,7 @@
 .q-tired-picker { display: flex; flex-direction: column; gap: 8px; }
 .q-tired-picker .head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .q-tired-picker .head .q-kicker { margin: 0; }
-.q-tired-picker .count { font: 500 11px/1 var(--font-mono); color: var(--ink3); }
+.q-tired-picker .count { font: var(--type-meta) var(--font-mono); color: var(--ink3); }
 .q-tired-picker .filter {
   padding: 8px 10px;
   border: 1px solid var(--line);
@@ -79,7 +79,7 @@ html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover { bo
 .q-reel-result { margin-top: 16px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; }
 .q-reel-name { display: flex; align-items: center; gap: 7px; font: var(--type-subtitle) var(--font-sans); font-variant-numeric: inherit; line-height: 1.25; letter-spacing: var(--type-subtitle-tracking); color: var(--ink); }
 .q-curated { flex: none; display: flex; color: var(--star, var(--accent)); }
-.q-reel-meta { margin-top: 7px; font: 500 13px/1 var(--font-mono); color: var(--ink2); }
+.q-reel-meta { margin-top: 7px; font: var(--type-figure) var(--font-mono); line-height: 1; color: var(--ink2); }
 .q-reel-desc { margin: 10px 0 0; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--ink2); }
 .q-reel .q-pick-actions { margin-top: 16px; }
 /* No column cap (design, H-021): the note runs to the sheet's padding. */

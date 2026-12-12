@@ -72,6 +72,6 @@
   font: var(--type-heading) var(--font-sans);
 }
 .q-vault-meta {
-  font: 500 12px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   color: var(--ink3);
 }

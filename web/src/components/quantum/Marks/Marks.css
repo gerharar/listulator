@@ -18,15 +18,15 @@
   padding: 3px 7px;
   border: 1px solid var(--info);
   color: var(--info);
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .q-new.item {
   padding: 3px 6px;
   border-color: var(--accent);
   color: var(--accent);
-  font-size: 10px;
 }
 
 .q-tag {
@@ -37,15 +37,15 @@
   padding: 0 8px;
   background: var(--fill);
   color: var(--ink2);
-  font: 500 11px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   white-space: nowrap;
 }
 .q-tag.kind {
   width: 58px;
   border: 1px solid var(--line);
   color: var(--ink3);
-  font: 600 10px/1 var(--font-mono);
-  letter-spacing: 0.02em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
 }
 
@@ -74,8 +74,8 @@
 .q-alldone {
   display: inline-flex;
   flex: none;
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink2);
 }
@@ -83,7 +83,7 @@
 /* The year beside a title: `(1999)`. Shared by list rows and Preview rows. */
 .q-year {
   flex: none;
-  font: 500 12.5px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--ink3);

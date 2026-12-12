@@ -13,9 +13,10 @@
   color: var(--ink);
 }
 .q-pbar-pct {
-  font: 500 13px/1 var(--font-mono);
-  color: var(--ink2);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink2);
 }
 .q-pbar-track {
   height: var(--progress-h);

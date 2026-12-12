@@ -133,7 +133,7 @@
   flex: none;
   padding: 3px 6px;
   border: 1px solid var(--line);
-  font: 600 11px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ink2);
 }
@@ -153,7 +153,7 @@
 }
 .q-vb-caption {
   margin: 0 0 14px 14px;
-  font: 500 12px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   color: var(--ink3);
 }
 
@@ -176,8 +176,8 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.12em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink3);
   cursor: pointer;
@@ -222,18 +222,19 @@
   flex: none;
   padding: 2px 5px;
   border: 1px solid var(--line);
-  font: 600 9.5px/1 var(--font-mono);
-  letter-spacing: 0.09em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink2);
 }
 .q-vb-status { display: flex; }
 .q-vb-status .q-status.short { margin-top: 0; }
-.q-vb-unknown { font: 500 12px/1 var(--font-mono); color: var(--ink3); }
+.q-vb-unknown { font: var(--type-meta) var(--font-mono); color: var(--ink3); }
 .q-vb-items, .q-vb-time {
   text-align: right;
-  font: 500 13px/1 var(--font-mono);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--ink2);
 }
 

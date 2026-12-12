@@ -55,7 +55,5 @@ html.theme-exzed .q-vault-card {
 }
 /* A card's title is t-heading (59.2, exzed.css: 16px on 24px at weight 400) and stays `ink`; its line is 16px on 24px at weight 400 (X-004; Quantum's is 12px mono) and `ink2`, as the card draws them. */
 html.theme-exzed .q-vault-meta {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 24px;
 }

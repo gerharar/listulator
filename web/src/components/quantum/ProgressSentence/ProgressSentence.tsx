@@ -9,7 +9,7 @@ import { useTheme } from '../DocumentTheme/ThemeContext.js'
 import type { Theme } from '../../../lib/preferences/theme.js'
 
 const SENTENCE_SIZES = {
-  header: { count: 15, time: 14, percent: 15 },
+  header: { count: 14, time: 14, percent: 14 },
   group: { count: 12, time: 12, percent: 12 },
 } as const
 
@@ -203,7 +203,7 @@ export function ProgressSentence({
   const leftText = left !== null && (
     <Tip
       className={allDone ? 'q-left all-done' : 'q-left'}
-      style={{ fontSize: allDone && !exzed ? Math.max(11, sizes.time - 2) : sizes.time }}
+      style={{ fontSize: allDone && !exzed ? undefined : sizes.time }}
       text={!allDone && runtimesPending > 0 ? copy.quantum.progress.runtimesPendingTip(runtimesPending) : undefined}
     >
       <LeftText text={left} />

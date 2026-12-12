@@ -79,8 +79,8 @@
   padding: 6px 10px;
   border: 1px solid var(--line);
   color: var(--ink3);
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -113,7 +113,7 @@
   color: var(--ink3);
 }
 .q-key-pop .host {
-  font: 500 11.5px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   color: var(--ink3);
 }
 .q-key-pop ol {

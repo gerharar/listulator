@@ -75,7 +75,7 @@ export function HomeRow({
       <span ref={cluster} className="q-home-cluster" onPointerEnter={onPointerEnter}>
         <span className="q-home-bar">
           <MeterBar done={done} total={total} />
-          <PercentLabel done={done} total={total} px={exzed ? 16 : 13} />
+          <PercentLabel done={done} total={total} px={exzed ? 16 : 14} />
         </span>
         <span className="q-home-count">{copy.quantum.progress.homeCount(done, total)}</span>
       </span>

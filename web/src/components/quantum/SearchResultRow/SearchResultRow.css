@@ -67,8 +67,9 @@
   gap: 5px;
   min-width: 24px;
   justify-content: flex-end;
-  font: 500 14px/1 var(--font-mono);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 .q-result .n .q-spinner {
   align-self: center;

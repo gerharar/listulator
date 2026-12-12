@@ -53,7 +53,6 @@ html.theme-exzed .q-vb-cat.empty:hover {
 html.theme-exzed .q-vb-name::after {
   display: none;
 }
-html.theme-exzed .q-vb-count,
 html.theme-exzed .q-vb-cat.empty .q-vb-count,
 html.theme-exzed .q-vb-cat.on .q-vb-count {
   padding: 0;
@@ -64,14 +63,19 @@ html.theme-exzed .q-vb-cat.on .q-vb-count {
   letter-spacing: 0;
   color: inherit;
 }
+html.theme-exzed .q-vb-count {
+  padding: 0;
+  border: 0;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: inherit;
+}
 
 html.theme-exzed .q-vb-pane {
   padding: 16px 0 0 24px;
 }
 html.theme-exzed .q-vb-caption {
   margin: 0 8px 8px;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -106,8 +110,6 @@ html.theme-exzed .q-vb-sort {
   height: 32px;
   margin: 0 -8px;
   padding: 0 8px;
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-lab);
@@ -153,8 +155,6 @@ html.theme-exzed .q-vb-rowname {
 html.theme-exzed .q-vb-items,
 html.theme-exzed .q-vb-time,
 html.theme-exzed .q-vb-unknown {
-  font-size: 16px;
-  font-weight: 400;
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink2);

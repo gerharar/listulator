@@ -23,7 +23,7 @@
   border: 0;
   background: transparent;
   color: var(--ink2);
-  font: 600 12px/1 var(--font-sans);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }

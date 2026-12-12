@@ -9,12 +9,14 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
+  /* The counter is the meta role (12px, one line) and the label the caps role (11px): the row is the counter's height with or without it, so the window does not grow a pixel when the counter appears (item-note.spec). */
+  min-height: 12px;
 }
 /* The prototype's label-row counter: the label's mono face, not upper-cased or spaced, digits that do not jump. */
 .q-field-meta {
-  font: 500 11px/1 var(--font-mono);
-  color: var(--ink);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 .q-input {
   width: 100%;
@@ -80,7 +82,8 @@
   cursor: text;
 }
 .q-input.code {
-  font: 400 13px/1.55 var(--font-mono);
+  font: var(--type-figure) var(--font-mono);
+  line-height: 1.55;
   resize: none;
 }
 .q-input:not(.code) {
@@ -97,8 +100,8 @@
   padding: 3px 6px;
   background: var(--card);
   border: 1px solid var(--line);
-  font: 500 10.5px/1 var(--font-mono);
-  letter-spacing: 0.08em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink3);
   pointer-events: none;

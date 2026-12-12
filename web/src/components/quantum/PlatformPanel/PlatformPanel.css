@@ -20,8 +20,8 @@
 .q-platpanel-kicker {
   flex: 1;
   min-width: 0;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.12em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink3);
 }
@@ -65,8 +65,9 @@
   border: 1px solid var(--rule);
   background: var(--fill);
   color: var(--ink);
-  font: 500 11.5px/1.2 var(--font-mono);
-  letter-spacing: 0.04em;
+  font: var(--type-meta) var(--font-mono);
+  /* A 14px line: the chip is 24px, the height its row reserves (1.2 of the role's 12px is 14.4 and would grow the row by 0.4px when the first pick lands). */
+  line-height: 14px;
   cursor: pointer;
 }
 .q-platpanel-token:hover {
@@ -101,8 +102,8 @@
 }
 .q-platpanel-section {
   padding: 12px 6px 6px;
-  font: 500 10.5px/1 var(--font-mono);
-  letter-spacing: 0.12em;
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink3);
   border-bottom: 1px solid var(--line);
@@ -132,7 +133,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--rule);
-  font: 600 12px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
 }
 .q-platpanel-row[aria-pressed='true'] .q-platpanel-box {
   background: var(--accent);
@@ -141,8 +142,8 @@
 .q-platpanel-code {
   flex: none;
   width: 7ch;
-  font: 500 11.5px/1.2 var(--font-mono);
-  letter-spacing: 0.04em;
+  font: var(--type-meta) var(--font-mono);
+  line-height: 1.2;
   color: var(--ink3);
 }
 .q-platpanel-name {
@@ -185,7 +186,7 @@
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font: 600 12.5px/1 var(--font-sans);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }

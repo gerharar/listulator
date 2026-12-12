@@ -104,7 +104,8 @@ test('each count is a small chip right after the name, 8px away, not at the colu
     const style = getComputedStyle(element)
     return { border: style.borderTopWidth, size: style.fontSize, weight: style.fontWeight, padTop: style.paddingTop, padLeft: style.paddingLeft, tabular: style.fontVariantNumeric }
   })
-  expect(chip).toMatchObject({ border: '1px', size: '11px', weight: '600', padTop: '3px', padLeft: '6px' })
+  // The meta role since 59.4 (H-038): 500 12px, was 600 11px.
+  expect(chip).toMatchObject({ border: '1px', size: '12px', weight: '500', padTop: '3px', padLeft: '6px' })
   expect(chip.tabular).toContain('tabular-nums')
 })
 
