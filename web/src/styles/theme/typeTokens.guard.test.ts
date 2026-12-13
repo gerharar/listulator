@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -603,5 +604,32 @@ describe('the off-role rules and the entries built before read the roles or say 
     expect(anyValue('screens/list/ListScreen.css', '.q-list-description', 'font')).toBe('var(--type-body) var(--font-sans)')
     expect(anyValue(`${C}Button/Button.css`, '.q-btn', 'font')).toBe('var(--type-button) var(--font-sans)')
     expect(read('screens/list/ListDescription.tsx')).toMatch(/<Button variant="ghost" className="q-desc-toggle"/)
+  })
+})
+
+/**
+ * Task 59.6 (Phase 59): eX-Zed's type A is zero. A declaration is type A when Quantum's rule for the same element reads a role for that property, so the theme's role token
+ * (exzed.css) already carries it: the size and weight of a `font:` role, the role's own line, the caps tracking, the capitals. What stays in eX-Zed's stylesheets is its own:
+ * a line that is not the role's line in this theme (a wrapped line on a one-box role, a one-box line on a wrapping role: layout, design's rule), the sizes and weights of the
+ * elements Quantum leaves off the roles (a literal there), a glyph hidden with `font-size: 0`, and the tracking of an element whose Quantum rule sets none (B).
+ * The classifier is `scripts/theme-inventory.mjs` (`--type-a`), tested on small stylesheets in `scripts/theme-inventory.test.mjs`.
+ */
+describe('eX-Zed has no type A declaration left (59.6)', () => {
+  const found = JSON.parse(execFileSync('node', [join(import.meta.dirname, '..', '..', '..', '..', 'scripts', 'theme-inventory.mjs'), '--type-a'], { encoding: 'utf8' })) as {
+    file: string
+    line: number
+    selector: string
+    property: string
+    value: string
+  }[]
+
+  it('sets no type that a role already gives the element', () => {
+    expect(found.map((d) => `${d.file}:${d.line} ${d.selector} { ${d.property}: ${d.value} }`)).toEqual([])
+  })
+
+  it('keeps the List Vault heading on its 24px line for good (design’s X-027): the subtitle role gives it, so no rule of its own is needed or allowed', () => {
+    expect(lineOf(EXZED.subtitle)).toBe('24px')
+    expect(valueOf('components/quantum/VaultShelf/VaultShelf.css', '.q-vault-label', 'font')).toBe('var(--type-subtitle) var(--font-sans)')
+    expect(ruleOf('styles/theme/exzed-vault-shelf.css', 'html.theme-exzed .q-vault-label').map((d) => d.property)).toEqual(['text-transform'])
   })
 })

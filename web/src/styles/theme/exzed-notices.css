@@ -56,7 +56,6 @@ html.theme-exzed .q-banner {
   border: 2px solid var(--zx-info-line);
   background: var(--zx-paper);
   color: var(--zx-ink2);
-  line-height: 24px;
 }
 html.theme-exzed .q-banner b {
   font-weight: 400;
@@ -127,7 +126,6 @@ html.theme-exzed .q-error-strip {
   border: 2px solid var(--zx-frame);
   background: var(--zx-paper);
   color: var(--zx-ink);
-  line-height: 24px;
 }
 html.theme-exzed .q-error-strip > span {
   margin-right: 8px;
@@ -150,7 +148,6 @@ html.theme-exzed .q-error-block b {
 }
 html.theme-exzed .q-error-block p {
   margin: 0;
-  line-height: 24px;
   color: var(--zx-ink2);
 }
 html.theme-exzed .q-error-block .q-btn {

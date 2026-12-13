@@ -22,7 +22,6 @@ html.theme-exzed .q-facet button {
   border: 2px solid var(--zx-frame);
   background: transparent;
   color: var(--zx-ctl);
-  line-height: 16px;
   letter-spacing: 0;
 }
 html.theme-exzed .q-chip.choice.skin {
@@ -123,7 +122,6 @@ html.theme-exzed .q-tabs button {
   background: transparent;
   color: var(--zx-ctl);
   box-shadow: none;
-  line-height: 16px;
   letter-spacing: 0;
 }
 html.theme-exzed .q-tabs button:where(:not(:disabled)):hover {

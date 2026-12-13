@@ -32,7 +32,6 @@ html.theme-exzed .q-preview-row .mins.none {
 }
 html.theme-exzed .q-preview-row .mins {
   width: 96px;
-  line-height: 16px;
   letter-spacing: 0;
   text-align: right;
   white-space: nowrap;
@@ -52,7 +51,6 @@ html.theme-exzed .q-preview-group .name {
   line-height: 16px;
 }
 html.theme-exzed .q-preview-group .count {
-  line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
@@ -102,7 +100,6 @@ html.theme-exzed .q-preview-progress {
   gap: 8px;
   min-height: 0;
   margin: 24px;
-  line-height: 24px;
   color: var(--zx-ink2);
 }
 html.theme-exzed .q-preview-body > .q-error-block {

@@ -36,9 +36,16 @@ describe('eX-Zed’s checkbox and links', () => {
   })
 
   it('a text link is one inline-block box in its sentence’s own size and weight, so its ↗ is under the highlight (found at Checkpoint G2: Quantum’s 12.5px and 500 had been left on it)', () => {
-    const rule = rules().find(([list]) => list.includes('.q-keycard-link') && list.includes('.q-list-linkback a') && !list.includes(':hover') && !list.includes('aria-hidden'))
-    expect(rule, 'the text links’ own rule').toBeDefined()
-    expect(rule![0]).toContain('html.theme-exzed .q-about-link')
+    const own = (name: string) => rules().find(([list]) => list.includes(name) && !list.includes(':hover') && !list.includes('aria-hidden'))
+    // The links Quantum sets as the body role (`.q-about-link`, `.q-keycard-link`) take the role's size and weight (59.6: 16px, 400 here); the others set them as `inherit`.
+    const roled = own('.q-keycard-link')
+    expect(roled, 'the role-read text links’ own rule').toBeDefined()
+    expect(roled![0]).toContain('html.theme-exzed .q-about-link')
+    expect(roled![1]).toMatch(/display:\s*inline-block;\s*padding-top:\s*2px;\s*padding-right:\s*2px;\s*line-height:\s*inherit;/)
+    expect(roled![1]).not.toMatch(/font-size|font-weight/)
+    const rule = own('.q-list-linkback a')
+    expect(rule, 'the other text links’ own rule').toBeDefined()
+    expect(rule![0]).toContain('html.theme-exzed .q-vb-changelog')
     expect(rule![1]).toMatch(/display:\s*inline-block;\s*padding-top:\s*2px;\s*padding-right:\s*2px;\s*font-size:\s*inherit;\s*font-weight:\s*inherit;\s*line-height:\s*inherit;/)
     expect(css).toMatch(/html\.theme-exzed \.q-about-link\s*{\s*justify-self:\s*start;/)
   })

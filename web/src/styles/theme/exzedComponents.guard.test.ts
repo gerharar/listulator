@@ -51,7 +51,8 @@ describe('eX-Zed’s component foundation', () => {
   it('draws kickers in `lab` capitals, a disabled control with `not-allowed` (a busy one keeps its own cursor), and the root with no bold and no letter-spacing', () => {
     const body = (selector: string) => rules().find(([list]) => list.split(',').map((s) => s.trim()).includes(selector))?.[1] ?? ''
     expect(body('html.theme-exzed .q-kicker')).toMatch(/color:\s*var\(--zx-lab\);/)
-    expect(body('html.theme-exzed .q-kicker')).toMatch(/text-transform:\s*uppercase;/)
+    // The capitals are the caps role's (Quantum's rule says them, 59.6): eX-Zed's rule only colours it.
+    expect(body('html.theme-exzed .q-kicker')).not.toMatch(/text-transform/)
     expect(css).toMatch(/:disabled:not\(\[aria-busy='true'\]\)/)
     expect(css).toMatch(/\[aria-disabled='true'\]/)
     expect(css).toMatch(/cursor:\s*not-allowed;/)

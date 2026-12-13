@@ -12,8 +12,10 @@
  *    as exzed-buttons.css draws them), `ctl`, 40px, no box at rest, the `acc` block on hover.
  */
 html.theme-exzed .q-platpanel-foot,
-html.theme-exzed .q-platpanel-sub,
 html.theme-exzed .q-platpanel-source span {
+  letter-spacing: 0;
+}
+html.theme-exzed .q-platpanel-sub {
   line-height: 24px;
   letter-spacing: 0;
 }
@@ -30,7 +32,6 @@ html.theme-exzed .q-platpanel-source button {
   border: 2px solid transparent;
   background: transparent;
   color: var(--zx-ctl);
-  line-height: 16px;
   letter-spacing: 0;
 }
 html.theme-exzed .q-platpanel-source button::before {

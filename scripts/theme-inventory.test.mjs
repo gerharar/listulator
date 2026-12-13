@@ -1,7 +1,7 @@
 // The theme inventory's sorting (task 54.0), on small stylesheets: `node --test scripts/theme-inventory.test.mjs` from the repo root.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { baseSelector, classify, fromMismatches, mapTypeRules, parseRules, quantumLiterals, typeKey } from './theme-inventory.mjs'
+import { baseSelector, classify, fromMismatches, isTypeA, mapTypeRules, parseRules, quantumLiterals, typeKey } from './theme-inventory.mjs'
 
 test('reads rules inside at-rules, keeps braces in strings and urls out of the structure, and drops comments and keyframes', () => {
   const rules = parseRules(`
@@ -117,6 +117,70 @@ test('an eX-Zed font shorthand with a line height meets Quantum\'s line-height o
   const sorted = classify(parseRules('html.theme-exzed .a { font: 400 16px/24px var(--font) }'), parseRules('.a { line-height: 1.4 }'))
 
   assert.equal(sorted[0].kind, 'A')
+})
+
+// 59.6: "type A" is what a role token could carry. An eX-Zed type declaration is type A when Quantum's rule for the same element reads a role for that property; where Quantum's
+// own value is a literal (a one-box line that is layout, an off-role size, a weight-600 exception, a glyph size) the element is off the roles and there is nothing for a token to carry.
+const typeA = (exzedCss, quantumCss) => classify(parseRules(exzedCss), parseRules(quantumCss)).filter(isTypeA).map((d) => [d.base, d.property, d.value])
+
+test('type A: tracking on an element whose Quantum rule reads a role\'s tracking, and the size or weight a role\'s font shorthand gives', () => {
+  const quantum = '.q-chip { font: var(--type-caps) var(--font-mono); letter-spacing: var(--type-caps-tracking); text-transform: uppercase } .q-name { font: var(--type-name) var(--font-sans) }'
+  const exzed = `
+    html.theme-exzed .q-chip { letter-spacing: 0; text-transform: uppercase; color: red }
+    html.theme-exzed .q-name { font-size: 16px; font-weight: 400 }
+  `
+
+  assert.deepEqual(typeA(exzed, quantum), [
+    ['.q-chip', 'letter-spacing', '0'],
+    ['.q-chip', 'text-transform', 'uppercase'],
+    ['.q-name', 'font-size', '16px'],
+    ['.q-name', 'font-weight', '400'],
+  ])
+})
+
+test('not type A: a line Quantum writes as a literal beside a role (layout, design\'s rule), a literal size, a weight-600 exception and an off-role element', () => {
+  const quantum = `
+    .q-field { font: var(--type-name) var(--font-sans); line-height: 1.2 }
+    .q-key { font: 500 14px/1.2 var(--font-mono) }
+    .q-banner b { font-weight: 600 }
+    .q-wordmark { font: 700 19px/1 var(--font-sans); letter-spacing: 0.14em }
+  `
+  const exzed = `
+    html.theme-exzed .q-field { line-height: 24px }
+    html.theme-exzed .q-key { font-size: 16px; font-weight: 400 }
+    html.theme-exzed .q-banner b { font-weight: 400 }
+    html.theme-exzed .q-wordmark { font-size: 24px; letter-spacing: 0 }
+  `
+
+  assert.deepEqual(typeA(exzed, quantum), [])
+})
+
+test('not type A: a font-size of 0 hides a glyph, whatever the role says; and a line the role gives (no literal line after its shorthand) is type A', () => {
+  const quantum = '.q-box { font: var(--type-meta) var(--font-mono) } .q-wrap { font: var(--type-body) var(--font-sans) } .q-roled { font: var(--type-body) var(--font-sans); line-height: var(--type-body-line) }'
+  const exzed = 'html.theme-exzed .q-box { font-size: 0 } html.theme-exzed .q-wrap { line-height: 24px } html.theme-exzed .q-roled { line-height: 24px }'
+
+  assert.deepEqual(typeA(exzed, quantum), [
+    ['.q-wrap', 'line-height', '24px'],
+    ['.q-roled', 'line-height', '24px'],
+  ])
+})
+
+test('not type A: a line that is not the role\'s own line in this theme is layout (a wrapped line on a one-box role); the role\'s own line is type A', () => {
+  const quantum = '.q-count { font: var(--type-figure) var(--font-mono) } .q-prose { font: var(--type-body) var(--font-sans) }'
+  const exzed = `
+    html.theme-exzed { --type-figure-line: 16px; --type-body-line: 24px }
+    html.theme-exzed .q-count { line-height: 24px }
+    html.theme-exzed .q-prose { line-height: 24px }
+  `
+
+  assert.deepEqual(typeA(exzed, quantum), [['.q-prose', 'line-height', '24px']])
+})
+
+test('not type A: a declaration that is not type, and one on an element Quantum does not set (B)', () => {
+  const quantum = '.q-a { font: var(--type-body) var(--font-sans); color: blue }'
+  const exzed = 'html.theme-exzed .q-a { color: red } html.theme-exzed .q-other { font-size: 16px }'
+
+  assert.deepEqual(typeA(exzed, quantum), [])
 })
 
 // 59.0: every Quantum rule that sets type, mapped onto one of H-038's ten roles (or the off-role list), by the rule-by-rule table.

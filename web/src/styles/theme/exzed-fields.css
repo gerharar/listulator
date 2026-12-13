@@ -120,7 +120,6 @@ html.theme-exzed .q-field-msg {
   gap: 8px;
   margin-top: 0;
   color: var(--zx-ink2);
-  line-height: 24px;
 }
 html.theme-exzed .q-field-msg svg {
   display: none;
@@ -169,8 +168,6 @@ html.theme-exzed .q-buffer-hint {
   padding: 0;
   border: 0;
   background: var(--zx-paper);
-  line-height: 16px;
-  letter-spacing: 0;
   color: var(--zx-lab);
 }
 
@@ -288,7 +285,6 @@ html.theme-exzed .q-combo-list li {
   padding: 0 8px;
   background: transparent;
   color: var(--zx-ink);
-  line-height: 24px;
 }
 html.theme-exzed .q-combo-list li:hover,
 html.theme-exzed .q-combo:not(:has(.q-tagchoice)) .q-combo-list li.active {

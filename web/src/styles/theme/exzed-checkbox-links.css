@@ -121,14 +121,21 @@ html.theme-exzed .q-settings-check input:disabled:checked::after {
  */
 html.theme-exzed .q-about-credit-link,
 html.theme-exzed .q-vb-changelog,
-html.theme-exzed .q-about-link,
-html.theme-exzed .q-keycard-link,
 html.theme-exzed .q-list-linkback a {
   display: inline-block;
   padding-top: 2px;
   padding-right: 2px;
   font-size: inherit;
   font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+}
+/* The two links Quantum sets as the body role take their size and weight from it (the role is 16px, 400 here); the rest of the box is the same. */
+html.theme-exzed .q-about-link,
+html.theme-exzed .q-keycard-link {
+  display: inline-block;
+  padding-top: 2px;
+  padding-right: 2px;
   line-height: inherit;
   letter-spacing: 0;
 }

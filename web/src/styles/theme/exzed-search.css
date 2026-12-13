@@ -55,7 +55,6 @@ html.theme-exzed .q-result .line1 {
   gap: 8px;
 }
 html.theme-exzed .q-result .title {
-  line-height: 16px;
   letter-spacing: 0;
 }
 html.theme-exzed .q-result .meta {
@@ -91,13 +90,11 @@ html.theme-exzed .q-result-more {
   line-height: 24px;
 }
 html.theme-exzed .q-result-more .desc {
-  line-height: 24px;
   letter-spacing: 0;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-result-more .prov,
 html.theme-exzed .q-result-more .unavailable {
-  line-height: 24px;
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
@@ -124,7 +121,6 @@ html.theme-exzed .q-keycard-title {
   color: var(--zx-ink);
 }
 html.theme-exzed .q-keycard-body {
-  line-height: 24px;
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
@@ -148,7 +144,6 @@ html.theme-exzed .q-search-progress {
   padding: 0;
   border: 0;
   background: transparent;
-  line-height: 24px;
   color: var(--zx-ink2);
 }
 
@@ -279,7 +274,6 @@ html.theme-exzed .q-hint-list .title {
 }
 html.theme-exzed .q-hint-list .sub {
   margin-top: 0;
-  line-height: 24px;
   letter-spacing: 0;
   color: var(--zx-ink2);
 }
@@ -298,11 +292,9 @@ html.theme-exzed .q-search-stop {
 }
 html.theme-exzed .q-search-stop-caption {
   line-height: 24px;
-  letter-spacing: 0;
   color: var(--zx-lab);
 }
 html.theme-exzed .q-search-stop-note {
-  line-height: 24px;
   color: var(--zx-ink2);
 }
 

@@ -16,11 +16,12 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
   })
 
   it('has a heading that is the subtitle role (59.5, X-018: 16px on a 24px line, one weight, the subtitle fill): no size, weight or colour of its own, no capitals, no spacing', () => {
-    expect(rule('.q-vault-label')).toEqual({ 'letter-spacing': 'normal', 'text-transform': 'none' })
+    // The tracking and the 24px line are the role's (the subtitle's tracking is 0 here, its line 24px: design's X-027 keeps that line for good).
+    expect(rule('.q-vault-label')).toEqual({ 'text-transform': 'none' })
   })
 
   it('has a description of 16px on 24px in ink2, 16px under the heading, with no width cap (D67: H-021 holds in every theme)', () => {
-    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', 'line-height': '24px', color: 'var(--zx-ink2)' })
+    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', color: 'var(--zx-ink2)' })
   })
 
   it('has a lane 16px under the description with 8px between its buttons', () => {
@@ -28,7 +29,7 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
   })
 
   it('has a caption 24px under the lane of 16px on 24px in ink2, not italic', () => {
-    expect(rule('.q-vault-caption')).toEqual({ 'margin-top': '24px', 'font-style': 'normal', 'line-height': '24px', color: 'var(--zx-ink2)' })
+    expect(rule('.q-vault-caption')).toEqual({ 'margin-top': '24px', 'font-style': 'normal', color: 'var(--zx-ink2)' })
   })
 
   it('has the cards 8px under the caption in columns of at least 360px with 16px gaps', () => {

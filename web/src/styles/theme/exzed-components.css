@@ -36,7 +36,6 @@ html.theme-exzed[data-theme='exzed-1l'] {
 /* A kicker is a label in `lab` capitals (the Field card; the Row card's category head), the strong ones too. */
 html.theme-exzed .q-kicker {
   color: var(--zx-lab);
-  text-transform: uppercase;
 }
 
 /*

@@ -2,6 +2,7 @@
 // It reads every stylesheet under web/src and writes a Markdown report; nothing in the app reads it.
 //
 //   node scripts/theme-inventory.mjs [out.md]       (from the repo root; prints to stdout without a path)
+//   node scripts/theme-inventory.mjs --type-a   (59.6: the eX-Zed type declarations a role token could carry, as JSON; Phase 59 takes them to zero)
 //   node scripts/theme-inventory.mjs --type-roles [out.md]   (59.0: every Quantum rule that sets type, mapped onto H-038's ten roles)
 //
 // eX-Zed side: every rule whose selector names `.theme-exzed` (not inside `:not(...)`), each declaration sorted against the Quantum rules for the same selector
@@ -169,6 +170,42 @@ export function lineHeightInFont(value) {
   return found ? found[1] : undefined
 }
 
+/** The type properties a role carries, by the properties a `font:` shorthand sets. */
+const ROLE_PROPERTIES = ['font-size', 'font-weight', 'line-height']
+
+/**
+ * Which type properties Quantum's rules for an element take from a role (59.6): `font: var(--type-body) …` carries the size, the weight and the line;
+ * `letter-spacing: var(--type-caps-tracking)` and `line-height: var(--type-body-line)` carry theirs. A literal written after it takes the property back
+ * (a one-box line beside a role is layout; a weight-600 exception, an off-role size and a glyph size are literals).
+ */
+function trackRoles(props, property, value) {
+  const roles = props.get('roles') ?? new Set()
+  const fromRole = value.includes('var(--type-')
+  const named = /var\(--type-([a-z]+)(?:-line)?\)/.exec(value)?.[1]
+  if (named && (property === 'font' || property === 'line-height')) props.set('role', named)
+  const take = (name) => {
+    if (fromRole) roles.add(name)
+    else roles.delete(name)
+  }
+  if (property === 'font') for (const name of ROLE_PROPERTIES) take(name)
+  else if (property === 'text-transform') roles.add(property)
+  else if (['font-size', 'font-weight', 'line-height', 'letter-spacing'].includes(property)) take(property)
+  props.set('roles', roles)
+}
+
+/** Whether Quantum's rule for the element reads a role for the property an eX-Zed declaration sets (the `font:` shorthand: for its size or its weight). */
+function readsRole(props, property, value, lineTokens) {
+  const roles = props?.get('roles')
+  if (!roles || !TYPE_PROPERTIES.has(property)) return false
+  // A line that is not the role's own line in this theme is layout (design's rule: a box keeps the line it needs): the role could not carry it.
+  const roleLine = lineTokens.get(props.get('role'))
+  if (property === 'line-height' && roleLine !== undefined && roleLine !== value.replace(/\s+/g, ' ').trim()) return false
+  if (property === 'font-size' && /^0(px)?$/.test(value.trim())) return false
+  if (property === 'font') return roles.has('font-size') || roles.has('font-weight')
+
+  return roles.has(property)
+}
+
 /** Each eX-Zed declaration with its kind (T, A, A= or B), against the Quantum rules. */
 export function classify(exzedRules, quantumRules) {
   const quantum = new Map()
@@ -184,10 +221,24 @@ export function classify(exzedRules, quantumRules) {
         if (property === 'font') {
           const inside = lineHeightInFont(value)
           if (inside !== undefined) props.set('line-height', inside)
+          // A role's shorthand (`var(--type-body)`) carries its line: the role gives it, though no slash is written.
+          else if (value.includes('var(--type-')) props.set('line-height', value)
           else props.delete('line-height')
         }
+        trackRoles(props, property, value)
       }
       quantum.set(key, props)
+    }
+  }
+  // The line each role has in this theme (`--type-body-line: 24px` on the root), when the stylesheets give one.
+  const lineTokens = new Map()
+  for (const rule of exzedRules) {
+    for (const selector of topLevel(rule.selector)) {
+      if (!namesTheme(selector) || baseSelector(selector) !== '') continue
+      for (const { property, value } of rule.declarations) {
+        const role = /^--type-([a-z]+)-line$/.exec(property)?.[1]
+        if (role) lineTokens.set(role, value.replace(/\s+/g, ' ').trim())
+      }
     }
   }
   const sorted = []
@@ -197,13 +248,14 @@ export function classify(exzedRules, quantumRules) {
       const base = baseSelector(selector)
       const props = quantum.get(base)
       for (const { property, value, line } of rule.declarations) {
+        const roleRead = readsRole(props, property, value, lineTokens)
         let kind = 'B'
         if (property.startsWith('--')) kind = 'T'
         else if (props?.has(property)) kind = props.get(property).replace(/\s+/g, ' ') === value.replace(/\s+/g, ' ') ? 'A=' : 'A'
         // eX-Zed's own `font:` with a line height meets a Quantum `line-height` (the two ways to write one).
         else if (property === 'font' && lineHeightInFont(value) !== undefined && props?.has('line-height')) kind = 'A'
         else if (props?.has(`family:${family(property)}`)) kind = 'A'
-        sorted.push({ file: rule.file, line, ruleLine: rule.line, selector, base, property, value, kind })
+        sorted.push({ file: rule.file, line, ruleLine: rule.line, selector, base, property, value, kind, roleRead })
       }
     }
   }
@@ -268,6 +320,13 @@ export function quantumLiterals(rules, tokens) {
 
   return found
 }
+
+/**
+ * Type A (59.6, what Phase 59 takes to zero): an eX-Zed type declaration on an element whose Quantum rule reads a role for that property, so the theme's role token could
+ * carry it (A), or already repeats it (A=). Where Quantum's own value is a literal (a one-box line that is layout, an off-role size, a weight-600 exception, a glyph
+ * size) there is no role to carry it: the declaration is the theme's own, and the off-role literals are pinned by the guards (59.5, 59.7).
+ */
+export const isTypeA = (declaration) => (declaration.kind === 'A' || declaration.kind === 'A=') && declaration.roleRead
 
 // ---- 59.0: Quantum's type, mapped onto H-038's ten roles --------------------------------------------------------------------------------------------------------
 
@@ -433,6 +492,17 @@ const isExzedFile = (path) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
 const kinds = ['T', 'A', 'A=', 'B']
 const row = (cells) => `| ${cells.join(' | ')} |`
 
+/** Every eX-Zed type declaration that is type A (59.6) in the stylesheets today, with where it is: what `--type-a` prints and the guard reads. */
+export function typeADeclarations() {
+  const all = stylesheets().sort().flatMap((path) => parseRules(readFileSync(join(SRC, path), 'utf8'), path))
+  const exzedRules = all.filter((rule) => topLevel(rule.selector).some(namesTheme))
+  const quantumRules = all.filter((rule) => !TOKEN_FILES.has(rule.file) && topLevel(rule.selector).some((s) => !namesTheme(s)))
+
+  return classify(exzedRules, quantumRules)
+    .filter(isTypeA)
+    .map(({ file, line, selector, property, value, kind }) => ({ file, line, selector, property, value, kind }))
+}
+
 export function report() {
   const files = stylesheets().sort()
   const all = files.flatMap((path) => parseRules(readFileSync(join(SRC, path), 'utf8'), path))
@@ -575,6 +645,10 @@ export function typeRolesReport(table = JSON.parse(readFileSync(join(ROOT, 'scri
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv[2] === '--type-a') {
+    process.stdout.write(`${JSON.stringify(typeADeclarations())}\n`)
+    process.exit(0)
+  }
   if (process.argv[2] === '--type-roles') {
     const text = typeRolesReport()
     if (process.argv[3]) writeFileSync(process.argv[3], `${text}\n`)

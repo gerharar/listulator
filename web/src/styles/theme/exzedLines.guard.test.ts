@@ -18,8 +18,11 @@ describe('the Platform panel’s lines that no captured state reaches (57.9d: th
       expect(value(selector, 'font-size'), `${selector} size`).toBeUndefined()
       expect(value(selector, 'font-weight'), `${selector} weight`).toBeUndefined()
       expect(value(selector, 'letter-spacing'), `${selector} spacing`).toBe('0')
-      expect(value(selector, 'line-height'), `${selector} leading`).toBe('24px')
     }
+    // The line is the role's 24px for the foot and the source row (59.6); the sub line keeps its own, Quantum's 1.3 being a literal of its box.
+    expect(value('.q-platpanel-foot', 'line-height')).toBeUndefined()
+    expect(value('.q-platpanel-source span', 'line-height')).toBeUndefined()
+    expect(value('.q-platpanel-sub', 'line-height')).toBe('24px')
   })
 
   it('draws the source row in ink2, as D61 says', () => {

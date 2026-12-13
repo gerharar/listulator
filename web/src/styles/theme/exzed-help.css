@@ -34,7 +34,6 @@ html.theme-exzed .q-key-info[aria-expanded='true'] {
 
 html.theme-exzed .q-help-pop {
   gap: 8px;
-  line-height: 24px;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-help-pop strong {
@@ -54,7 +53,6 @@ html.theme-exzed .q-key-row[data-wrapped] > .q-key-pill {
  */
 html.theme-exzed .q-key-pop {
   gap: 12px;
-  line-height: 24px;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-key-pop strong {
