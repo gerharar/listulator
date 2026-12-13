@@ -23,7 +23,7 @@
   "pulse": {
    "ground": "c-pulse",
    "ink": "c-pulse",
-   "line": "c-pulse"
+   "line": "c-pulse.ink"
   },
   "checked": {
    "ground": "c-check",
@@ -31,6 +31,9 @@
   },
   "focus": {
    "line": "c-accent.ink"
+  },
+  "invalid": {
+   "line": "c-field.invalid"
   },
   "disabled": {
    "look": "c-disabled",
@@ -62,7 +65,7 @@
    "name": "zx-toast-flash, zx-toast-flash-ink",
    "where": "theme/exzed-notices.css:41, 47",
    "sets": "background acc, color acc-ink",
-   "role": "none named: eX-Zed flashes a toast in the acc block (c-pulse is a row's flash): a question for design"
+   "role": "c-pulse (design 2026-12-13: a toast's flash is this role in eX-Zed, the acc block with acc-ink; X-030)"
   },
   {
    "name": "zx-narrow-flash, zx-narrow-flash-ink",
@@ -74,7 +77,7 @@
    "name": "zx-spinner",
    "where": "theme/exzed-motion.css:62",
    "sets": "fill ink, ink2",
-   "role": "none named: the spinner (a question for design)"
+   "role": "c-meter spinner"
   }
  ],
  "unusedRoles": {
@@ -106,8 +109,9 @@
    "selectors": [
     ".q-pop-menu button"
    ],
-   "line": "c-toggle",
-   "ink": "c-toggle"
+   "line": "c-control",
+   "ink": "c-control",
+   "note": "design 2026-12-13: the menu rows are c-control, ink"
   },
   {
    "selectors": [
@@ -192,8 +196,8 @@
    "selectors": [
     ".q-kicker.strong"
    ],
-   "ink": "c-label",
-   "note": "a section's kicker in the full ink; design's c-label is ink3"
+   "ink": "c-text",
+   "note": "a section's kicker in the full ink (design 2026-12-13)"
   },
   {
    "selectors": [
@@ -228,14 +232,14 @@
     ".q-btn.quiet"
    ],
    "line": "c-control",
-   "ink": "c-control",
+   "ink": "c-control.quiet ink",
    "note": "design: a quiet button has ink2 words and the same rule edge (H-045)"
   },
   {
    "selectors": [
     ".q-btn.ghost"
    ],
-   "ink": "c-control",
+   "ink": "c-control.quiet ink",
    "note": "no edge: a ghost button"
   },
   {
@@ -257,7 +261,7 @@
    "ink": "c-danger",
    "states": {
     "hover": {
-     "filter": "c-danger"
+     "filter": "c-danger.hover"
     }
    }
   },
@@ -282,7 +286,7 @@
    "selectors": [
     ".q-icon-btn.rail"
    ],
-   "ink": "c-icon"
+   "ink": "c-text-2"
   },
   {
    "selectors": [
@@ -516,8 +520,8 @@
    "selectors": [
     ".q-done[aria-checked='mixed'] > span::after"
    ],
-   "ground": "c-check.mark",
-   "note": "the dash of a mixed box"
+   "ground": "c-text.ink",
+   "note": "the dash of a mixed box (design 2026-12-13: c-text)"
   },
   {
    "selectors": [
@@ -548,7 +552,7 @@
    "ink": "c-toggle",
    "states": {
     "hover": {
-     "filter": "c-hover-quiet"
+     "filter": "c-selected.hover"
     }
    },
    "exzed": {
@@ -563,7 +567,7 @@
    "ink": "c-toggle",
    "states": {
     "hover": {
-     "filter": "c-hover-quiet"
+     "filter": "c-selected.hover"
     }
    }
   },
@@ -575,7 +579,7 @@
    "ink": "c-toggle",
    "states": {
     "hover": {
-     "filter": "c-hover-quiet"
+     "filter": "c-selected.hover"
     }
    }
   },
@@ -628,6 +632,32 @@
     ".q-field-meta"
    ],
    "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-spinner"
+   ],
+   "line": "c-meter.spinner",
+   "note": "a spinner (design 2026-12-13: c-meter spinner)"
+  },
+  {
+   "selectors": [
+    ".q-spinner rect"
+   ],
+   "fill": "c-meter.spinner"
+  },
+  {
+   "selectors": [
+    ".q-field::after"
+   ],
+   "ground": "c-field.invalid",
+   "note": "eX-Zed's bar under an invalid field"
+  },
+  {
+   "selectors": [
+    ".q-key::after"
+   ],
+   "ground": "c-field.invalid"
   },
   {
    "selectors": [
@@ -687,13 +717,7 @@
    "selectors": [
     ".q-chev"
    ],
-   "ink": "c-icon"
-  },
-  {
-   "selectors": [
-    ".q-chev-rule"
-   ],
-   "ground": "c-icon.ink"
+   "ink": "c-text-2"
   },
   {
    "selectors": [
@@ -829,7 +853,14 @@
    "selectors": [
     ".q-shelves .q-chip.none"
    ],
-   "look": "c-disabled"
+   "look": "c-disabled",
+   "states": {
+    "hover": {
+     "line": "reset",
+     "ink": "reset"
+    }
+   },
+   "note": "the empty shelf chip restates its rest look to cancel the hover (design 2026-12-13: a reset)"
   },
   {
    "selectors": [
@@ -884,7 +915,7 @@
    "selectors": [
     ".q-home-summary"
    ],
-   "ink": "c-text-2",
+   "ink": "c-text-2.plate",
    "note": "today `headSub`, which is `ink` in every Quantum skin"
   },
   {
@@ -948,7 +979,7 @@
    "selectors": [
     ".q-keycard-link"
    ],
-   "ink": "c-link",
+   "ink": "c-link.quiet ink",
    "states": {
     "hover": {
      "ink": "c-link.hover"
@@ -1017,7 +1048,10 @@
    ],
    "line": "c-mark-new",
    "ink": "c-mark-new.ink",
-   "note": "today an outlined chip; design's is filled (H-044)"
+   "note": "today an outlined chip; design's is filled (H-044)",
+   "exzed": {
+    "outline": "c-mark-new.ring"
+   }
   },
   {
    "selectors": [
@@ -1090,7 +1124,10 @@
     ".q-status"
    ],
    "line": "c-mark-done",
-   "ink": "c-mark-done"
+   "ink": "c-mark-done",
+   "exzed": {
+    "outline": "c-mark-done.ring"
+   }
   },
   {
    "selectors": [
@@ -1098,7 +1135,10 @@
    ],
    "line": "c-mark-done",
    "ink": "c-mark-done",
-   "ground": "c-mark-done.mark"
+   "ground": "c-mark-done.mark",
+   "exzed": {
+    "outline": "c-mark-done.ring"
+   }
   },
   {
    "selectors": [
@@ -1142,17 +1182,23 @@
    "selectors": [
     ".q-plat"
    ],
-   "ground": "c-toggle",
+   "ground": "c-toggle.plat ground",
    "line": "c-toggle",
-   "ink": "c-toggle",
-   "note": "a row's platform chip has a fill today; c-toggle has no ground"
+   "ink": "c-toggle"
   },
   {
    "selectors": [
     ".q-plat.readonly"
    ],
    "line": "c-toggle",
-   "ink": "c-toggle"
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "line": "reset",
+     "ink": "reset"
+    }
+   },
+   "note": "restates its rest look to cancel the hover (design 2026-12-13: a reset)"
   },
   {
    "selectors": [
@@ -1432,7 +1478,8 @@
     ".q-pbar-track"
    ],
    "line": "c-meter.frame",
-   "ground": "c-meter.empty"
+   "ground": "c-meter.track",
+   "note": "the import bar's track is not the meter (design 2026-12-13: c-meter track)"
   },
   {
    "selectors": [
@@ -1590,7 +1637,7 @@
    "ink": "c-toggle",
    "states": {
     "hover": {
-     "filter": "c-hover-quiet",
+     "filter": "c-selected.hover",
      "line": "c-hover-quiet"
     }
    }
@@ -1640,14 +1687,14 @@
    "selectors": [
     ".q-chip.choice"
    ],
-   "ink": "c-toggle"
+   "ink": "c-toggle.choice ink"
   },
   {
    "selectors": [
     ".q-chip.choice.skin"
    ],
    "line": "c-toggle",
-   "ink": "c-toggle",
+   "ink": "c-toggle.choice ink",
    "states": {
     "hover": {
      "ground": "c-hover-quiet",
@@ -1713,7 +1760,13 @@
    "selectors": [
     ".q-vb-cat.empty"
    ],
-   "ink": "c-muted"
+   "ink": "c-muted",
+   "states": {
+    "hover": {
+     "ground": "reset"
+    }
+   },
+   "note": "`transparent` on hover undoes the hover (design 2026-12-13: a reset)"
   },
   {
    "selectors": [
@@ -1830,7 +1883,7 @@
     ".q-vault-card"
    ],
    "ground": "c-surface",
-   "line": "c-rule",
+   "line": "c-line",
    "ink": "c-text"
   },
   {
@@ -2045,7 +2098,7 @@
    "selectors": [
     ".q-platfield-caret"
    ],
-   "ink": "c-icon"
+   "ink": "c-text"
   },
   {
    "selectors": [
@@ -2111,7 +2164,8 @@
    "selectors": [
     ".q-combo-list li.q-tagchoice-flag.active"
    ],
-   "ground": "c-hover"
+   "ground": "reset",
+   "note": "`transparent` undoes a hover (design 2026-12-13: a reset)"
   },
   {
    "selectors": [
@@ -2373,7 +2427,7 @@
    "selectors": [
     ".q-list-linkback a"
    ],
-   "ink": "c-link",
+   "ink": "c-link.quiet ink",
    "exzed": {
     "ground": "c-link.underline"
    }
@@ -2433,8 +2487,9 @@
    "selectors": [
     ".q-droppin > span"
    ],
-   "ground": "c-accent.ink",
-   "ink": "c-accent.ink"
+   "ground": "c-primary",
+   "ink": "c-primary",
+   "note": "the drop pin's label (design 2026-12-13: c-primary)"
   },
   {
    "selectors": [
@@ -2466,7 +2521,7 @@
    "selectors": [
     ".q-group.complete"
    ],
-   "ink": "c-muted"
+   "ink": "c-text-2"
   },
   {
    "selectors": [
@@ -2546,7 +2601,10 @@
    ],
    "ground": "c-mark-ok",
    "ink": "c-mark-ok",
-   "line": "c-mark-ok"
+   "line": "c-mark-ok",
+   "exzed": {
+    "outline": "c-mark-ok.ring"
+   }
   },
   {
    "selectors": [
@@ -3172,6 +3230,14 @@
    ],
    "line": "c-toggle",
    "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-chev > .q-chev-rule"
+   ],
+   "exzed": {
+    "ground": "c-text-2.ink"
+   }
   }
  ],
  "notRoles": [

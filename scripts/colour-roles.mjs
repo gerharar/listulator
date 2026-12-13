@@ -118,7 +118,7 @@ export function colourStates(selector) {
       let stop = end
       if (selector[end] === '(') stop = closeAt(selector, end) + 1
       const inner = selector.slice(end + 1, stop - 1)
-      if (name === 'where' || name === 'not') {
+      if (name === 'where' || name === 'not' || /^(nth-child|nth-of-type|first-child|last-child|first-of-type|last-of-type)$/.test(name)) {
         at = stop - 1
         continue
       }
@@ -232,6 +232,11 @@ export function mapColourRules(rows, map, roles, side = 'quantum', { tokens = []
     if (ref === undefined) {
       // `background: transparent`, `color: inherit`, a glyph painted in `currentColor`: the element takes no colour of its own here. Not a role's value; counted and listed apart.
       out.push({ ...base, kind: keyword ? 'reset' : 'unmapped' })
+      continue
+    }
+    // `reset`: the declaration undoes or restates (a hover cancelled, a rest look written again): not a role's value, whatever it names.
+    if (ref === 'reset') {
+      out.push({ ...base, kind: 'reset' })
       continue
     }
     const { role, slot: named } = splitRef(ref)

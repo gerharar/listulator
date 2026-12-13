@@ -97,6 +97,8 @@ test('eX-Zed\'s guards and states: :not() and :has() come off, a lit class, a fl
   assert.deepEqual(colourStates('.q-rail-out:has(> .q-rail-grip:hover)'), { element: '.q-rail-out', states: ['hover'] })
   assert.deepEqual(colourStates('.q-list-cols:has(> .q-rail-out)::before'), { element: '.q-list-cols::before', states: [] })
   assert.deepEqual(colourStates('.q-settings-check input:checked::after'), { element: '.q-settings-check input::after', states: ['checked'] })
+  assert.deepEqual(colourStates('.q-spinner rect:nth-child(7)'), { element: '.q-spinner rect', states: [] })
+  assert.deepEqual(colourStates('.q-tabs button:last-child'), { element: '.q-tabs button', states: [] })
 })
 
 test('a declaration takes the role its element\'s entry gives its slot; a property named in the entry wins over the slot', () => {
@@ -210,6 +212,13 @@ test('an entry may give eX-Zed its own role for a slot (`exzed`), which the Quan
   assert.equal(both('exzed'), 'c-hover')
 })
 
+test('an entry may say a declaration is a reset (`reset`): it undoes or restates, so it is not a role\'s value even when its value is a token', () => {
+  const withReset = { ...map, entries: [{ selectors: ['.q-row'], ground: 'c-surface', states: { hover: { line: 'reset' } } }] }
+  const { rows } = mapColourRules(rowsOf('.q-row:hover { border-color: var(--line) } .q-row { background: var(--card) }'), withReset, roles, 'quantum', { tokens })
+
+  assert.deepEqual(rows.map((r) => [r.selector, r.kind, r.role]), [['.q-row:hover', 'reset', null], ['.q-row', 'mapped', 'c-surface']])
+})
+
 test('the tokens a value names: var() names that are colour tokens, in order, once; currentColor and transparent count; a gradient is a compound', () => {
   assert.deepEqual(todayTokens('1px solid var(--line)', tokens), ['line'])
   assert.deepEqual(todayTokens('linear-gradient(var(--hover), var(--hover)) var(--card)', tokens), ['hover', 'card'])
@@ -240,21 +249,17 @@ test('eX-Zed: the theme comes off the selector, the role is the element\'s, and 
   ])
 })
 
-test("the stylesheets as they are: design's 45 roles, and every colour declaration is mapped, a reset, a not role, has no slot (a question) or is one of the known questions; no entry of the table names an element nothing sets", () => {
+test("the stylesheets as they are: design's 45 roles, and every colour declaration is mapped, a reset, a not role, or has no slot on purpose (H-044's chip edges); no entry of the table names an element nothing sets", () => {
   const { data, quantum, exzed, map } = collectColour()
-  const unmapped = (rows) => [...new Set(rows.filter((r) => (r.mapKind ?? r.kind) === 'unmapped').map((r) => (r.base ?? r.selector)))].sort()
+  const kind = (r) => r.mapKind ?? r.kind
+  const noSlot = (rows) => [...new Set(rows.filter((r) => kind(r) === 'noSlot').map((r) => `${r.role}.${r.slot}`))].sort()
 
   assert.equal(Object.keys(data.roles).length, 45)
-  assert.deepEqual(unmapped(quantum.rows), [".q-group-input[aria-invalid='true']", ".q-input[aria-invalid='true']", '.q-spinner'])
-  assert.deepEqual(unmapped(exzed), [
-    ".q-field:has(> .q-input[aria-invalid='true'])::after",
-    ".q-input[aria-invalid='true']",
-    ".q-key:has(> .q-input[aria-invalid='true'])::after",
-    '.q-spinner rect',
-    '.q-spinner rect:nth-child(1)',
-    '.q-spinner rect:nth-child(7)',
-    '.q-spinner rect:nth-child(8)',
-  ])
+  assert.deepEqual(quantum.rows.filter((r) => kind(r) === 'unmapped').map((r) => r.selector), [])
+  assert.deepEqual(exzed.filter((r) => kind(r) === 'unmapped').map((r) => r.base), [])
+  // Design (2026-12-13): H-044 removes a chip's edge, so these have no slot on purpose until Phases 61 and 62; a new one is a question.
+  assert.deepEqual(noSlot(quantum.rows), ['c-chip.line', 'c-mark-done.line', 'c-mark-new.line', 'c-mark-ok.line', 'c-mark-ongoing.line'])
+  assert.deepEqual(noSlot(exzed), ['c-chip.line'])
   const elements = new Set([...quantum.rows.map((r) => r.element), ...exzed.map((r) => colourStates(r.selector).element)])
   const meetsEntry = (key, entry) => key === entry || key.endsWith(` ${entry}`) || key.endsWith(` > ${entry}`)
   const unused = [...map.entries, ...map.notRoles].flatMap((e) => e.selectors).filter((s) => ![...elements].some((el) => meetsEntry(el, s)))
