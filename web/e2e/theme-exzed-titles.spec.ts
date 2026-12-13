@@ -176,6 +176,37 @@ test.describe('the other titles and the wordmarks', () => {
     expect(sheet.image.startsWith('linear-gradient')).toBe(true)
   })
 
+  test('a list’s description is body text on its paper cell, not the title’s fill: its runs keep their own colour and no gradient (Checkpoint K, 59.2)', async ({ page }) => {
+    await boot(page)
+    const title = `e2e exzed description ${Date.now()}`
+    const made = await page.request.post('/api/lists/from-file', {
+      data: { yaml: `title: ${title}\ncategory: movie\ndescription: A fixed list for the description check.\nitems:\n  - { title: "One", minutes: 30 }\n` },
+    })
+    expect(made.status()).toBe(201)
+    const id = (await made.json()).id as string
+
+    try {
+      await page.goto('/')
+      await page.locator('.q-home-row', { hasText: title }).click()
+      await page.locator('.q-list-description .q-run').first().waitFor()
+      const read = async (selector: string) =>
+        page.locator(selector).first().evaluate((element) => {
+          const css = getComputedStyle(element)
+
+          return { colour: css.color, image: css.backgroundImage, clip: css.backgroundClip }
+        })
+      const description = await read('.q-list-description .q-run')
+      expect(description.colour, 'the description is not clipped transparent').not.toBe('rgba(0, 0, 0, 0)')
+      expect(description.image).toBe('none')
+      expect(description.clip).not.toContain('text')
+      const name = await read('.q-list-title .q-run')
+      expect(name.colour, 'the name keeps the fill').toBe('rgba(0, 0, 0, 0)')
+      expect(name.image.startsWith('linear-gradient')).toBe(true)
+    } finally {
+      await page.request.delete(`/api/lists/${id}`)
+    }
+  })
+
   for (const skin of SKINS) {
     test(`${skin}: the header’s wordmark is 24px, LIST on a \`skin\` block; the About’s is 32px, the same lockup`, async ({ page }) => {
       await boot(page, { skin })

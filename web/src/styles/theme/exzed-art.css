@@ -428,13 +428,17 @@ html.theme-exzed .q-list-head .q-list-titles .q-kicker {
   background: var(--zx-paper);
 }
 html.theme-exzed .q-list-head .q-run {
-  /* The list's name is `t-title` with the gradient (59.2, X-018): the gradient is the first layer, clipped to the glyphs, and the paper the second, clipped to the box, so the cell stays. */
+  background: var(--zx-paper);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* The list's name is `t-title` with the gradient (59.2, X-018): the gradient is the first layer, clipped to the glyphs, and the paper the second, clipped to the box, so the cell stays. Only the name:
+   the description's runs share the cell above and stay body text in their own colour (Checkpoint K found them filled by the shared rule). */
+html.theme-exzed .q-list-head .q-list-title .q-run {
   background: var(--title-fill), var(--zx-paper);
   -webkit-background-clip: text, border-box;
   background-clip: text, border-box;
   color: transparent;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 html.theme-exzed .q-list-head .q-progress.header .q-pct,
 html.theme-exzed .q-list-head .q-progress.header .q-sep,

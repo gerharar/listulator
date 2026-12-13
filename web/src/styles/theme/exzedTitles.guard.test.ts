@@ -68,7 +68,15 @@ describe('eX-Zed’s titles', () => {
   it('leaves a list’s name to the header’s paper cells: the gradient is the first background layer, the paper the second (exzed-art.css), and this file has no rule for it', () => {
     expect(body('html.theme-exzed .q-list-title')).toBe('')
     const art = read('styles/theme/exzed-art.css')
-    expect(art).toMatch(/\.q-list-head \.q-run \{[^}]*background:\s*var\(--title-fill\),\s*var\(--zx-paper\);[^}]*background-clip:\s*text,\s*border-box;[^}]*color:\s*transparent;/)
+    expect(art).toMatch(/\.q-list-head \.q-list-title \.q-run \{[^}]*background:\s*var\(--title-fill\),\s*var\(--zx-paper\);[^}]*background-clip:\s*text,\s*border-box;[^}]*color:\s*transparent;/)
+  })
+
+  it('gives the gradient to the list’s name only: the description’s runs in the same head are body text on the paper cell, with no fill and their own colour (Checkpoint K found them filled)', () => {
+    const art = read('styles/theme/exzed-art.css')
+    // The rule every run of the head shares is the paper cell alone; the fill is the name's rule above.
+    const shared = /\.q-list-head \.q-run \{([^}]*)\}/.exec(art)?.[1] ?? ''
+    expect(shared).toMatch(/background:\s*var\(--zx-paper\);/)
+    expect(shared).not.toMatch(/title-fill|background-clip|color:/)
   })
 
   it('gives the heads the card’s gutters (24px above and at the sides, 16px below) and the 2px `frame` rule 24px in from each side', () => {
