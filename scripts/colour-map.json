@@ -1,0 +1,3262 @@
+{
+ "source": {
+  "what": "Written by hand, 2026-12-13 (task 60.0): which role each Quantum element takes, from design's tokens.json `color.roles` (each role's `elements`) and H-040 to H-045.",
+  "read": "An entry names an element (the selector with its states taken off); `ground`, `ink`, `line`, `look`, `underline` or a property name gives the role of that slot, as `c-role` or `c-role.slot` when the property's own slot is not the role's. `states` overrides the role for a state; `stateDefaults` is the role of a state for every element. `accept` records a pair the code writes another way."
+ },
+ "stateDefaults": {
+  "hover": {
+   "ground": "c-hover",
+   "ink": "c-hover",
+   "line": "c-hover"
+  },
+  "open": {
+   "ground": "c-hover",
+   "ink": "c-hover",
+   "line": "c-hover"
+  },
+  "pressed": {
+   "ground": "c-selected",
+   "ink": "c-selected",
+   "line": "c-selected",
+   "look": "c-selected.hover"
+  },
+  "pulse": {
+   "ground": "c-pulse",
+   "ink": "c-pulse",
+   "line": "c-pulse"
+  },
+  "checked": {
+   "ground": "c-check",
+   "ink": "c-check.mark"
+  },
+  "focus": {
+   "line": "c-accent.ink"
+  },
+  "disabled": {
+   "look": "c-disabled",
+   "ground": "c-disabled.look",
+   "ink": "c-disabled.look",
+   "line": "c-disabled.look"
+  }
+ },
+ "exzedAliases": {
+  "hl-bg": "acc",
+  "hl-ink": "acc-ink",
+  "dim-bg": "acc-dim",
+  "dim-ink": "acc-ink"
+ },
+ "keyframes": [
+  {
+   "name": "q-rowPulse",
+   "where": "s/list/Spine.css:16",
+   "sets": "background pulseTint to transparent; an inset 3px accent bar to transparent",
+   "role": "c-pulse (ground pulseTint, bar accent)"
+  },
+  {
+   "name": "q-drumShadow",
+   "where": "LayerCard/LayerCard.css:114",
+   "sets": "box-shadow rgba(0,0,0,.34) and rgba(0,0,0,.12)",
+   "role": "none: a shadow (elevation), not a colour role"
+  },
+  {
+   "name": "zx-toast-flash, zx-toast-flash-ink",
+   "where": "theme/exzed-notices.css:41, 47",
+   "sets": "background acc, color acc-ink",
+   "role": "none named: eX-Zed flashes a toast in the acc block (c-pulse is a row's flash): a question for design"
+  },
+  {
+   "name": "zx-narrow-flash, zx-narrow-flash-ink",
+   "where": "theme/exzed-notices.css:111, 117",
+   "sets": "background chip-ink, color info",
+   "role": "c-notice (narrow ground and narrow ink, inverted for a beat)"
+  },
+  {
+   "name": "zx-spinner",
+   "where": "theme/exzed-motion.css:62",
+   "sets": "fill ink, ink2",
+   "role": "none named: the spinner (a question for design)"
+  }
+ ],
+ "unusedRoles": {
+  "c-pulse": "Quantum draws it inside @keyframes q-rowPulse (the section above): the parser skips keyframes."
+ },
+ "entries": [
+  {
+   "selectors": [
+    ".q-appheader"
+   ],
+   "ground": "c-header",
+   "line": "c-rule",
+   "note": "the header's bottom edge: no line role names it"
+  },
+  {
+   "selectors": [
+    ".q-skin-btn"
+   ],
+   "line": "c-toggle",
+   "ink": "c-header"
+  },
+  {
+   "selectors": [
+    ".q-skin-caret"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-pop-menu button"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-banner"
+   ],
+   "ground": "c-notice",
+   "line": "c-notice",
+   "ink": "c-notice"
+  },
+  {
+   "selectors": [
+    ".q-scrim"
+   ],
+   "ground": "c-scrim"
+  },
+  {
+   "selectors": [
+    ".q-veil"
+   ],
+   "ground": "c-veil",
+   "accept": {
+    "ground": "veil is bg at .94 (color-mix)"
+   }
+  },
+  {
+   "selectors": [
+    ".q-hold.is-busy"
+   ],
+   "look": "c-scrim.busy"
+  },
+  {
+   "selectors": [
+    "body"
+   ],
+   "ground": "c-stage",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    "button"
+   ],
+   "note": "takes its colour from its parent (a reset)"
+  },
+  {
+   "selectors": [
+    "input"
+   ],
+   "note": "takes its colour from its parent (a reset)"
+  },
+  {
+   "selectors": [
+    "textarea"
+   ],
+   "note": "takes its colour from its parent (a reset)"
+  },
+  {
+   "selectors": [
+    "select"
+   ],
+   "note": "takes its colour from its parent (a reset)"
+  },
+  {
+   "selectors": [
+    "a"
+   ],
+   "note": "takes its colour from its parent (a reset)"
+  },
+  {
+   "selectors": [
+    ""
+   ],
+   "line": "c-accent.ink",
+   "note": "the global focus ring"
+  },
+  {
+   "selectors": [
+    ".q-kicker"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-kicker.strong"
+   ],
+   "ink": "c-label",
+   "note": "a section's kicker in the full ink; design's c-label is ink3"
+  },
+  {
+   "selectors": [
+    ".q-btn"
+   ],
+   "line": "c-control",
+   "ink": "c-control",
+   "states": {
+    "hover": {
+     "ground": "c-hover",
+     "ink": "c-hover",
+     "line": "c-hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-btn.primary"
+   ],
+   "ground": "c-primary",
+   "ink": "c-primary",
+   "states": {
+    "hover": {
+     "ground": "c-primary",
+     "filter": "c-primary.hover"
+    }
+   },
+   "line": "c-primary.ground"
+  },
+  {
+   "selectors": [
+    ".q-btn.quiet"
+   ],
+   "line": "c-control",
+   "ink": "c-control",
+   "note": "design: a quiet button has ink2 words and the same rule edge (H-045)"
+  },
+  {
+   "selectors": [
+    ".q-btn.ghost"
+   ],
+   "ink": "c-control",
+   "note": "no edge: a ghost button"
+  },
+  {
+   "selectors": [
+    ".q-btn.q-desc-toggle"
+   ],
+   "ink": "c-control",
+   "note": "the description's fold button",
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-btn.danger"
+   ],
+   "ground": "c-danger",
+   "line": "c-danger.ground",
+   "ink": "c-danger",
+   "states": {
+    "hover": {
+     "filter": "c-danger"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-icon-btn"
+   ],
+   "line": "c-toggle",
+   "ink": "c-header",
+   "note": "the header's icon buttons are c-header and c-toggle (H-045)",
+   "exzed": {
+    "ground": "c-surface"
+   },
+   "states": {
+    "hover": {
+     "ground": "c-hover",
+     "ink": "c-hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-icon-btn.rail"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-icon-btn.row"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ink": "c-icon.hover",
+     "ground": "c-icon.hover"
+    },
+    "open": {
+     "ink": "c-icon.hover"
+    },
+    "focus": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-help-row .q-btn.quiet.on"
+   ],
+   "ground": "c-selected",
+   "ink": "c-selected",
+   "line": "c-selected",
+   "note": "the helper button of the sheet that is open: lit"
+  },
+  {
+   "selectors": [
+    ".q-picker-head"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "note": "the head's band (fill): design lists no role for a screen head's ground; c-tint (a faint band) or c-panel",
+   "exzed": {
+    "ground": "c-rule.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-create-head"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "note": "the head's band (fill): design lists no role for a screen head's ground; c-tint (a faint band) or c-panel"
+  },
+  {
+   "selectors": [
+    ".q-preview-head"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "note": "the head's band (fill): design lists no role for a screen head's ground; c-tint (a faint band) or c-panel"
+  },
+  {
+   "selectors": [
+    ".q-vb-head"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "note": "the head's band (fill): design lists no role for a screen head's ground; c-tint (a faint band) or c-panel",
+   "exzed": {
+    "ground": "c-rule.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-list-head"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "note": "the head's band (fill): design lists no role for a screen head's ground; c-tint (a faint band) or c-panel"
+  },
+  {
+   "selectors": [
+    ".q-about-head"
+   ],
+   "line": "c-rule",
+   "exzed": {
+    "ground": "c-rule.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-settings-head"
+   ],
+   "line": "c-rule",
+   "exzed": {
+    "ground": "c-rule.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-layer-head"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-sheet-head"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-picker-sub"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-create-sub"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-vb-sub"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-tile"
+   ],
+   "line": "c-control",
+   "ink": "c-control",
+   "states": {
+    "hover": {
+     "line": "c-pick"
+    }
+   },
+   "note": "a category tile at rest is a control"
+  },
+  {
+   "selectors": [
+    ".q-tile.used"
+   ],
+   "ground": "c-tint",
+   "exzed": {
+    "line": "c-rule"
+   }
+  },
+  {
+   "selectors": [
+    ".q-tile-src"
+   ],
+   "ink": "c-muted",
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-count-chip"
+   ],
+   "ground": "c-chip",
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-key-chip"
+   ],
+   "ground": "c-chip",
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-hint-icon"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-result.q-hint"
+   ],
+   "line": "c-rule",
+   "note": "a 2px rule that ends the results"
+  },
+  {
+   "selectors": [
+    ".q-result-more.q-hint-more"
+   ],
+   "line": "c-rule",
+   "note": "a 2px rule that ends the results"
+  },
+  {
+   "selectors": [
+    ".q-hint-list + .q-hint-list"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-hint-all"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-hint-list .title"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-hint-list .sub"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-done"
+   ],
+   "note": "no ground of its own"
+  },
+  {
+   "selectors": [
+    ".q-done > span"
+   ],
+   "line": "c-rule",
+   "ink": "c-check.mark",
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-done[aria-checked='mixed'] > span::after"
+   ],
+   "ground": "c-check.mark",
+   "note": "the dash of a mixed box"
+  },
+  {
+   "selectors": [
+    ".q-error-block"
+   ],
+   "ground": "c-panel",
+   "line": "c-line",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-error-strip"
+   ],
+   "ground": "c-panel",
+   "line": "c-line",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-error-block p"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-facet button"
+   ],
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "filter": "c-hover-quiet"
+    }
+   },
+   "exzed": {
+    "line": "c-toggle"
+   }
+  },
+  {
+   "selectors": [
+    ".q-facet > button"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "filter": "c-hover-quiet"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-facet-seg button"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "filter": "c-hover-quiet"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-facet-mark"
+   ],
+   "ground": "c-accent.ink"
+  },
+  {
+   "selectors": [
+    ".q-facet button .q-facet-mark"
+   ],
+   "ground": "c-accent.ink",
+   "states": {
+    "pressed": {
+     "ground": "c-selected.ink"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-facet-summary svg"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-facet .q-facet-summary svg"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "pressed": {
+     "ink": "c-selected"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-facet .q-facet-summary"
+   ],
+   "ink": "c-toggle",
+   "line": "c-toggle",
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-field-meta"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-input"
+   ],
+   "ground": "c-surface",
+   "line": "c-field",
+   "ink": "c-text",
+   "note": "design: the field's ground is the surface it sits on (H-042); today `field`"
+  },
+  {
+   "selectors": [
+    ".q-input[readonly]"
+   ],
+   "ground": "c-panel",
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-field-msg"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-input::placeholder"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-buffer-hint"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-key button"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ink": "c-icon.hover",
+     "ground": "c-icon.hover"
+    },
+    "open": {
+     "ink": "c-icon.hover"
+    },
+    "focus": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-chev"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-chev-rule"
+   ],
+   "ground": "c-icon.ink"
+  },
+  {
+   "selectors": [
+    ".q-help"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ink": "c-icon.hover",
+     "ground": "c-icon.hover"
+    },
+    "open": {
+     "ink": "c-icon.hover"
+    },
+    "focus": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-help-pop"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-helper-note"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-helper-progress"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-tired-lead"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-tired-picker .none"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-pick-list"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-pick-why"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-reel-meta"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-reel-desc"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-tired-target"
+   ],
+   "ground": "c-tint",
+   "line": "c-field",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-tired-target svg"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-tired-picker .count"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-tired-picker .filter"
+   ],
+   "ground": "c-surface",
+   "line": "c-field",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-tired-picker .option"
+   ],
+   "line": "c-toggle",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-tired-picker .option.current"
+   ],
+   "line": "c-selected",
+   "note": "the option that is current"
+  },
+  {
+   "selectors": [
+    ".q-pick"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-pick-item"
+   ],
+   "ink": "c-text",
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-shelves .q-chip.none"
+   ],
+   "look": "c-disabled"
+  },
+  {
+   "selectors": [
+    ".q-reel"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-digit"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-digit.on"
+   ],
+   "ground": "c-primary",
+   "ink": "c-primary",
+   "line": "c-primary.ground"
+  },
+  {
+   "selectors": [
+    ".q-reel-name"
+   ],
+   "ink": "c-title",
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-curated"
+   ],
+   "ink": "c-attribute.star",
+   "ground": "c-attribute",
+   "outline": "c-attribute.ground"
+  },
+  {
+   "selectors": [
+    ".q-home-head"
+   ],
+   "line": "c-line",
+   "exzed": {
+    "ground": "c-line.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-home-summary"
+   ],
+   "ink": "c-text-2",
+   "note": "today `headSub`, which is `ink` in every Quantum skin"
+  },
+  {
+   "selectors": [
+    ".q-help-row"
+   ],
+   "ground": "c-surface",
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-kicker-bar"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-home-row"
+   ],
+   "line": "c-divider",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-home-count"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-import-readout"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-import-footer"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-keycard"
+   ],
+   "ground": "c-panel",
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-keycard-title"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-keycard-body"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-keycard-link"
+   ],
+   "ink": "c-link",
+   "states": {
+    "hover": {
+     "ink": "c-link.hover"
+    }
+   },
+   "exzed": {
+    "ground": "c-link.underline"
+   }
+  },
+  {
+   "selectors": [
+    ".q-keycard-link span"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-keycard-failed"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-layer"
+   ],
+   "ground": "c-surface",
+   "line": "c-frame",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-layer-tab"
+   ],
+   "ground": "c-tint",
+   "line": "c-line",
+   "ink": "c-text-2",
+   "note": "a lower layer's tab"
+  },
+  {
+   "selectors": [
+    ".q-star"
+   ],
+   "ink": "c-attribute.star",
+   "ground": "c-attribute",
+   "outline": "c-attribute.ground"
+  },
+  {
+   "selectors": [
+    ".q-byhand"
+   ],
+   "ink": "c-attribute.hand",
+   "ground": "c-attribute",
+   "outline": "c-attribute.ground"
+  },
+  {
+   "selectors": [
+    ".q-manual"
+   ],
+   "ink": "c-attribute.hand",
+   "ground": "c-attribute",
+   "outline": "c-attribute.ground"
+  },
+  {
+   "selectors": [
+    ".q-new"
+   ],
+   "line": "c-mark-new",
+   "ink": "c-mark-new.ink",
+   "note": "today an outlined chip; design's is filled (H-044)"
+  },
+  {
+   "selectors": [
+    ".q-new.item"
+   ],
+   "line": "c-mark-new",
+   "ink": "c-mark-new.ink"
+  },
+  {
+   "selectors": [
+    ".q-tag"
+   ],
+   "ground": "c-tint",
+   "ink": "c-text-2",
+   "line": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-tag.kind"
+   ],
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-tag-mark"
+   ],
+   "ground": "c-accent.ink"
+  },
+  {
+   "selectors": [
+    ".q-alldone"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-year"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-meter"
+   ],
+   "ground": "c-meter.filled",
+   "note": "a gradient of the filled and the empty cells",
+   "line": "c-meter.frame"
+  },
+  {
+   "selectors": [
+    ".q-meter.full"
+   ],
+   "ground": "c-meter.complete"
+  },
+  {
+   "selectors": [
+    ".q-pct"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-pct.full"
+   ],
+   "ink": "c-complete"
+  },
+  {
+   "selectors": [
+    ".q-status"
+   ],
+   "line": "c-mark-done",
+   "ink": "c-mark-done"
+  },
+  {
+   "selectors": [
+    ".q-status-mark"
+   ],
+   "line": "c-mark-done",
+   "ink": "c-mark-done",
+   "ground": "c-mark-done.mark"
+  },
+  {
+   "selectors": [
+    ".q-status.ongoing"
+   ],
+   "line": "c-mark-ongoing",
+   "ink": "c-mark-ongoing"
+  },
+  {
+   "selectors": [
+    ".q-status-mark.ongoing"
+   ],
+   "line": "c-mark-ongoing",
+   "ink": "c-mark-ongoing"
+  },
+  {
+   "selectors": [
+    ".q-platcard-row"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-platcard-row .code"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-platcard-row .name"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-platcard-note"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-plat"
+   ],
+   "ground": "c-toggle",
+   "line": "c-toggle",
+   "ink": "c-toggle",
+   "note": "a row's platform chip has a fill today; c-toggle has no ground"
+  },
+  {
+   "selectors": [
+    ".q-plat.readonly"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    "button.q-tag-add.q-tag-add"
+   ],
+   "line": "c-toggle",
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-tag-add"
+   ],
+   "note": "focus ring only"
+  },
+  {
+   "selectors": [
+    ".q-platpanel"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-kicker"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-note"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-token"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-token span"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-search"
+   ],
+   "ground": "c-surface",
+   "line": "c-field",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-search::placeholder"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-list"
+   ],
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-section"
+   ],
+   "line": "c-line",
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-row"
+   ],
+   "line": "c-divider",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-box"
+   ],
+   "line": "c-rule",
+   "states": {
+    "pressed": {
+     "ground": "c-check",
+     "ink": "c-check.mark"
+    }
+   },
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-platpanel-row .q-platpanel-box"
+   ],
+   "line": "c-rule",
+   "states": {
+    "pressed": {
+     "ground": "c-check",
+     "ink": "c-check.mark"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-platpanel-code"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-sub"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-foot"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-source span"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-source button"
+   ],
+   "line": "c-control",
+   "ink": "c-control"
+  },
+  {
+   "selectors": [
+    ".q-pop"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-pop-tail-rim"
+   ],
+   "fill": "c-edge"
+  },
+  {
+   "selectors": [
+    ".q-pop-tail-fill"
+   ],
+   "fill": "c-surface"
+  },
+  {
+   "selectors": [
+    ".q-pop-q"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-pop-note"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-toast"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-tooltip"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-combo-list"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-combo-list li"
+   ],
+   "note": "an option: its hover is c-hover",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-combo-list li.active"
+   ],
+   "ground": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-preview-summary"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-preview-group"
+   ],
+   "line": "c-divider",
+   "ink": "c-text",
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-preview-group .count"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-preview-footer"
+   ],
+   "line": "c-rule",
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-preview-row"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-preview-row .mins"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-preview-row .mins.none"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-pbar"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-pbar-head"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-pbar-pct"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-pbar-track"
+   ],
+   "line": "c-meter.frame",
+   "ground": "c-meter.empty"
+  },
+  {
+   "selectors": [
+    ".q-pbar-track i"
+   ],
+   "ground": "c-meter.filled"
+  },
+  {
+   "selectors": [
+    ".q-count"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-progress.header .q-count"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-sep"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-left"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-result"
+   ],
+   "line": "c-divider",
+   "states": {
+    "open": {
+     "ground": "c-hover",
+     "ink": "c-hover"
+    }
+   },
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-result .chev"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "open": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-result .meta"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-result-more"
+   ],
+   "ground": "c-hover",
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-result-more .desc"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-result-more .prov"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-result-more .unavailable"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-search-stop"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-search-stop-caption"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-search-stop-note"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-search-progress"
+   ],
+   "ground": "c-tint",
+   "line": "c-line",
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-search-results-head"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-sheet"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-sheet-title"
+   ],
+   "ink": "c-title",
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-sheet-explain"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-sheet-bar"
+   ],
+   "ground": "c-tint",
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-status-picker button"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "filter": "c-hover-quiet",
+     "line": "c-hover-quiet"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-status-picker-note"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-tabs"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-tabs button"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ground": "c-hover",
+     "ink": "c-hover"
+    }
+   },
+   "exzed": {
+    "line": "c-line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-chip"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "ground": "c-hover-quiet",
+     "ink": "c-hover-quiet",
+     "line": "c-hover-quiet"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-chip.choice"
+   ],
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-chip.choice.skin"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle",
+   "states": {
+    "hover": {
+     "ground": "c-hover-quiet",
+     "ink": "c-hover-quiet",
+     "line": "c-hover-quiet"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-vb-column"
+   ],
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-vb-foot"
+   ],
+   "line": "c-line",
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-vb-headrow"
+   ],
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-vb-changelog"
+   ],
+   "ink": "c-link",
+   "underline": "c-link.underline",
+   "states": {
+    "hover": {
+     "underline": "c-link.hover"
+    }
+   },
+   "exzed": {
+    "ground": "c-link.underline"
+   }
+  },
+  {
+   "selectors": [
+    ".q-vb-changelog > span"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-vb-cat"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-vb-cat.on"
+   ],
+   "ground": "c-current",
+   "ink": "c-current"
+  },
+  {
+   "selectors": [
+    ".q-vb-cat.empty"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-vb-count"
+   ],
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-vb-cat.empty .q-vb-count"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-vb-cat.on .q-vb-count"
+   ],
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-vb-caption"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-vb-sort"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-vb-sort.on"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-vb-row"
+   ],
+   "line": "c-divider",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-vb-mine"
+   ],
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-vb-unknown"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-vb-items"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-vb-time"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-vb-empty-line"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-vault"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-vault-label"
+   ],
+   "ink": "c-title",
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-vault-line"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-vault-failed"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-vault-caption"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-vault-card"
+   ],
+   "ground": "c-surface",
+   "line": "c-rule",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-vault-meta"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-wordmark"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-about-name"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-about-update-block"
+   ],
+   "ground": "c-tint",
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-about-update-text"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-about-version-line"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-about-update-notice"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-about-credits"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-about-source-powers"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-about-update-notice svg"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-about-sep"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-about-credit-link"
+   ],
+   "ink": "c-link",
+   "underline": "c-link.underline",
+   "states": {
+    "hover": {
+     "underline": "c-link.hover"
+    }
+   },
+   "exzed": {
+    "ground": "c-link.underline"
+   }
+  },
+  {
+   "selectors": [
+    ".q-about-credit-link > span"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-about-link"
+   ],
+   "ink": "c-link",
+   "exzed": {
+    "ground": "c-link.underline"
+   }
+  },
+  {
+   "selectors": [
+    ".q-about-link > span"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-about-sources"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-about-source"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-about-source-name"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-about-tmdb"
+   ],
+   "note": "an About row: its hover is c-hover"
+  },
+  {
+   "selectors": [
+    ".q-about-tmdb.open"
+   ],
+   "ground": "c-tint"
+  },
+  {
+   "selectors": [
+    ".q-about-chevron"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-about-attribution"
+   ],
+   "line": "c-line",
+   "exzed": {
+    "ground": "c-line.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-about-attribution p"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-add-item"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-add-plat"
+   ],
+   "note": "a field-like control: its edge on hover is c-hover"
+  },
+  {
+   "selectors": [
+    ".q-add-plat.open"
+   ],
+   "line": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-add-plat-value.empty"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-platfield-value.empty"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-tagchoice-value.empty"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-add-plat-caret"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-platfield-caret.empty"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-tagchoice svg"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-platfield-caret"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-ends"
+   ],
+   "line": "c-tool"
+  },
+  {
+   "selectors": [
+    ".q-ends-half"
+   ],
+   "ink": "c-tool",
+   "states": {
+    "disabled": {
+     "ink": "c-muted"
+    }
+   },
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-ends-half + .q-ends-half"
+   ],
+   "line": "c-tool",
+   "ink": "c-tool",
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-platfield"
+   ],
+   "note": "its edge on hover is c-hover"
+  },
+  {
+   "selectors": [
+    ".q-platfield.open"
+   ],
+   "line": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-tagchoice"
+   ],
+   "note": "its edge on hover and open is c-hover"
+  },
+  {
+   "selectors": [
+    ".q-platfield-value"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-combo-list li.q-tagchoice-flag"
+   ],
+   "note": "an option: its hover is c-hover"
+  },
+  {
+   "selectors": [
+    ".q-combo-list li.q-tagchoice-flag.active"
+   ],
+   "ground": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-combo-list li.q-tagchoice-flag-first"
+   ],
+   "line": "c-divider"
+  },
+  {
+   "selectors": [
+    ".q-tagchoice-box"
+   ],
+   "line": "c-rule"
+  },
+  {
+   "selectors": [
+    ".q-combo-list li.active .q-tagchoice-box"
+   ],
+   "ground": "c-check",
+   "ink": "c-check.mark",
+   "line": "c-check"
+  },
+  {
+   "selectors": [
+    ".q-info-title"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-info-text"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-info hr"
+   ],
+   "line": "c-line",
+   "exzed": {
+    "ground": "c-line.line"
+   }
+  },
+  {
+   "selectors": [
+    ".q-info-head .q-icon-btn"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ink": "c-icon.hover",
+     "ground": "c-icon.hover"
+    },
+    "open": {
+     "ink": "c-icon.hover"
+    },
+    "focus": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-rail"
+   ],
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-rail-toggle"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-rail-stub .q-rail-toggle"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-rail-fold .q-rail-toggle"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-rail-entry"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-rail-entry.complete"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-rail-entry .tick"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-rail-entry .count"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-rail-stub"
+   ],
+   "line": "c-line",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-rail-fold"
+   ],
+   "note": "the fold: its hover is c-hover",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-rail-stub .label"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-rail-fold .label"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-rail-grip"
+   ],
+   "ground": "c-rule.line",
+   "states": {
+    "hover": {
+     "ground": "c-rule.line"
+    },
+    "focus": {
+     "ground": "c-rule.line"
+    }
+   },
+   "note": "the grip's line while it is hovered or focused"
+  },
+  {
+   "selectors": [
+    ".q-rail-grip-out"
+   ],
+   "ground": "c-line.line",
+   "states": {
+    "hover": {
+     "ground": "c-line.line"
+    },
+    "focus": {
+     "ground": "c-line.line"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-rail.q-rail-out"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge"
+  },
+  {
+   "selectors": [
+    ".q-list-description"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-list-empty"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-filterbar"
+   ],
+   "line": "c-line"
+  },
+  {
+   "selectors": [
+    ".q-filter-input"
+   ],
+   "ground": "c-surface",
+   "line": "c-field",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-filter-clear"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ink": "c-icon.hover",
+     "ground": "c-icon.hover"
+    },
+    "open": {
+     "ink": "c-icon.hover"
+    },
+    "focus": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-fold"
+   ],
+   "line": "c-tool",
+   "ink": "c-tool",
+   "states": {
+    "pressed": {
+     "ground": "c-tool.pressed",
+     "ink": "c-tool.pressed",
+     "line": "c-tool.pressed"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-hide-done"
+   ],
+   "line": "c-tool",
+   "ink": "c-tool",
+   "states": {
+    "pressed": {
+     "ground": "c-tool.pressed",
+     "ink": "c-tool.pressed",
+     "line": "c-tool.pressed"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-filter-note"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-list-linkback"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-list-linkback a"
+   ],
+   "ink": "c-link",
+   "exzed": {
+    "ground": "c-link.underline"
+   }
+  },
+  {
+   "selectors": [
+    ".q-item"
+   ],
+   "line": "c-divider",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-item.is-hover"
+   ],
+   "ground": "c-hover",
+   "ink": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-item.is-done"
+   ],
+   "ground": "c-surface",
+   "note": "design: c-done-row is merged into c-surface (H-042); today `done`"
+  },
+  {
+   "selectors": [
+    ".q-item.is-done .title"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-item.dragging"
+   ],
+   "look": "c-drag"
+  },
+  {
+   "selectors": [
+    ".q-group.dragging"
+   ],
+   "look": "c-drag"
+  },
+  {
+   "selectors": [
+    ".q-dropline"
+   ],
+   "ground": "c-accent.ink"
+  },
+  {
+   "selectors": [
+    ".q-droppin"
+   ],
+   "ground": "c-accent.ink"
+  },
+  {
+   "selectors": [
+    ".q-droppin > span"
+   ],
+   "ground": "c-accent.ink",
+   "ink": "c-accent.ink"
+  },
+  {
+   "selectors": [
+    ".q-handle"
+   ],
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    ".q-mins"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-mins.pending"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-group"
+   ],
+   "ground": "c-surface",
+   "line": "c-divider",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-group.complete"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-group.is-target"
+   ],
+   "ground": "c-hover-quiet",
+   "ink": "c-hover-quiet"
+  },
+  {
+   "selectors": [
+    ".q-group.complete::before"
+   ],
+   "ground": "c-text-2.ink"
+  },
+  {
+   "selectors": [
+    ".q-group .gcount"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-group-input"
+   ],
+   "ground": "c-surface",
+   "line": "c-field",
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-group-msg"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-item .q-icon-btn.row.info.lit"
+   ],
+   "ink": "c-accent"
+  },
+  {
+   "selectors": [
+    ".q-key-info"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ink": "c-icon.hover",
+     "ground": "c-icon.hover"
+    },
+    "open": {
+     "ink": "c-icon.hover"
+    },
+    "focus": {
+     "ink": "c-icon.hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-key-row > a.q-btn > span"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-key-pill"
+   ],
+   "line": "c-chip",
+   "ink": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-key-pill.working"
+   ],
+   "ground": "c-mark-ok",
+   "ink": "c-mark-ok",
+   "line": "c-mark-ok"
+  },
+  {
+   "selectors": [
+    ".q-key-pill.rejected"
+   ],
+   "ink": "c-mark-bad",
+   "outline": "c-mark-bad.ring"
+  },
+  {
+   "selectors": [
+    ".q-key-pill.failed"
+   ],
+   "ink": "c-mark-bad",
+   "outline": "c-mark-bad.ring"
+  },
+  {
+   "selectors": [
+    ".q-key-pill.unreachable"
+   ],
+   "ink": "c-mark-bad",
+   "outline": "c-mark-bad.ring"
+  },
+  {
+   "selectors": [
+    ".q-key-pop"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-key-pop strong"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-key-pop .dim"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-key-pop .host"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-key-pop ol"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-settings-check"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-hand-hint"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-hand-count"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-home-head::after"
+   ],
+   "ground": "c-rule.line",
+   "note": "eX-Zed draws the head's rule as a 2px bar"
+  },
+  {
+   "selectors": [
+    ".q-picker-head::after"
+   ],
+   "ground": "c-rule.line",
+   "note": "eX-Zed draws the head's rule as a 2px bar"
+  },
+  {
+   "selectors": [
+    ".q-vb-head::after"
+   ],
+   "ground": "c-rule.line",
+   "note": "eX-Zed draws the head's rule as a 2px bar"
+  },
+  {
+   "selectors": [
+    ".q-settings-head::after"
+   ],
+   "ground": "c-rule.line",
+   "note": "eX-Zed draws the head's rule as a 2px bar"
+  },
+  {
+   "selectors": [
+    ".q-about-head::after"
+   ],
+   "ground": "c-rule.line",
+   "note": "eX-Zed draws the head's rule as a 2px bar"
+  },
+  {
+   "selectors": [
+    ".q-preview-head::after"
+   ],
+   "ground": "c-rule.line"
+  },
+  {
+   "selectors": [
+    ".q-preview-footer::before"
+   ],
+   "ground": "c-rule.line"
+  },
+  {
+   "selectors": [
+    ".q-home-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   },
+   "note": "a title: no colour of its own in Quantum (it inherits ink); eX-Zed fills it with the three bands"
+  },
+  {
+   "selectors": [
+    ".q-picker-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-create-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-vb-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-settings-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-about-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-preview-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-tile-name b"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   },
+   "states": {
+    "hover": {
+     "ink": "c-pick"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-vb-empty-title"
+   ],
+   "exzed": {
+    "ink": "c-title",
+    "ground": "c-title.ink"
+   }
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-list-title .q-run"
+   ],
+   "ground": "c-title.ink",
+   "ink": "c-title",
+   "note": "the list's name: the fill on its words"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-run"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-list-titles .q-kicker"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-progress.header .q-pct"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-progress.header .q-sep"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-progress.header .q-count"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-progress.header .q-left"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art"
+  },
+  {
+   "selectors": [
+    ".q-list-head .q-progress.header .q-meter"
+   ],
+   "ground": "c-surface",
+   "note": "a paper cell behind a word over the art",
+   "outline": "c-surface.ground"
+  },
+  {
+   "selectors": [
+    ".q-backdrop"
+   ],
+   "ground": "c-stage"
+  },
+  {
+   "selectors": [
+    ".q-backdrop > [data-slot='window']"
+   ],
+   "ground": "c-stage"
+  },
+  {
+   "selectors": [
+    ".q-tile .q-catbanner"
+   ],
+   "states": {
+    "hover": {
+     "ground": "c-pick.ink"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-tile-name"
+   ],
+   "exzed": {
+    "ground": "c-surface"
+   }
+  },
+  {
+   "selectors": [
+    ".q-tile .q-tile-name"
+   ],
+   "states": {
+    "hover": {
+     "ground": "c-pick",
+     "ink": "c-pick"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-about-toggle"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-btn.primary.sm"
+   ],
+   "ground": "c-primary",
+   "ink": "c-primary",
+   "line": "c-primary.ground"
+  },
+  {
+   "selectors": [
+    ".q-help-row .q-btn.quiet::after"
+   ],
+   "ground": "c-line.line"
+  },
+  {
+   "selectors": [
+    ".q-done > span::after"
+   ],
+   "ground": "c-check.mark"
+  },
+  {
+   "selectors": [
+    ".q-settings-check input::after"
+   ],
+   "ground": "c-check.mark"
+  },
+  {
+   "selectors": [
+    ".q-settings-check input[type='checkbox']"
+   ],
+   "line": "c-rule",
+   "ground": "c-surface",
+   "outline": "c-rule.line"
+  },
+  {
+   "selectors": [
+    ".q-key-row > a.q-btn.quiet"
+   ],
+   "ink": "c-link",
+   "exzed": {
+    "ground": "c-link.underline"
+   }
+  },
+  {
+   "selectors": [
+    ".q-shelves .q-chip"
+   ],
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    ".q-filter-input::placeholder"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    "input::placeholder"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    "textarea::placeholder"
+   ],
+   "ink": "c-muted"
+  },
+  {
+   "selectors": [
+    ".q-input.open"
+   ],
+   "line": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-field-msg::before"
+   ],
+   "ground": "c-text.ink"
+  },
+  {
+   "selectors": [
+    ".q-combo-label::after"
+   ],
+   "ground": "c-icon.ink"
+  },
+  {
+   "selectors": [
+    ".q-combo .q-combo-list li.active"
+   ],
+   "ground": "c-hover",
+   "ink": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-help-pop strong"
+   ],
+   "ink": "c-label"
+  },
+  {
+   "selectors": [
+    ".q-kicker-bar::after"
+   ],
+   "ground": "c-rule.line"
+  },
+  {
+   "selectors": [
+    ".q-hide-done::before"
+   ],
+   "ground": "c-tool.line"
+  },
+  {
+   "selectors": [
+    ".q-fold::before"
+   ],
+   "ground": "c-tool.line"
+  },
+  {
+   "selectors": [
+    ".q-ends::before"
+   ],
+   "ground": "c-tool.line"
+  },
+  {
+   "selectors": [
+    ".q-search-results-head::after"
+   ],
+   "ground": "c-rule.line"
+  },
+  {
+   "selectors": [
+    ".q-hint-group::after"
+   ],
+   "ground": "c-rule.line"
+  },
+  {
+   "selectors": [
+    ".q-list-cols.q-hold::after"
+   ],
+   "ground": "c-scrim.busy"
+  },
+  {
+   "selectors": [
+    ".q-help-anchor::before"
+   ],
+   "ground": "c-scrim"
+  },
+  {
+   "selectors": [
+    ".q-help-anchor .q-sheet"
+   ],
+   "ink": "c-text",
+   "line": "c-edge",
+   "ground": "c-surface"
+  },
+  {
+   "selectors": [
+    ".q-banner b"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-banner-narrow"
+   ],
+   "ground": "c-notice.narrow ground",
+   "ink": "c-notice.narrow ink",
+   "line": "c-notice.line",
+   "states": {
+    "focus": {
+     "line": "c-notice.narrow ink"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-banner-narrow .q-btn"
+   ],
+   "ink": "c-notice.narrow ink",
+   "states": {
+    "hover": {
+     "ground": "c-notice.narrow ink",
+     "line": "c-notice.narrow ink",
+     "ink": "c-notice.narrow ground"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-banner-narrow .q-btn.primary"
+   ],
+   "line": "c-notice.narrow ink",
+   "ground": "c-notice.narrow ink",
+   "ink": "c-notice.narrow ground"
+  },
+  {
+   "selectors": [
+    ".q-error-block b"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-row .q-platpanel-box::after"
+   ],
+   "ground": "c-check.mark"
+  },
+  {
+   "selectors": [
+    ".q-platpanel-token svg"
+   ],
+   "ink": "c-icon",
+   "states": {
+    "hover": {
+     "ground": "c-hover",
+     "ink": "c-hover"
+    },
+    "focus": {
+     "ground": "c-hover",
+     "ink": "c-hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-preview-progress"
+   ],
+   "ink": "c-text-2"
+  },
+  {
+   "selectors": [
+    ".q-meter.lg"
+   ],
+   "ground": "c-meter.filled"
+  },
+  {
+   "selectors": [
+    ".q-rail-out"
+   ],
+   "ground": "c-surface",
+   "line": "c-edge",
+   "states": {
+    "hover": {
+     "line": "c-hover"
+    },
+    "focus": {
+     "line": "c-hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    "body.q-resizing .q-rail-out"
+   ],
+   "line": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-list-cols::before"
+   ],
+   "ground": "c-edge.line"
+  },
+  {
+   "selectors": [
+    ".q-preview-lower::before"
+   ],
+   "ground": "c-edge.line"
+  },
+  {
+   "selectors": [
+    ".q-item.is-hover .title"
+   ],
+   "ink": "c-hover"
+  },
+  {
+   "selectors": [
+    ".q-item .title"
+   ],
+   "ink": "c-text"
+  },
+  {
+   "selectors": [
+    ".q-item .q-tag"
+   ],
+   "line": "c-chip"
+  },
+  {
+   "selectors": [
+    ".q-item button.q-tag-add"
+   ],
+   "states": {
+    "hover": {
+     "ground": "c-hover",
+     "ink": "c-hover"
+    }
+   }
+  },
+  {
+   "selectors": [
+    ".q-plat-gap"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  },
+  {
+   "selectors": [
+    "button.q-tag-add"
+   ],
+   "line": "c-toggle",
+   "ink": "c-icon"
+  },
+  {
+   "selectors": [
+    "button.q-plat"
+   ],
+   "line": "c-toggle",
+   "ink": "c-toggle"
+  }
+ ],
+ "notRoles": [
+  {
+   "selectors": [
+    ".q-atmo .wash",
+    ".q-atmo .fine",
+    ".q-atmo .coarse",
+    ".q-atmo .hatch",
+    ".q-atmo .ring1",
+    ".q-atmo .ring2",
+    ".q-atmo .ruler"
+   ],
+   "reason": "the atmosphere (design: not a role)"
+  },
+  {
+   "selectors": [
+    ".q-plate",
+    ".q-plate > .h",
+    ".q-plate > .a1",
+    ".q-plate > .a2",
+    "[data-theme='dark-violet'] .q-plate",
+    "[data-theme='dark-violet'] .q-plate.q-wash",
+    "[data-theme='dark-violet'] .q-plate > .h",
+    "[data-theme='dark-violet'] .q-plate > .a1",
+    "[data-theme='dark-violet'] .q-plate > .a2",
+    "[data-theme='dark-green'] .q-plate",
+    "[data-theme='dark-green'] .q-plate > .h",
+    "[data-theme='dark-blue'] .q-plate",
+    "[data-theme='dark-blue'] .q-plate > .h",
+    "[data-theme='dark-blue'] .q-plate > .a1",
+    "[data-theme='light-bone'] .q-plate",
+    "[data-theme='light-bone'] .q-plate > .h",
+    "[data-theme='light-bone'] .q-plate > .a1",
+    "[data-theme='light-bone'] .q-plate[data-side] > .a1"
+   ],
+   "reason": "the header plate (design: the atmosphere and the plate are not roles)"
+  },
+  {
+   "selectors": [
+    ".q-hex",
+    ".q-hex::after",
+    ".q-zx-swatch"
+   ],
+   "reason": "a skin swatch: it shows a palette, it is not drawn in one (design: not a role)"
+  },
+  {
+   "selectors": [
+    ".q-wordmark > b"
+   ],
+   "reason": "the skin block in the wordmark (design: not a role)"
+  },
+  {
+   "selectors": [
+    ".q-vb-art"
+   ],
+   "reason": "the category art (design: not a role)"
+  },
+  {
+   "selectors": [
+    "html[data-theme='exzed-1e'] .q-backdrop > [data-slot='header']",
+    "html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom']::before",
+    "html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom']::after",
+    "html[data-theme='exzed-1e'] .q-appheader"
+   ],
+   "reason": "eX-Zed's skin art on the header and the backdrop (design: the scene art is not a role)"
+  },
+  {
+   "selectors": [
+    "html[data-theme='exzed-1e'] .q-backdrop > [data-slot='header']",
+    "html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom']::before",
+    "html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom']::after",
+    "html[data-theme='exzed-1e'] .q-appheader"
+   ],
+   "reason": "eX-Zed's skin art on the header and the backdrop (design: the scene art is not a role)"
+  },
+  {
+   "selectors": [
+    ".q-scene-art[data-scene='desk']::before",
+    ".q-scene-art[data-scene='desk']::after",
+    ".q-scene-art[data-scene='landscape']::before",
+    ".q-catbanner",
+    ".q-vb-door"
+   ],
+   "reason": "eX-Zed's scene and category art (design: not a role)"
+  }
+ ]
+}

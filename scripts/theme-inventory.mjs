@@ -5,6 +5,7 @@
 //   node scripts/theme-inventory.mjs --type-a   (59.6: the eX-Zed type declarations a role token could carry, as JSON; Phase 59 takes them to zero)
 //   node scripts/theme-inventory.mjs --type-literals   (59.7: the size, weight and tracking Quantum writes without reading a role, as JSON; the guard holds it to the off-role list)
 //   node scripts/theme-inventory.mjs --type-roles [out.md]   (59.0: every Quantum rule that sets type, mapped onto H-038's ten roles)
+//   node scripts/theme-inventory.mjs --colour-roles [out.md]   (60.0: every rule that sets a colour, mapped onto design's 45 colour roles; `scripts/colour-roles.mjs` and `colour-roles-report.mjs`)
 //
 // eX-Zed side: every rule whose selector names `.theme-exzed` (not inside `:not(...)`), each declaration sorted against the Quantum rules for the same selector
 // with the theme taken off it:
@@ -17,6 +18,7 @@
 //
 // Quantum side: in every stylesheet but the token files and eX-Zed's own, the literals of six groups (z-index, shadow, duration, easing, opacity, size) and the
 // token whose value they equal, or none. Spacing is out of scope (the plan).
+import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
@@ -27,7 +29,7 @@ const SRC = join(ROOT, 'web', 'src')
 const uncomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
 
 /** Splits on the commas outside parentheses and brackets. */
-function topLevel(text) {
+export function topLevel(text) {
   const parts = []
   let depth = 0
   let start = 0
@@ -145,7 +147,7 @@ export function parseRules(source, file = '') {
 }
 
 /** A selector names the theme when `.theme-exzed` is in it outside any `:not(...)`. */
-const namesTheme = (selector) => selector.replace(/:not\([^)]*\)/g, '').includes('.theme-exzed')
+export const namesTheme = (selector) => selector.replace(/:not\([^)]*\)/g, '').includes('.theme-exzed')
 
 /** A selector with the theme taken off: the class on the root, a skin on it, and a class doubled for weight counted once. */
 export function baseSelector(selector) {
@@ -493,7 +495,7 @@ export function fromMismatches(rows) {
 }
 
 /** Every stylesheet under web/src, as a path from there. */
-function stylesheets(dir = SRC) {
+export function stylesheets(dir = SRC) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) return stylesheets(path)
@@ -502,7 +504,7 @@ function stylesheets(dir = SRC) {
 }
 
 /** The custom properties a stylesheet defines on `html` (the first definition of each). */
-function tokensOf(path) {
+export function tokensOf(path) {
   const tokens = {}
   for (const rule of parseRules(readFileSync(join(SRC, path), 'utf8'))) {
     if (!/^(html|:root)$/.test(rule.selector)) continue
@@ -511,8 +513,8 @@ function tokensOf(path) {
   return tokens
 }
 
-const TOKEN_FILES = new Set(['styles/quantum/tokens.css', 'styles/theme/contract.css'])
-const isExzedFile = (path) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
+export const TOKEN_FILES = new Set(['styles/quantum/tokens.css', 'styles/theme/contract.css'])
+export const isExzedFile = (path) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
 const kinds = ['T', 'A', 'A=', 'B']
 const row = (cells) => `| ${cells.join(' | ')} |`
 
@@ -682,6 +684,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (process.argv[3]) writeFileSync(process.argv[3], `${text}\n`)
     else process.stdout.write(`${text}\n`)
     process.exit(0)
+  }
+
+  if (process.argv[2] === '--colour-roles') {
+    // A script of its own (it reads this one): run it, so the two modules do not wait on each other.
+    const result = spawnSync(process.execPath, [join(import.meta.dirname, 'colour-roles-report.mjs'), ...process.argv.slice(3)], { stdio: 'inherit' })
+    process.exit(result.status ?? 1)
   }
 
   const text = report()

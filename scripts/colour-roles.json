@@ -1,0 +1,634 @@
+{
+  "source": {
+    "what": "design's tokens.json `color.roles`: the Quantum design system and the eX-Zed design system",
+    "quantumUsage": "H-040 (owner, 2026-12-03; H-041, 2026-12-05: three splits, c-veil, c-meter and c-scrim's busy slot; H-042, 2026-12-05: c-done-row merged into c-surface, c-field a line role, c-current's bar; H-044, 2026-12-07: chips by kind, c-mark-new added, c-mark-info is c-mark-ongoing, c-chip-line is c-chip; H-045, 2026-12-07: every control at rest on rule, c-selected a tint (selected) with an accent edge, ruleSolid): every element takes one colour role by what it is; each theme fills every slot. Quantum's slots name its colour tokens (or a non-colour treatment in brackets). eX-Zed and Moebius fill the same names in their own design systems.",
+    "exzedUsage": "H-040 to H-045 (owner, 2026-12-03/05/07): every element takes one colour role by what it is. eX-Zed's values for Quantum's 45 roles; names, groups, meanings and slots are Quantum's design system's (1796674368-75cd). Each slot names the eX-Zed token it takes, or the drawing in words where eX-Zed draws a pattern. X-020, X-021, X-022.",
+    "tokens": [
+      "bg",
+      "card",
+      "ink",
+      "ink2",
+      "ink3",
+      "line",
+      "rule",
+      "ruleSolid",
+      "fill",
+      "field",
+      "hover",
+      "done",
+      "barEmpty",
+      "accent",
+      "accentInk",
+      "selected",
+      "pulseTint",
+      "info",
+      "statusGold",
+      "star",
+      "goldDeep",
+      "gold",
+      "goldLite",
+      "danger",
+      "warn",
+      "ok",
+      "sec",
+      "deep",
+      "cyan",
+      "washA",
+      "washB",
+      "washC",
+      "scrim",
+      "headSub"
+    ],
+    "refresh": "node scripts/colour-roles.mjs --refresh <Quantum tokens.json> <eX-Zed tokens.json>; never edit by hand"
+  },
+  "roles": {
+    "c-stage": {
+      "group": "Grounds",
+      "meaning": "The window behind everything.",
+      "elements": "body, a sheet's backdrop window",
+      "quantum": {
+        "ground": "bg"
+      },
+      "exzed": {
+        "ground": "stage"
+      }
+    },
+    "c-header": {
+      "group": "Grounds",
+      "meaning": "The app header bar and its tools.",
+      "elements": ".q-appheader, its icon buttons, the skin button",
+      "quantum": {
+        "ground": "card",
+        "ink": "ink2"
+      },
+      "exzed": {
+        "ground": "hdr",
+        "ink": "hdr-ink2"
+      }
+    },
+    "c-surface": {
+      "group": "Grounds",
+      "meaning": "A layer and anything that floats on it: popover, tooltip, toast, combo list, platform panel, a group head.",
+      "elements": ".q-layer, .q-pop, .q-tooltip, .q-toast, .q-combo-list, .q-platpanel, .q-group, .q-group-msg, .q-item.is-done (c-done-row merged in, H-042)",
+      "quantum": {
+        "ground": "card"
+      },
+      "exzed": {
+        "ground": "paper"
+      }
+    },
+    "c-panel": {
+      "group": "Grounds",
+      "meaning": "A block set apart inside a surface (eX-Zed sets it apart with a frame, no fill).",
+      "elements": ".q-error-strip, .q-error-block, .q-keycard, .q-input[readonly]",
+      "quantum": {
+        "ground": "fill"
+      },
+      "exzed": {
+        "ground": "paper"
+      }
+    },
+    "c-tint": {
+      "group": "Grounds",
+      "meaning": "A faint band behind a small element or a strip, and a field set inside a sentence or control.",
+      "elements": ".q-platpanel-token, .q-sheet-bar, .q-search-progress, .q-about-update-block, .q-about-tmdb.open; I'm Tired, Boss's target and Surprise Me's digits (merged from c-field-inline)",
+      "quantum": {
+        "ground": "fill"
+      },
+      "exzed": {
+        "ground": "transparent"
+      }
+    },
+    "c-scrim": {
+      "group": "Grounds",
+      "meaning": "What cannot be used now: the veil under a helper sheet, and a busy list.",
+      "elements": "ground: .q-scrim; busy: .q-hold.is-busy (busy slot, H-041)",
+      "quantum": {
+        "ground": "scrim",
+        "busy": "opacity (--o-busy): a fade, no cover"
+      },
+      "exzed": {
+        "ground": "chip-ink 2px checker, 50% (repeating-conic-gradient(chip-ink 0 25%, transparent 0 50%) 0 0/4px 4px); 1L Lotus: one dot per 4×4, 25% (conic-gradient(at 2px 2px, chip-ink 0 25%, transparent 0 100%) 0 0/4px 4px)",
+        "busy": "the same chip-ink checker over the busy list (25% dots on 1L Lotus): a cover, no fade; the rows keep full colour and stop responding (X-002 answer 6)"
+      }
+    },
+    "c-veil": {
+      "group": "Grounds",
+      "meaning": "The veil over a covered layer (a card behind the one in front).",
+      "elements": ".q-veil (H-041)",
+      "quantum": {
+        "ground": "bg at .94"
+      },
+      "exzed": {
+        "ground": "(none): a covered layer has no veil and keeps full colour (no alpha anywhere; DESIGN.md §4). It still takes the click that goes back."
+      }
+    },
+    "c-line": {
+      "group": "Lines",
+      "meaning": "A hairline (2px in eX-Zed, which has none): the filter bar, a list's outer line, between sections.",
+      "elements": ".q-filterbar, .q-error-*, .q-platpanel-*, a list's outer lines, section borders",
+      "quantum": {
+        "line": "line"
+      },
+      "exzed": {
+        "line": "frame"
+      }
+    },
+    "c-field": {
+      "group": "Lines",
+      "meaning": "The border of a field you type in. Its ground is the surface it sits on (c-surface).",
+      "elements": ".q-input, .q-filter-input, .q-platpanel-search, textareas, the combo fields (moved from c-line; the ground moved from c-field to c-surface, H-042)",
+      "quantum": {
+        "line": "rule"
+      },
+      "exzed": {
+        "line": "frame"
+      }
+    },
+    "c-divider": {
+      "group": "Lines",
+      "meaning": "The line between rows of a list.",
+      "elements": "borders between rows: item rows, group heads, My Lists rows, List Vault rows, search results, About's source rows (split from c-line, H-041)",
+      "quantum": {
+        "line": "line"
+      },
+      "exzed": {
+        "line": "frame (where eX-Zed draws one: the 2px rule under a group head; item and My Lists rows have none)"
+      }
+    },
+    "c-rule": {
+      "group": "Lines",
+      "meaning": "The border of a box inside a surface.",
+      "elements": "the checkbox, .q-keycard, .q-sheet-head, .q-digit, .q-vault, About's update block",
+      "quantum": {
+        "line": "rule"
+      },
+      "exzed": {
+        "line": "frame"
+      }
+    },
+    "c-edge": {
+      "group": "Lines",
+      "meaning": "The edge of anything floating on a layer.",
+      "elements": ".q-pop (and its tail), .q-tooltip, .q-toast, the helper sheets, .q-combo-list, .q-platpanel",
+      "quantum": {
+        "line": "rule"
+      },
+      "exzed": {
+        "line": "frame-hi"
+      }
+    },
+    "c-frame": {
+      "group": "Lines",
+      "meaning": "The edge of a layer (a window).",
+      "elements": ".q-layer's edge (split from c-edge, H-041)",
+      "quantum": {
+        "line": "rule"
+      },
+      "exzed": {
+        "line": "frame-hi (the window's 4px border; its rings are paper / frame / paper)"
+      }
+    },
+    "c-title": {
+      "group": "Text",
+      "meaning": "The colour of a title or subtitle (t-title, t-subtitle).",
+      "elements": "screen, panel and sheet titles, a list's name in its header, section headings, empty-state headlines (split from c-text, H-041)",
+      "quantum": {
+        "ink": "ink"
+      },
+      "exzed": {
+        "ink": "the t1 / t2 / t3 gradient clipped to the letters, bands on the font's rows (2/3/3; 1L Lotus 3/2/3), X-018"
+      }
+    },
+    "c-text": {
+      "group": "Text",
+      "meaning": "Text and full-strength icons, and a field's message (merged from c-message).",
+      "elements": "names, prose, values in fields, .q-field-msg (eX-Zed: ink2 → ink)",
+      "quantum": {
+        "ink": "ink"
+      },
+      "exzed": {
+        "ink": "ink"
+      }
+    },
+    "c-text-2": {
+      "group": "Text",
+      "meaning": "Secondary text.",
+      "elements": "descriptions, meta lines, minutes, counts, notes, empty states, progress text",
+      "quantum": {
+        "ink": "ink2"
+      },
+      "exzed": {
+        "ink": "ink2"
+      }
+    },
+    "c-muted": {
+      "group": "Text",
+      "meaning": "Text that steps back: a placeholder, an empty value, a done item, something unavailable.",
+      "elements": "placeholders, .q-*-value.empty, .q-item.is-done .title, .q-input[readonly], a disabled half",
+      "quantum": {
+        "ink": "ink3"
+      },
+      "exzed": {
+        "ink": "ink2"
+      }
+    },
+    "c-label": {
+      "group": "Text",
+      "meaning": "A kicker or a label above something; column heads and caps captions.",
+      "elements": ".q-kicker, .q-vb-sort, .q-vb-caption, the jump rail's stub labels",
+      "quantum": {
+        "ink": "ink3"
+      },
+      "exzed": {
+        "ink": "lab"
+      }
+    },
+    "c-link": {
+      "group": "Text",
+      "meaning": "A text link (on its own or in a sentence).",
+      "elements": "About's links, the List Vault foot's Changelog, the key card's How? ↗",
+      "quantum": {
+        "ink": "ink",
+        "underline": "line",
+        "hover": "underline ink"
+      },
+      "exzed": {
+        "ink": "(inherits its line's ink)",
+        "underline": "currentColor, dotted 2px",
+        "hover": "acc block, acc-ink"
+      }
+    },
+    "c-control": {
+      "group": "Controls",
+      "meaning": "The label of a button at rest (a quiet button: `ink2` words, the same `rule` edge, H-045).",
+      "elements": ".q-btn (secondary and quiet), the skin chip, platform source buttons",
+      "quantum": {
+        "ink": "ink",
+        "line": "rule"
+      },
+      "exzed": {
+        "ink": "ctl",
+        "line": "(none: a secondary in a box wears brackets, and the brackets are its edge, X-022)"
+      }
+    },
+    "c-toggle": {
+      "group": "Controls",
+      "meaning": "A chip, toggle, facet or segment at rest, and a row's platform chip.",
+      "elements": ".q-chip, .q-facet button and its dropdown (joined runs: ruleSolid), .q-status-picker button, .q-plat, .q-pop-menu button, .q-skin-btn, .q-icon-btn (header). Every control at rest has a `rule` edge (H-045).",
+      "quantum": {
+        "ink": "ink2",
+        "line": "rule"
+      },
+      "exzed": {
+        "ink": "ctl",
+        "line": "frame"
+      }
+    },
+    "c-tool": {
+      "group": "Controls",
+      "meaning": "The window's toolbar actions: no frame in eX-Zed.",
+      "elements": "Hide Done (.q-hide-done), Collapse / Expand (.q-fold), To the top / To the bottom (.q-ends-half)",
+      "quantum": {
+        "ink": "ink2",
+        "line": "rule",
+        "hover": "hover",
+        "pressed": "selected + accent edge"
+      },
+      "exzed": {
+        "ink": "ctl",
+        "line": "(none)",
+        "hover": "acc-dim, acc-ink",
+        "pressed": "c-selected: acc block, acc-ink, a 2px paper gap inside its edge (X-022)"
+      }
+    },
+    "c-icon": {
+      "group": "Controls",
+      "meaning": "An icon-only control, a caret or a handle at rest, and a tab not chosen.",
+      "elements": ".q-icon-btn (rows), .q-tabs button (eX-Zed: with a c-line frame), carets, .q-handle, .q-help, .q-key-info, .q-filter-clear",
+      "quantum": {
+        "ink": "ink3",
+        "hover": "ink over the hover wash (26px square), also open and focused; never accent (H-045)"
+      },
+      "exzed": {
+        "ink": "ctl"
+      }
+    },
+    "c-disabled": {
+      "group": "Controls",
+      "meaning": "A control that cannot act now.",
+      "elements": "disabled buttons, chips and checkboxes",
+      "quantum": {
+        "look": "opacity .45"
+      },
+      "exzed": {
+        "look": "ink2, a dotted 2px ink2 outline; an icon drawn dithered"
+      }
+    },
+    "c-hover": {
+      "group": "States",
+      "meaning": "Under the pointer: a row, an option, a link, a button.",
+      "elements": ".q-item[data-pointer], .q-combo-list li:hover, About rows and links, secondary buttons, the jump rail stub and fold on hover (moved from c-current, H-042), an opener whose popover is open ([aria-expanded=true]: the facet dropdown, the platform chip, the skin button, an icon button, a secondary or quiet button), kept while it is open (H-045 addendum)",
+      "quantum": {
+        "ground": "hover",
+        "ink": "(unchanged)",
+        "line": "rule"
+      },
+      "exzed": {
+        "ground": "acc",
+        "ink": "acc-ink",
+        "line": "acc",
+        "open": "the same acc block while the popover is open; a dropdown's ▼ turns ▲ (O1, X-022). Open with picks: c-selected's look with ▲"
+      }
+    },
+    "c-hover-quiet": {
+      "group": "States",
+      "meaning": "Under the pointer: a chip, facet or toggle; and where a dragged block will land (merged from c-target).",
+      "elements": ".q-chip:hover, .q-facet button:hover, .q-group.is-target and its rows",
+      "quantum": {
+        "ground": "hover",
+        "ink": "ink",
+        "line": "(unchanged: rule)"
+      },
+      "exzed": {
+        "ground": "acc-dim",
+        "ink": "acc-ink",
+        "line": "acc-dim"
+      }
+    },
+    "c-pick": {
+      "group": "States",
+      "meaning": "A category tile under the pointer.",
+      "elements": ".q-tile:hover (moved out of c-accent); kept as its own role (owner, 2026-12-03)",
+      "quantum": {
+        "line": "accent",
+        "ground": "(none)",
+        "ink": "(unchanged)"
+      },
+      "exzed": {
+        "line": "acc",
+        "ground": "acc",
+        "ink": "acc-ink (the tile's art too)"
+      }
+    },
+    "c-selected": {
+      "group": "States",
+      "meaning": "Chosen: a pressed toggle, the chosen tab, a picked facet or option, the current skin. A tint, never the main action's fill (H-045).",
+      "elements": "[aria-pressed='true'], [aria-selected='true'] (the tab: no bottom edge, the strip's line turns accent under it), .q-pop-menu button[aria-current], .q-chip.choice.skin[aria-pressed], .q-facet-summary[data-on=true] (the facet dropdown with picks)",
+      "quantum": {
+        "ground": "selected",
+        "ink": "ink",
+        "line": "accent",
+        "hover": "hover over selected"
+      },
+      "exzed": {
+        "ground": "acc",
+        "ink": "acc-ink",
+        "line": "acc",
+        "gap": "2px paper inside the 2px acc edge (inset 0 0 0 2px paper): the plain block is the primary and the lit opener, the block with the gap is a selection (X-022, option C)",
+        "hover": "(unchanged)"
+      }
+    },
+    "c-current": {
+      "group": "States",
+      "meaning": "Your place: the current entry in a column. Its bar is the stripe that means \"your place\" (H-042).",
+      "elements": ".q-vb-cat.on (the jump rail stub on hover is c-hover: the stripe is never hover, H-042)",
+      "quantum": {
+        "ground": "fill",
+        "ink": "(unchanged)",
+        "bar": "accent (3px inset, left)"
+      },
+      "exzed": {
+        "ground": "acc",
+        "ink": "acc-ink",
+        "bar": "(none: the whole entry is the block)"
+      }
+    },
+    "c-pulse": {
+      "group": "States",
+      "meaning": "A row flashing after a jump, move, add or Undo: the place the app brought you to. Its bar is the same stripe as c-current's.",
+      "elements": ".q-item.pulse, .q-group.pulse",
+      "quantum": {
+        "ground": "pulseTint",
+        "bar": "accent"
+      },
+      "exzed": {
+        "ground": "acc held 1.52s, then 120ms steps: acc-dim, a 2px acc-dim/paper checker, paper (D36; no alpha, no FLASH)",
+        "bar": "(none: the whole row is the block); ink acc-ink while lit"
+      }
+    },
+    "c-drag": {
+      "group": "States",
+      "meaning": "A dragged row's ghost.",
+      "elements": ".q-item.dragging, .q-group.dragging (the drop line is c-accent)",
+      "quantum": {
+        "look": "opacity (--o-dragging)"
+      },
+      "exzed": {
+        "look": "dither: the dragged row's content (and a dragged group head's) through the 2px checker, every other pixel, in its own colours on the paper: mask repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0/4px 4px. No colour of its own, no alpha (X-020 Q1, the owner: option A)."
+      }
+    },
+    "c-primary": {
+      "group": "Actions",
+      "meaning": "The view's one action.",
+      "elements": ".q-btn.primary, .q-digit.on",
+      "quantum": {
+        "ground": "accent",
+        "ink": "accentInk",
+        "hover": "brightness 1.12"
+      },
+      "exzed": {
+        "ground": "acc",
+        "ink": "acc-ink",
+        "hover": "pri-hv, pri-hv-ink, pri-hv-line"
+      }
+    },
+    "c-danger": {
+      "group": "Actions",
+      "meaning": "The confirm step of a delete that takes your work.",
+      "elements": ".q-btn.danger",
+      "quantum": {
+        "ground": "danger",
+        "ink": "accentInk"
+      },
+      "exzed": {
+        "ground": "danger",
+        "ink": "chip-ink"
+      }
+    },
+    "c-check": {
+      "group": "Actions",
+      "meaning": "A ticked box.",
+      "elements": ".q-done[aria-checked='true'], the platform panel's ticked box",
+      "quantum": {
+        "ground": "accent",
+        "mark": "accentInk"
+      },
+      "exzed": {
+        "ground": "paper",
+        "mark": "ink"
+      }
+    },
+    "c-accent": {
+      "group": "Actions",
+      "meaning": "The accent as a mark: focus ring, a lit icon, the drop line.",
+      "elements": ":focus-visible, .q-icon-btn.info.lit, .q-dropline",
+      "quantum": {
+        "ink": "accent"
+      },
+      "exzed": {
+        "ink": "acc"
+      }
+    },
+    "c-notice": {
+      "group": "Marks",
+      "meaning": "A banner: news under a header (wide), and the narrow-window banner.",
+      "elements": ".q-banner (moved from c-panel), .q-banner-narrow",
+      "quantum": {
+        "ground": "fill",
+        "line": "line",
+        "ink": "ink",
+        "narrow ground": "fill",
+        "narrow ink": "ink"
+      },
+      "exzed": {
+        "ground": "paper",
+        "line": "info-line",
+        "ink": "ink",
+        "narrow ground": "info",
+        "narrow ink": "chip-ink"
+      }
+    },
+    "c-attribute": {
+      "group": "Marks",
+      "meaning": "An attribute mark: the curated star, the by-hand mark.",
+      "elements": ".q-star, .q-curated, .q-byhand",
+      "quantum": {
+        "ground": "(none)",
+        "star": "star",
+        "hand": "ink3"
+      },
+      "exzed": {
+        "ground": "chip-ink (the attribute cell, with a 2px chip-ink ring)",
+        "star": "star",
+        "hand": "hand"
+      }
+    },
+    "c-mark-ongoing": {
+      "group": "Marks",
+      "meaning": "A list's status: Ongoing. A fact, drawn like c-chip with its footprints icon first (H-044; was c-mark-info).",
+      "elements": ".q-status.ongoing; .q-status-mark.ongoing (a bare icon, no box)",
+      "quantum": {
+        "ground": "fill",
+        "ink": "ink2"
+      },
+      "exzed": {
+        "ground": "ink2",
+        "ink": "paper",
+        "ring": "2px chip-ink",
+        "mark": "the ongoing icon in hand, on its chip-ink cell (My Lists)"
+      }
+    },
+    "c-mark-new": {
+      "group": "Marks",
+      "meaning": "News: something arrived and has not been seen yet. Louder than a fact (H-044).",
+      "elements": ".q-new (N NEW on a home row), .q-new.item (a row's NEW: it leaves the accent)",
+      "quantum": {
+        "ground": "info",
+        "ink": "card"
+      },
+      "exzed": {
+        "ground": "info",
+        "ink": "chip-ink",
+        "ring": "2px chip-ink"
+      }
+    },
+    "c-chip": {
+      "group": "Marks",
+      "meaning": "A chip that only informs: an attribute, a count, a key not tested yet. Filled, no edge: an edge means a control (H-044; was c-chip-line, an outline).",
+      "elements": ".q-tag.kind, In My Lists (.q-vb-mine), Free key needed (.q-key-chip), .q-count-chip, .q-vb-count, .q-key-pill (untested, testing)",
+      "quantum": {
+        "ground": "fill",
+        "ink": "ink2"
+      },
+      "exzed": {
+        "ground": "ink2",
+        "ink": "paper",
+        "ring": "2px chip-ink"
+      }
+    },
+    "c-mark-done": {
+      "group": "Marks",
+      "meaning": "A list's status: Complete. A fact, drawn like c-chip with its archive icon first (H-044).",
+      "elements": ".q-status, .q-status.short; .q-status-mark (a bare icon in the ink, no box)",
+      "quantum": {
+        "ground": "fill",
+        "ink": "ink2"
+      },
+      "exzed": {
+        "ground": "ink2",
+        "ink": "paper",
+        "ring": "2px chip-ink",
+        "mark": "the complete icon in hand, on its chip-ink cell (My Lists)"
+      }
+    },
+    "c-mark-ok": {
+      "group": "Marks",
+      "meaning": "A key that works: the result of a Test (H-044: louder, and not the accent).",
+      "elements": ".q-key-pill.working",
+      "quantum": {
+        "ground": "ok",
+        "ink": "card"
+      },
+      "exzed": {
+        "ground": "ok",
+        "ink": "chip-ink",
+        "ring": "2px chip-ink"
+      }
+    },
+    "c-mark-bad": {
+      "group": "Marks",
+      "meaning": "A key that does not: rejected, failed, unreachable. The loudest result, with the (!) of a refusal (H-044).",
+      "elements": ".q-key-pill.rejected, .failed, .unreachable",
+      "quantum": {
+        "ground": "ink",
+        "ink": "card",
+        "mark": "the alert icon in card"
+      },
+      "exzed": {
+        "ground": "warn",
+        "ink": "chip-ink",
+        "ring": "2px chip-ink",
+        "mark": "the refusal icon (!) in chip-ink, first"
+      }
+    },
+    "c-complete": {
+      "group": "Marks",
+      "meaning": "A finished figure: 100% (eX-Zed: the four-band bar is the reward).",
+      "elements": ".q-pct.full",
+      "quantum": {
+        "ink": "gold"
+      },
+      "exzed": {
+        "ink": "ink"
+      }
+    },
+    "c-meter": {
+      "group": "Marks",
+      "meaning": "The progress meter's colours (its shape stays each theme's: 20 cells, the four-band bar).",
+      "elements": "MeterBar (.q-meter), its cells and its finished state (H-041)",
+      "quantum": {
+        "filled": "accent",
+        "empty": "barEmpty",
+        "complete": "gold ramp (goldDeep → gold → goldLite → gold → goldDeep)",
+        "frame": "(none)"
+      },
+      "exzed": {
+        "filled": "prog",
+        "empty": "the 2px dither of prog-dim and paper",
+        "complete": "the four-band stripe (red, yellow, green, cyan; Progress assets)",
+        "frame": "chip-ink (2px)"
+      }
+    }
+  }
+}
