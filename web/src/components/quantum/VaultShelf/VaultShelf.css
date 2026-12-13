@@ -8,8 +8,9 @@
 }
 .q-vault-label {
   margin: 0;
-  font: 700 20px/1.1 var(--font-sans);
-  letter-spacing: -0.015em;
+  /* The subtitle role (H-038, 59.5): 700 19px/1.2, -0.012em; it was 700 20px/1.1, -0.015em (design's list: 20px to 19px, line 1.1 to 1.2). */
+  font: var(--type-subtitle) var(--font-sans);
+  letter-spacing: var(--type-subtitle-tracking);
   color: var(--ink);
 }
 .q-vault-line {

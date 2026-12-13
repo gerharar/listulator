@@ -16,13 +16,10 @@ html.theme-exzed .q-vault {
   padding-top: 24px;
   border-top: 2px solid var(--zx-frame);
 }
+/* The heading is `t-subtitle` (X-018, design's answer Q2: the List Vault heading shrinks from 24 to 16px and gains the subtitle fill, exzed-titles.css); the role gives the 16px and the 24px line, so only what the role does not say is here. */
 html.theme-exzed .q-vault-label {
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 24px;
   letter-spacing: normal;
   text-transform: none;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-vault-line {
   margin-top: 16px;

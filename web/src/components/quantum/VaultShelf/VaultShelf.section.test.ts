@@ -18,11 +18,11 @@ describe('the List Vault section (H-033), Quantum', () => {
     expect(section['border-top']).toBe('2px solid var(--rule)')
   })
 
-  it('has a heading of 700 / 20px / 1.1 in ink, tightened by -0.015em, and not the kicker’s capitals', () => {
+  it('has a heading of the subtitle role (700 / 19px / 1.2, -0.012em: 59.5) in ink, and not the kicker’s capitals', () => {
     const heading = of('.q-vault-label')
 
-    expect(heading['font']).toBe('700 20px/1.1 var(--font-sans)')
-    expect(heading['letter-spacing']).toBe('-0.015em')
+    expect(heading['font']).toBe('var(--type-subtitle) var(--font-sans)')
+    expect(heading['letter-spacing']).toBe('var(--type-subtitle-tracking)')
     expect(heading['color']).toBe('var(--ink)')
     expect(heading['text-transform']).toBeUndefined()
     expect(heading['margin']).toBe('0')

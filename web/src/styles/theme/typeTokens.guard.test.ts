@@ -215,6 +215,8 @@ describe('titles, subtitles and headings read their roles (59.2: `t-title`, `t-s
     [`${C}HelperSheet/HelperSheet.css`, '.q-pick-item', 'subtitle', '1.25'],
     [`${C}HelperSheet/HelperSheet.css`, '.q-reel-name', 'subtitle', '1.25'],
     [`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-empty-title', 'subtitle', null],
+    // H-033's List Vault heading (59.5; design's list: 20px to 19px, -0.015em to -0.012em, line 1.1 to 1.2): the role's own line.
+    [`${C}VaultShelf/VaultShelf.css`, '.q-vault-label', 'subtitle', null],
   ]
   const HEADINGS: Row[] = [
     [`${C}ErrorBlock/ErrorBlock.css`, '.q-error-block b', 'heading', null],
@@ -270,7 +272,7 @@ describe('titles, subtitles and headings read their roles (59.2: `t-title`, `t-s
 
   it('draws the gradient by the role: eX-Zed’s titles, a list’s name, a sheet’s title and the tiles’ and the pick’s subtitles read the fill tokens (X-018)', () => {
     const titles = read('styles/theme/exzed-titles.css')
-    expect(titles).toMatch(/\.q-vb-empty-title,\s*html\.theme-exzed \.q-pick-item,\s*html\.theme-exzed \.q-reel-name \{[^}]*background:\s*var\(--subtitle-fill\)/)
+    expect(titles).toMatch(/\.q-vb-empty-title,\s*html\.theme-exzed \.q-pick-item,\s*html\.theme-exzed \.q-reel-name,\s*html\.theme-exzed \.q-vault-label \{[^}]*background:\s*var\(--subtitle-fill\)/)
     expect(titles).toMatch(/\.q-tile-name b \{[^}]*background:\s*var\(--subtitle-fill-box\)/)
     expect(titles).toMatch(/\.q-tile:hover \.q-tile-name b \{[^}]*background:\s*none;[^}]*color:\s*var\(--zx-acc-ink\)/)
   })
@@ -558,5 +560,48 @@ describe('eX-Zed’s answers to the calls of 59.3 and 59.4 (design’s X-026, 20
     expect(valueOf(fields, 'html.theme-exzed .q-input, html.theme-exzed .q-filter-input', 'line-height')).toBe('24px')
     expect(exzed.get('--type-figure')).toEqual([EXZED.figure.split('/')[0]!.concat('/', lineOf(EXZED.figure)!)])
     expect(valueOf(fields, 'html.theme-exzed .q-input.code', 'font-size')).toBeUndefined()
+  })
+})
+
+describe('the off-role rules and the entries built before read the roles or say why not (59.5)', () => {
+  const C = 'components/quantum/'
+  /** The declarations of any rule whose selector list holds `selector`. */
+  const anyRule = (path: string, selector: string) => declarations(read(path)).filter((d) => d.selector.split(',').map((part) => plain(part)).includes(plain(selector)))
+  const anyValue = (path: string, selector: string, property: string) => anyRule(path, selector).find((d) => d.property === property)?.value
+
+  it('has H-033’s List Vault heading as the subtitle role, in eX-Zed too (16px, one weight, the subtitle fill: its own 24px, weight 400 and plain ink are gone)', () => {
+    const eXzed = read('styles/theme/exzed-vault-shelf.css')
+    const rule = /html\.theme-exzed \.q-vault-label \{([^}]*)\}/.exec(eXzed)?.[1] ?? ''
+    expect(rule).not.toMatch(/font-size|font-weight|color:/)
+    expect(read('styles/theme/exzed-titles.css')).toMatch(/\.q-vault-label \{[^}]*background:\s*var\(--subtitle-fill\)[^}]*color:\s*transparent/)
+  })
+
+  it('keeps the weight 600 a role holds inside it where design lists the exception (a name in a sentence, the chosen category, the cross-category hint’s list name)', () => {
+    expect(anyValue(`${C}Banner/Banner.css`, '.q-banner b', 'font-weight')).toBe('600')
+    expect(anyValue(`${C}CrossHintRow/CrossHintRow.css`, '.q-result.q-hint .title', 'font-weight')).toBe('600')
+    expect(anyValue(`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-cat.on', 'font-weight')).toBe('600')
+    expect(anyValue(`${C}VaultBrowser/VaultBrowser.css`, '.q-vb-name::after', 'font-weight')).toBe('600')
+  })
+
+  it('leaves the rules design lists as off the roles as they are (H-038: icons, the tick, the dials, the key field, the wordmark, About’s name, the platform values, the handle)', () => {
+    expect(anyValue(`${C}Button/Button.css`, '.q-icon-btn', 'font-size')).toBe('16px')
+    expect(anyValue(`${C}Button/Button.css`, '.q-icon-btn.rail', 'font-weight')).toBe('600')
+    expect(anyValue(`${C}DoneCheckbox/DoneCheckbox.css`, '.q-done > span', 'font')).toBe('600 var(--glyph-done-size)/1 var(--font-mono)')
+    expect(anyValue(`${C}Field/Field.css`, '.q-input.key', 'font')).toBe('500 14px/1.2 var(--font-mono)')
+    expect(anyValue(`${C}HelperSheet/HelperSheet.css`, '.q-digit', 'font')).toBe('600 22px/1 var(--font-mono)')
+    expect(anyValue(`${C}SearchResultRow/SearchResultRow.css`, '.q-result .chev', 'font-size')).toBe('15px')
+    expect(anyValue(`${C}Wordmark/Wordmark.css`, '.q-wordmark', 'font')).toBe('700 19px/1 var(--font-sans)')
+    expect(anyValue(`${C}Wordmark/Wordmark.css`, '.q-wordmark', 'letter-spacing')).toBe('0.14em')
+    expect(anyValue('screens/about/AboutScreen.css', '.q-about-name', 'font-size')).toBe('34px')
+    expect(anyValue('screens/list/AddItemForm.css', '.q-add-plat-value', 'font')).toBe('500 13px/1.2 var(--font-mono)')
+    expect(anyValue('screens/list/ItemEditPopover.css', '.q-platfield-value', 'font')).toBe('500 13px/1.2 var(--font-mono)')
+    expect(anyValue('screens/list/Spine.css', '.q-handle', 'font')).toBe('500 15px/1 var(--font-mono)')
+  })
+
+  it('has H-036’s Changelog link as the body role (the class `t-body`), H-037’s description as the body role and its More / Less a button (the ghost button is `t-button`)', () => {
+    expect(read(`${C}VaultBrowser/VaultBrowser.tsx`)).toMatch(/className="q-vb-changelog t-body"/)
+    expect(anyValue('screens/list/ListScreen.css', '.q-list-description', 'font')).toBe('var(--type-body) var(--font-sans)')
+    expect(anyValue(`${C}Button/Button.css`, '.q-btn', 'font')).toBe('var(--type-button) var(--font-sans)')
+    expect(read('screens/list/ListDescription.tsx')).toMatch(/<Button variant="ghost" className="q-desc-toggle"/)
   })
 })

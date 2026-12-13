@@ -59,7 +59,7 @@ for (const width of [1440, 700]) {
     expect(lane.top - line.bottom, 'the lane is 14px under the description').toBe(14)
     expect(caption.top - lane.bottom, 'the caption is 22px under the lane').toBe(22)
     expect(cards.top - caption.bottom, 'and the cards 8px under the caption').toBe(8)
-    expect(await page.locator('.q-vault-label').evaluate((node) => ({ tag: node.tagName, size: getComputedStyle(node).fontSize, weight: getComputedStyle(node).fontWeight }))).toEqual({ tag: 'H2', size: '20px', weight: '700' })
+    expect(await page.locator('.q-vault-label').evaluate((node) => ({ tag: node.tagName, size: getComputedStyle(node).fontSize, weight: getComputedStyle(node).fontWeight }))).toEqual({ tag: 'H2', size: '19px', weight: '700' })
     expect(line.right - line.left, 'the description runs to the section’s edges, with no cap (H-021)').toBe(section.right - section.left)
   })
 }

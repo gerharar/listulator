@@ -15,8 +15,8 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
     expect(rule('.q-vault')).toEqual({ 'margin-top': '32px', 'padding-top': '24px', 'border-top': '2px solid var(--zx-frame)' })
   })
 
-  it('has a heading of 24px at weight 400 in plain ink: no capitals, no spacing, no gradient', () => {
-    expect(rule('.q-vault-label')).toEqual({ 'font-size': '24px', 'font-weight': '400', 'line-height': '24px', 'letter-spacing': 'normal', 'text-transform': 'none', color: 'var(--zx-ink)' })
+  it('has a heading that is the subtitle role (59.5, X-018: 16px on a 24px line, one weight, the subtitle fill): no size, weight or colour of its own, no capitals, no spacing', () => {
+    expect(rule('.q-vault-label')).toEqual({ 'letter-spacing': 'normal', 'text-transform': 'none' })
   })
 
   it('has a description of 16px on 24px in ink2, 16px under the heading, with no width cap (D67: H-021 holds in every theme)', () => {

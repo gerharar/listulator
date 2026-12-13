@@ -60,20 +60,22 @@ for (const skin of SKINS) {
       expect(heading.top - section.top, 'the rule and 24px of space').toBe(26)
     })
 
-    test('the heading is an h2, 24px at weight 400, plain ink: not a kicker and not the title gradient', async ({ page }) => {
+    test('the heading is an h2 of the subtitle role (59.5, X-018): 16px at weight 400 on a 24px line, the subtitle fill clipped to the letters; not a kicker', async ({ page }) => {
       await firstRun(page, skin)
       const h2 = page.locator('.q-vault-label')
 
       expect(await h2.evaluate((node) => node.tagName)).toBe('H2')
-      expect(await style(h2, ['font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform', 'color', 'background-image'])).toEqual({
-        'font-size': '24px',
+      const read = await style(h2, ['font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform', 'color', 'background-image'])
+      expect({ ...read, 'background-image': undefined }).toEqual({
+        'font-size': '16px',
         'font-weight': '400',
         'line-height': '24px',
         'letter-spacing': 'normal',
         'text-transform': 'none',
-        color: await colour(page, '--zx-ink'),
-        'background-image': 'none',
+        color: 'rgba(0, 0, 0, 0)',
+        'background-image': undefined,
       })
+      expect(read['background-image'], 'the three-band fill').toContain('linear-gradient')
     })
 
     test('the description is 16px on 24px lines in ink2, 16px under the heading, and runs to the section’s edges (no cap: D67, H-021)', async ({ page }) => {
@@ -191,5 +193,5 @@ test('New List has the same section, with Browse List Vault alone on its lane (n
   const [tiles, section, lane, caption] = await Promise.all([box(page.locator('.q-tiles')), box(page.locator('.q-vault')), box(page.locator('.q-vault-actions')), box(page.locator('.q-vault-caption'))])
   expect(section.top - tiles.bottom).toBe(32)
   expect(caption.top - lane.bottom).toBe(24)
-  expect((await style(page.locator('.q-vault-label'), ['font-size']))['font-size']).toBe('24px')
+  expect((await style(page.locator('.q-vault-label'), ['font-size']))['font-size']).toBe('16px')
 })
