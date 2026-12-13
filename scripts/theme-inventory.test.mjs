@@ -1,7 +1,7 @@
 // The theme inventory's sorting (task 54.0), on small stylesheets: `node --test scripts/theme-inventory.test.mjs` from the repo root.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { baseSelector, classify, fromMismatches, isTypeA, mapTypeRules, parseRules, quantumLiterals, typeKey } from './theme-inventory.mjs'
+import { baseSelector, classify, fromMismatches, isTypeA, literalTypeDeclarations, mapTypeRules, parseRules, quantumLiterals, typeKey } from './theme-inventory.mjs'
 
 test('reads rules inside at-rules, keeps braces in strings and urls out of the structure, and drops comments and keyframes', () => {
   const rules = parseRules(`
@@ -181,6 +181,30 @@ test('not type A: a declaration that is not type, and one on an element Quantum 
   const exzed = 'html.theme-exzed .q-a { color: red } html.theme-exzed .q-other { font-size: 16px }'
 
   assert.deepEqual(typeA(exzed, quantum), [])
+})
+
+// 59.7: a Quantum rule sets size, weight or tracking only by reading a role, except the off-role list. The literals are what the guard lists.
+test('literal type: a size, a weight, a tracking or a font shorthand that does not read a role; a role read, a line, a family and a theme rule are not', () => {
+  const rules = parseRules(`
+    .a { font: var(--type-body) var(--font-sans); letter-spacing: var(--type-caps-tracking); line-height: 1.2; font-family: x }
+    .b { font-size: 15px; font-weight: 600; letter-spacing: 0.04em }
+    .c { font: 500 13px/1.2 var(--font-mono) }
+    .d, .e { font: inherit }
+    html.theme-exzed .f { font-size: 16px }
+    @media (max-width: 10px) { .g { font-size: 12px } }
+  `)
+
+  assert.deepEqual(
+    literalTypeDeclarations(rules).map((d) => [d.selector, d.property, d.value]),
+    [
+      ['.b', 'font-size', '15px'],
+      ['.b', 'font-weight', '600'],
+      ['.b', 'letter-spacing', '0.04em'],
+      ['.c', 'font', '500 13px/1.2 var(--font-mono)'],
+      ['.d, .e', 'font', 'inherit'],
+      ['.g', 'font-size', '12px'],
+    ],
+  )
 })
 
 // 59.0: every Quantum rule that sets type, mapped onto one of H-038's ten roles (or the off-role list), by the rule-by-rule table.

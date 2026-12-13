@@ -638,3 +638,64 @@ describe('eX-Zed has no type A declaration left (59.6)', () => {
     expect(ruleOf('styles/theme/exzed-vault-shelf.css', 'html.theme-exzed .q-vault-label').map((d) => d.property)).toEqual(['text-transform'])
   })
 })
+
+/**
+ * Task 59.7 (Phase 59): no Quantum rule sets a size, a weight or a tracking outside the ten roles, except design's off-role list (H-038: 12 rules, and the glyphs), the four weight-600
+ * exceptions inside a role, the two modifiers that keep a size of a role beside them, the stand-ins' tracking reset and the form controls' `font: inherit`. The list is exhaustive both
+ * ways: a new literal fails this test until design lists it, and an entry that no longer exists fails it until it is removed. (A line height is not here: a line that never wraps is
+ * layout, and the roles give the lines of text that wraps. The sizes set in code, `ProgressSentence`'s and `MeterBar`'s, are held by the 59.4 rows above.)
+ */
+describe('Quantum sets no size, weight or tracking outside the roles but design’s list (59.7)', () => {
+  /** [file, selector, property, value, why] */
+  const ALLOWED: readonly (readonly [string, string, string, string, string])[] = [
+    ["components/quantum/Banner/Banner.css", ".q-banner b", "font-weight", "600", "a weight-600 exception inside a role: a bold word in a sentence (design: Quantum keeps 600 for a name inside a sentence)"],
+    ["components/quantum/Button/Button.css", ".q-icon-btn", "font-size", "16px", "off the roles as design lists them: a pixel icon button’s glyph size"],
+    ["components/quantum/Button/Button.css", ".q-icon-btn.rail", "font-weight", "600", "off the roles as design lists them: the rail’s icon button (weight 600, 15px)"],
+    ["components/quantum/Button/Button.css", ".q-icon-btn.rail", "font-size", "15px", "off the roles as design lists them: the rail’s icon button (weight 600, 15px)"],
+    ["components/quantum/CrossHintRow/CrossHintRow.css", ".q-result.q-hint .title", "font-weight", "600", "a weight-600 exception inside a role: the cross-category hint’s list name"],
+    ["components/quantum/DoneCheckbox/DoneCheckbox.css", ".q-done > span", "font", "600 var(--glyph-done-size)/1 var(--font-mono)", "off the roles as design lists them: the ✓ glyph in the done box (eX-Zed draws a mask)"],
+    ["components/quantum/Field/Field.css", ".q-input.key", "font", "500 14px/1.2 var(--font-mono)", "off the roles as design lists them: the API key field (mono 500 14px; eX-Zed keeps 16px, X-026)"],
+    ["components/quantum/HelperSheet/HelperSheet.css", ".q-digit", "font", "600 22px/1 var(--font-mono)", "off the roles as design lists them: Surprise Me’s digits"],
+    ["components/quantum/PlatformPanel/PlatformPanel.css", ".q-platpanel-token span", "font-size", "13px", "a glyph, off the roles as design lists it: the platform token’s mark"],
+    ["components/quantum/SearchResultRow/SearchResultRow.css", ".q-result .chev", "font-size", "15px", "off the roles as design lists them: the result row’s chevron"],
+    ["components/quantum/VaultBrowser/VaultBrowser.css", ".q-vb-cat.on", "font-weight", "600", "a weight-600 exception inside a role: the picked category in the Vault"],
+    ["components/quantum/VaultBrowser/VaultBrowser.css", ".q-vb-name::after", "font-weight", "600", "a weight-600 exception: the width reserve that stops the bold name moving the column"],
+    ["components/quantum/Wordmark/Wordmark.css", ".q-wordmark", "font", "700 19px/1 var(--font-sans)", "off the roles as design lists them: the wordmark"],
+    ["components/quantum/Wordmark/Wordmark.css", ".q-wordmark", "letter-spacing", "0.14em", "off the roles as design lists them: the wordmark"],
+    ["components/quantum/Wordmark/Wordmark.css", ".q-wordmark > b", "font-weight", "inherit", "a glyph, off the roles as design lists it: the wordmark’s bold takes the wordmark’s weight"],
+    ["screens/about/AboutScreen.css", ".q-about-name", "font-weight", "700", "off the roles as design lists them: About’s app name"],
+    ["screens/about/AboutScreen.css", ".q-about-name", "font-size", "34px", "off the roles as design lists them: About’s app name"],
+    ["screens/about/AboutScreen.css", ".q-about-name", "letter-spacing", "-0.03em", "off the roles as design lists them: About’s app name"],
+    ["screens/list/AddItemForm.css", ".q-add-plat-value", "font", "500 13px/1.2 var(--font-mono)", "off the roles as design lists them: the platform value in the add row"],
+    ["screens/list/AddItemForm.css", ".q-add-plat-value", "letter-spacing", "0.04em", "off the roles as design lists them: the platform value in the add row"],
+    ["screens/list/AddItemForm.css", ".q-add-plat-value.empty", "letter-spacing", "0", "the stand-in of an off-role value: its tracking is reset (the stand-in is the body role’s one variant)"],
+    ["screens/list/ItemEditPopover.css", ".q-platfield-value", "font", "500 13px/1.2 var(--font-mono)", "off the roles as design lists them: the platform value in the Edit popover"],
+    ["screens/list/ItemEditPopover.css", ".q-platfield-value", "letter-spacing", "0.04em", "off the roles as design lists them: the platform value in the Edit popover"],
+    ["screens/list/ItemEditPopover.css", ".q-platfield-value.empty, .q-tagchoice-value.empty", "letter-spacing", "0", "the stand-in of an off-role value: its tracking is reset (the stand-in is the body role’s one variant)"],
+    ["screens/list/JumpRail.css", ".q-rail-toggle", "font", "600 15px/1 var(--font-sans)", "a glyph, off the roles as design lists it: the rail’s toggle"],
+    ["screens/list/JumpRail.css", ".q-rail-entry .tick", "font-size", "12px", "a glyph, off the roles as design lists it: the rail entry’s tick"],
+    ["screens/list/Spine.css", ".q-handle", "font", "500 15px/1 var(--font-mono)", "off the roles as design lists them: a row’s drag handle"],
+    ["screens/list/Spine.css", ".q-handle", "letter-spacing", "-3px", "off the roles as design lists them: a row’s drag handle"],
+    ["screens/list/Spine.css", ".q-group .q-left", "font-size", "12px", "a modifier that stays (design’s map: stays 12px): the group head’s sentence is the figure role’s family at 12px"],
+    ["screens/list/Spine.css", ".q-group .q-left.all-done", "font-size", "11px", "a modifier that stays (design’s map: stays 11px): the all-done mark is caps 11 (59.4)"],
+    ["styles/quantum/base.css", "button, input, textarea, select", "font", "inherit", "the form controls’ reset: `font: inherit` sets nothing of its own (form controls take no role of their own)"],
+  ]
+  const key = (file: string, selector: string, property: string, value: string) => `${file} | ${selector} | ${property}: ${value}`
+
+  const found = JSON.parse(execFileSync('node', [join(import.meta.dirname, '..', '..', '..', '..', 'scripts', 'theme-inventory.mjs'), '--type-literals'], { encoding: 'utf8' })) as {
+    file: string
+    selector: string
+    property: string
+    value: string
+  }[]
+
+  it('has every literal on the list, and nothing on the list that is gone', () => {
+    const now = found.map((d) => key(d.file, d.selector, d.property, d.value)).sort()
+    const listed = ALLOWED.map(([file, selector, property, value]) => key(file, selector, property, value)).sort()
+    expect(now).toEqual(listed)
+  })
+
+  it('gives every entry its reason', () => {
+    for (const [file, selector, , , why] of ALLOWED) expect(why.length, `${file} ${selector}`).toBeGreaterThan(10)
+  })
+})

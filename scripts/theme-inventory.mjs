@@ -3,6 +3,7 @@
 //
 //   node scripts/theme-inventory.mjs [out.md]       (from the repo root; prints to stdout without a path)
 //   node scripts/theme-inventory.mjs --type-a   (59.6: the eX-Zed type declarations a role token could carry, as JSON; Phase 59 takes them to zero)
+//   node scripts/theme-inventory.mjs --type-literals   (59.7: the size, weight and tracking Quantum writes without reading a role, as JSON; the guard holds it to the off-role list)
 //   node scripts/theme-inventory.mjs --type-roles [out.md]   (59.0: every Quantum rule that sets type, mapped onto H-038's ten roles)
 //
 // eX-Zed side: every rule whose selector names `.theme-exzed` (not inside `:not(...)`), each declaration sorted against the Quantum rules for the same selector
@@ -328,6 +329,29 @@ export function quantumLiterals(rules, tokens) {
  */
 export const isTypeA = (declaration) => (declaration.kind === 'A' || declaration.kind === 'A=') && declaration.roleRead
 
+/**
+ * The size, weight and tracking Quantum writes without reading a role (59.7): `font-size`, `font-weight`, `letter-spacing` and the `font` shorthand whose value has no
+ * `var(--type-…)`. A rule that names the theme is eX-Zed's, not Quantum's. The guard holds this list equal to design's off-role list and its named exceptions.
+ */
+export function literalTypeDeclarations(rules) {
+  const sizeWeightTracking = new Set(['font', 'font-size', 'font-weight', 'letter-spacing'])
+
+  return rules
+    .filter((rule) => topLevel(rule.selector).some((selector) => !namesTheme(selector)))
+    .flatMap((rule) =>
+      rule.declarations
+        .filter(({ property, value }) => sizeWeightTracking.has(property) && !value.includes('var(--type-'))
+        .map(({ property, value, line }) => ({ file: rule.file, line, selector: rule.selector.replace(/\s+/g, ' ').trim(), property, value })),
+    )
+}
+
+/** What `--type-literals` prints: the literals of every Quantum stylesheet (the token files and eX-Zed's own are not Quantum's rules). */
+export function quantumTypeLiterals() {
+  const all = stylesheets().sort().flatMap((path) => parseRules(readFileSync(join(SRC, path), 'utf8'), path))
+
+  return literalTypeDeclarations(all.filter((rule) => !TOKEN_FILES.has(rule.file) && !isExzedFile(rule.file)))
+}
+
 // ---- 59.0: Quantum's type, mapped onto H-038's ten roles --------------------------------------------------------------------------------------------------------
 
 /** What counts as setting type (H-038: size, weight, tracking and the line height of text that wraps; the family stays in the component, so it is not type here). */
@@ -645,6 +669,10 @@ export function typeRolesReport(table = JSON.parse(readFileSync(join(ROOT, 'scri
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv[2] === '--type-literals') {
+    process.stdout.write(`${JSON.stringify(quantumTypeLiterals())}\n`)
+    process.exit(0)
+  }
   if (process.argv[2] === '--type-a') {
     process.stdout.write(`${JSON.stringify(typeADeclarations())}\n`)
     process.exit(0)
