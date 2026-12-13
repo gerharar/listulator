@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { customProperties, declarations, read } from './cssGuard.js'
+import { customProperties, declarations, read, stylesheets } from './cssGuard.js'
 
 /**
  * Task 60.1 (Phase 60, design's H-040 and H-041, X-020 and X-021): the 45 colour roles are tokens. A component says what an element is (a hairline, a title,
@@ -100,6 +100,16 @@ const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
   '--c-surface-done': { value: 'var(--done)', deletedBy: '61.2: a done row has no background' },
 }
 
+/** What each of Quantum's palette tokens is under eX-Zed (`exzed-colours.css`: `--line: var(--zx-frame)`), so a role token can hold what its Quantum rule drew there before the rules read roles. */
+const EXZED_OF: Record<string, string> = {}
+for (const m of read('styles/theme/exzed-colours.css').matchAll(/--([A-Za-z0-9]+):\s*var\(--zx-([a-z0-9-]+)\);/g)) EXZED_OF[m[1]!] = m[2]!
+/** Quantum's value of a role token, as eX-Zed has it: a palette token through the table, anything else (`initial`, `--o-busy`, a filter, a gradient) as it is. */
+function exzedToday(quantumValue: string): string {
+  const single = /^var\(--([A-Za-z0-9]+)\)$/.exec(quantumValue)?.[1]
+  if (single !== undefined && single in EXZED_OF) return `var(--zx-${EXZED_OF[single]})`
+  return quantumValue.replace(/var\(--([A-Za-z0-9]+)\)/g, (whole, word: string) => (word in EXZED_OF ? `var(--zx-${EXZED_OF[word]})` : whole))
+}
+
 /** The names of the five Quantum skins and the six eX-Zed skins. */
 const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
 const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
@@ -153,24 +163,35 @@ describe('the 45 colour roles as tokens (60.1)', () => {
     expect(stray).toEqual([])
   })
 
-  it('give eX-Zed a token for every slot design fills with a token, under `html.theme-exzed`, and the temporary ones its own ground', () => {
+  it('give eX-Zed a token for every Quantum slot with the value its palette token resolves to there today (60.2; design’s own value follows in 60.3), the temporary ones the same', () => {
     const wrong: string[] = []
-    for (const [role, spec] of Object.entries(data.roles)) {
-      for (const [slot, text] of Object.entries(spec.exzed)) {
-        // A slot only eX-Zed has (a ring, a toast, a menu row) is not one the Quantum roles share: eX-Zed's own rules draw it until 60.3 says otherwise.
-        if (!(slot in spec.quantum)) continue
-        // A slot eX-Zed draws itself (a pattern, a sequence) is `initial`: the contract guard wants every token in both themes, and `initial` says "no value here".
-        const wanted = SPECIAL_EXZED[`${role}.${slot}`] ?? { '': exzedValue(text) ?? 'initial' }
-        for (const [suffix, expected] of Object.entries(wanted)) {
-          const found = exzedThemed.get(tokenName(role, slot, suffix))
-          if (found?.length !== 1 || found[0] !== expected) wrong.push(`${tokenName(role, slot, suffix)}: ${found?.join(' | ') ?? 'missing'}, expected ${expected} (${text.slice(0, 40)})`)
-        }
+    for (const { role, slot, text } of roleSlots) {
+      for (const [suffix, value] of Object.entries(quantumValues(role, slot, text))) {
+        const quantumValue = suffix === '' && PENDING[`${role}.${slot}`] ? PENDING[`${role}.${slot}`]!.today : value
+        const name = tokenName(role, slot, suffix)
+        const expected = exzedToday(quantumValue)
+        const found = exzedThemed.get(name)
+        if (found?.length !== 1 || found[0] !== expected) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${expected}`)
       }
     }
+    for (const [name, { value }] of Object.entries(TEMPORARY)) {
+      const found = exzedThemed.get(name)
+      if (found?.length !== 1 || found[0] !== exzedToday(value)) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${exzedToday(value)}`)
+    }
     expect(wrong).toEqual([])
-    expect(exzedThemed.get('--c-surface-field')).toEqual(['var(--zx-paper)'])
-    expect(exzedThemed.get('--c-surface-done')).toEqual(['var(--zx-paper)'])
-    expect(exzedThemed.get('--c-tint-field')).toEqual(['transparent'])
+  })
+
+  it('keep the eX-Zed values that are not design’s listed until 60.3 gives eX-Zed its own: the count only falls', () => {
+    // Every slot where eX-Zed's value today is not design's eX-Zed value (X-020, X-021). 60.3 moves eX-Zed's rules onto the roles with design's values and empties this.
+    const behind = roleSlots.filter(({ role, slot, text }) => {
+      const quantumValue = quantumValues(role, slot, text)['']
+      if (quantumValue === undefined) return false
+      const today = exzedToday(PENDING[`${role}.${slot}`]?.today ?? quantumValue)
+      const design = SPECIAL_EXZED[`${role}.${slot}`]?.[''] ?? exzedValue(data.roles[role]!.exzed[slot] ?? '') ?? 'initial'
+      return today !== design
+    })
+    expect(behind.length).toBeGreaterThan(0)
+    expect(behind.length).toBeLessThanOrEqual(75)
   })
 
   it('have a value in all eleven skins: each palette token a role names is defined in every Quantum skin, each `--zx-` token in every eX-Zed skin', () => {
@@ -193,6 +214,46 @@ describe('the 45 colour roles as tokens (60.1)', () => {
     for (const word of zx) for (const skin of EXZED_SKINS) if (!skinDeclares(exzedTokensCss, skin, `--zx-${word}`)) missing.push(`--zx-${word} in ${skin}`)
     expect(missing).toEqual([])
     expect(palette.size).toBeGreaterThan(20)
-    expect(zx.size).toBeGreaterThan(15)
+    expect(zx.size).toBeGreaterThan(10)
+  })
+})
+
+/**
+ * 60.2: Quantum reads the roles. A colour or look declaration of a Quantum rule names a role token (`var(--c-divider-line)`), never a palette token (`var(--line)`), so a
+ * theme changes a role's value and no rule. Every place that still reads a palette token is listed in `KEPT`, each with its reason; nothing else may. A rule that names the theme
+ * (`.theme-exzed`) is eX-Zed's, read in 60.3.
+ */
+const COLOUR_PROPERTY = /^(color|background|background-color|background-image|border(-top|-right|-bottom|-left)?(-color)?|outline(-color)?|box-shadow|fill|stroke|text-decoration(-color)?|opacity|filter)$/
+const PALETTE_READ = new RegExp(`var\\(--(${[...data.source.tokens, 'veil', 'o-disabled', 'o-dragging', 'o-busy', 'hover-filter', 'hover-filter-tab'].join('|')})[,)]`, 'g')
+const TOKEN_FILES = new Set(['styles/quantum/tokens.css', 'styles/theme/contract.css'])
+const isTheme = (path: string) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
+
+/** Where a Quantum rule still reads a palette token, and why. Keyed `path | selector | property`. */
+const KEPT: Record<string, string> = {}
+
+function paletteReads(): string[] {
+  const reads: string[] = []
+  for (const path of stylesheets()) {
+    if (TOKEN_FILES.has(path)) continue
+    for (const d of declarations(read(path))) {
+      if (d.keyframes || !COLOUR_PROPERTY.test(d.property)) continue
+      const selectors = d.selector.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => !s.replace(/:not\([^)]*\)/g, '').includes('.theme-exzed'))
+      if (selectors.length === 0 || (isTheme(path) && selectors.every((s) => !s.startsWith('html:not(.theme-exzed)')))) continue
+      if ([...d.value.matchAll(PALETTE_READ)].length === 0) continue
+      for (const selector of selectors) reads.push(`${path} | ${selector} | ${d.property}`)
+    }
+  }
+  return reads
+}
+
+describe('Quantum reads the roles (60.2)', () => {
+  it('names a role token in every colour and look declaration, except the ones KEPT lists', () => {
+    const unlisted = paletteReads().filter((key) => !(key in KEPT))
+    expect(unlisted).toEqual([])
+  })
+
+  it('keeps KEPT exact: every entry is still a palette read', () => {
+    const reads = new Set(paletteReads())
+    expect(Object.keys(KEPT).filter((key) => !reads.has(key))).toEqual([])
   })
 })
