@@ -8,8 +8,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 24px;
-  background: var(--fill);
-  border-bottom: 1px solid var(--line);
+  background: var(--c-notice-ground);
+  border-bottom: 1px solid var(--c-notice-line);
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
 }

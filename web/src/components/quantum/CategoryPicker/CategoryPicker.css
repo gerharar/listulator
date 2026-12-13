@@ -120,7 +120,7 @@
   border: 1px solid var(--rule);
   font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--c-chip-ink);
 }
 
 /* "Free key needed": over the tile's line art, so it has its own ground (H-018). */
@@ -128,8 +128,8 @@
   flex: none;
   padding: 4px 6px;
   border: 1px solid var(--rule);
-  background: var(--card);
-  color: var(--ink);
+  background: var(--c-chip-ground);
+  color: var(--c-chip-ink);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;

@@ -20,13 +20,13 @@
 }
 .q-pbar-track {
   height: var(--progress-h);
-  border: 1px solid var(--rule);
-  background: var(--bg);
+  border: 1px solid var(--c-meter-frame-rule);
+  background: var(--c-meter-track);
 }
 .q-pbar-track i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--c-meter-filled);
   transition: width 120ms linear;
 }
 
@@ -35,8 +35,8 @@
   display: inline-block;
   width: 15px;
   height: 15px;
-  border: 2px solid var(--line);
-  border-top-color: var(--ink);
+  border: 2px solid var(--c-meter-spinner);
+  border-top-color: var(--c-meter-spinner-head);
   border-radius: 50%;
   animation: q-spinner-spin 0.7s linear infinite;
 }

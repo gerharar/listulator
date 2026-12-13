@@ -50,5 +50,5 @@
   color: var(--c-text-ink);
 }
 .q-pct.full {
-  color: var(--gold);
+  color: var(--c-complete-ink);
 }

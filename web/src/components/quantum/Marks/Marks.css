@@ -2,14 +2,14 @@
 .q-star {
   display: inline-flex;
   flex: none;
-  color: var(--star);
+  color: var(--c-attribute-star);
 }
 .q-byhand,
 .q-manual {
   display: inline-flex;
   flex: none;
   align-items: center;
-  color: var(--ink3);
+  color: var(--c-attribute-hand);
 }
 
 .q-new {
@@ -17,7 +17,7 @@
   flex: none;
   padding: 3px 7px;
   border: 1px solid var(--info);
-  color: var(--info);
+  color: var(--c-mark-new-ink);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
@@ -26,7 +26,7 @@
 .q-new.item {
   padding: 3px 6px;
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--c-mark-new-ink-accent);
 }
 
 .q-tag {
@@ -43,7 +43,7 @@
 .q-tag.kind {
   width: 58px;
   border: 1px solid var(--line);
-  color: var(--ink3);
+  color: var(--c-chip-ink-ink3);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;

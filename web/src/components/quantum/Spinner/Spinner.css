@@ -4,8 +4,8 @@
   flex: none;
   width: 15px;
   height: 15px;
-  border: 2px solid var(--line);
-  border-top-color: var(--ink);
+  border: 2px solid var(--c-meter-spinner);
+  border-top-color: var(--c-meter-spinner-head);
   border-radius: 50%;
   animation: q-spin 0.7s linear infinite;
 }

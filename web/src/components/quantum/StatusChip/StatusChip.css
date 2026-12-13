@@ -9,11 +9,11 @@
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
-  color: var(--statusGold);
+  color: var(--c-mark-done-ink);
 }
 .q-status.ongoing {
   border-color: var(--info);
-  color: var(--info);
+  color: var(--c-mark-ongoing-ink);
 }
 .q-status.short {
   margin-top: 1px;
@@ -28,10 +28,10 @@
   width: 19px;
   height: 19px;
   border: 1px solid var(--gold);
-  color: var(--statusGold);
+  color: var(--c-mark-done-ink);
   cursor: help;
 }
 .q-status-mark.ongoing {
   border-color: var(--info);
-  color: var(--info);
+  color: var(--c-mark-ongoing-ink);
 }

@@ -78,7 +78,7 @@
   text-align: center;
   padding: 6px 10px;
   border: 1px solid var(--line);
-  color: var(--ink3);
+  color: var(--c-chip-ink-ink3);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
@@ -86,13 +86,13 @@
 }
 .q-key-pill.working {
   border-color: var(--rule);
-  background: var(--accent);
-  color: var(--accentInk);
+  background: var(--c-mark-ok-ground);
+  color: var(--c-mark-ok-ink);
 }
 .q-key-pill.rejected,
 .q-key-pill.failed,
 .q-key-pill.unreachable {
-  color: var(--ink);
+  color: var(--c-mark-bad-ink);
 }
 
 .q-key-pop {
