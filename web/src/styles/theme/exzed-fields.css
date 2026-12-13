@@ -25,8 +25,6 @@ html.theme-exzed .q-filter-input {
   height: 40px;
   padding: 0 8px;
   border: 2px solid var(--zx-frame);
-  background: var(--zx-paper);
-  color: var(--zx-ink);
   line-height: 24px;
   letter-spacing: 0;
 }
@@ -40,9 +38,6 @@ html.theme-exzed .q-filter-input::placeholder {
   color: var(--zx-ink2);
   font-size: 16px;
 }
-html.theme-exzed .q-input::placeholder {
-  color: var(--zx-ink2);
-}
 html.theme-exzed textarea.q-input {
   height: auto;
   min-height: 64px;
@@ -52,10 +47,6 @@ html.theme-exzed textarea.q-input {
 /* D12: a multi-line field is its lines x 24 + 16 inside its border; the note grows to eight lines and then scrolls. */
 html.theme-exzed .q-edit-note {
   max-height: 212px;
-}
-html.theme-exzed .q-input[readonly] {
-  background: var(--zx-paper);
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-input.key {
   padding: 0 40px 0 8px;
@@ -167,7 +158,6 @@ html.theme-exzed .q-buffer-hint {
   bottom: auto;
   padding: 0;
   border: 0;
-  background: var(--zx-paper);
   color: var(--zx-lab);
 }
 
@@ -234,11 +224,6 @@ html.theme-exzed .q-add-plat-value {
   line-height: 24px;
   letter-spacing: 0;
 }
-html.theme-exzed .q-platfield-value.empty,
-html.theme-exzed .q-tagchoice-value.empty,
-html.theme-exzed .q-add-plat-value.empty {
-  color: var(--zx-ink2);
-}
 html.theme-exzed .q-platfield-caret,
 html.theme-exzed .q-add-plat-caret,
 html.theme-exzed .q-tagchoice svg {
@@ -271,8 +256,6 @@ html.theme-exzed .q-combo-list {
   margin: 4px 0 0;
   padding: 4px 0;
   border: 2px solid var(--zx-frame-hi);
-  background: var(--zx-paper);
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-combo-list.up {
   margin: 0 0 2px;

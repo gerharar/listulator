@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { declarations, read } from './cssGuard.js'
+import { declarations, read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's List Vault section (57.15b, design's X-014 and the VaultShelf card), read at the source: the sizes of each part of the section, that every rule is under `html.theme-exzed` (Quantum
@@ -21,7 +21,8 @@ describe('the List Vault section, eX-Zed (X-014)', () => {
   })
 
   it('has a description of 16px on 24px in ink2, 16px under the heading, with no width cap (D67: H-021 holds in every theme)', () => {
-    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px', color: 'var(--zx-ink2)' })
+    expect(rule('.q-vault-line')).toEqual({ 'margin-top': '16px' })
+    expect(drawnUnderExzed(".q-vault-line", 'color')).toBe('var(--zx-ink2)')
   })
 
   it('has a lane 16px under the description with 8px between its buttons', () => {

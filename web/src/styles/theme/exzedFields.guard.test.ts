@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's fields and listboxes (51.4, X-007), `styles/theme/exzed-fields.css`: under `html.theme-exzed` only, in the skin's roles only (no literal colour, alpha, radius, opacity or
@@ -27,7 +27,8 @@ describe('eX-Zed’s fields and listboxes', () => {
   })
 
   it('draws a field as a 40px box with a 2px frame border on paper, focus as the acc border with no outline, and the listbox with the frame-hi border and 40px options', () => {
-    expect(css).toMatch(/\.q-input,\s*html\.theme-exzed \.q-filter-input\s*{[^}]*height:\s*40px;[^}]*padding:\s*0 8px;[^}]*border:\s*2px solid var\(--zx-frame\);[^}]*background:\s*var\(--zx-paper\);/)
+    expect(css).toMatch(/\.q-input,\s*html\.theme-exzed \.q-filter-input\s*{[^}]*height:\s*40px;[^}]*padding:\s*0 8px;[^}]*border:\s*2px solid var\(--zx-frame\);/)
+    expect(drawnUnderExzed('.q-input', 'background'), '.q-input background').toBe('var(--zx-paper)')
     expect(css).toMatch(/:focus-visible,[^{]*{\s*outline:\s*none;\s*border-color:\s*var\(--zx-acc\);/)
     expect(css).toMatch(/\.q-combo-list\s*{[^}]*border:\s*2px solid var\(--zx-frame-hi\);/)
     expect(css).toMatch(/\.q-combo-list li\s*{[^}]*min-height:\s*40px;/)

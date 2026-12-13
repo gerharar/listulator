@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { declarations, read } from './cssGuard.js'
+import { declarations, read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * The (?) under eX-Zed (57.10, rule 6; the Settings board and the Icons card): a 32x32 ghost button with a 2px transparent border (the board's `zx-ctl`), the pixel `help` icon in `ctl`, the
@@ -35,7 +35,7 @@ describe('the (?) buttons in eX-Zed: Settings options and API keys', () => {
 
   it('the explanation is 16px on 24px lines in ink, and its label a kicker: 16px capitals in lab, weight 400 (D63: the Popover card)', () => {
     // The 24px line is the body role's (59.6): the rule keeps the ink.
-    expect(of('html.theme-exzed .q-help-pop')).toMatchObject({ color: 'var(--zx-ink)' })
+    expect(drawnUnderExzed('.q-help-pop', 'color')).toBe('var(--zx-ink)')
     expect(of('html.theme-exzed .q-help-pop')).not.toHaveProperty('line-height')
     // The label's size, weight and line are `t-heading` (59.2: 16px, 400, inherited 24px line); the rule keeps what is eX-Zed's own, the capitals and `lab`.
     expect(of('html.theme-exzed .q-help-pop strong')).toEqual({ 'text-transform': 'uppercase', color: 'var(--zx-lab)' })

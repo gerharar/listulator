@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { declarations, read } from './cssGuard.js'
+import { declarations, read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * D47 and D66 (design, 2026-11-29), read at the source: what reacts to the pointer is `ctl`, what only informs is `ink2`. 57.12n and 57.12o had drawn three lines that only inform in `ctl` from the
@@ -17,7 +17,8 @@ describe('lines that only inform are ink2, never ctl (D47, D66)', () => {
     ['styles/theme/exzed-search.css', '.q-result-more .unavailable'],
     ['styles/theme/exzed-preview.css', '.q-preview-progress'],
   ])('%s: %s is ink2', (file, selector) => {
-    const values = colour(file, selector)
+    const own = colour(file, selector)
+    const values = own.length > 0 ? own : [drawnUnderExzed(selector, 'color') ?? ''].filter(Boolean)
 
     expect(values.length, `${selector} sets a colour`).toBeGreaterThan(0)
     expect(values.every((value) => value === 'var(--zx-ink2)'), values.join(', ')).toBe(true)

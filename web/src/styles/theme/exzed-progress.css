@@ -36,9 +36,6 @@ html.theme-exzed .q-progress .q-sep {
   line-height: 24px;
 }
 
-html.theme-exzed .q-pct.full {
-  color: var(--zx-ink);
-}
 
 html.theme-exzed .q-meter.full {
   background-color: transparent;

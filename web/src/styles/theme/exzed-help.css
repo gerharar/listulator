@@ -34,7 +34,6 @@ html.theme-exzed .q-key-info[aria-expanded='true'] {
 
 html.theme-exzed .q-help-pop {
   gap: 8px;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-help-pop strong {
   text-transform: uppercase;
@@ -54,10 +53,4 @@ html.theme-exzed .q-key-row[data-wrapped] > .q-key-pill {
 html.theme-exzed .q-key-pop {
   gap: 12px;
   color: var(--zx-ink);
-}
-html.theme-exzed .q-key-pop strong {
-  color: var(--zx-ink);
-}
-html.theme-exzed .q-key-pop .dim {
-  color: var(--zx-ink2);
 }

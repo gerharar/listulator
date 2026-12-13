@@ -15,9 +15,6 @@ html.theme-exzed .q-platpanel-foot,
 html.theme-exzed .q-platpanel-source span {
   letter-spacing: 0;
 }
-html.theme-exzed .q-platpanel-source span {
-  color: var(--zx-ink2);
-}
 html.theme-exzed .q-platpanel-source button {
   display: inline-flex;
   align-items: center;
@@ -50,13 +47,10 @@ html.theme-exzed .q-platpanel-search {
   height: 40px;
   padding: 0 8px;
   border: 2px solid var(--zx-frame);
-  background: var(--zx-paper);
-  color: var(--zx-ink);
   line-height: 24px;
   letter-spacing: 0;
 }
 html.theme-exzed .q-platpanel-search::placeholder {
-  color: var(--zx-ink2);
   font-size: 16px;
 }
 html.theme-exzed .q-platpanel-search:focus,
@@ -104,7 +98,6 @@ html.theme-exzed .q-platpanel-token {
   padding: 0 2px 0 10px;
   border: 2px solid var(--zx-frame);
   background: transparent;
-  color: var(--zx-ink);
   line-height: 24px;
   letter-spacing: 0;
 }

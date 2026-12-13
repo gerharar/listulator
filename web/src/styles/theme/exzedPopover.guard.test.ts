@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's popovers (51.9, X-007), `styles/theme/exzed-popover.css`: under `html.theme-exzed` only, in the skin's roles only, the Popover card's sizes (2px border, 16px padding, the 16x10 tail, the 400px
@@ -34,9 +34,10 @@ describe('eX-Zed’s popovers', () => {
   })
 
   it('draws the box (2px frame-hi border, 16px padding, 24px leading) and the staircase tail in the border’s colour with paper inside', () => {
-    expect(body('html.theme-exzed .q-pop')).toMatch(/padding:\s*16px;\s*border:\s*2px solid var\(--zx-frame-hi\);\s*background:\s*var\(--zx-paper\);[^}]*line-height:\s*24px;/)
-    expect(body('html.theme-exzed .q-pop-tail-rim')).toMatch(/fill:\s*var\(--zx-frame-hi\);/)
-    expect(body('html.theme-exzed .q-pop-tail-fill')).toMatch(/fill:\s*var\(--zx-paper\);/)
+    expect(body('html.theme-exzed .q-pop')).toMatch(/padding:\s*16px;\s*border:\s*2px solid var\(--zx-frame-hi\);[^}]*line-height:\s*24px;/)
+    expect(drawnUnderExzed(".q-pop", 'background')).toBe('var(--zx-paper)')
+    expect(drawnUnderExzed('.q-pop-tail-rim', 'fill')).toBe('var(--zx-frame-hi)')
+    expect(drawnUnderExzed('.q-pop-tail-fill', 'fill')).toBe('var(--zx-paper)')
     expect(body('html.theme-exzed .q-pop-tail.up')).toMatch(/top:\s*-10px;/)
     expect(body('html.theme-exzed .q-pop-tail.down')).toMatch(/bottom:\s*-10px;/)
     expect(css).toMatch(/\.q-pop-tail\.up,\s*html\.theme-exzed \.q-pop-tail\.down\s*{\s*width:\s*16px;\s*height:\s*10px;/)
@@ -48,6 +49,7 @@ describe('eX-Zed’s popovers', () => {
   })
 
   it('joins the Platform panel: a 560px box with the same frame', () => {
-    expect(body('html.theme-exzed .q-platpanel')).toMatch(/width:\s*560px;[^}]*padding:\s*16px;\s*border:\s*2px solid var\(--zx-frame-hi\);\s*background:\s*var\(--zx-paper\);/)
+    expect(body('html.theme-exzed .q-platpanel')).toMatch(/width:\s*560px;[^}]*padding:\s*16px;\s*border:\s*2px solid var\(--zx-frame-hi\);/)
+    expect(drawnUnderExzed(".q-platpanel", 'background')).toBe('var(--zx-paper)')
   })
 })

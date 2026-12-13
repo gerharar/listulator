@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { declarations, read, stylesheets } from './cssGuard.js'
+import { declarations, read, stylesheets, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed draws no 1px line (57.9c, design's D59 and D61, X-004), read at the source: no border or outline of any eX-Zed stylesheet is declared thinner than 2px (the computed side is the sweep's
@@ -25,7 +25,7 @@ describe('the Platform panel’s lines that no captured state reaches (57.9d: th
   })
 
   it('draws the source row in ink2, as D61 says', () => {
-    expect(value('.q-platpanel-source span', 'color')).toBe('var(--zx-ink2)')
+    expect(drawnUnderExzed('.q-platpanel-source span', 'color')).toBe('var(--zx-ink2)')
   })
 
   it('draws Reset to source as a bracketed button (D62): 40px, no box at rest, ctl, the acc block on hover; the brackets have an empty alternative text (its 16px at weight 400 is the button role’s, X-018)', () => {
@@ -34,7 +34,7 @@ describe('the Platform panel’s lines that no captured state reaches (57.9d: th
     expect(value('.q-platpanel-source button', 'height')).toBe('40px')
     expect(panel('.q-platpanel-source button::before').map((d) => d.value)).toEqual(["'['", "'[' / ''"])
     expect(panel('.q-platpanel-source button::after').map((d) => d.value)).toEqual(["']'", "']' / ''"])
-    expect(value('.q-platpanel-source button:where(:not(:disabled)):hover', 'background')).toBe('var(--zx-hl-bg)')
+    expect(drawnUnderExzed('.q-platpanel-source button:where(:not(:disabled)):hover', 'background')).toBe('var(--zx-acc)')
     expect(value('.q-platpanel-source button', 'font-size')).toBeUndefined()
     expect(value('.q-platpanel-source button', 'font-weight')).toBeUndefined()
   })

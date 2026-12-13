@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's checkbox and links (51.5, X-007), `styles/theme/exzed-checkbox-links.css`: under `html.theme-exzed` only, in the skin's roles only (no literal colour, alpha, radius, opacity,
@@ -29,10 +29,12 @@ describe('eX-Zed’s checkbox and links', () => {
   it('draws the box (16px, 2px frame border on paper, the chip-ink cell), the tick and dash in ink, and a disabled row’s box dotted with an ink2 tick', () => {
     expect(css).toMatch(/\.q-done > span\s*{[^}]*width:\s*16px;[^}]*border:\s*2px solid var\(--zx-frame\);[^}]*background:\s*var\(--zx-paper\);[^}]*outline:\s*2px solid var\(--zx-chip-ink\);/)
     expect(css).toMatch(/\.q-settings-check input:checked::after\s*{[^}]*background:\s*var\(--zx-ink\);/)
-    expect(css).toMatch(/\.q-done\[aria-checked='mixed'\] > span::after\s*{\s*left:\s*2px;\s*top:\s*5px;\s*width:\s*8px;\s*height:\s*2px;\s*background:\s*var\(--zx-ink\);/)
+    expect(css).toMatch(/\.q-done\[aria-checked='mixed'\] > span::after\s*{\s*left:\s*2px;\s*top:\s*5px;\s*width:\s*8px;\s*height:\s*2px;/)
+    expect(drawnUnderExzed(".q-done[aria-checked='mixed'] > span::after", 'background')).toBe('var(--zx-ink)')
     expect(css).toMatch(/input\[type='checkbox'\]:disabled\s*{[^}]*background:\s*var\(--zx-dotted\), var\(--zx-paper\);/)
     expect(css).toMatch(/input:disabled:checked::after\s*{\s*background:\s*var\(--zx-ink2\);/)
-    expect(css).toMatch(/\.q-item\.is-done \.title\s*{[^}]*color:\s*var\(--zx-ink2\);[^}]*text-decoration-thickness:\s*2px;/)
+    expect(css).toMatch(/\.q-item\.is-done \.title\s*{[^}]*text-decoration-thickness:\s*2px;/)
+    expect(drawnUnderExzed('.q-item.is-done .title', 'color')).toBe('var(--zx-ink2)')
   })
 
   it('a text link is one inline-block box in its sentence’s own size and weight, so its ↗ is under the highlight (found at Checkpoint G2: Quantum’s 12.5px and 500 had been left on it)', () => {

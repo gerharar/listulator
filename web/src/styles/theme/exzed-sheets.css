@@ -66,7 +66,6 @@ html.theme-exzed .q-sheet-head > div {
 html.theme-exzed .q-sheet-explain {
   margin-top: 0;
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-sheet-head .q-icon-btn {
   place-content: center;
@@ -88,9 +87,6 @@ html.theme-exzed .q-sheet-bar {
   border-bottom: 2px solid var(--zx-frame);
   background: transparent;
   line-height: 24px;
-}
-html.theme-exzed .q-tired-lead {
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-tired-target {
   gap: 8px;
@@ -137,19 +133,13 @@ html.theme-exzed .q-pick-item {
 }
 html.theme-exzed .q-pick-list {
   margin-top: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-pick-why {
   margin-top: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-pick-actions {
   gap: 8px;
   margin-top: 8px;
-}
-html.theme-exzed .q-helper-note,
-html.theme-exzed .q-helper-progress {
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-helper-progress {
   gap: 8px;
@@ -180,7 +170,6 @@ html.theme-exzed .q-digit {
   height: 32px;
   border: 2px solid var(--zx-frame);
   background: transparent;
-  color: var(--zx-ink2);
   font-size: 24px;
   font-weight: 400;
   line-height: 24px;
@@ -188,7 +177,6 @@ html.theme-exzed .q-digit {
 html.theme-exzed .q-digit.on {
   border-color: var(--zx-acc);
   background: var(--zx-acc);
-  color: var(--zx-acc-ink);
 }
 html.theme-exzed .q-digit.ticking {
   animation: none;
@@ -205,11 +193,9 @@ html.theme-exzed .q-reel-name {
 html.theme-exzed .q-reel-meta {
   margin: 0;
   line-height: 24px;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-reel-desc {
   margin: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-reel .q-pick-actions {
   margin-top: 16px;

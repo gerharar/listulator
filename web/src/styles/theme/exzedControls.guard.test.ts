@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { declarations, read } from './cssGuard.js'
+import { declarations, read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * Controls are `ctl`, text that only informs and disabled controls are `ink2` (design's D47, the owner, 2026-11-15; task A2). The sweep reads it on the screens (`IDENTITY_MODE=sweep`); this reads the
@@ -27,7 +27,8 @@ describe('controls at rest are ctl', () => {
   ]
 
   it.each(AT_REST)('%s: %s', (file, selector) => {
-    expect(colourOf(file, selector)).toEqual(['var(--zx-ctl)'])
+    const own = colourOf(file, selector)
+    expect(own.length > 0 ? own : [drawnUnderExzed(selector.replace(/^html\.theme-exzed /, ''), 'color')]).toEqual(['var(--zx-ctl)'])
   })
 
   it('and a disabled button or icon button is still the secondary grey, dimmer than a live one', () => {

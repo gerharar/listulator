@@ -2730,7 +2730,8 @@
     "ink": "c-title",
     "ground": "c-title.ink"
    },
-   "note": "a title: no colour of its own in Quantum (it inherits ink); eX-Zed fills it with the three bands"
+   "note": "a title: no colour of its own in Quantum (it inherits ink); eX-Zed fills it with the three bands",
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2739,7 +2740,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2748,7 +2750,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2757,7 +2760,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2766,7 +2770,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2775,7 +2780,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2784,7 +2790,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2798,7 +2805,8 @@
     "hover": {
      "ink": "c-pick"
     }
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -2807,7 +2815,8 @@
    "exzed": {
     "ink": "c-title",
     "ground": "c-title.ink"
-   }
+   },
+   "ink": "c-title"
   },
   {
    "selectors": [
@@ -3238,6 +3247,13 @@
    "exzed": {
     "ground": "c-text-2.ink"
    }
+  },
+  {
+   "selectors": [
+    ".q-list-title"
+   ],
+   "ink": "c-title",
+   "note": "the list's name: it inherited the page's ink before 60.2"
   }
  ],
  "notRoles": [

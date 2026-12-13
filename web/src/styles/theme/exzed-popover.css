@@ -7,7 +7,6 @@
 html.theme-exzed .q-pop {
   padding: 16px;
   border: 2px solid var(--zx-frame-hi);
-  background: var(--zx-paper);
   color: var(--zx-ink);
   line-height: 24px;
 }
@@ -22,10 +21,6 @@ html.theme-exzed .q-pop-scroll {
  */
 html.theme-exzed .q-info {
   gap: 16px;
-}
-html.theme-exzed .q-info-title,
-html.theme-exzed .q-info-text {
-  color: var(--zx-ink);
 }
 /* The title's line is a rule: Quantum's one-line box keeps its 1.25 (design's list changes the heading's size only), and eX-Zed's note beside it wraps on 24px lines. */
 html.theme-exzed .q-info-title {
@@ -82,12 +77,8 @@ html.theme-exzed .q-edit-pair {
 html.theme-exzed .q-edit-actions {
   margin-top: 0;
 }
-html.theme-exzed .q-pop-q {
-  color: var(--zx-ink);
-}
 html.theme-exzed .q-pop-note {
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 
 /* The tail: the staircase's own box (its base row is the border row, so the box ends at the padding edge); `--tail-x` and `--tail-y` are set inline by `Popover` from the arrow middleware (no fallback: they are always there). */
@@ -113,12 +104,6 @@ html.theme-exzed .q-pop-tail.up {
 html.theme-exzed .q-pop-tail.down {
   top: auto;
   bottom: -10px;
-}
-html.theme-exzed .q-pop-tail-rim {
-  fill: var(--zx-frame-hi);
-}
-html.theme-exzed .q-pop-tail-fill {
-  fill: var(--zx-paper);
 }
 
 /*
@@ -152,8 +137,6 @@ html.theme-exzed .q-platpanel {
   gap: 12px;
   padding: 16px;
   border: 2px solid var(--zx-frame-hi);
-  background: var(--zx-paper);
-  color: var(--zx-ink);
   line-height: 24px;
 }
 

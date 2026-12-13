@@ -37,8 +37,9 @@ const KIND_OF = {
 const kindOf = (property) => KIND_OF[property] ?? (/^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?$/.test(property) ? 'line' : null)
 
 const LITERAL = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|color-mix)\(|\btransparent\b|\bcurrentcolor\b/i
-const NAMED = /var\(--(zx-[\w-]+|title-fill|subtitle-fill[\w-]*)/
-const LOOK = /var\(--(o-[\w-]+|hover-filter[\w-]*)|\bbrightness\(/
+// A role token (`--c-divider-line`, since 60.2 what Quantum's rules read) is a colour like a palette token.
+const NAMED = /var\(--(zx-[\w-]+|c-[a-z0-9-]+|title-fill|subtitle-fill[\w-]*)/
+const LOOK = /var\(--(o-[\w-]+|hover-filter[\w-]*|c-[a-z0-9-]+)|\bbrightness\(/
 
 /** The custom properties a value names, in order and once. */
 const varNames = (value) => [...new Set([...value.matchAll(/var\(--([\w-]+)/g)].map((m) => m[1]))]
@@ -163,7 +164,7 @@ export function todayTokens(value, tokens, aliases = {}) {
   const names = varNames(value)
     .map((n) => (n.startsWith('zx-') ? n.slice(3) : n))
     .filter((n, i, all) => all.indexOf(n) === i)
-    .filter((n) => tokens.includes(n) || /^(o-|hover-filter)/.test(n) || value.includes(`var(--zx-${n}`) || /^(title-fill|subtitle-fill)/.test(n))
+    .filter((n) => tokens.includes(n) || /^(o-|hover-filter|c-[a-z])/.test(n) || value.includes(`var(--zx-${n}`) || /^(title-fill|subtitle-fill)/.test(n))
     .map((n) => aliases[n] ?? n)
   if (/\bcurrentcolor\b/i.test(value)) names.push('currentColor')
   if (names.length === 0 && /\btransparent\b/i.test(value) && !/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|color-mix)\(/i.test(value)) names.push('transparent')

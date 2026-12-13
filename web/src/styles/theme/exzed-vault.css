@@ -35,7 +35,6 @@ html.theme-exzed .q-vb-cat {
   color: var(--zx-ink);
 }
 html.theme-exzed .q-vb-cat:not(.empty):hover {
-  background: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
 }
 html.theme-exzed .q-vb-cat.on,
@@ -129,7 +128,6 @@ html.theme-exzed .q-vb-row {
   color: var(--zx-ink);
 }
 html.theme-exzed .q-vb-row:where(:not(:disabled)):hover {
-  background: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
 }
 html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-items,
@@ -152,11 +150,9 @@ html.theme-exzed .q-vb-items,
 html.theme-exzed .q-vb-time {
   line-height: 16px;
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-vb-unknown {
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 
 /* The empty, loading and out-of-reach panes (D65, answer 2; VT3): the headline is 16px `ink` on 24px lines (exzed-type.css), the words 8px under it and capped at 960px. */

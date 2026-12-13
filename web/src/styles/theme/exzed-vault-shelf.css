@@ -22,7 +22,6 @@ html.theme-exzed .q-vault-label {
 }
 html.theme-exzed .q-vault-line {
   margin-top: 16px;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-vault-actions {
   gap: 8px;

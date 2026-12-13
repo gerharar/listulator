@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { declarations, read } from './cssGuard.js'
+import { declarations, read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * The progress bar under eX-Zed (57.11a; X-008, the ProgressBar card, D22). The card's own CSS is `.zx-bar`: a 2px frame of `chip-ink` round a 160x16 inside (320x24 in the list header), the fill `prog` in whole steps
@@ -39,7 +39,7 @@ describe('the eX-Zed progress bar', () => {
   })
 
   it('draws the percentage of a finished list in ink: there is no gold here', () => {
-    expect(of('html.theme-exzed .q-pct.full')).toMatchObject({ color: 'var(--zx-ink)' })
+    expect(drawnUnderExzed(".q-pct.full", 'color')).toBe('var(--zx-ink)')
   })
 })
 

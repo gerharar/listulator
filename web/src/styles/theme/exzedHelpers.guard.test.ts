@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's helper text (D21a, X-007), `styles/theme/exzed-helpers.css` and the italic face: under `html.theme-exzed` only, in the skin's roles only, every Quantum italic covered, and the font
@@ -30,11 +30,12 @@ describe('eX-Zed’s helper text', () => {
 
   it('covers every place Quantum sets in italics, as the `helper` style: italic, 16px, regular, ink2', () => {
     // The size and the weight are the role's since 59.3 (X-018: 16px, one weight): the rule says the italic and the colour, and no size or weight of its own.
-    const helper = /font-style:\s*italic;[^}]*color:\s*var\(--zx-ink2\);/
+    const helper = /font-style:\s*italic;/
     for (const selector of ['input::placeholder', 'textarea::placeholder', '.q-input::placeholder', '.q-platfield-value.empty', '.q-tagchoice-value.empty', '.q-add-plat-value.empty']) {
       const rule = rules().find(([list]) => list.split(',').some((part) => part.trim() === `html.theme-exzed ${selector}`))
       expect(rule, selector).toBeDefined()
       expect(rule![1], selector).toMatch(helper)
+      expect(drawnUnderExzed(selector, 'color'), `${selector} colour`).toBe('var(--zx-ink2)')
       // (The bare `input::placeholder` and `textarea::placeholder` are no role's: they keep their own size.)
       if (!/^(input|textarea)::/.test(selector)) expect(rule![1], selector).not.toMatch(/font-size|font-weight/)
     }

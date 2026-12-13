@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { declared, definitions, plain, read } from './cssGuard.js'
+import { declared, definitions, plain, read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * Sizes are hooks (Phase 48.4, X-002): the height of a row and of a control is read from a token, so a theme can set its own (eX-Zed: rows 32px,
@@ -184,7 +184,7 @@ describe('size tokens: the cap on the app (design, X-002 and X-006)', () => {
   })
 
   it('beyond the cap the page shows the stage’s ground: the skin’s role --zx-stage, with no Quantum colour behind it (49.5)', () => {
-    expect(plain(declared(read('styles/theme/exzed.css'), 'html.theme-exzed body', 'background')!)).toBe('var(--zx-stage)')
+    expect(drawnUnderExzed("body", 'background')).toBe('var(--zx-stage)')
   })
 })
 

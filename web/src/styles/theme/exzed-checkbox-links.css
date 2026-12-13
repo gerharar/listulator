@@ -38,7 +38,6 @@ html.theme-exzed .q-done[aria-checked='mixed'] > span::after {
   top: 5px;
   width: 8px;
   height: 2px;
-  background: var(--zx-ink);
 }
 html.theme-exzed .q-item.is-done .title {
   color: var(--zx-ink2);

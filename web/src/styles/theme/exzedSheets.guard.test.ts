@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's helper sheets (51.11, X-007), `styles/theme/exzed-sheets.css`: under `html.theme-exzed` only, in the skin's roles only, the Sheet card's and the Home-Helpers board's sizes (the 800px sheet 24px in, the
@@ -52,7 +52,8 @@ describe('eX-Zed’s helper sheets', () => {
   it('draws the dials in 32x32 cells with a 2px frame and 24px digits (D50), the settled ones the acc block, and does not shake them', () => {
     expect(body('html.theme-exzed .q-digit')).toMatch(/width:\s*32px;\s*height:\s*32px;\s*border:\s*2px solid var\(--zx-frame\);/)
     expect(body('html.theme-exzed .q-digit')).toMatch(/font-size:\s*24px;/)
-    expect(body('html.theme-exzed .q-digit.on')).toMatch(/background:\s*var\(--zx-acc\);\s*color:\s*var\(--zx-acc-ink\);/)
+    expect(drawnUnderExzed(".q-digit.on", 'background')).toBe('var(--zx-acc)')
+    expect(drawnUnderExzed(".q-digit.on", 'color')).toBe('var(--zx-acc-ink)')
     expect(body('html.theme-exzed .q-digit.ticking')).toMatch(/animation:\s*none;/)
   })
 
@@ -66,7 +67,7 @@ describe('eX-Zed’s helper sheets', () => {
   })
 
   it('draws the pick’s list line and its why in ink2 (D50: the title stands first, the rest is dim)', () => {
-    for (const selector of ['.q-pick-list', '.q-pick-why']) expect(body(`html.theme-exzed ${selector}`), selector).toMatch(/color:\s*var\(--zx-ink2\);/)
+    for (const selector of ['.q-pick-list', '.q-pick-why']) expect(drawnUnderExzed(selector, 'color'), selector).toBe('var(--zx-ink2)')
   })
 
   it('draws the help row’s rule as a 2px frame line 24px in, and the Home banner 24px in under it', () => {

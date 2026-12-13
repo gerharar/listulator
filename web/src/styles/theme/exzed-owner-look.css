@@ -29,7 +29,6 @@ html.theme-exzed .q-hide-done[aria-pressed='true']:where(:not(:disabled)):hover 
 
 html.theme-exzed .q-tired-picker .option:where(:not(:disabled)):hover,
 html.theme-exzed .q-vault-card:where(:not(:disabled)):hover {
-  background: var(--zx-hl-bg);
   border-color: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
 }

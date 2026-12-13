@@ -152,3 +152,30 @@ export function contrastRatio(a: string, b: string): number {
   const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
   return (lighter + 0.05) / (darker + 0.05)
 }
+
+/**
+ * What eX-Zed draws for a property of an element (60.3): the value of its own rule for `html.theme-exzed <selector>` when it has one, else the role the Quantum rule for `selector` reads
+ * (`color: var(--c-text-ink)`) at eX-Zed's value of that token (`exzed.css`). The colour guards say "draws the source row in ink2" through this, so they hold whether eX-Zed restates
+ * the colour in a rule of its own or takes it from the role.
+ */
+export function drawnUnderExzed(selector: string, property: string): string | undefined {
+  const paths = stylesheets().filter((path) => !['styles/quantum/tokens.css'].includes(path))
+  const list = (value: string) => value.split(/,(?![^(]*\))/).map((x) => x.trim())
+  const own = paths
+    .filter((path) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path))
+    .flatMap((path) => declarations(read(path)))
+    .filter((d) => d.property === property && list(d.selector).includes(`html.theme-exzed ${selector}`))
+    .at(-1)
+  // `hl` and `dim` are the accent block and its dim step (exzed-components.css): the guards say `acc`, `acc-ink`, `acc-dim`.
+  const named = (value: string) => value.replace(/var\(--zx-hl-bg\)/g, 'var(--zx-acc)').replace(/var\(--zx-hl-ink\)/g, 'var(--zx-acc-ink)').replace(/var\(--zx-dim-bg\)/g, 'var(--zx-acc-dim)').replace(/var\(--zx-dim-ink\)/g, 'var(--zx-acc-ink)')
+  if (own) return named(own.value.replace(/\s+/g, ' ').trim())
+  const read2 = paths
+    .filter((path) => !/^styles\/theme\//.test(path))
+    .flatMap((path) => declarations(read(path)))
+    .filter((d) => d.property === property && list(d.selector).some((x) => x.replace(/:where\(:not\(:disabled\)\)/g, '') === selector.replace(/:where\(:not\(:disabled\)\)/g, '')) && !/^(CanvasText|Canvas|ButtonText|Highlight)/.test(d.value))
+    .at(-1)
+  const token = /^var\((--c-[a-z0-9-]+)\)$/.exec(read2?.value.trim() ?? '')?.[1]
+  if (token === undefined) return read2?.value
+  const themed = declarations(read('styles/theme/exzed.css')).filter((d) => d.selector.replace(/\s+/g, ' ').trim() === 'html.theme-exzed' && d.property === token)
+  return themed.at(-1)?.value.trim()
+}

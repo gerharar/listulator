@@ -28,14 +28,12 @@ html.theme-exzed .q-preview-row .mins.none {
   letter-spacing: 0;
   text-align: right;
   white-space: nowrap;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-preview-row .mins {
   width: 96px;
   letter-spacing: 0;
   text-align: right;
   white-space: nowrap;
-  color: var(--zx-ink2);
 }
 
 html.theme-exzed .q-preview-group {

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { EXZED_SKINS } from '../../lib/preferences/exzedSkins.js'
 import { CATEGORY_BANNERS } from '../../components/quantum/art/categoryBanners.js'
 import { decodePng } from '../../../e2e/pngPixels.js'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's skin art (Phase 50, X-006). Each skin's pictures are drawn by CSS rules under that skin's `data-theme`, so the browser requests only the active skin's
@@ -272,7 +272,9 @@ describe('the skin art', () => {
 
   it('a tile’s banner fills the tile; on hover the tile is the accent and the art is its ink', () => {
     expect(css).toMatch(/\.q-catbanner\[data-where='tile'\]\s*{\s*position:\s*absolute;\s*inset:\s*0;\s*}/)
-    expect(css).toMatch(/\.q-tile:hover\s*{\s*background:\s*var\(--zx-acc\);\s*border-color:\s*var\(--zx-acc\);\s*color:\s*var\(--zx-acc-ink\);\s*}/)
+    expect(drawnUnderExzed('.q-tile:hover', 'background'), '.q-tile:hover background').toBe('var(--zx-acc)')
+    expect(drawnUnderExzed('.q-tile:hover', 'border-color'), '.q-tile:hover border-color').toBe('var(--zx-acc)')
+    expect(drawnUnderExzed('.q-tile:hover', 'color'), '.q-tile:hover color').toBe('var(--zx-acc-ink)')
     expect(css).toMatch(/\.q-tile:hover \.q-catbanner\s*{\s*background:\s*var\(--zx-acc-ink\);\s*}/)
   })
 

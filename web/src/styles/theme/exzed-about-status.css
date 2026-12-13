@@ -51,7 +51,6 @@ html.theme-exzed .q-about-update-notice {
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-about-update-notice svg {
   margin-top: 0;

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's list rows (51.7, X-007), `styles/theme/exzed-rows.css`: under `html.theme-exzed` only, in the skin's roles only (no literal colour, alpha, radius, opacity, filter or shadow), every
@@ -49,7 +49,8 @@ describe('eX-Zed’s list rows', () => {
 
   it('draws a row as 32px and flat, a group head 32px with the 2px frame rule on an opaque paper', () => {
     expect(body('html.theme-exzed .q-item')).toMatch(/height:\s*32px;[^}]*border-bottom:\s*0;/)
-    expect(body('html.theme-exzed .q-group')).toMatch(/height:\s*32px;[^}]*border-bottom:\s*2px solid var\(--zx-frame\);\s*background:\s*var\(--zx-paper\);/)
+    expect(body('html.theme-exzed .q-group')).toMatch(/height:\s*32px;[^}]*border-bottom:\s*2px solid var\(--zx-frame\);/)
+    expect(drawnUnderExzed(".q-group", 'background')).toBe('var(--zx-paper)')
   })
 
   it('makes the hovered row the highlight, everything in it its ink, and the button under the pointer an ink block', () => {

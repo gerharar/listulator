@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * What the owner found at his first look at eX-Zed (51.13, X-007), `styles/theme/exzed-owner-look.css`: under `html.theme-exzed` only, in the skin's roles only, no shadow, alpha, radius, opacity, filter or
@@ -51,7 +51,10 @@ describe('eX-Zed’s fixes from the owner’s first look', () => {
 
   it('lights the Tired Boss options and the example cards with the highlight', () => {
     for (const selector of ['html.theme-exzed .q-tired-picker .option:where(:not(:disabled)):hover', 'html.theme-exzed .q-vault-card:where(:not(:disabled)):hover']) {
-      expect(body(selector), selector).toMatch(/background:\s*var\(--zx-hl-bg\);\s*border-color:\s*var\(--zx-hl-bg\);\s*color:\s*var\(--zx-hl-ink\);/)
+      const bare = selector.replace(/^html\.theme-exzed /, '')
+      expect(drawnUnderExzed(bare, 'background'), selector).toBe('var(--zx-acc)')
+      expect(drawnUnderExzed(bare, 'border-color'), selector).toBe('var(--zx-acc)')
+      expect(drawnUnderExzed(bare, 'color'), selector).toBe('var(--zx-acc-ink)')
     }
   })
 

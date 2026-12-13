@@ -96,7 +96,6 @@ html.theme-exzed .q-result-more .desc {
 html.theme-exzed .q-result-more .prov,
 html.theme-exzed .q-result-more .unavailable {
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 
 /*
@@ -115,14 +114,9 @@ html.theme-exzed .q-keycard {
   font-size: 16px;
   line-height: 24px;
   border: 2px solid var(--zx-frame);
-  background: var(--zx-paper);
-}
-html.theme-exzed .q-keycard-title {
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-keycard-body {
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-keycard-row {
   gap: 16px;
@@ -144,7 +138,6 @@ html.theme-exzed .q-search-progress {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--zx-ink2);
 }
 
 /* The list's own loading line (a spinner and its words) is 8px apart too, the Spinner card's gap (D66, 2026-11-29; Quantum's is 10px). Its padding is `exzed-list-gutters.css`, which is padding only. */
@@ -243,7 +236,6 @@ html.theme-exzed .q-hint-icon {
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM4 1h1v1H4zM7 1h1v1H7zM2 2h4v1H2zM7 2h1v1H7zM2 3h1v1H2zM5 3h3v1H5zM0 4h4v1H0zM5 4h1v1H5zM0 5h6v1H0zM0 6h4v2H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM4 1h1v1H4zM7 1h1v1H7zM2 2h4v1H2zM7 2h1v1H7zM2 3h1v1H2zM5 3h3v1H5zM0 4h4v1H0zM5 4h1v1H5zM0 5h6v1H0zM0 6h4v2H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-hint-icon > * {
   display: none;
@@ -270,12 +262,10 @@ html.theme-exzed .q-hint-line {
 html.theme-exzed .q-hint-list .title {
   line-height: 24px;
   letter-spacing: 0;
-  color: var(--zx-ink);
 }
 html.theme-exzed .q-hint-list .sub {
   margin-top: 0;
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-hint-all {
   padding-top: 8px;
@@ -294,15 +284,11 @@ html.theme-exzed .q-search-stop-caption {
   line-height: 24px;
   color: var(--zx-lab);
 }
-html.theme-exzed .q-search-stop-note {
-  color: var(--zx-ink2);
-}
 
 html.theme-exzed .q-result-more .unavailable {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-result-more .unavailable::before {
   content: '';

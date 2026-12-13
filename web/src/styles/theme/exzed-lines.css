@@ -77,7 +77,6 @@ html.theme-exzed .q-ends-half:disabled {
 html.theme-exzed .q-tooltip {
   padding: 4px 8px;
   border: 2px solid var(--zx-frame-hi);
-  background: var(--zx-paper);
 }
 
 html.theme-exzed .q-about-attribution {

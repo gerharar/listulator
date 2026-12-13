@@ -16,7 +16,6 @@ html.theme-exzed textarea::placeholder {
 html.theme-exzed .q-input::placeholder {
   font-style: italic;
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-platfield-value.empty,
 html.theme-exzed .q-tagchoice-value.empty,
@@ -24,5 +23,4 @@ html.theme-exzed .q-add-plat-value.empty {
   font-style: italic;
   line-height: 16px;
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }

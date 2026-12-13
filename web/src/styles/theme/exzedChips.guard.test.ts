@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's toggle chips, tabs and facet toggles (51.3, X-007), `styles/theme/exzed-chips.css`: under `html.theme-exzed` only, in the skin's roles only, every hover rule excluding
@@ -35,7 +35,9 @@ describe('eX-Zed’s chips and tabs', () => {
   it('draws a chip as a 40px box with a 2px frame border, the hover as the dim block and the picked one as the highlight, from the skin’s roles', () => {
     expect(css).toMatch(/\.q-facet button\s*{[^}]*height:\s*40px;[^}]*border:\s*2px solid var\(--zx-frame\);/)
     expect(css).toMatch(/:hover\s*{\s*background:\s*var\(--zx-dim-bg\);\s*border-color:\s*var\(--zx-dim-bg\);\s*color:\s*var\(--zx-dim-ink\);/)
-    expect(css).toMatch(/\[aria-pressed='true'\][^{]*{\s*background:\s*var\(--zx-hl-bg\);\s*border-color:\s*var\(--zx-hl-bg\);\s*color:\s*var\(--zx-hl-ink\);/)
+    // The highlight (`hl-bg`, `hl-ink`) is the accent block: `acc` and `acc-ink`, which the picked chip takes from the role `c-selected` or from a rule of its own.
+    expect(drawnUnderExzed(".q-chip[aria-pressed='true']", 'background'), 'a picked chip background').toBe('var(--zx-acc)')
+    expect(drawnUnderExzed(".q-chip[aria-pressed='true']", 'color'), 'a picked chip colour').toBe('var(--zx-acc-ink)')
   })
 
   it('retires the joined bar and draws a tab without a bottom border', () => {

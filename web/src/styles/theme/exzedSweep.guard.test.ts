@@ -3,7 +3,7 @@ import { DUMP_PROPS, type DumpedElement, type PageDump } from '../../../e2e-tool
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MARK_CLASSES, summarise, sweepDump } from '../../../e2e-tools/identity/sweep.js'
-import { declarations, read, stylesheets } from './cssGuard.js'
+import { declarations, read, stylesheets, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * The eX-Zed sweep (51.12, X-007): its rules over a dump, so the tool is tested like any other code (the screens it reads are `IDENTITY_MODE=sweep npm run identity`), and the one rule a dump cannot
@@ -217,12 +217,13 @@ describe('the sweep’s rules', () => {
 })
 
 describe('red is for the Delete confirms alone', () => {
-  const theme = stylesheets().filter((path) => path.startsWith('styles/theme/exzed-') && path.endsWith('.css') && !['styles/theme/exzed-tokens.css', 'styles/theme/exzed-colours.css'].includes(path))
+  const theme = stylesheets().filter((path) => (path.startsWith('styles/theme/exzed-') || path === 'styles/theme/exzed.css') && path.endsWith('.css') && !['styles/theme/exzed-tokens.css', 'styles/theme/exzed-colours.css'].includes(path))
 
   it('is read, in eX-Zed’s own stylesheets, by the danger button’s rule and nothing else', () => {
-    const readers = theme.flatMap((path) => declarations(read(path)).filter((d) => d.value.includes('--zx-danger')).map((d) => `${path}: ${d.selector}`))
+    const readers = theme.flatMap((path) => declarations(read(path)).filter((d) => d.value.includes('--zx-danger')).map((d) => `${path}: ${d.selector} { ${d.property} }`))
     expect(readers.length).toBeGreaterThan(0)
-    for (const reader of readers) expect(reader, reader).toMatch(/\.q-btn\.danger\b/)
+    // The danger button's rule, or the role token that holds the red (`--c-danger-ground`, which the button reads).
+    for (const reader of readers) expect(reader, reader).toMatch(/\.q-btn\.danger\b|\{ --c-danger-ground \}/)
   })
 
   it('is read in the app’s own stylesheets, through the `c-danger` role (and no palette token), by the danger button alone (H-029: no menu row is red)', () => {

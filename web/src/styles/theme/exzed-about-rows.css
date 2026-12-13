@@ -18,18 +18,13 @@ html.theme-exzed .q-about-source {
   border-top: 0;
 }
 /* The type is a role, t-heading and t-body (59.1, exzed.css); the description sets no weight, as in Quantum: it is the row's, 400. */
-html.theme-exzed .q-about-source-name {
-  color: var(--zx-ink);
-}
 html.theme-exzed .q-about-source-powers {
   letter-spacing: 0;
-  color: var(--zx-ink2);
 }
 html.theme-exzed .q-about-tmdb.open {
   background: transparent;
 }
 html.theme-exzed .q-about-tmdb:not(.open):hover {
-  background: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
 }
 html.theme-exzed .q-about-tmdb:not(.open):hover .q-about-source-name,

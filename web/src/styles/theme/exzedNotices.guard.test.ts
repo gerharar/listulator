@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { read, drawnUnderExzed } from './cssGuard.js'
 
 /**
  * eX-Zed's notices (51.10, X-007), `styles/theme/exzed-notices.css`: under `html.theme-exzed` only, in the skin's roles only, the Toast and Banner cards' sizes (2px borders, 16px type on 24px lines, the 52px toast,
@@ -36,7 +36,9 @@ describe('eX-Zed’s notices', () => {
   })
 
   it('draws the toast: a 2px frame-hi border on paper, 16px ink on 24px lines, 16px gaps, 52px high, 4px 4px 4px 16px', () => {
-    expect(body('html.theme-exzed .q-toast')).toMatch(/gap:\s*16px;\s*min-height:\s*52px;\s*padding:\s*4px 4px 4px 16px;\s*border:\s*2px solid var\(--zx-frame-hi\);\s*background:\s*var\(--zx-paper\);\s*color:\s*var\(--zx-ink\);\s*line-height:\s*24px;/)
+    expect(body('html.theme-exzed .q-toast')).toMatch(/gap:\s*16px;\s*min-height:\s*52px;\s*padding:\s*4px 4px 4px 16px;\s*border:\s*2px solid var\(--zx-frame-hi\);[^}]*line-height:\s*24px;/)
+    expect(drawnUnderExzed(".q-toast", 'background')).toBe('var(--zx-paper)')
+    expect(drawnUnderExzed(".q-toast", 'color')).toBe('var(--zx-ink)')
     expect(body('html.theme-exzed .q-toast:not(:has(.q-btn))')).toMatch(/padding-right:\s*16px;/)
   })
 
@@ -48,15 +50,18 @@ describe('eX-Zed’s notices', () => {
   })
 
   it('draws the Banner with an info-line border on the paper (it sits over the skin’s art, 51.13), and its buttons the card’s 24px', () => {
-    expect(body('html.theme-exzed .q-banner')).toMatch(/padding:\s*2px 2px 2px 16px;\s*border:\s*2px solid var\(--zx-info-line\);\s*background:\s*var\(--zx-paper\);/)
+    expect(body('html.theme-exzed .q-banner')).toMatch(/padding:\s*2px 2px 2px 16px;\s*border:\s*2px solid var\(--zx-info-line\);/)
+    expect(drawnUnderExzed(".q-banner", 'background')).toBe('var(--zx-paper)')
     expect(body('html.theme-exzed .q-banner .q-btn')).toMatch(/height:\s*24px;\s*padding:\s*0 8px;/)
     expect(body('html.theme-exzed .q-banner-actions')).toMatch(/gap:\s*8px;/)
   })
 
   it('draws the strip and the block with a 2px frame border on the paper (the art stops behind them, D43, as behind a banner); neither is red', () => {
-    expect(body('html.theme-exzed .q-error-strip')).toMatch(/border:\s*2px solid var\(--zx-frame\);\s*background:\s*var\(--zx-paper\);/)
-    expect(body('html.theme-exzed .q-error-block')).toMatch(/gap:\s*8px;\s*padding:\s*16px;\s*border:\s*2px solid var\(--zx-frame\);\s*background:\s*var\(--zx-paper\);/)
-    expect(body('html.theme-exzed .q-error-block p')).toMatch(/color:\s*var\(--zx-ink2\);/)
+    expect(body('html.theme-exzed .q-error-strip')).toMatch(/border:\s*2px solid var\(--zx-frame\);/)
+    expect(drawnUnderExzed(".q-error-strip", 'background')).toBe('var(--zx-paper)')
+    expect(body('html.theme-exzed .q-error-block')).toMatch(/gap:\s*8px;\s*padding:\s*16px;\s*border:\s*2px solid var\(--zx-frame\);/)
+    expect(drawnUnderExzed(".q-error-block", 'background')).toBe('var(--zx-paper)')
+    expect(drawnUnderExzed(".q-error-block p", 'color')).toBe('var(--zx-ink2)')
     expect(css).not.toMatch(/--zx-danger/)
   })
 
@@ -77,6 +82,6 @@ describe('eX-Zed’s notices', () => {
     expect(body('html.theme-exzed .q-banner-narrow .q-btn')).toMatch(/animation:\s*zx-narrow-flash-ink 320ms steps\(1\) 1;/)
     expect(css).toMatch(/html\.theme-exzed\[data-reduced\] \.q-banner-narrow,\s*html\.theme-exzed\[data-reduced\] \.q-banner-narrow \.q-btn\s*{\s*animation:\s*none;/)
     expect(css).toMatch(/@keyframes zx-narrow-flash\s*{\s*0%\s*{\s*background-color:\s*var\(--zx-chip-ink\);\s*color:\s*var\(--zx-info\);/)
-    expect(body('html.theme-exzed .q-banner')).toMatch(/background:\s*var\(--zx-paper\);/)
+    expect(drawnUnderExzed(".q-banner", 'background')).toBe('var(--zx-paper)')
   })
 })
