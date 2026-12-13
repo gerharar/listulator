@@ -20,8 +20,7 @@ html.theme-exzed .q-input::placeholder {
 }
 html.theme-exzed .q-platfield-value.empty,
 html.theme-exzed .q-tagchoice-value.empty,
-html.theme-exzed .q-add-plat-value.empty,
-html.theme-exzed .q-platcard-note {
+html.theme-exzed .q-add-plat-value.empty {
   font-style: italic;
   line-height: 16px;
   letter-spacing: 0;

@@ -15,10 +15,6 @@ html.theme-exzed .q-platpanel-foot,
 html.theme-exzed .q-platpanel-source span {
   letter-spacing: 0;
 }
-html.theme-exzed .q-platpanel-sub {
-  line-height: 24px;
-  letter-spacing: 0;
-}
 html.theme-exzed .q-platpanel-source span {
   color: var(--zx-ink2);
 }

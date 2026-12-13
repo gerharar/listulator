@@ -627,6 +627,11 @@ describe('eX-Zed has no type A declaration left (59.6)', () => {
     expect(found.map((d) => `${d.file}:${d.line} ${d.selector} { ${d.property}: ${d.value} }`)).toEqual([])
   })
 
+  it('has no rule of its own for the two texts that render nowhere in eX-Zed (design’s X-028): if one ever renders it takes its role’s 24px line, not a 16px line of the theme’s', () => {
+    const own = readdirSync(join(import.meta.dirname)).filter((name) => /^exzed[\w-]*\.css$/.test(name))
+    for (const name of own) expect(read(`styles/theme/${name}`), name).not.toMatch(/\.q-platcard-note|\.q-platpanel-sub/)
+  })
+
   it('keeps the List Vault heading on its 24px line for good (design’s X-027): the subtitle role gives it, so no rule of its own is needed or allowed', () => {
     expect(lineOf(EXZED.subtitle)).toBe('24px')
     expect(valueOf('components/quantum/VaultShelf/VaultShelf.css', '.q-vault-label', 'font')).toBe('var(--type-subtitle) var(--font-sans)')

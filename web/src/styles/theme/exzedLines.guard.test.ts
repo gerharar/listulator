@@ -12,17 +12,16 @@ const panel = (selector: string) => declarations(read('styles/theme/exzed-platfo
 const value = (selector: string, property: string) => panel(selector).find((d) => d.property === property)?.value
 
 describe('the Platform panel’s lines that no captured state reaches (57.9d: the source row, the foot lines)', () => {
-  it('sets the foot lines, the sub line and the source row at 16px, weight 400, no letter-spacing', () => {
-    for (const selector of ['.q-platpanel-foot', '.q-platpanel-sub', '.q-platpanel-source span']) {
+  it('sets the foot lines and the source row at 16px, weight 400, no letter-spacing', () => {
+    for (const selector of ['.q-platpanel-foot', '.q-platpanel-source span']) {
       // The size and weight are the role's since 59.3 (`t-small` and `t-body` are 16px, weight 400 in eX-Zed): the rule keeps the line and the spacing.
       expect(value(selector, 'font-size'), `${selector} size`).toBeUndefined()
       expect(value(selector, 'font-weight'), `${selector} weight`).toBeUndefined()
       expect(value(selector, 'letter-spacing'), `${selector} spacing`).toBe('0')
     }
-    // The line is the role's 24px for the foot and the source row (59.6); the sub line keeps its own, Quantum's 1.3 being a literal of its box.
+    // The line is the role's 24px for the foot and the source row (59.6). The sub line is not drawn in eX-Zed and has no rule (design's X-028).
     expect(value('.q-platpanel-foot', 'line-height')).toBeUndefined()
     expect(value('.q-platpanel-source span', 'line-height')).toBeUndefined()
-    expect(value('.q-platpanel-sub', 'line-height')).toBe('24px')
   })
 
   it('draws the source row in ink2, as D61 says', () => {
