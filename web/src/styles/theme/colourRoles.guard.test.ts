@@ -323,3 +323,15 @@ describe('Quantum reads the roles (60.2)', () => {
     expect(Object.keys(KEPT).filter((key) => !reads.has(key))).toEqual([])
   })
 })
+
+describe('titles read c-title (60.2)', () => {
+  it('give every t-title and t-subtitle element of H-038 a colour declaration that reads the role (they inherited the page’s ink before)', () => {
+    const table = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'scripts', 'type-roles.json'), 'utf8')) as { mapped: { role: string; selectors: string[] }[] }
+    const titles = table.mapped.filter((e) => ['t-title', 't-subtitle'].includes(e.role)).flatMap((e) => e.selectors)
+    const rules = stylesheets()
+      .filter((path) => !TOKEN_FILES.has(path) && !isTheme(path))
+      .flatMap((path) => declarations(read(path)).filter((d) => d.property === 'color' && d.value === 'var(--c-title-ink)'))
+      .flatMap((d) => d.selector.split(',').map((x) => x.trim()))
+    expect(titles.filter((selector) => !rules.includes(selector))).toEqual([])
+  })
+})

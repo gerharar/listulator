@@ -25,6 +25,7 @@
 }
 
 .q-settings-title {
+  color: var(--c-title-ink);
   margin: 0;
   font: var(--type-title) var(--font-sans);
   font-variant-numeric: inherit;

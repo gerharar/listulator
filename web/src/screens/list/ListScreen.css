@@ -37,6 +37,7 @@
   margin: 0;
 }
 .q-list-title {
+  color: var(--c-title-ink);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
