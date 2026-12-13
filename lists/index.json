@@ -408,6 +408,16 @@
     "status": "ongoing"
   },
   {
+    "path": "lists/game/gears-of-war-games.yaml",
+    "title": "Gears Of War franchise games",
+    "category": "game",
+    "itemCount": 13,
+    "totalMinutes": 7612,
+    "minutesEstimated": false,
+    "description": "All games in the Gears Of War franchise, including spin-offs, campaign DLCs, and distinct remasters; excludes cancelled and unplayable games",
+    "status": "ongoing"
+  },
+  {
     "path": "lists/game/god-of-war-games.yaml",
     "title": "God Of War franchise games",
     "category": "game",
@@ -485,6 +495,36 @@
     "totalMinutes": 24600,
     "minutesEstimated": true,
     "description": "All games in the Monster Hunter franchise, including expansions, remasters, Stories, Felyne spin-offs, mobile games, and arcade releases, grouped by type; excludes unplayable titles",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/mortal-kombat-games.yaml",
+    "title": "Mortal Kombat franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 26,
+    "totalMinutes": 15600,
+    "minutesEstimated": true,
+    "description": "All games in the Mortal Kombat franchise, including enhanced versions, handheld adaptations, mobile games and spin-offs, grouped by type; excludes compilation-only releases, bundled editions and non-standalone expansions",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/prince-of-persia-games.yaml",
+    "title": "Prince Of Persia franchise games (grouped by series and type)",
+    "category": "game",
+    "itemCount": 36,
+    "totalMinutes": 21600,
+    "minutesEstimated": true,
+    "description": "All games in the Prince Of Persia franchise, including spin-offs, remakes, remasters, mobile adaptations and platform-specific versions, grouped by series and type; excludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/ratchet&clank-games.yaml",
+    "title": "Ratchet & Clank franchise games",
+    "category": "game",
+    "itemCount": 19,
+    "totalMinutes": 12744,
+    "minutesEstimated": true,
+    "description": "All games in the Ratchet & Clank franchise, including handheld spin-offs, mobile games, remakes and distinct gameplay spin-offs",
     "status": "ongoing"
   },
   {
@@ -584,6 +624,26 @@
     "totalMinutes": 29400,
     "minutesEstimated": true,
     "description": "All games in the Wizardry franchise, including spin-offs, handheld releases, and remakes, grouped by type; excludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/yakuza-games-all.yaml",
+    "title": "Yakuza / Like a Dragon franchise games (release order)",
+    "category": "game",
+    "itemCount": 32,
+    "totalMinutes": 19200,
+    "minutesEstimated": true,
+    "description": "All games in the Yakuza / Like a Dragon franchise, including remakes, remasters, expanded editions, historical spin-offs, and connected-universe games, in the release order",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/yakuza-games-recommended.yaml",
+    "title": "Yakuza / Like a Dragon franchise games (recommended order)",
+    "category": "game",
+    "itemCount": 17,
+    "totalMinutes": 10200,
+    "minutesEstimated": true,
+    "description": "All key games in the Yakuza / Like a Dragon franchise, in the recommended playing order",
     "status": "ongoing"
   },
   {

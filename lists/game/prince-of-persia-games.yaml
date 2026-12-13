@@ -1,0 +1,41 @@
+title: "Prince Of Persia franchise games (grouped by series and type)"
+description: "All games in the Prince Of Persia franchise, including spin-offs, remakes, remasters, mobile adaptations and platform-specific versions, grouped by series and type; excludes compilations and unplayable games"
+category: game
+status: ongoing
+items:
+- { title: "Prince Of Persia", year: 1989, group: "Original Series", tags: [AP2, DOS, AMI, ST, CPC, PC-98, PCE, X68K, GB, MAC, NES, FM-T, SMS, SCD, GG, GEN, GBC, 3DS, VC, IOS], notes: "The iOS port was released as Prince Of Persia Retro; the original Game Boy version was also released on 3DS Virtual Console." }
+- { title: "Prince Of Persia [SNES version]", year: 1992, group: "Original Series", tags: [SNES, WII, VC], notes: "Enhanced version with altered level layouts and additional stages; released on Wii Virtual Console in 2012." }
+- { title: "Prince Of Persia 2: The Shadow and the Flame", year: 1993, group: "Original Series", tags: [DOS, MAC, FM-T, PC-98, SNES] }
+- { title: "Prince Of Persia 3D", year: 1999, group: "Original Series", tags: [WIN, DC] }
+- { title: "Prince Of Persia: The Sands of Time", year: 2003, group: "Sands Of Time Trilogy", tags: [PS2, XBOX, GCN, WIN] }
+- { title: "Prince Of Persia: The Sands of Time (GBA version)", year: 2003, group: "Sands Of Time Trilogy", tags: [GBA], notes: "Distinct 2D handheld adaptation rather than a direct port of the console version." }
+- { title: "Prince Of Persia: The Sands of Time HD", year: 2010, group: "Sands Of Time Trilogy", tags: [PS3], notes: "HD remaster of the 2003 game; also included in Prince Of Persia Trilogy HD." }
+- { title: "Prince Of Persia: The Forgotten Sands", year: 2010, group: "Sands Of Time Trilogy", tags: [PS3, X360, WIN] }
+- { title: "Prince Of Persia: The Forgotten Sands (Wii version)", year: 2010, group: "Sands Of Time Trilogy", tags: [WII], notes: "Distinct Wii-exclusive storyline and gameplay." }
+- { title: "Prince Of Persia: The Forgotten Sands (PSP version)", year: 2010, group: "Sands Of Time Trilogy", tags: [PSP], notes: "Separate handheld adaptation." }
+- { title: "Prince Of Persia: The Forgotten Sands (DS version)", year: 2010, group: "Sands Of Time Trilogy", tags: [DS], notes: "Separate Nintendo DS adaptation with different gameplay." }
+- { title: "Prince Of Persia: Warrior Within", year: 2004, group: "Sands Of Time Trilogy", tags: [PS2, XBOX, GCN, WIN, IOS], notes: "The iOS release is a 3D port of the original game." }
+- { title: "Prince Of Persia: Revelations", year: 2005, group: "Sands Of Time Trilogy", tags: [PSP], notes: "PSP adaptation of Warrior Within, featuring additional levels and bonus content." }
+- { title: "Prince Of Persia: Warrior Within HD", year: 2010, group: "Sands Of Time Trilogy", tags: [PS3], notes: "HD remaster of the 2004 game; also included in Prince Of Persia Trilogy HD." }
+- { title: "Prince Of Persia: The Two Thrones", year: 2005, group: "Sands Of Time Trilogy", tags: [PS2, XBOX, GCN, WIN, MAC] }
+- { title: "Prince Of Persia: Rival Swords", year: 2007, group: "Sands Of Time Trilogy", tags: [PSP, WII], notes: "Port of The Two Thrones; the PSP edition includes additional bonus content." }
+- { title: "Prince Of Persia: The Two Thrones HD", year: 2010, group: "Sands Of Time Trilogy", tags: [PS3], notes: "HD remaster of the 2005 game; also included in Prince Of Persia Trilogy HD." }
+- { title: "Prince Of Persia", year: 2008, group: "3D Reboot Series", tags: [PS3, X360, WIN, MAC], notes: "Standalone reboot featuring an original storyline." }
+- { title: "Prince Of Persia: The Fallen King", year: 2008, group: "3D Reboot Series", tags: [DS], notes: "Nintendo DS exclusive game with a distinct storyline and gameplay." }
+- { title: "Prince Of Persia: Epilogue", year: 2009, group: "3D Reboot Series", tags: [PS3, X360, WIN, MAC], notes: "Downloadable expansion for the 2008 Prince Of Persia game." }
+- { title: "Prince Of Persia: The Lost Crown", year: 2024, group: "2D Reboot Series", tags: [WIN, PS4, PS5, XONE, XSX, NSW, MAC, IOS, AND, VOS], notes: "Apple Arcade edition The Lost Crown+ released in 2026 for iPhone, iPad, Mac and Apple Vision Pro, including additional updates and Mask of Darkness." }
+- { title: "Prince Of Persia: The Lost Crown – Mask of Darkness", year: 2024, group: "2D Reboot Series", tags: [WIN, PS4, PS5, XONE, XSX, NSW, MAC, IOS, AND, VOS], notes: "DLC expansion for Prince Of Persia: The Lost Crown." }
+- { title: "The Rogue Prince Of Persia", year: 2024, group: "2D Reboot Series", tags: [WIN, PS5, XSX, NSW, NSW2] }
+- { title: "Prince Of Persia: Harem Adventures", year: 2002, group: "Mobile Games", tags: [CELL], notes: "Original mobile spin-off, released for BREW, J2ME and DoJa." }
+- { title: "Prince Of Persia: The Sands of Time (Mobile)", year: 2003, group: "Mobile Games", tags: [CELL], notes: "Separate 2D mobile adaptation with new graphics and levels." }
+- { title: "Prince Of Persia: Warrior Within (Mobile)", year: 2004, group: "Mobile Games", tags: [CELL], notes: "Separate 2D mobile adaptation with new graphics and levels." }
+- { title: "Prince Of Persia: The Two Thrones (Mobile)", year: 2005, group: "Mobile Games", tags: [CELL], notes: "Separate 2D mobile adaptation with new graphics and levels." }
+- { title: "Battles of Prince Of Persia", year: 2005, group: "Mobile Games", tags: [DS], notes: "Turn-based tactical strategy spin-off." }
+- { title: "Prince Of Persia Classic", year: 2007, group: "Mobile Games", tags: [X360, PS3, CELL], notes: "3D reimagining of the original 1989 game; also released for Java ME mobile phones." }
+- { title: "Prince Of Persia (Mobile)", year: 2008, group: "Mobile Games", tags: [CELL], notes: "Separate 2D mobile adaptation based on the 2008 game's storyline." }
+- { title: "Prince Of Persia: The Forgotten Sands (Mobile)", year: 2010, group: "Mobile Games", tags: [CELL], notes: "Separate 2D mobile adaptation with new graphics and levels." }
+- { title: "Prince Of Persia Classic HD", year: 2012, group: "Mobile Games", tags: [IOS, AND], notes: "Mobile HD reimagining of the original 1989 game." }
+- { title: "Prince Of Persia: The Shadow and the Flame", year: 2013, group: "Mobile Games", tags: [IOS, AND], notes: "Mobile reimagining of Prince Of Persia 2: The Shadow and the Flame, featuring redesigned graphics and levels." }
+- { title: "Prince Of Persia Escape", year: 2018, group: "Mobile Games", tags: [IOS, AND], notes: "Mobile auto-running platformer inspired by the original game." }
+- { title: "Prince Of Persia Escape 2", year: 2022, group: "Mobile Games", tags: [IOS, AND], notes: "Mobile sequel to Prince Of Persia Escape, introducing additional environments, combat and mechanics." }
+- { title: "Prince Of Persia: The Dagger of Time", year: 2020, group: "VR Spin-Offs", tags: [VR], notes: "Location-based VR escape-room game, designed for commercial VR venues." }

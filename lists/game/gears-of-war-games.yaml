@@ -1,0 +1,18 @@
+title: Gears Of War franchise games
+description: All games in the Gears Of War franchise, including spin-offs, campaign DLCs, and distinct remasters; excludes cancelled and unplayable games
+category: game
+status: ongoing
+items:
+- { title: "Gears Of War", year: 2006, minutes: 570, tags: [X360, WIN], notes: "The Windows release includes additional campaign chapters." }
+- { title: "Gears Of War 2", year: 2008, minutes: 600, tags: [X360] }
+- { title: "Gears Of War 2: Dark Corners", year: 2009, minutes: 240, tags: [X360], notes: "Includes the additional campaign chapter Road to Ruin and seven multiplayer maps." }
+- { title: "Gears Of War 3", year: 2011, minutes: 577, tags: [X360] }
+- { title: "Gears Of War 3: RAAM's Shadow", year: 2011, minutes: 240, tags: [X360], notes: "Campaign expansion featuring General RAAM and a prequel storyline." }
+- { title: "Gears Of War: Judgment", year: 2013, minutes: 480, tags: [X360] }
+- { title: "Gears Of War: Ultimate Edition", year: 2015, minutes: 540, tags: [XONE, WIN], notes: "Remaster of the original game" }
+- { title: "Gears Of War 4", year: 2016, minutes: 600, tags: [XONE, WIN] }
+- { title: "Gears 5", year: 2019, minutes: 735, tags: [XONE, WIN, XSX] }
+- { title: "Gears 5: Hivebusters", year: 2020, minutes: 240, tags: [XONE, WIN, XSX], notes: "Standalone campaign expansion following Scorpio Squad; supports three-player co-op." }
+- { title: "Gears Tactics", year: 2020, minutes: 1560, tags: [WIN, XONE, XSX] }
+- { title: "Gears Of War: Reloaded", year: 2025, minutes: 390, tags: [XSX, PS5, WIN], notes: "Another remaster of the original game" }
+- { title: "Gears Of War: E-Day", year: 2026, minutes: 840, tags: [XSX, WIN] }

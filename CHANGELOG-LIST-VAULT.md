@@ -2,6 +2,17 @@
 
 This changelog tracks changes in the List Vault, since canonical lists are updated separately from Listulator app itself
 
+## 13 December 2026
+
+### New lists
+
+- [game] Gears Of War franchise games
+- [game] Mortal Kombat franchise games (grouped by type)
+- [game] Prince Of Persia franchise games (grouped by series and type)
+- [game] Ratchet & Clank franchise games
+- [game] Yakuza / Like a Dragon franchise games (release order)
+- [game] Yakuza / Like a Dragon franchise games (recommended order)
+
 ## 11 December 2026
 
 ### New lists
