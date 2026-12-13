@@ -24,7 +24,7 @@
   gap: 7px;
   font: var(--type-small) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-help-pop strong {
   font: var(--type-heading) var(--font-sans);

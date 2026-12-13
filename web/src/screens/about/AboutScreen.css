@@ -64,7 +64,7 @@
   font-size: 34px;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 .q-about-update-block {
@@ -91,7 +91,7 @@
   gap: 3px;
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
   white-space: nowrap;
 }
 .q-about-version-line {
@@ -99,7 +99,7 @@
   /* It wraps: the line of a wrapping secondary text, t-small's, not t-meta's one line. */
   line-height: var(--type-small-line);
   font-variant-numeric: tabular-nums;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 /*
  * The notice row (canvas H-017): a full-width row under the status column and the button, in the card's wrapping flex. It takes no
@@ -119,7 +119,7 @@
   /* The card's column gap is counted once more for a third item when the card sizes itself to its content; the negative margin takes it back, so the card is as wide with the row as without. */
   margin: 0 calc(-1 * var(--q-update-gap)) 0 0;
   font: var(--type-small) var(--font-sans);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   white-space: normal;
   text-wrap: var(--q-text-wrap, pretty);
 }
@@ -168,27 +168,27 @@
   margin: 0;
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 .q-about-sep {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-about-credit-link {
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  color: var(--ink);
+  color: var(--c-link-ink);
   white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--c-link-underline);
   text-underline-offset: 3px;
 }
 /* Only the underline changes on hover. */
 .q-about-credit-link:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: var(--c-link-hover);
 }
 .q-about-credit-link > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /* The data sources' links: the host name in the text font (owner, 2026-10-05: mono is for figures and labels, not links) and a quiet ↗. */
@@ -198,7 +198,7 @@
   gap: 5px;
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
-  color: var(--ink);
+  color: var(--c-link-ink);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -206,7 +206,7 @@
   text-decoration: underline;
 }
 .q-about-link > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /* 2. Data sources. */
@@ -236,13 +236,13 @@
   font-variant-numeric: inherit;
   /* A name in a row that never wraps: t-name's line, not t-heading's. */
   line-height: var(--type-name-line);
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 .q-about-source-powers {
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   text-wrap: var(--q-text-wrap, pretty);
 }
 
@@ -319,7 +319,7 @@
   margin: 0;
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 /*

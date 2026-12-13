@@ -62,6 +62,6 @@ describe('expanded search result', () => {
   it('the provenance line is UI-font text in the small role (H-038: it was 13px) in ink2, like the description', () => {
     const prov = rule('.q-result-more .prov')
     expect(prov).toMatch(/font:\s*var\(--type-small\) var\(--font-sans\)/)
-    expect(prov).toMatch(/color:\s*var\(--ink2\)/)
+    expect(prov).toMatch(/color:\s*var\(--c-text-2-ink\)/)
   })
 })

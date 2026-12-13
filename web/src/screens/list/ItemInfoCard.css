@@ -11,14 +11,14 @@
   font: var(--type-heading) var(--font-sans);
   /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
   line-height: 1.25;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 /* A note as it was typed: its line breaks kept, long words wrapped inside the card. */
 .q-info-text {
   margin: 0;
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: var(--q-text-wrap, pretty);

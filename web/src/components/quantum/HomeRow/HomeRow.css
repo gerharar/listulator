@@ -17,7 +17,7 @@
   border: 0;
   border-bottom: 1px solid var(--c-divider-line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -56,7 +56,7 @@
   font: var(--type-figure) var(--font-mono);
   /* One line in a row: the one-line mono box's line, not t-figure's own (layout, as design's rule says). */
   line-height: var(--type-meta-line);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

@@ -36,7 +36,7 @@
   top: 7px;
   width: 9px;
   height: 3px;
-  background: var(--ink);
+  background: var(--c-text-ink);
 }
 /* Windows High Contrast (forced colors) throws the page's colours away and a bar drawn as a background took the page's own, so the dash was white on a
    white page and the box looked empty. The system's text colour is the one the box's border and the tick are drawn in. */

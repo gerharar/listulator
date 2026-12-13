@@ -47,7 +47,7 @@
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-pct.full {
   color: var(--gold);

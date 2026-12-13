@@ -94,7 +94,7 @@
 .q-icon-btn.rail {
   width: 28px;
   height: 26px;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   font-weight: 600;
   font-size: 15px;
 }

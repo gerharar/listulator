@@ -108,11 +108,11 @@
 }
 .q-pop-q {
   font: var(--type-heading) var(--font-sans);
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-pop-note {
   font: var(--type-small) var(--font-sans);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 .q-pop-actions {
   display: flex;

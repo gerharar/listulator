@@ -33,5 +33,5 @@
    (12.5px, matching the `.t-small` type token) and colour only. */
 .q-status-picker-note {
   margin: 0;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }

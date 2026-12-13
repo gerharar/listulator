@@ -49,17 +49,17 @@
   padding: 8px 14px;
   border: 0;
   background: transparent;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
 }
 .q-rail-entry:hover { background: var(--fill); }
-.q-rail-entry.complete { color: var(--ink3); }
-.q-rail-entry .tick { flex: none; width: 12px; text-align: center; font-size: 12px; color: var(--ink3); }
+.q-rail-entry.complete { color: var(--c-muted-ink); }
+.q-rail-entry .tick { flex: none; width: 12px; text-align: center; font-size: 12px; color: var(--c-muted-ink); }
 .q-rail-entry .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.q-rail-entry .count { flex: none; font: var(--type-meta) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink3); }
+.q-rail-entry .count { flex: none; font: var(--type-meta) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--c-muted-ink); }
 .q-rail-stub {
   flex: none;
   width: 36px;
@@ -80,7 +80,7 @@
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
-  color: var(--ink3);
+  color: var(--c-label-ink);
 }
 
 /* The rail's right edge (F12): a 7px strip over the border, a line on hover or focus. */

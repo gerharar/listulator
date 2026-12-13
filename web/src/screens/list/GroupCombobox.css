@@ -14,7 +14,7 @@
   overflow-y: auto;
   list-style: none;
   background: var(--c-surface-ground);
-  color: var(--ink);
+  color: var(--c-text-ink);
   border: 1px solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }

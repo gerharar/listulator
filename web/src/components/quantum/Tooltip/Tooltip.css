@@ -7,7 +7,7 @@
   max-width: 320px;
   padding: 5px 9px;
   background: var(--c-surface-ground);
-  color: var(--ink);
+  color: var(--c-text-ink);
   border: 1px solid var(--c-edge-line);
   box-shadow: var(--e-tooltip);
   font: var(--type-small) var(--font-sans);

@@ -53,7 +53,7 @@ body {
   /* Tabular figures keep counts, percentages and durations from jittering as they change. After the shorthand, which resets them. */
   font-variant-numeric: tabular-nums;
   background: var(--c-stage-ground);
-  color: var(--ink);
+  color: var(--c-text-ink);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -86,8 +86,8 @@ textarea::placeholder {
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
-  color: var(--ink3);
+  color: var(--c-label-ink);
 }
 .q-kicker.strong {
-  color: var(--ink);
+  color: var(--c-text-ink);
 }

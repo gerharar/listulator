@@ -23,7 +23,7 @@ describe('the List Vault section (H-033), Quantum', () => {
 
     expect(heading['font']).toBe('var(--type-subtitle) var(--font-sans)')
     expect(heading['letter-spacing']).toBe('var(--type-subtitle-tracking)')
-    expect(heading['color']).toBe('var(--ink)')
+    expect(heading['color']).toBe('var(--c-title-ink)')
     expect(heading['text-transform']).toBeUndefined()
     expect(heading['margin']).toBe('0')
   })
@@ -48,7 +48,7 @@ describe('the List Vault section (H-033), Quantum', () => {
     const caption = of('.q-vault-caption')
 
     expect(caption['font']).toBe('var(--type-small) var(--font-sans)')
-    expect(caption['color']).toBe('var(--ink3)')
+    expect(caption['color']).toBe('var(--c-label-ink)')
     expect(caption['margin']).toBe('22px 0 0')
   })
 

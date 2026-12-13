@@ -11,12 +11,12 @@
   /* The subtitle role (H-038, 59.5): 700 19px/1.2, -0.012em; it was 700 20px/1.1, -0.015em (design's list: 20px to 19px, line 1.1 to 1.2). */
   font: var(--type-subtitle) var(--font-sans);
   letter-spacing: var(--type-subtitle-tracking);
-  color: var(--ink);
+  color: var(--c-title-ink);
 }
 .q-vault-line {
   margin: 8px 0 0;
   font: var(--type-body) var(--font-sans);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap (H-021). */
   text-wrap: var(--q-text-wrap, pretty);
   overflow-wrap: anywhere;
@@ -34,12 +34,12 @@
   margin: 8px 0 0;
   font: var(--type-small) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-vault-caption {
   margin: 22px 0 0;
   font: var(--type-small) var(--font-sans);
-  color: var(--ink3);
+  color: var(--c-label-ink);
 }
 .q-vault-cards {
   display: grid;
@@ -56,7 +56,7 @@
   padding: 14px 16px;
   border: 1px solid var(--c-line-line);
   background: var(--c-surface-ground);
-  color: var(--ink);
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -74,5 +74,5 @@
 }
 .q-vault-meta {
   font: var(--type-meta) var(--font-mono);
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }

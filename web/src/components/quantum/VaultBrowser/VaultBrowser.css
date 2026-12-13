@@ -35,7 +35,7 @@
   margin: 8px 0 0;
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   text-wrap: var(--q-text-wrap, pretty);
   /* A word that does not fit breaks rather than overlap the ✕ (H-021). */
   overflow-wrap: anywhere;
@@ -73,17 +73,17 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  color: var(--ink);
+  color: var(--c-link-ink);
   white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--c-link-underline);
   text-underline-offset: 3px;
 }
 .q-vb-changelog:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: var(--c-link-hover);
 }
 .q-vb-changelog > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-vb-cat {
   display: flex;
@@ -95,7 +95,7 @@
   padding: 9px 20px 9px 17px;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
   font: var(--type-body) var(--font-sans);
@@ -108,7 +108,7 @@
   box-shadow: var(--e-vb-sel);
 }
 .q-vb-cat.empty {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
   cursor: default;
 }
 .q-vb-cat.empty:hover { background: transparent; }
@@ -137,7 +137,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--ink2);
 }
-.q-vb-cat.empty .q-vb-count { color: var(--ink3); }
+.q-vb-cat.empty .q-vb-count { color: var(--c-muted-ink); }
 .q-vb-cat.on .q-vb-count { border-color: var(--rule); color: var(--ink); }
 /* While the library loads there is no number yet: room for one, nothing drawn, so the column does not jump when the counts arrive. */
 .q-vb-count:empty {
@@ -154,7 +154,7 @@
 .q-vb-caption {
   margin: 0 0 14px 14px;
   font: var(--type-meta) var(--font-mono);
-  color: var(--ink3);
+  color: var(--c-label-ink);
 }
 
 /* Name takes the slack; Status, Items and Time are fixed (56px holds the 50,000-item cap). */
@@ -179,10 +179,10 @@
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
-  color: var(--ink3);
+  color: var(--c-label-ink);
   cursor: pointer;
 }
-.q-vb-sort:hover, .q-vb-sort.on { color: var(--ink); }
+.q-vb-sort:hover, .q-vb-sort.on { color: var(--c-text-ink); }
 /* A number column's header ends exactly on its numbers' right edge: the arrow goes on the label's left, takes no room when the column is not sorted, and the label's trailing letter-spacing is cancelled. */
 .q-vb-colhead.number .q-vb-sort { flex-direction: row-reverse; }
 .q-vb-colhead.number .q-vb-collabel { margin-right: -0.12em; }
@@ -197,7 +197,7 @@
   border: 0;
   border-bottom: 1px solid var(--c-divider-line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -229,13 +229,13 @@
 }
 .q-vb-status { display: flex; }
 .q-vb-status .q-status.short { margin-top: 0; }
-.q-vb-unknown { font: var(--type-meta) var(--font-mono); color: var(--ink3); }
+.q-vb-unknown { font: var(--type-meta) var(--font-mono); color: var(--c-muted-ink); }
 .q-vb-items, .q-vb-time {
   text-align: right;
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 
 .q-vb-empty {
@@ -271,6 +271,6 @@
   max-width: 440px;
   margin: 0;
   font: var(--type-body) var(--font-sans);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   text-wrap: var(--q-text-wrap, pretty);
 }

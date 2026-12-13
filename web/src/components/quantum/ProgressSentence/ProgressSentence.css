@@ -8,24 +8,24 @@
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 /* The list header's count reads in the title's colour (prototype: no colour of its own). */
 .q-progress.header .q-count {
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-sep {
   /* The dot between the parts had no type of its own: it took the page's root. Since 59.3 the root is the body role and the dot says so (14px, 1.45). Design (2026-12-12): its line is not kept at the old root's 21.75px, so the sentence is as tall
      as its parts' roles make it, and what is under it moves up by under 1px. */
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-left {
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   white-space: nowrap;
 }
 .q-left.all-done {

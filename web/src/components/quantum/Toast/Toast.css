@@ -10,7 +10,7 @@
   box-shadow: var(--e-toast);
   font: var(--type-body) var(--font-sans);
   line-height: 1.3;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-toast.fixed {
   position: fixed;

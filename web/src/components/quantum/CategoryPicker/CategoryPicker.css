@@ -41,7 +41,7 @@
   margin: 8px 0 0;
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
   text-wrap: var(--q-text-wrap, pretty);
   overflow-wrap: anywhere;
@@ -112,7 +112,7 @@
 .q-tile-src {
   position: relative;
   font: var(--type-meta) var(--font-mono);
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-count-chip {
   flex: none;

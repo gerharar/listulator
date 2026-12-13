@@ -1,9 +1,9 @@
 /* The helper sheets' shared body (tasks 10.26–10.29); the frame is Sheet. */
-.q-helper-note { margin: 0; color: var(--ink2); font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; }
+.q-helper-note { margin: 0; color: var(--c-text-2-ink); font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; }
 .q-helper-note p { margin: 0 0 10px; }
-.q-helper-progress { display: flex; align-items: center; gap: 10px; color: var(--ink2); font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; }
+.q-helper-progress { display: flex; align-items: center; gap: 10px; color: var(--c-text-2-ink); font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; }
 
-.q-tired-lead { color: var(--ink2); }
+.q-tired-lead { color: var(--c-text-2-ink); }
 .q-tired-target {
   display: flex;
   align-items: center;
@@ -11,7 +11,7 @@
   padding: 8px 11px;
   border: 1px solid var(--c-field-line);
   background: var(--c-tint-field);
-  color: var(--ink);
+  color: var(--c-text-ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
   text-align: left;
@@ -23,12 +23,12 @@
 .q-tired-picker { display: flex; flex-direction: column; gap: 8px; }
 .q-tired-picker .head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .q-tired-picker .head .q-kicker { margin: 0; }
-.q-tired-picker .count { font: var(--type-meta) var(--font-mono); color: var(--ink3); }
+.q-tired-picker .count { font: var(--type-meta) var(--font-mono); color: var(--c-muted-ink); }
 .q-tired-picker .filter {
   padding: 8px 10px;
   border: 1px solid var(--c-field-line);
   background: var(--c-surface-field);
-  color: var(--ink);
+  color: var(--c-text-ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
 }
@@ -37,7 +37,7 @@
   padding: 9px 11px;
   border: 1px solid var(--line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-text-ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.25;
   text-align: left;
@@ -45,13 +45,13 @@
 }
 .q-tired-picker .option:hover { background: var(--hover); border-color: var(--rule); }
 .q-tired-picker .option.current { border-color: var(--rule); }
-.q-tired-picker .none { margin: 0; font: var(--type-small) var(--font-sans); font-variant-numeric: inherit; color: var(--ink2); }
+.q-tired-picker .none { margin: 0; font: var(--type-small) var(--font-sans); font-variant-numeric: inherit; color: var(--c-text-2-ink); }
 
 .q-pick { border: 1px solid var(--c-rule-line); padding: 17px 19px; }
 .q-pick .q-kicker { margin: 0; }
-.q-pick-item { margin-top: 10px; font: var(--type-subtitle) var(--font-sans); font-variant-numeric: inherit; line-height: 1.25; letter-spacing: var(--type-subtitle-tracking); color: var(--ink); }
-.q-pick-list { margin-top: 7px; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--ink2); }
-.q-pick-why { margin-top: 11px; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--ink2); }
+.q-pick-item { margin-top: 10px; font: var(--type-subtitle) var(--font-sans); font-variant-numeric: inherit; line-height: 1.25; letter-spacing: var(--type-subtitle-tracking); color: var(--c-text-ink); }
+.q-pick-list { margin-top: 7px; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--c-text-2-ink); }
+.q-pick-why { margin-top: 11px; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--c-text-2-ink); }
 .q-pick-actions { margin-top: 15px; display: flex; gap: 8px; }
 
 /* Surprise Me (10.29): shelf chips, the six dials and the landed list. */
@@ -69,7 +69,7 @@ html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover { bo
   height: 44px;
   border: 1px solid var(--c-rule-line);
   background: var(--c-tint-field);
-  color: var(--ink3);
+  color: var(--c-muted-ink);
   font: 600 22px/1 var(--font-mono);
 }
 .q-digit.on { background: var(--accent); color: var(--accentInk); }
@@ -77,10 +77,10 @@ html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover { bo
 @keyframes q-meterTick { from { transform: translateY(-1px); } to { transform: translateY(1px); } }
 [data-reduced] .q-digit.ticking { animation: none; }
 .q-reel-result { margin-top: 16px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; }
-.q-reel-name { display: flex; align-items: center; gap: 7px; font: var(--type-subtitle) var(--font-sans); font-variant-numeric: inherit; line-height: 1.25; letter-spacing: var(--type-subtitle-tracking); color: var(--ink); }
+.q-reel-name { display: flex; align-items: center; gap: 7px; font: var(--type-subtitle) var(--font-sans); font-variant-numeric: inherit; line-height: 1.25; letter-spacing: var(--type-subtitle-tracking); color: var(--c-title-ink); }
 .q-curated { flex: none; display: flex; color: var(--star, var(--accent)); }
-.q-reel-meta { margin-top: 7px; font: var(--type-figure) var(--font-mono); line-height: 1; color: var(--ink2); }
-.q-reel-desc { margin: 10px 0 0; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--ink2); }
+.q-reel-meta { margin-top: 7px; font: var(--type-figure) var(--font-mono); line-height: 1; color: var(--c-text-2-ink); }
+.q-reel-desc { margin: 10px 0 0; font: var(--type-body) var(--font-sans); font-variant-numeric: inherit; color: var(--c-text-2-ink); }
 .q-reel .q-pick-actions { margin-top: 16px; }
 /* No column cap (design, H-021): the note runs to the sheet's padding. */
 .q-reel-note { margin-top: 14px; font: var(--type-small) var(--font-sans); font-variant-numeric: inherit; line-height: inherit; text-wrap: var(--q-text-wrap, pretty); overflow-wrap: anywhere; }

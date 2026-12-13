@@ -113,7 +113,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   /* No column cap (owner, 2026-10-25): a long description runs as wide as the header allows, up to the action buttons, and takes fewer lines. */
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
   text-wrap: var(--q-text-wrap, pretty);
   overflow-wrap: anywhere;
@@ -154,7 +154,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
 }
 .q-list-empty {
   margin: 22px 4px;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 
 /* The refresh icon (prototype: 36x34, spins while it checks) and the dot that says the Home banner sent us here with news. */
@@ -191,7 +191,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   padding: 9px 30px 9px 12px;
   border: 1px solid var(--c-field-line);
   background: var(--c-surface-field);
-  color: var(--ink);
+  color: var(--c-text-ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
 }
@@ -243,7 +243,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   /* A slot as wide as the longest form (the inline min-width, in ch: mono, so exact), the text at its right edge. */
   text-align: right;
   font: var(--type-meta) var(--font-mono);
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 /* A word that keeps the room of its other form (data-room), drawn invisibly in the same cell: fold-all's
    Collapse / Expand (owner, 2026-10-05). A pseudo-element, so it is neither read out nor found. */
@@ -260,10 +260,10 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   margin: 12px 0 0;
   font: var(--type-small) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-list-linkback a {
-  color: var(--ink2);
+  color: var(--c-link-quiet-ink);
   text-decoration: none;
 }
 .q-list-linkback a:hover {

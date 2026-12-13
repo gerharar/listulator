@@ -12,7 +12,7 @@
   display: block;
   width: 20px;
   height: 20px;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 .q-chev-tri {
   position: absolute;

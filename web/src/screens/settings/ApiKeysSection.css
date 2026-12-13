@@ -65,7 +65,7 @@
   text-decoration: none;
 }
 .q-key-row > a.q-btn > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /* One fixed width per language, so pressing Test (Untested → Testing → Working) moves nothing.
@@ -101,23 +101,23 @@
   gap: 7px;
   font: var(--type-small) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 .q-key-pop strong {
   font: var(--type-heading) var(--font-sans);
   font-variant-numeric: inherit;
   line-height: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-key-pop .dim {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-key-pop .host {
   font: var(--type-meta) var(--font-mono);
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-key-pop ol {
   margin: 0;
   padding-left: 18px;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }

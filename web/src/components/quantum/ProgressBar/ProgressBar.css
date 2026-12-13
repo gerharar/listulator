@@ -10,13 +10,13 @@
   margin-bottom: 8px;
   font: var(--type-body) var(--font-sans);
   line-height: 1;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-pbar-pct {
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 .q-pbar-track {
   height: var(--progress-h);

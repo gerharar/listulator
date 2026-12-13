@@ -23,7 +23,7 @@
   border: 2px solid var(--c-frame-line);
   overflow: hidden;
   box-shadow: var(--e-layer-rest);
-  color: var(--ink);
+  color: var(--c-text-ink);
   transform-origin: 50% 0%;
   transition:
     top var(--d-layer-shift) var(--ease),
@@ -80,7 +80,7 @@
   border: 0;
   border-bottom: 1px solid var(--c-line-line);
   background: var(--c-tint-ground);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   font: var(--type-button) var(--font-sans);
   text-align: left;
   cursor: pointer;

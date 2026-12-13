@@ -10,7 +10,7 @@
  */
 .q-hint-icon {
   flex: none;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 /*
@@ -63,7 +63,7 @@
 }
 .q-hint-list .title {
   font: var(--type-name) var(--font-sans);
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-hint-list .sub {
   margin-top: 3px;
@@ -71,7 +71,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font: var(--type-small) var(--font-sans);
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 .q-hint-list .q-btn {
   flex: none;

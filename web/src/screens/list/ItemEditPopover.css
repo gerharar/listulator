@@ -64,7 +64,7 @@
      17px text caret held the field at 37px, and without it the field was 1.2px short. */
   line-height: 16.8px;
   letter-spacing: 0.04em;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-platfield-value.empty,
 .q-tagchoice-value.empty {
@@ -73,7 +73,7 @@
   font-style: italic;
   line-height: 1.2;
   letter-spacing: 0;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 /* The 6 x 5 picker triangle (H-027), in the value's colour: `ink`, and `ink3` while the value reads "Not set". Its middle is on the middle of the value's capitals (within 0.5px, design's rule):
    the field's items sit on one baseline and the triangle (whose baseline is its bottom border edge, so a margin would not move it) is lifted by half of what the capitals are taller than it,
@@ -85,7 +85,7 @@
 .q-platfield-caret {
   position: relative;
   top: calc((0.73 * 13px - 5px) / -2);
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-platfield-caret.empty {
   top: calc((0.73 * 14px - 5px) / -2 - 0.375px);

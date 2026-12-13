@@ -15,7 +15,7 @@ const rule = (selector: string): string => {
 
 describe('the hint row’s styling', () => {
   it('draws its icon in ink, not accent and not the star’s gold', () => {
-    expect(rule('.q-hint-icon')).toMatch(/color:\s*var\(--ink\)/)
+    expect(rule('.q-hint-icon')).toMatch(/color:\s*var\(--c-text-ink\)/)
     expect(css).not.toMatch(/--star/)
   })
 

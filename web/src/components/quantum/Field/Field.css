@@ -16,14 +16,14 @@
 .q-field-meta {
   font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-input {
   width: 100%;
   padding: 11px 13px;
   border: 1px solid var(--c-field-line);
   background: var(--c-surface-field);
-  color: var(--ink);
+  color: var(--c-text-ink);
   font: var(--type-name) var(--font-sans);
   line-height: 1.2;
 }
@@ -47,7 +47,7 @@
   margin-top: -2px;
   font: var(--type-small) var(--font-sans);
   font-variant-numeric: inherit;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-field-msg svg {
   flex: none;
@@ -59,7 +59,7 @@
   font: var(--type-body) var(--font-sans);
   font-style: italic;
   line-height: 1.2;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-input.sm {
   padding: 9px 11px;
@@ -78,7 +78,7 @@
 }
 .q-input[readonly] {
   background: var(--c-panel-ground);
-  color: var(--ink3);
+  color: var(--c-muted-ink);
   cursor: text;
 }
 .q-input.code {
@@ -103,7 +103,7 @@
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
-  color: var(--ink3);
+  color: var(--c-label-ink);
   pointer-events: none;
 }
 
