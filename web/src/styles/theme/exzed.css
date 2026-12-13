@@ -329,8 +329,7 @@ html.theme-exzed .q-key-row > a.q-btn.quiet::after {
 
 /*
  * The colour roles (60.1 to 60.3): eX-Zed's value of each role and slot, from its design system's `color.roles` (X-020, X-021): a `--zx-*` token of `exzed-tokens.css`, defined in all six
- * skins. The eight listed as BEHIND in `colourRoles.guard.test.ts` still hold what Quantum's palette token resolves to under eX-Zed (`exzed-colours.css`), because a Quantum rule reads
- * them where eX-Zed has no rule and design's value would change that element. A slot Quantum has no value for (`initial`) is `initial` here: eX-Zed draws it itself.
+ * skins. None is behind since design's answers of 2026-12-13 (X-031, X-032): the eight that were took design's value, or their elements moved to the role design named. A slot Quantum has no value for (`initial`) is `initial` here: eX-Zed draws it itself.
  */
 html.theme-exzed {
   --c-stage-ground: var(--zx-stage);
@@ -352,14 +351,14 @@ html.theme-exzed {
   --c-title-ink: var(--zx-ink);
   --c-text-ink: var(--zx-ink);
   --c-text-2-ink: var(--zx-ink2);
-  --c-text-2-plate: var(--zx-ink);
+  --c-text-2-plate: var(--zx-ink2);
   --c-muted-ink: var(--zx-ink2);
-  --c-label-ink: var(--zx-ink2);
+  --c-label-ink: var(--zx-lab);
   --c-link-ink: var(--zx-ink);
   --c-link-underline: var(--zx-frame);
   --c-link-hover: var(--zx-ink);
   --c-link-quiet-ink: var(--zx-ink2);
-  --c-control-ink: var(--zx-ink);
+  --c-control-ink: var(--zx-ctl);
   --c-control-line: var(--zx-frame);
   --c-control-quiet-ink: var(--zx-ctl);
   --c-toggle-ink: var(--zx-ctl);
@@ -370,7 +369,7 @@ html.theme-exzed {
   --c-tool-line: var(--zx-frame);
   --c-tool-hover: var(--zx-paper);
   --c-tool-pressed: initial;
-  --c-icon-ink: var(--zx-ink2);
+  --c-icon-ink: var(--zx-ctl);
   --c-icon-hover: var(--zx-ink);
   --c-disabled-look: var(--o-disabled);
   --c-hover-ground: var(--zx-acc);
@@ -384,7 +383,7 @@ html.theme-exzed {
   --c-pick-ink: var(--zx-acc-ink);
   --c-selected-ground: var(--zx-acc);
   --c-selected-ink: var(--zx-acc-ink);
-  --c-selected-line: var(--zx-frame);
+  --c-selected-line: var(--zx-acc);
   --c-selected-hover: var(--hover-filter);
   --c-current-ground: var(--zx-acc);
   --c-current-ink: var(--zx-acc-ink);
@@ -400,7 +399,7 @@ html.theme-exzed {
   --c-danger-ink: var(--zx-chip-ink);
   --c-danger-hover: var(--hover-filter);
   --c-check-ground: var(--zx-paper);
-  --c-check-mark: var(--zx-acc-ink);
+  --c-check-mark: var(--zx-ink);
   --c-check-line: var(--zx-acc);
   --c-accent-ink: var(--zx-acc);
   --c-notice-ground: var(--zx-paper);
@@ -410,7 +409,7 @@ html.theme-exzed {
   --c-notice-narrow-ink: var(--zx-chip-ink);
   --c-attribute-ground: var(--zx-chip-ink);
   --c-attribute-star: var(--zx-star);
-  --c-attribute-hand: var(--zx-ink2);
+  --c-attribute-hand: var(--zx-hand);
   --c-mark-ongoing-ground: var(--zx-ink2);
   --c-mark-ongoing-ink: var(--zx-paper);
   --c-mark-new-ground: var(--zx-info);

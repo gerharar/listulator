@@ -414,13 +414,13 @@
     ".q-tile"
    ],
    "line": "c-control",
-   "ink": "c-control",
+   "ink": "c-text",
    "states": {
     "hover": {
      "line": "c-pick"
     }
    },
-   "note": "a category tile at rest is a control"
+   "note": "the tile is a card of content, its words are text (X-031 item 2, X-032)"
   },
   {
    "selectors": [
@@ -1945,7 +1945,8 @@
    "selectors": [
     ".q-about-update-notice svg"
    ],
-   "ink": "c-icon"
+   "ink": "c-muted",
+   "note": "an icon that only informs is c-muted (X-032 item 1)"
   },
   {
    "selectors": [

@@ -1,7 +1,7 @@
 {
   "source": {
     "what": "design's tokens.json `color.roles`: the Quantum design system and the eX-Zed design system",
-    "quantumUsage": "H-040 (owner, 2026-12-03; H-041, 2026-12-05: three splits, c-veil, c-meter and c-scrim's busy slot; H-042, 2026-12-05: c-done-row merged into c-surface, c-field a line role, c-current's bar; H-044, 2026-12-07: chips by kind, c-mark-new added, c-mark-info is c-mark-ongoing, c-chip-line is c-chip; H-045, 2026-12-07: every control at rest on rule, c-selected a tint (selected) with an accent edge, ruleSolid): every element takes one colour role by what it is; each theme fills every slot. Quantum's slots name its colour tokens (or a non-colour treatment in brackets). eX-Zed and Moebius fill the same names in their own design systems. 60.0 (2026-12-13): the map's unexplained rows take today's value: slots added (c-control and c-link quiet ink, c-toggle choice ink and plat ground, c-text-2 plate, c-field invalid, c-check line, c-danger hover, c-meter track and spinner, c-pulse ink), elements moved (menu rows to c-control; a finished group, the rail and the chevron to c-text-2; the strong kicker and the platform caret to c-text; the vault card to c-line), c-header ink is ink.",
+    "quantumUsage": "H-040 (owner, 2026-12-03; H-041, 2026-12-05: three splits, c-veil, c-meter and c-scrim's busy slot; H-042, 2026-12-05: c-done-row merged into c-surface, c-field a line role, c-current's bar; H-044, 2026-12-07: chips by kind, c-mark-new added, c-mark-info is c-mark-ongoing, c-chip-line is c-chip; H-045, 2026-12-07: every control at rest on rule, c-selected a tint (selected) with an accent edge, ruleSolid): every element takes one colour role by what it is; each theme fills every slot. Quantum's slots name its colour tokens (or a non-colour treatment in brackets). eX-Zed and Moebius fill the same names in their own design systems. 60.0 (2026-12-13): the map's unexplained rows take today's value: slots added (c-control and c-link quiet ink, c-toggle choice ink and plat ground, c-text-2 plate, c-field invalid, c-check line, c-danger hover, c-meter track and spinner, c-pulse ink), elements moved (menu rows to c-control; a finished group, the rail and the chevron to c-text-2; the strong kicker and the platform caret to c-text; the vault card to c-line), c-header ink is ink. X-031 (2026-12-13): the tile's words to text roles, an informing icon to c-muted, the lit helper button stays c-selected in Quantum (owner).",
     "exzedUsage": "H-040 to H-045 (owner, 2026-12-03/05/07): every element takes one colour role by what it is. eX-Zed's values for Quantum's 45 roles; names, groups, meanings and slots are Quantum's design system's (1797180329-66d8, v81). Each slot names the eX-Zed token it takes, or the drawing in words where eX-Zed draws a pattern. X-020, X-021, X-022, X-030.",
     "tokens": [
       "bg",
@@ -96,7 +96,7 @@
         "ground": "fill"
       },
       "exzed": {
-        "ground": "transparent (eX-Zed fills no band: a screen head is `paper`, set apart by its 2px `frame` rule; the list head by its art)"
+        "ground": "paper: an opaque cell over the art (a screen head's band, a covered layer's tab, the used tile; X-031 corrects X-030, which said transparent)"
       }
     },
     "c-scrim": {
@@ -194,7 +194,7 @@
     "c-title": {
       "group": "Text",
       "meaning": "The colour of a title or subtitle (t-title, t-subtitle).",
-      "elements": "screen, panel and sheet titles, a list's name in its header, section headings, empty-state headlines (split from c-text, H-041)",
+      "elements": "screen, panel and sheet titles, a list's name in its header, section headings, empty-state headlines (split from c-text, H-041), the tile's name (.q-tile-name b)",
       "quantum": {
         "ink": "ink"
       },
@@ -205,7 +205,7 @@
     "c-text": {
       "group": "Text",
       "meaning": "Text and full-strength icons, and a field's message (merged from c-message).",
-      "elements": "names, prose, values in fields, .q-field-msg (eX-Zed: ink2 → ink), .q-kicker.strong, .q-platfield-caret, the mixed checkbox's dash (60.0)",
+      "elements": "names, prose, values in fields, .q-field-msg (eX-Zed: ink2 → ink), .q-kicker.strong, .q-platfield-caret, the mixed checkbox's dash (60.0), the category tile's words (.q-tile; X-031: a tile is content you click, like a row, 2026-12-13)",
       "quantum": {
         "ink": "ink"
       },
@@ -229,7 +229,7 @@
     "c-muted": {
       "group": "Text",
       "meaning": "Text that steps back: a placeholder, an empty value, a done item, something unavailable.",
-      "elements": "placeholders, .q-*-value.empty, .q-item.is-done .title, .q-input[readonly], a disabled half",
+      "elements": "placeholders, .q-*-value.empty, .q-item.is-done .title, .q-input[readonly], a disabled half, the tile's source line (.q-tile-src), an icon that only informs (.q-about-update-notice svg; X-031, 2026-12-13)",
       "quantum": {
         "ink": "ink3"
       },
@@ -388,7 +388,7 @@
     "c-selected": {
       "group": "States",
       "meaning": "Chosen: a pressed toggle, the chosen tab, a picked facet or option, the current skin. A tint, never the main action's fill (H-045).",
-      "elements": "[aria-pressed='true'], [aria-selected='true'] (the tab: no bottom edge, the strip's line turns accent under it), .q-pop-menu button[aria-current], .q-chip.choice.skin[aria-pressed], .q-facet-summary[data-on=true] (the facet dropdown with picks)",
+      "elements": "[aria-pressed='true'], [aria-selected='true'] (the tab: no bottom edge, the strip's line turns accent under it), .q-pop-menu button[aria-current], .q-chip.choice.skin[aria-pressed], .q-facet-summary[data-on=true] (the facet dropdown with picks); also Home's lit helper button (.q-help-row .q-btn.quiet.on): an opener whose open state Quantum draws as a selection, because it marks which button the open sheet came from (owner, 2026-12-13; eX-Zed draws it in c-hover, X-031)",
       "quantum": {
         "ground": "selected",
         "ink": "ink",

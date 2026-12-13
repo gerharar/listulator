@@ -74,7 +74,7 @@
   padding: 16px;
   border: 2px solid var(--c-control-line-rule);
   background: transparent;
-  color: var(--c-control-ink);
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);

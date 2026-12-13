@@ -127,20 +127,11 @@ function exzedToday(quantumValue: string): string {
 
 /** The names of the five Quantum skins and the six eX-Zed skins. */
 /**
- * eX-Zed slots whose token still holds today's value, not design's (X-020, X-021): a Quantum rule reads them where eX-Zed has no rule of its own, and design's value would
- * change that element (the identity compare of 60.3 found each: the done box's tick ink, a tile's words, a screen head's band, a platform panel's kicker, the home summary, the
- * hand mark, an icon's ink, a lit helper button's edge). Each is a question for design or an eX-Zed rule of its own; the list only shrinks.
+ * eX-Zed slots whose token still holds today's value, not design's (X-020, X-021). Empty since design's answers of 2026-12-13 (X-031, X-032): the eight that were here took design's
+ * value (the owner accepted the four visible changes on board Roles-603-X031), or their elements moved to the role design named (a category tile's words are text, an informing icon is
+ * `c-muted`) so the slot changed nothing there. A slot only goes in here with a reason and a question to design.
  */
-const BEHIND: Record<string, string> = {
-  '--c-check-mark': 'the done box and the platform panel box draw `acc-ink` as their glyph colour; design says `ink`',
-  '--c-control-ink': 'a category tile\'s words are `ink`; design says `ctl`',
-  '--c-tint-ground': 'a screen head\'s band and a covered layer\'s tab are `paper` in eX-Zed; design says `transparent`',
-  '--c-label-ink': 'the platform panel\'s kicker and section are `ink2`; design says `lab`',
-  '--c-text-2-plate': 'the home summary is `ink`; design says `ink2`',
-  '--c-attribute-hand': 'the by-hand mark is `ink2`; design says `hand`',
-  '--c-icon-ink': 'an icon in the About notice and the hand mark\'s glyph are `ink2`; design says `ctl`',
-  '--c-selected-line': 'the lit helper button\'s edge is `frame`; design says `acc`',
-}
+const BEHIND: Record<string, string> = {}
 
 const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
 const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
@@ -148,6 +139,8 @@ const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e',
 /** The slots where eX-Zed's words name more than one value: the spinner's cells are `frame` and its head `ink` (the Spinner card). */
 const SPECIAL_EXZED: Record<string, Record<string, string>> = {
   'c-meter.spinner': { '': 'var(--zx-frame)', '-head': 'var(--zx-ink)' },
+  // "paper: an opaque cell over the art" (X-031 item 3, design system v85): a screen head's band, a covered layer's tab, the used tile.
+  'c-tint.ground': { '': 'var(--zx-paper)' },
 }
 
 /** eX-Zed's slot: one token word (or one with a remark in parentheses), `transparent`, or words only (a pattern, a sequence): no token. */
@@ -213,18 +206,14 @@ describe('the 45 colour roles as tokens (60.1)', () => {
     expect(wrong).toEqual([])
   })
 
-  it('keep BEHIND exact: each is a slot where design’s eX-Zed value is not what eX-Zed draws on a screen today, and none is behind without a line', () => {
-    const behind = roleSlots.flatMap(({ role, slot, text }) => {
+  it('keep BEHIND exact: a slot is behind when the eX-Zed token is not design’s eX-Zed value, and each such slot is listed with its reason', () => {
+    const behind = roleSlots.flatMap(({ role, slot }) => {
       const name = tokenName(role, slot)
       const design = SPECIAL_EXZED[`${role}.${slot}`]?.[''] ?? exzedValue(data.roles[role]!.exzed[slot] ?? '')
-      const quantumValue = quantumValues(role, slot, text)['']
-      if (design === null || design === undefined || quantumValue === undefined) return []
-      const today = exzedToday(PENDING[`${role}.${slot}`]?.today ?? quantumValue)
-      return today !== design ? [name] : []
+      const found = exzedThemed.get(name)?.[0]
+      return design !== null && design !== undefined && found !== design ? [name] : []
     })
-    // The slots where eX-Zed's own rules draw design's value and nothing reads the role un-overridden are not behind; these are, because a Quantum rule reads them where eX-Zed has no rule.
-    expect(Object.keys(BEHIND).filter((name) => !behind.includes(name))).toEqual([])
-    expect(Object.keys(BEHIND).length).toBeLessThanOrEqual(8)
+    expect(behind).toEqual(Object.keys(BEHIND))
   })
 
   it('have a value in all eleven skins: each palette token a role names is defined in every Quantum skin, each `--zx-` token in every eX-Zed skin', () => {

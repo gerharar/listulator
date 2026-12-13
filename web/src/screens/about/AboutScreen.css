@@ -128,7 +128,7 @@
   flex: none;
   /* Level with the middle of the first line (12.5px at 1.4 is 17.5px tall; the icon is 13px). */
   margin-top: 2px;
-  color: var(--c-icon-ink);
+  color: var(--c-muted-ink);
 }
 
 /*
