@@ -56,8 +56,8 @@
 /* The refusal of a taken name, under the header (H-006): over the rows below, so nothing moves. */
 .q-group-msg { position: absolute; left: 4px; right: 18px; top: 100%; z-index: 3; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); }
 .q-group-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.q-group .q-left { font-size: 12px; }
-.q-group .q-left.all-done { font-size: 11px; }
+/* A group head's time left is the meta role (500 12px/1, mono): 12px where the row's figure is 14. Its all-done mark is the caps role already (ProgressSentence.css), so it has no rule here. The shorthand resets the figures. */
+.q-group .q-left:not(.all-done) { font: var(--type-meta) var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Row buttons (ItemRow): ⓘ and 🗑 are narrower than the default 46px-wide row button. */
 .q-item .q-icon-btn.row.info {

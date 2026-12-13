@@ -641,7 +641,7 @@ describe('eX-Zed has no type A declaration left (59.6)', () => {
 
 /**
  * Task 59.7 (Phase 59): no Quantum rule sets a size, a weight or a tracking outside the ten roles, except design's off-role list (H-038: 12 rules, and the glyphs), the four weight-600
- * exceptions inside a role, the two modifiers that keep a size of a role beside them, the stand-ins' tracking reset and the form controls' `font: inherit`. The list is exhaustive both
+ * exceptions inside a role, the stand-ins' tracking reset and the form controls' `font: inherit`. The list is exhaustive both
  * ways: a new literal fails this test until design lists it, and an entry that no longer exists fails it until it is removed. (A line height is not here: a line that never wraps is
  * layout, and the roles give the lines of text that wraps. The sizes set in code, `ProgressSentence`'s and `MeterBar`'s, are held by the 59.4 rows above.)
  */
@@ -676,8 +676,6 @@ describe('Quantum sets no size, weight or tracking outside the roles but design�
     ["screens/list/JumpRail.css", ".q-rail-entry .tick", "font-size", "12px", "a glyph, off the roles as design lists it: the rail entry’s tick"],
     ["screens/list/Spine.css", ".q-handle", "font", "500 15px/1 var(--font-mono)", "off the roles as design lists them: a row’s drag handle"],
     ["screens/list/Spine.css", ".q-handle", "letter-spacing", "-3px", "off the roles as design lists them: a row’s drag handle"],
-    ["screens/list/Spine.css", ".q-group .q-left", "font-size", "12px", "a modifier that stays (design’s map: stays 12px): the group head’s sentence is the figure role’s family at 12px"],
-    ["screens/list/Spine.css", ".q-group .q-left.all-done", "font-size", "11px", "a modifier that stays (design’s map: stays 11px): the all-done mark is caps 11 (59.4)"],
     ["styles/quantum/base.css", "button, input, textarea, select", "font", "inherit", "the form controls’ reset: `font: inherit` sets nothing of its own (form controls take no role of their own)"],
   ]
   const key = (file: string, selector: string, property: string, value: string) => `${file} | ${selector} | ${property}: ${value}`
@@ -693,6 +691,15 @@ describe('Quantum sets no size, weight or tracking outside the roles but design�
     const now = found.map((d) => key(d.file, d.selector, d.property, d.value)).sort()
     const listed = ALLOWED.map(([file, selector, property, value]) => key(file, selector, property, value)).sort()
     expect(now).toEqual(listed)
+  })
+
+  it('has the group head’s time read the meta role and its all-done mark the caps role, with no size of their own (design’s answer to 59.7, X-029)', () => {
+    const spine = declarations(read('screens/list/Spine.css'))
+    const own = (selector: string) => spine.filter((d) => plain(d.selector) === plain(selector))
+    expect(own('.q-group .q-left:not(.all-done)').map((d) => `${d.property}: ${d.value}`)).toEqual(['font: var(--type-meta) var(--font-mono)', 'font-variant-numeric: tabular-nums'])
+    expect(own('.q-group .q-left.all-done')).toEqual([])
+    expect(own('.q-group .q-left')).toEqual([])
+    expect(declarations(read('components/quantum/ProgressSentence/ProgressSentence.css')).find((d) => plain(d.selector) === '.q-left.all-done' && d.property === 'font')?.value).toBe('var(--type-caps) var(--font-mono)')
   })
 
   it('gives every entry its reason', () => {
