@@ -71,7 +71,7 @@
   cursor: pointer;
 }
 .q-platpanel-token:hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 .q-platpanel-token span {
   font-size: 13px;
@@ -121,9 +121,11 @@
   text-align: left;
   cursor: pointer;
 }
-.q-platpanel-row:hover,
+.q-platpanel-row:hover {
+  background: var(--c-hover-ground);
+}
 .q-platpanel-row[aria-pressed='true'] {
-  background: var(--hover);
+  background: var(--c-selected-ground-hover);
 }
 .q-platpanel-box {
   flex: none;
@@ -136,8 +138,8 @@
   font: var(--type-meta) var(--font-mono);
 }
 .q-platpanel-row[aria-pressed='true'] .q-platpanel-box {
-  background: var(--accent);
-  color: var(--accentInk);
+  background: var(--c-check-ground);
+  color: var(--c-check-mark);
 }
 .q-platpanel-code {
   flex: none;
@@ -183,14 +185,14 @@
 .q-platpanel-source button {
   flex: none;
   padding: 7px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-control-line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-control-ink);
   font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 .q-platpanel-source button:hover {
-  border-color: var(--rule);
-  background: var(--hover);
+  border-color: var(--c-hover-line);
+  background: var(--c-hover-ground);
 }

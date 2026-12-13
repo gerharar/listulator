@@ -87,13 +87,13 @@
   gap: 8px;
   padding: 7px 11px 7px 8px;
   background: transparent;
-  color: var(--ink);
-  border-color: var(--line);
+  color: var(--c-toggle-choice-ink);
+  border-color: var(--c-toggle-line);
 }
 .q-chip.choice.skin[aria-pressed='true'] {
   background: transparent;
-  color: var(--ink);
-  border-color: var(--accent);
+  color: var(--c-selected-ink-ink);
+  border-color: var(--c-selected-line-accent);
 }
 /* eX-Zed has no outline-only "current": its frame and accent are two yellows (Lode), two whites (Glemt) or one black (Lotus). The current skin is lit the way
  * the THEME and language chips are (design's ToggleChip: an `acc` block with `acc-ink` text), the swatch's rim following the text colour. */

@@ -28,18 +28,18 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
   background: transparent;
   cursor: pointer;
 }
 .q-skin-btn:hover {
-  border-color: var(--rule);
-  background: var(--hover);
+  border-color: var(--c-hover-line);
+  background: var(--c-hover-ground);
 }
 /* The picker triangle of canvas H-027 (6 x 5, Triangle.tsx), centred by the button, which centres its children. Design's answer of 2026-11-06 withdrew the
    whole-device-pixel top this used to be pinned to (a margin-top and align-self), so it follows the button if the header's padding or border change. */
 .q-skin-caret {
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 
 .q-pop-menu {
@@ -52,18 +52,18 @@
   align-items: center;
   gap: 9px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-control-line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-control-ink);
   font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
 }
 .q-pop-menu button:hover {
-  background: var(--hover);
-  border-color: var(--rule);
+  background: var(--c-hover-ground);
+  border-color: var(--c-hover-line);
 }
 .q-pop-menu button[aria-current='true'] {
-  border-color: var(--rule);
+  border-color: var(--c-selected-line);
 }

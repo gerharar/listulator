@@ -40,8 +40,8 @@
   width: 28px;
   height: 28px;
   margin: -7px -7px -7px 0;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-info-head .q-icon-btn:not(:disabled):hover {
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }

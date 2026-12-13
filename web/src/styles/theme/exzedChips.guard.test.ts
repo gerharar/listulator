@@ -54,7 +54,7 @@ describe('Quantum’s tab hover underline', () => {
   it('is a background, not a shadow: the sweep for shadows has nothing to allow in TabStrip.css', () => {
     const tabs = readFileSync(join(import.meta.dirname, '..', '..', 'components', 'quantum', 'TabStrip', 'TabStrip.css'), 'utf8')
     expect(tabs).not.toMatch(/box-shadow:\s*inset/)
-    expect(tabs).toMatch(/\.q-tabs button:hover\s*{[^}]*background-image:\s*linear-gradient\(var\(--line\), var\(--line\)\);[^}]*background-size:\s*100% 3px;/)
+    expect(tabs).toMatch(/\.q-tabs button:hover\s*{[^}]*background-image:\s*linear-gradient\(var\(--c-hover-ground-line\), var\(--c-hover-ground-line\)\);[^}]*background-size:\s*100% 3px;/)
     const guard = readFileSync(join(import.meta.dirname, 'componentStyles.guard.test.ts'), 'utf8')
     expect(guard).not.toContain("components/quantum/TabStrip/TabStrip.css'")
   })

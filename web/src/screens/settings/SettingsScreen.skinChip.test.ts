@@ -19,12 +19,12 @@ describe('the current skin chip', () => {
     expect(skin).toMatch(/background:\s*var\(--accent\)/)
     expect(skin).toMatch(/color:\s*var\(--accentInk\)/)
     const choice = rule(chipCss, ".q-chip[aria-pressed='true']")
-    expect(choice).toMatch(/background:\s*var\(--accent\)/)
+    expect(choice).toMatch(/background:\s*var\(--c-selected-ground\)/)
   })
 
   it('under Quantum stays outlined (accent border, no fill): the rule that lights it is eX-Zed’s alone', () => {
     const quantum = rule(css, ".q-chip.choice.skin[aria-pressed='true']")
     expect(quantum).toMatch(/background:\s*transparent/)
-    expect(quantum).toMatch(/border-color:\s*var\(--accent\)/)
+    expect(quantum).toMatch(/border-color:\s*var\(--c-selected-line-accent\)/)
   })
 })

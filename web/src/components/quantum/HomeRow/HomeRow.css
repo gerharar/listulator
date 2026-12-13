@@ -23,7 +23,7 @@
   font-family: var(--font-sans);
 }
 .q-home-row:hover {
-  background: var(--fill);
+  background: var(--c-hover-ground-fill);
 }
 .q-home-row .name {
   flex: 1;

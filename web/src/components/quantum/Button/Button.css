@@ -6,9 +6,9 @@
   padding: 9px 15px;
   /* 40px since design's tokens of 2026-12-10 (`auto` before: the height the padding and the text made); a theme sets its own --control-h. */
   height: var(--control-h);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--c-control-line-rule);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-control-ink);
   /* The type is the role t-button (59.1): the weight, size and line height come from the theme; the family stays here. */
   font: var(--type-button) var(--font-sans);
   white-space: nowrap;
@@ -17,49 +17,49 @@
   border-radius: 0;
 }
 .q-btn:where(:not(:disabled)):hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 .q-btn.primary {
   padding: 11px 19px;
-  background: var(--accent);
-  color: var(--accentInk);
+  background: var(--c-primary-ground);
+  color: var(--c-primary-ink);
   /* No size of its own: every button is t-button, 13px; the primary is told apart by its fill (H-038, 14px before). */
 }
 .q-btn.primary:where(:not(:disabled)):hover {
-  filter: var(--hover-filter);
-  background: var(--accent);
+  filter: var(--c-primary-hover);
+  background: var(--c-primary-ground);
 }
 .q-btn.primary.sm {
   padding: 9px 14px;
 }
 .q-btn.quiet {
-  border-color: var(--line);
-  color: var(--ink2);
+  border-color: var(--c-control-line);
+  color: var(--c-control-quiet-ink);
 }
 .q-btn.quiet:where(:not(:disabled)):hover {
-  border-color: var(--rule);
-  color: var(--ink);
+  border-color: var(--c-hover-line);
+  color: var(--c-hover-ink-ink);
 }
 .q-btn.ghost {
   border-color: transparent;
   padding: 7px 4px;
-  color: var(--ink2);
+  color: var(--c-control-quiet-ink);
 }
 .q-btn.ghost:where(:not(:disabled)):hover {
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--c-hover-ground);
+  color: var(--c-hover-ink-ink);
 }
 .q-btn.danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--accentInk);
+  background: var(--c-danger-ground);
+  border-color: var(--c-danger-ground);
+  color: var(--c-danger-ink);
   padding: 9px 14px;
 }
 .q-btn.danger:where(:not(:disabled)):hover {
-  filter: var(--hover-filter);
+  filter: var(--c-danger-hover);
 }
 .q-btn:disabled {
-  opacity: var(--o-disabled);
+  opacity: var(--c-disabled-look);
   cursor: default;
   filter: none;
 }
@@ -72,7 +72,7 @@
   width: 40px;
   height: var(--control-h-icon);
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
   background: transparent;
   color: var(--c-header-ink);
   font-size: 16px;
@@ -80,8 +80,8 @@
   cursor: pointer;
 }
 .q-icon-btn:where(:not(:disabled)):hover {
-  border-color: var(--rule);
-  background: var(--hover);
+  border-color: var(--c-hover-line);
+  background: var(--c-hover-ground);
 }
 .q-icon-btn.sq {
   width: 36px;
@@ -102,14 +102,14 @@
   width: 28px;
   height: var(--row-h);
   border: 0;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-icon-btn.row:where(:not(:disabled)):hover {
   background: transparent;
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }
 .q-icon-btn:disabled {
-  opacity: var(--o-disabled);
+  opacity: var(--c-disabled-look);
   cursor: default;
 }
 .q-icon-btn svg {

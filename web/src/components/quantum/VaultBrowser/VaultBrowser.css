@@ -101,9 +101,9 @@
   font: var(--type-body) var(--font-sans);
   line-height: 1.3;
 }
-.q-vb-cat:hover { background: var(--hover); }
+.q-vb-cat:hover { background: var(--c-hover-ground); }
 .q-vb-cat.on {
-  background: var(--fill);
+  background: var(--c-current-ground);
   font-weight: 600;
   box-shadow: var(--e-vb-sel);
 }
@@ -182,7 +182,8 @@
   color: var(--c-label-ink);
   cursor: pointer;
 }
-.q-vb-sort:hover, .q-vb-sort.on { color: var(--c-text-ink); }
+.q-vb-sort:hover { color: var(--c-hover-ink-ink); }
+.q-vb-sort.on { color: var(--c-text-ink); }
 /* A number column's header ends exactly on its numbers' right edge: the arrow goes on the label's left, takes no room when the column is not sorted, and the label's trailing letter-spacing is cancelled. */
 .q-vb-colhead.number .q-vb-sort { flex-direction: row-reverse; }
 .q-vb-colhead.number .q-vb-collabel { margin-right: -0.12em; }
@@ -202,7 +203,7 @@
   cursor: pointer;
   font-family: var(--font-sans);
 }
-.q-vb-row:hover { background: var(--hover); }
+.q-vb-row:hover { background: var(--c-hover-ground); }
 .q-vb-nm {
   min-width: 0;
   display: flex;

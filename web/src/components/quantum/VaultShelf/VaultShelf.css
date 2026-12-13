@@ -62,11 +62,11 @@
   font-family: var(--font-sans);
 }
 .q-vault-card:hover {
-  border-color: var(--rule);
-  background: var(--hover);
+  border-color: var(--c-hover-line);
+  background: var(--c-hover-ground);
 }
 .q-vault-card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--c-accent-ink);
   outline-offset: 2px;
 }
 .q-vault-title {

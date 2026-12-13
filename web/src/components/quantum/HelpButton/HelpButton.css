@@ -8,13 +8,13 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
 .q-help:hover,
 .q-help[aria-expanded='true'],
 .q-help:focus-visible {
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }
 
 /* Its popover is the API-key marks' (300px): the label in 600 / 14px, then the explanation in 12.5px `ink`. */

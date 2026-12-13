@@ -18,11 +18,11 @@
   border: 1px solid var(--c-rule-line);
   /* The ✓ is a glyph, off the roles (H-038): 600, 1, mono, and its size is the theme's (eX-Zed draws its tick as a mask and sets it to 0). */
   font: 600 var(--glyph-done-size)/1 var(--font-mono);
-  color: var(--accentInk);
+  color: var(--c-check-mark);
   background: transparent;
 }
 .q-done[aria-checked='true'] > span {
-  background: var(--accent);
+  background: var(--c-check-ground);
 }
 /* H-026: "some are done" is a bar drawn in the box, not a character. 9 x 3px, 4px from the box's inner left and 7px from its inner top, in
    the 17px interior (19px less the 1px border): whole pixels on every side, so it cannot sit half a pixel off (a 2px bar could not centre). */

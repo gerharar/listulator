@@ -11,22 +11,22 @@
 }
 .q-status-picker button {
   padding: 8px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
   background: transparent;
-  color: var(--ink2);
+  color: var(--c-toggle-ink);
   font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
   text-align: left;
 }
 .q-status-picker button:hover {
-  filter: var(--hover-filter);
-  border-color: var(--rule);
+  filter: var(--c-selected-hover);
+  border-color: var(--c-hover-quiet-line-rule);
 }
 .q-status-picker button[aria-pressed='true'] {
-  border-color: var(--rule);
-  background: var(--accent);
-  color: var(--accentInk);
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 
 /* Not in bundle.css under its own selector — the README states the size

@@ -52,7 +52,7 @@
 }
 .q-add-plat:hover,
 .q-add-plat.open {
-  border-color: var(--rule);
+  border-color: var(--c-hover-line);
 }
 .q-add-plat-value {
   min-width: 0;
@@ -75,7 +75,7 @@
 }
 .q-add-plat-caret {
   flex: none;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-add-item-row > .q-combo + .q-combo {
   width: 160px;

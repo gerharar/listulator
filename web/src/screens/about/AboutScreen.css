@@ -127,7 +127,7 @@
   flex: none;
   /* Level with the middle of the first line (12.5px at 1.4 is 17.5px tall; the icon is 13px). */
   margin-top: 2px;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 
 /*
@@ -251,7 +251,7 @@
   cursor: pointer;
 }
 .q-about-tmdb:not(.open):hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 .q-about-tmdb.open {
   background: var(--c-tint-ground);
@@ -280,7 +280,7 @@
   width: 12px;
   position: relative;
   top: calc(4.5px - 0.36375em);
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-about-chevron .q-triangle {
   transition: transform 160ms ease;

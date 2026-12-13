@@ -52,7 +52,7 @@
 .q-platfield.open,
 .q-tagchoice:hover,
 .q-tagchoice[aria-expanded='true'] {
-  border-color: var(--rule);
+  border-color: var(--c-hover-line);
 }
 .q-platfield-value {
   min-width: 0;
@@ -89,7 +89,7 @@
 }
 .q-platfield-caret.empty {
   top: calc((0.73 * 14px - 5px) / -2 - 0.375px);
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-tagchoice-value {
   min-width: 0;
@@ -99,7 +99,7 @@
 }
 .q-tagchoice svg {
   flex: none;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 
 /* A flag under the values (Music: Live), ticked on top of the pick: a rule above the first, the Platform panel's box. */
@@ -112,7 +112,7 @@
   background: transparent;
 }
 .q-combo-list li.q-tagchoice-flag:hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 .q-combo-list li.q-tagchoice-flag-first {
   margin-top: 4px;
@@ -128,7 +128,7 @@
   border: 1px solid var(--c-rule-line);
 }
 .q-combo-list li.active .q-tagchoice-box {
-  background: var(--accent);
-  color: var(--accentInk);
-  border-color: var(--accent);
+  background: var(--c-check-ground);
+  color: var(--c-check-mark);
+  border-color: var(--c-check-line);
 }

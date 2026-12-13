@@ -71,9 +71,9 @@
   align-items: flex-start;
   min-height: var(--tile-min-h);
   padding: 16px;
-  border: 2px solid var(--rule);
+  border: 2px solid var(--c-control-line-rule);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-control-ink);
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -82,7 +82,7 @@
   background: var(--c-tint-ground);
 }
 .q-tile:hover {
-  border-color: var(--accent);
+  border-color: var(--c-pick-line);
 }
 .q-tile-name {
   position: relative;

@@ -93,7 +93,7 @@
    which stay where they are: the padding is 6px and the box is moved out by the same amount (folded 4px past the right edge, since the old 2px of padding was inside it; open, the box still
    follows the last word by 4px, so its wash never touches the text: the words are 10px after it). The ghost button's own rule is one class heavier than `.q-desc-toggle`, so this names both. eX-Zed draws its own (a paper cell). */
 html:not(.theme-exzed) .q-btn.q-desc-toggle {
-  color: var(--ink);
+  color: var(--c-control-ink);
   padding: 0 6px;
 }
 html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
@@ -195,7 +195,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
 }
-.q-filter-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.q-filter-input:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 1px; }
 /* The ✕ inside the field, at its right edge (H-008): the API-key reveal button's size and place, quiet until hovered. */
 .q-filter-clear {
   position: absolute;
@@ -208,11 +208,11 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
-.q-filter-clear:hover { color: var(--ink); }
-.q-filter-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.q-filter-clear:hover { color: var(--c-icon-hover); }
+.q-filter-clear:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
 /* Hide Completed (18.1) wears fold-all's look. */
 .q-fold,
 .q-hide-done {
@@ -221,15 +221,15 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   align-items: center;
   gap: 7px;
   padding: 8px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-tool-line);
   background: transparent;
-  color: var(--ink2);
+  color: var(--c-tool-ink);
   font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 .q-fold:hover,
-.q-hide-done:hover { border-color: var(--rule); color: var(--ink); background: var(--hover); }
+.q-hide-done:hover { border-color: var(--c-hover-line); color: var(--c-hover-ink-ink); background: var(--c-hover-ground); }
 /* On: the pressed look of the facet chips (ToggleChip.css). */
 .q-hide-done[aria-pressed='true'],
 .q-hide-done[aria-pressed='true']:hover {

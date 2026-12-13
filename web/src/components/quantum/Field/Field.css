@@ -124,9 +124,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
 .q-key button:hover {
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }

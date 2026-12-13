@@ -87,7 +87,7 @@
   animation: q-tabIn 260ms ease-out;
 }
 .q-layer-tab:hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 
 .q-veil {

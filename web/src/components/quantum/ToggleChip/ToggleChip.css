@@ -1,31 +1,31 @@
 /* design-system/components/ToggleChip, ported from bundle.css verbatim. */
 .q-chip {
   padding: 7px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
   background: transparent;
-  color: var(--ink2);
+  color: var(--c-toggle-ink);
   font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
   text-align: left;
 }
 .q-chip:where(:not(:disabled)):hover {
-  border-color: var(--rule);
-  color: var(--ink);
+  border-color: var(--c-hover-quiet-line-rule);
+  color: var(--c-hover-quiet-ink);
 }
 .q-chip[aria-pressed='true'] {
-  border-color: var(--rule);
-  background: var(--accent);
-  color: var(--accentInk);
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 .q-chip.choice {
   padding: 10px 15px;
-  color: var(--ink);
+  color: var(--c-toggle-choice-ink);
 }
 .q-chip.choice[aria-pressed='true'] {
-  color: var(--accentInk);
+  color: var(--c-selected-ink);
 }
 .q-chip:disabled {
-  opacity: var(--o-disabled);
+  opacity: var(--c-disabled-look);
   cursor: default;
 }

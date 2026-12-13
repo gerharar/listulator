@@ -32,11 +32,11 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
 .q-key-info:hover {
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }
 /* One width in every language (owner): the buttons and pill after it move over, this never resizes.
    400px leaves the widest row (ru) about 80px of slack in the 880px settings column, and gives IGDB's

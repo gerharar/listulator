@@ -225,11 +225,11 @@ describe('red is for the Delete confirms alone', () => {
     for (const reader of readers) expect(reader, reader).toMatch(/\.q-btn\.danger\b/)
   })
 
-  it('is read in the app’s own stylesheets, through Quantum’s `--danger`, by the danger button alone (H-029: no menu row is red)', () => {
+  it('is read in the app’s own stylesheets, through the `c-danger` role (and no palette token), by the danger button alone (H-029: no menu row is red)', () => {
     const readers = stylesheets()
       .filter((path) => !path.startsWith('styles/'))
-      .flatMap((path) => declarations(read(path)).filter((d) => /var\(--danger/.test(d.value)).map((d) => `${path}: ${d.selector}`))
-    expect(readers.sort()).toEqual(['components/quantum/Button/Button.css: .q-btn.danger', 'components/quantum/Button/Button.css: .q-btn.danger'])
+      .flatMap((path) => declarations(read(path)).filter((d) => /var\(--(?:danger|c-danger-)/.test(d.value)).map((d) => `${path}: ${d.selector}`))
+    expect([...new Set(readers)].sort()).toEqual(['components/quantum/Button/Button.css: .q-btn.danger', 'components/quantum/Button/Button.css: .q-btn.danger:where(:not(:disabled)):hover'])
   })
 
   it('draws the menu’s Delete row in ink under eX-Zed, not in the danger colour', () => {

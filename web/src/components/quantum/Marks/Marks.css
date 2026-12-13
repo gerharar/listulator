@@ -56,7 +56,7 @@
   height: 5px;
   margin-left: 4px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--c-accent-ink);
 }
 /* The flag's name for a screen reader: the standard sr-only clip. */
 .q-tag-sr {
