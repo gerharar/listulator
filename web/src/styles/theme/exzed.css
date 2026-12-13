@@ -330,14 +330,14 @@ html.theme-exzed .q-key-row > a.q-btn.quiet::after {
 }
 
 /*
- * The colour roles (60.1, 60.2): eX-Zed's value of each role and slot. Until 60.3 it is what Quantum's palette token resolves to under eX-Zed (`exzed-colours.css`:
- * `--line` is `--zx-frame`), so a Quantum rule that now reads the role draws what it drew there before; design's own eX-Zed value of each slot (X-020, X-021) arrives in 60.3, which moves
- * eX-Zed's rules onto the roles (the guard lists how many slots are still behind). A slot that Quantum has no value for (`initial`) is `initial` here too: eX-Zed draws it itself.
+ * The colour roles (60.1 to 60.3): eX-Zed's value of each role and slot, from its design system's `color.roles` (X-020, X-021): a `--zx-*` token of `exzed-tokens.css`, defined in all six
+ * skins. The eight listed as BEHIND in `colourRoles.guard.test.ts` still hold what Quantum's palette token resolves to under eX-Zed (`exzed-colours.css`), because a Quantum rule reads
+ * them where eX-Zed has no rule and design's value would change that element. A slot Quantum has no value for (`initial`) is `initial` here: eX-Zed draws it itself.
  */
 html.theme-exzed {
   --c-stage-ground: var(--zx-stage);
-  --c-header-ground: var(--zx-paper);
-  --c-header-ink: var(--zx-ink);
+  --c-header-ground: var(--zx-hdr);
+  --c-header-ink: var(--zx-hdr-ink2);
   --c-surface-ground: var(--zx-paper);
   --c-panel-ground: var(--zx-paper);
   --c-tint-ground: var(--zx-paper);
@@ -349,8 +349,8 @@ html.theme-exzed {
   --c-field-invalid: var(--zx-ink);
   --c-divider-line: var(--zx-frame);
   --c-rule-line: var(--zx-frame);
-  --c-edge-line: var(--zx-frame);
-  --c-frame-line: var(--zx-frame);
+  --c-edge-line: var(--zx-frame-hi);
+  --c-frame-line: var(--zx-frame-hi);
   --c-title-ink: var(--zx-ink);
   --c-text-ink: var(--zx-ink);
   --c-text-2-ink: var(--zx-ink2);
@@ -363,33 +363,33 @@ html.theme-exzed {
   --c-link-quiet-ink: var(--zx-ink2);
   --c-control-ink: var(--zx-ink);
   --c-control-line: var(--zx-frame);
-  --c-control-quiet-ink: var(--zx-ink2);
-  --c-toggle-ink: var(--zx-ink2);
+  --c-control-quiet-ink: var(--zx-ctl);
+  --c-toggle-ink: var(--zx-ctl);
   --c-toggle-line: var(--zx-frame);
-  --c-toggle-choice-ink: var(--zx-ink);
+  --c-toggle-choice-ink: var(--zx-ctl);
   --c-toggle-plat-ground: var(--zx-paper);
-  --c-tool-ink: var(--zx-ink2);
+  --c-tool-ink: var(--zx-ctl);
   --c-tool-line: var(--zx-frame);
   --c-tool-hover: var(--zx-paper);
   --c-tool-pressed: initial;
   --c-icon-ink: var(--zx-ink2);
   --c-icon-hover: var(--zx-ink);
   --c-disabled-look: var(--o-disabled);
-  --c-hover-ground: var(--zx-paper);
-  --c-hover-ink: initial;
-  --c-hover-line: var(--zx-frame);
-  --c-hover-quiet-ground: var(--zx-paper);
-  --c-hover-quiet-ink: var(--zx-ink);
-  --c-hover-quiet-line: initial;
+  --c-hover-ground: var(--zx-acc);
+  --c-hover-ink: var(--zx-acc-ink);
+  --c-hover-line: var(--zx-acc);
+  --c-hover-quiet-ground: var(--zx-acc-dim);
+  --c-hover-quiet-ink: var(--zx-acc-ink);
+  --c-hover-quiet-line: var(--zx-acc-dim);
   --c-pick-line: var(--zx-acc);
-  --c-pick-ground: initial;
-  --c-pick-ink: initial;
+  --c-pick-ground: var(--zx-acc);
+  --c-pick-ink: var(--zx-acc-ink);
   --c-selected-ground: var(--zx-acc);
   --c-selected-ink: var(--zx-acc-ink);
   --c-selected-line: var(--zx-frame);
   --c-selected-hover: var(--hover-filter);
-  --c-current-ground: var(--zx-paper);
-  --c-current-ink: initial;
+  --c-current-ground: var(--zx-acc);
+  --c-current-ink: var(--zx-acc-ink);
   --c-current-bar: var(--zx-acc);
   --c-pulse-ground: var(--zx-paper);
   --c-pulse-bar: var(--zx-acc);
@@ -399,39 +399,39 @@ html.theme-exzed {
   --c-primary-ink: var(--zx-acc-ink);
   --c-primary-hover: var(--hover-filter);
   --c-danger-ground: var(--zx-danger);
-  --c-danger-ink: var(--zx-acc-ink);
+  --c-danger-ink: var(--zx-chip-ink);
   --c-danger-hover: var(--hover-filter);
-  --c-check-ground: var(--zx-acc);
+  --c-check-ground: var(--zx-paper);
   --c-check-mark: var(--zx-acc-ink);
   --c-check-line: var(--zx-acc);
   --c-accent-ink: var(--zx-acc);
   --c-notice-ground: var(--zx-paper);
-  --c-notice-line: var(--zx-frame);
+  --c-notice-line: var(--zx-info-line);
   --c-notice-ink: var(--zx-ink);
-  --c-notice-narrow-ground: var(--zx-paper);
-  --c-notice-narrow-ink: var(--zx-ink);
-  --c-attribute-ground: initial;
+  --c-notice-narrow-ground: var(--zx-info);
+  --c-notice-narrow-ink: var(--zx-chip-ink);
+  --c-attribute-ground: var(--zx-chip-ink);
   --c-attribute-star: var(--zx-star);
   --c-attribute-hand: var(--zx-ink2);
-  --c-mark-ongoing-ground: var(--zx-paper);
-  --c-mark-ongoing-ink: var(--zx-info);
+  --c-mark-ongoing-ground: var(--zx-ink2);
+  --c-mark-ongoing-ink: var(--zx-paper);
   --c-mark-new-ground: var(--zx-info);
-  --c-mark-new-ink: var(--zx-info);
-  --c-chip-ground: var(--zx-paper);
-  --c-chip-ink: var(--zx-ink);
-  --c-mark-done-ground: var(--zx-paper);
-  --c-mark-done-ink: var(--zx-ok);
-  --c-mark-ok-ground: var(--zx-acc);
-  --c-mark-ok-ink: var(--zx-acc-ink);
-  --c-mark-bad-ground: var(--zx-ink);
-  --c-mark-bad-ink: var(--zx-ink);
+  --c-mark-new-ink: var(--zx-chip-ink);
+  --c-chip-ground: var(--zx-ink2);
+  --c-chip-ink: var(--zx-paper);
+  --c-mark-done-ground: var(--zx-ink2);
+  --c-mark-done-ink: var(--zx-paper);
+  --c-mark-ok-ground: var(--zx-ok);
+  --c-mark-ok-ink: var(--zx-chip-ink);
+  --c-mark-bad-ground: var(--zx-warn);
+  --c-mark-bad-ink: var(--zx-chip-ink);
   --c-mark-bad-mark: var(--zx-paper);
-  --c-complete-ink: var(--zx-ok);
-  --c-meter-filled: var(--zx-acc);
+  --c-complete-ink: var(--zx-ink);
+  --c-meter-filled: var(--zx-prog);
   --c-meter-empty: var(--zx-prog-dim);
   --c-meter-complete: linear-gradient(90deg, var(--zx-ok), var(--zx-ok) 28%, var(--zx-ok) 50%, var(--zx-ok) 72%, var(--zx-ok));
-  --c-meter-frame: initial;
-  --c-meter-track: var(--zx-stage);
+  --c-meter-frame: var(--zx-chip-ink);
+  --c-meter-track: var(--zx-paper);
   --c-meter-spinner: var(--zx-frame);
   --c-meter-spinner-head: var(--zx-ink);
   --c-surface-field: var(--zx-paper);

@@ -126,6 +126,22 @@ function exzedToday(quantumValue: string): string {
 }
 
 /** The names of the five Quantum skins and the six eX-Zed skins. */
+/**
+ * eX-Zed slots whose token still holds today's value, not design's (X-020, X-021): a Quantum rule reads them where eX-Zed has no rule of its own, and design's value would
+ * change that element (the identity compare of 60.3 found each: the done box's tick ink, a tile's words, a screen head's band, a platform panel's kicker, the home summary, the
+ * hand mark, an icon's ink, a lit helper button's edge). Each is a question for design or an eX-Zed rule of its own; the list only shrinks.
+ */
+const BEHIND: Record<string, string> = {
+  '--c-check-mark': 'the done box and the platform panel box draw `acc-ink` as their glyph colour; design says `ink`',
+  '--c-control-ink': 'a category tile\'s words are `ink`; design says `ctl`',
+  '--c-tint-ground': 'a screen head\'s band and a covered layer\'s tab are `paper` in eX-Zed; design says `transparent`',
+  '--c-label-ink': 'the platform panel\'s kicker and section are `ink2`; design says `lab`',
+  '--c-text-2-plate': 'the home summary is `ink`; design says `ink2`',
+  '--c-attribute-hand': 'the by-hand mark is `ink2`; design says `hand`',
+  '--c-icon-ink': 'an icon in the About notice and the hand mark\'s glyph are `ink2`; design says `ctl`',
+  '--c-selected-line': 'the lit helper button\'s edge is `frame`; design says `acc`',
+}
+
 const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
 const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
 
@@ -178,13 +194,14 @@ describe('the 45 colour roles as tokens (60.1)', () => {
     expect(stray).toEqual([])
   })
 
-  it('give eX-Zed a token for every Quantum slot with the value its palette token resolves to there today (60.2; design’s own value follows in 60.3), the temporary ones the same', () => {
+  it('give eX-Zed a token for every Quantum slot with design’s own eX-Zed value (X-020, X-021), except the BEHIND ones, which hold what Quantum’s palette token resolves to there today', () => {
     const wrong: string[] = []
     for (const { role, slot, text } of roleSlots) {
       for (const [suffix, value] of Object.entries(quantumValues(role, slot, text))) {
         const quantumValue = suffix === '' && PENDING[`${role}.${slot}`] ? PENDING[`${role}.${slot}`]!.today : value
         const name = tokenName(role, slot, suffix)
-        const expected = exzedToday(quantumValue)
+        const design = SPECIAL_EXZED[`${role}.${slot}`]?.[suffix] ?? (suffix === '' ? exzedValue(data.roles[role]!.exzed[slot] ?? '') : null)
+        const expected = design === null || name in BEHIND ? exzedToday(quantumValue) : design
         const found = exzedThemed.get(name)
         if (found?.length !== 1 || found[0] !== expected) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${expected}`)
       }
@@ -196,17 +213,18 @@ describe('the 45 colour roles as tokens (60.1)', () => {
     expect(wrong).toEqual([])
   })
 
-  it('keep the eX-Zed values that are not design’s listed until 60.3 gives eX-Zed its own: the count only falls', () => {
-    // Every slot where eX-Zed's value today is not design's eX-Zed value (X-020, X-021). 60.3 moves eX-Zed's rules onto the roles with design's values and empties this.
-    const behind = roleSlots.filter(({ role, slot, text }) => {
+  it('keep BEHIND exact: each is a slot where design’s eX-Zed value is not what eX-Zed draws on a screen today, and none is behind without a line', () => {
+    const behind = roleSlots.flatMap(({ role, slot, text }) => {
+      const name = tokenName(role, slot)
+      const design = SPECIAL_EXZED[`${role}.${slot}`]?.[''] ?? exzedValue(data.roles[role]!.exzed[slot] ?? '')
       const quantumValue = quantumValues(role, slot, text)['']
-      if (quantumValue === undefined) return false
+      if (design === null || design === undefined || quantumValue === undefined) return []
       const today = exzedToday(PENDING[`${role}.${slot}`]?.today ?? quantumValue)
-      const design = SPECIAL_EXZED[`${role}.${slot}`]?.[''] ?? exzedValue(data.roles[role]!.exzed[slot] ?? '') ?? 'initial'
-      return today !== design
+      return today !== design ? [name] : []
     })
-    expect(behind.length).toBeGreaterThan(0)
-    expect(behind.length).toBeLessThanOrEqual(75)
+    // The slots where eX-Zed's own rules draw design's value and nothing reads the role un-overridden are not behind; these are, because a Quantum rule reads them where eX-Zed has no rule.
+    expect(Object.keys(BEHIND).filter((name) => !behind.includes(name))).toEqual([])
+    expect(Object.keys(BEHIND).length).toBeLessThanOrEqual(8)
   })
 
   it('have a value in all eleven skins: each palette token a role names is defined in every Quantum skin, each `--zx-` token in every eX-Zed skin', () => {
