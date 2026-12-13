@@ -35,7 +35,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 8px;
-  background: var(--fill);
+  background: var(--c-tint-ground);
   color: var(--ink2);
   font: var(--type-meta) var(--font-mono);
   white-space: nowrap;

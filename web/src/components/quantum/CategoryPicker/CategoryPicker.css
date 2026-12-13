@@ -19,8 +19,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 22px 26px;
-  background: var(--fill);
-  border-bottom: 2px solid var(--rule);
+  background: var(--c-tint-ground);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-picker-head > :not(.q-plate) {
   position: relative;
@@ -79,7 +79,7 @@
   font-family: var(--font-sans);
 }
 .q-tile.used {
-  background: var(--fill);
+  background: var(--c-tint-ground);
 }
 .q-tile:hover {
   border-color: var(--accent);

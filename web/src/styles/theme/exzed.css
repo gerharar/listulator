@@ -437,4 +437,19 @@ html.theme-exzed {
   --c-surface-field: var(--zx-paper);
   --c-tint-field: var(--zx-paper);
   --c-surface-done: var(--zx-paper);
+  --c-control-line-rule: var(--zx-frame);
+  --c-edge-line-line: var(--zx-frame);
+  --c-field-line-rule: var(--zx-frame);
+  --c-hover-ink-ink: var(--zx-ink);
+  --c-hover-ground-fill: var(--zx-paper);
+  --c-hover-ground-line: var(--zx-frame);
+  --c-hover-quiet-line-rule: var(--zx-frame);
+  --c-mark-new-ink-accent: var(--zx-acc);
+  --c-chip-ink-ink2: var(--zx-ink2);
+  --c-chip-ink-ink3: var(--zx-ink2);
+  --c-selected-ground-hover: var(--zx-paper);
+  --c-selected-ink-ink: var(--zx-ink);
+  --c-selected-line-accent: var(--zx-acc);
+  --c-selected-hover-hover-filter-tab: var(--hover-filter-tab);
+  --c-meter-frame-rule: var(--zx-frame);
 }

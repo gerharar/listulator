@@ -1,7 +1,7 @@
 /* design-system/components/ProgressBar. */
 .q-pbar {
   padding: 16px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--c-rule-line);
 }
 .q-pbar-head {
   display: flex;

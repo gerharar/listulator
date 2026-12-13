@@ -11,8 +11,8 @@
   display: flex;
   flex-direction: column;
   padding: 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
+  background: var(--c-surface-ground);
+  border: 1px solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }
 /* The content sits here so it can scroll without clipping the tail (outside .q-pop's box). It scrolls only
@@ -76,10 +76,10 @@
   overflow: visible;
 }
 .q-pop-tail-rim {
-  fill: var(--rule);
+  fill: var(--c-edge-line);
 }
 .q-pop-tail-fill {
-  fill: var(--card);
+  fill: var(--c-surface-ground);
 }
 .q-pop-tail.right {
   left: auto;

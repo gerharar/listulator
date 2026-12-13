@@ -15,7 +15,7 @@ describe('the List Vault section (H-033), Quantum', () => {
 
     expect(section['margin-top']).toBe('28px')
     expect(section['padding-top']).toBe('20px')
-    expect(section['border-top']).toBe('2px solid var(--rule)')
+    expect(section['border-top']).toBe('2px solid var(--c-rule-line)')
   })
 
   it('has a heading of the subtitle role (700 / 19px / 1.2, -0.012em: 59.5) in ink, and not the kicker’s capitals', () => {

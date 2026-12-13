@@ -16,15 +16,15 @@ const QUANTUM = {
   '--hover-filter-tab': 'brightness(1.1)',
 } as const
 
-const USES: readonly { file: string; selector: string; property: string; token: keyof typeof QUANTUM }[] = [
+const USES: readonly { file: string; selector: string; property: string; token: string }[] = [
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn:disabled', property: 'opacity', token: '--o-disabled' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-icon-btn:disabled', property: 'opacity', token: '--o-disabled' },
   { file: 'components/quantum/ToggleChip/ToggleChip.css', selector: '.q-chip:disabled', property: 'opacity', token: '--o-disabled' },
   { file: 'screens/list/Spine.css', selector: '.q-item.dragging, .q-group.dragging', property: 'opacity', token: '--o-dragging' },
   { file: 'screens/list/EndsButton.css', selector: '.q-ends-half:disabled', property: 'opacity', token: '--o-disabled' },
   { file: 'components/quantum/HelperSheet/HelperSheet.css', selector: '.q-shelves .q-chip.none', property: 'opacity', token: '--o-disabled' },
-  { file: 'screens/list/ListScreen.css', selector: '.q-hold.is-busy', property: 'opacity', token: '--o-busy' },
-  { file: 'components/quantum/LayerCard/LayerCard.css', selector: '.q-veil', property: 'background', token: '--veil' },
+  { file: 'screens/list/ListScreen.css', selector: '.q-hold.is-busy', property: 'opacity', token: '--c-scrim-busy' },
+  { file: 'components/quantum/LayerCard/LayerCard.css', selector: '.q-veil', property: 'background', token: '--c-veil-ground' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn.primary:where(:not(:disabled)):hover', property: 'filter', token: '--hover-filter' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn.danger:where(:not(:disabled)):hover', property: 'filter', token: '--hover-filter' },
   { file: 'components/quantum/StatusPicker/StatusPicker.css', selector: '.q-status-picker button:hover', property: 'filter', token: '--hover-filter' },

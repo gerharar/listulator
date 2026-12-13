@@ -13,8 +13,8 @@
   position: relative;
   flex: none;
   padding: 22px 26px 0;
-  background: var(--fill);
-  border-bottom: 2px solid var(--rule);
+  background: var(--c-tint-ground);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-list-head > :not(.q-plate) {
   position: relative;
@@ -129,7 +129,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
    that is quicker never flickers, and no timer is needed. */
 .q-hold { flex: none; transition: opacity 160ms linear; }
 .q-list-cols.q-hold { flex: 1; }
-.q-hold.is-busy { opacity: var(--o-busy); transition-delay: 300ms; }
+.q-hold.is-busy { opacity: var(--c-scrim-busy); transition-delay: 300ms; }
 
 .q-list-error {
   flex: none;
@@ -175,7 +175,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   gap: 10px;
   padding: 13px 26px 11px;
   /* The prototype's 1px line under the toolbar (H-019 relies on it: the outside rail's top border lies over it). */
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-line-line);
 }
 /* The right-hand group (the count, Hide Done, Collapse, the arrows) is one box in the markup so that eX-Zed's bar can wrap it whole (D71); Quantum draws it as before: no box of its own. */
 .q-filter-right { display: contents; }
@@ -189,8 +189,8 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   width: 100%;
   /* The right side is always the ✕'s room (H-008), so the text never shifts when it appears. */
   padding: 9px 30px 9px 12px;
-  border: 1px solid var(--line);
-  background: var(--field);
+  border: 1px solid var(--c-field-line);
+  background: var(--c-surface-field);
   color: var(--ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;

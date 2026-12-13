@@ -74,7 +74,7 @@
   padding: 0;
   border: 1px solid var(--line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-header-ink);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;

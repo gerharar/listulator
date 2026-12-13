@@ -33,8 +33,8 @@ const problem = (property: string, value: string): string | undefined => {
   if (/\b(?:rgba|hsla)\(/.test(value)) return 'a literal colour with alpha'
   if (/\b(?:blur|brightness|drop-shadow)\(/.test(value)) return 'a literal blur, brightness or drop shadow'
   if ((property === 'box-shadow' || property === 'text-shadow') && value !== 'none' && !/^var\(--e-[\w-]+\)$/.test(value)) return 'a shadow that is not a --e- token'
-  if (property === 'opacity' && !/^var\(--o-[\w-]+\)$/.test(value)) return 'an opacity that is not a --o- token'
-  if ((property === 'filter' || property === 'backdrop-filter') && value !== 'none' && !/^var\(--hover-filter[\w-]*\)$/.test(value)) return 'a filter that is not a --hover-filter token'
+  if (property === 'opacity' && !/^var\(--(?:o-|c-)[\w-]+\)$/.test(value)) return 'an opacity that is not a --o- token'
+  if ((property === 'filter' || property === 'backdrop-filter') && value !== 'none' && !/^var\(--(?:hover-filter|c-)[\w-]*\)$/.test(value)) return 'a filter that is not a --hover-filter token or a role token'
   return undefined
 }
 

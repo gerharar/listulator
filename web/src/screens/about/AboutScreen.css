@@ -18,7 +18,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 24px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-about-head > :not(.q-plate) {
   position: relative;
@@ -79,8 +79,8 @@
   --q-update-gap: 16px;
   gap: 10px var(--q-update-gap);
   padding: 12px 14px;
-  border: 1px solid var(--rule);
-  background: var(--fill);
+  border: 1px solid var(--c-rule-line);
+  background: var(--c-tint-ground);
 }
 /* The wash is the plate, absolutely positioned behind: everything else sits above it. */
 .q-about-update-block > :not(.q-plate) {
@@ -218,7 +218,7 @@
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
 }
 
 /* The same side padding open or closed, so nothing moves when TMDB's row unfolds. */
@@ -228,7 +228,7 @@
   align-items: baseline;
   gap: 6px 16px;
   padding: 12px 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-divider-line);
 }
 
 .q-about-source-name {
@@ -254,7 +254,7 @@
   background: var(--hover);
 }
 .q-about-tmdb.open {
-  background: var(--fill);
+  background: var(--c-tint-ground);
 }
 
 .q-about-toggle {
@@ -293,7 +293,7 @@
   grid-column: 1 / -1;
   margin-top: 8px;
   padding: 14px 0 2px;
-  border-top: 1px dashed var(--line);
+  border-top: 1px dashed var(--c-line-line);
   display: flex;
   align-items: center;
   flex-wrap: wrap;

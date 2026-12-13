@@ -52,7 +52,7 @@ body {
   font: var(--type-body) var(--font-sans);
   /* Tabular figures keep counts, percentages and durations from jittering as they change. After the shorthand, which resets them. */
   font-variant-numeric: tabular-nums;
-  background: var(--bg);
+  background: var(--c-stage-ground);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }

@@ -18,7 +18,7 @@ describe('the sheet scrim (H-028), Quantum', () => {
 
   it('is a flat `scrim` colour, no pattern, over the room under the help row: the sheet’s room and its 18px drop, across the anchor', () => {
     expect(scrim['position']).toBe('absolute')
-    expect(scrim['background']).toBe('var(--scrim)')
+    expect(scrim['background']).toBe('var(--c-scrim-ground)')
     expect([scrim['top'], scrim['left'], scrim['right']]).toEqual(['0', '0', '0'])
     expect(scrim['height']).toBe('calc(var(--help-room, 420px) + 18px)')
   })

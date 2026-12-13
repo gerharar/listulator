@@ -32,12 +32,12 @@ describe('the hint row’s styling', () => {
   })
 
   it('sets the row off with the 2px rule of the results header instead of the light row rule', () => {
-    expect(rule('.q-result.q-hint')).toMatch(/border-bottom:\s*2px solid var\(--rule\)/)
+    expect(rule('.q-result.q-hint')).toMatch(/border-bottom:\s*2px solid var\(--c-rule-line\)/)
   })
 
   it('moves that rule below the open panel, so the open row is still one group', () => {
     expect(rule(".q-result.q-hint[aria-expanded='true']")).toMatch(/border-bottom:\s*0/)
-    expect(rule('.q-result-more.q-hint-more')).toMatch(/border-bottom:\s*2px solid var\(--rule\)/)
+    expect(rule('.q-result-more.q-hint-more')).toMatch(/border-bottom:\s*2px solid var\(--c-rule-line\)/)
   })
 
   it('keeps the subline to one line', () => {

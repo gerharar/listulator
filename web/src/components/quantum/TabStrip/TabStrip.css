@@ -2,7 +2,7 @@
 .q-tabs {
   display: flex;
   gap: 2px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-tabs button {
   padding: 11px 15px;

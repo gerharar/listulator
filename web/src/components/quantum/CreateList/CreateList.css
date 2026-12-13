@@ -14,10 +14,10 @@
   position: relative;
   flex: none;
   padding: 22px 26px 0;
-  background: var(--fill);
+  background: var(--c-tint-ground);
   /* The rule runs window edge to edge (prototype: it is the header block's own
      border), not just under the tabs inside the padding (F6). */
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-create-head .q-tabs {
   border-bottom: 0;

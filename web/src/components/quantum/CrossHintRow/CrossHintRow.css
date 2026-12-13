@@ -22,13 +22,13 @@
   font-weight: 600;
 }
 .q-result.q-hint {
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-result.q-hint[aria-expanded='true'] {
   border-bottom: 0;
 }
 .q-result-more.q-hint-more {
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 
 /* The subline is one fixed line of text, kept to one line. */
@@ -49,7 +49,7 @@
   padding: 10px 0;
 }
 .q-hint-list + .q-hint-list {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-divider-line);
 }
 .q-hint-list .info {
   flex: 1;
@@ -78,5 +78,5 @@
 }
 .q-hint-all {
   padding-top: 4px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-divider-line);
 }

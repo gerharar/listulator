@@ -95,9 +95,24 @@ const PENDING: Record<string, { today: string; by: string }> = {
  * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
  */
 const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
-  '--c-surface-field': { value: 'var(--field)', deletedBy: '61.2: a field sits on the surface' },
-  '--c-tint-field': { value: 'var(--field)', deletedBy: '61.2: a field in a sentence is a tint' },
-  '--c-surface-done': { value: 'var(--done)', deletedBy: '61.2: a done row has no background' },
+  '--c-surface-field': { value: 'var(--field)', deletedBy: '61.2: an input, a filter and a platform search sit on the surface (H-042)' },
+  '--c-tint-field': { value: 'var(--field)', deletedBy: '61.2: the field in a sentence or a control is a tint (H-042)' },
+  '--c-surface-done': { value: 'var(--done)', deletedBy: '61.2: a done row has no background (H-042)' },
+  '--c-control-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a button at rest draws its edge in `rule` (H-045: every control at rest on `rule`)' },
+  '--c-edge-line-line': { value: 'var(--line)', deletedBy: '62.2: a floating hint and a message draw `line` today (H-045: `rule`)' },
+  '--c-field-line-rule': { value: 'var(--rule)', deletedBy: '61.2: the group-name field draws `rule` already (H-042: a field border is `rule`)' },
+  '--c-hover-ink-ink': { value: 'var(--ink)', deletedBy: '62.2: a hovered quiet button or tab lights its words to `ink` (design: a hover changes the ground, the ink is unchanged)' },
+  '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: '62.2: the home row, the tab and the rail hover in `fill` (H-042, H-045: the `hover` wash)' },
+  '--c-hover-ground-line': { value: 'var(--line)', deletedBy: '62.2: the tab hover underline is drawn as a `line` gradient (design: superseded, goes with H-042 and H-045)' },
+  '--c-hover-quiet-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a chip hovers to a `rule` edge today (design: unchanged from rest, which is `rule` after H-045)' },
+  '--c-mark-new-ink-accent': { value: 'var(--accent)', deletedBy: "62.1: a row's NEW is accent today (H-044: it leaves the accent)" },
+  '--c-chip-ink-ink2': { value: 'var(--ink2)', deletedBy: "62.1: a fact chip is `ink2` in design; the main token is today's majority" },
+  '--c-chip-ink-ink3': { value: 'var(--ink3)', deletedBy: '62.1: the kind tag and a key pill are `ink3` today (H-044: `ink2`)' },
+  '--c-selected-ground-hover': { value: 'var(--hover)', deletedBy: '62.3: a picked platform row is the `hover` wash today (H-045: `selected`)' },
+  '--c-selected-ink-ink': { value: 'var(--ink)', deletedBy: '62.3: a picked platform row keeps `ink` today' },
+  '--c-selected-line-accent': { value: 'var(--accent)', deletedBy: '62.3: a selection draws an accent edge in one place today (the skin chip; H-045: all)' },
+  '--c-selected-hover-hover-filter-tab': { value: 'var(--hover-filter-tab)', deletedBy: "62.3: the selected tab's hover is a step lower than the other filters (H-045: the wash)" },
+  '--c-meter-frame-rule': { value: 'var(--rule)', deletedBy: "a question for design: the import bar's track is framed in `rule`; design's meter has no frame" },
 }
 
 /** What each of Quantum's palette tokens is under eX-Zed (`exzed-colours.css`: `--line: var(--zx-frame)`), so a role token can hold what its Quantum rule drew there before the rules read roles. */

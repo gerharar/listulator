@@ -13,9 +13,9 @@
   max-height: 220px;
   overflow-y: auto;
   list-style: none;
-  background: var(--card);
+  background: var(--c-surface-ground);
   color: var(--ink);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }
 .q-combo-list.up {

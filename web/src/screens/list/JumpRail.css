@@ -12,7 +12,7 @@
   width: var(--rail-w);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--c-line-line);
 }
 .q-rail-scroll {
   flex: 1;
@@ -63,7 +63,7 @@
 .q-rail-stub {
   flex: none;
   width: 36px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--c-line-line);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -95,7 +95,7 @@
   touch-action: none;
 }
 .q-rail-grip:hover,
-.q-rail-grip:focus-visible { outline: none; background: linear-gradient(var(--rule), var(--rule)) center / 2px 100% no-repeat; }
+.q-rail-grip:focus-visible { outline: none; background: linear-gradient(var(--c-rule-line), var(--rule)) center / 2px 100% no-repeat; }
 body.q-resizing { -webkit-user-select: none; user-select: none; cursor: col-resize; }
 body.q-resizing * { cursor: col-resize !important; }
 
@@ -114,8 +114,8 @@ body.q-resizing * { cursor: col-resize !important; }
   right: calc(100% + var(--q-bw, 2px));
   z-index: 2;
   box-sizing: border-box;
-  background: var(--card);
-  border: var(--q-bw, 2px) solid var(--rule);
+  background: var(--c-surface-ground);
+  border: var(--q-bw, 2px) solid var(--c-edge-line);
   border-right: 0;
 }
 
@@ -126,7 +126,7 @@ body.q-resizing * { cursor: col-resize !important; }
   width: 6px;
 }
 .q-rail-grip-out:hover,
-.q-rail-grip-out:focus-visible { background: linear-gradient(var(--line), var(--line)) left / 2px 100% no-repeat; }
+.q-rail-grip-out:focus-visible { background: linear-gradient(var(--c-line-line), var(--line)) left / 2px 100% no-repeat; }
 
 /*
  * Folded outside the card the rail is the same element, narrowed to a 38px strip (H-019): its width animates, and only when it folds or

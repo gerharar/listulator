@@ -4,7 +4,7 @@
   flex-direction: column;
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 2px solid var(--rule);
+  border-top: 2px solid var(--c-rule-line);
 }
 .q-vault-label {
   margin: 0;
@@ -54,8 +54,8 @@
   align-items: flex-start;
   gap: 6px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: 1px solid var(--c-line-line);
+  background: var(--c-surface-ground);
   color: var(--ink);
   text-align: left;
   cursor: pointer;

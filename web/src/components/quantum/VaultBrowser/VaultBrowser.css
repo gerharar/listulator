@@ -14,8 +14,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 22px 26px;
-  background: var(--fill);
-  border-bottom: 2px solid var(--rule);
+  background: var(--c-tint-ground);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-vb-head > :not(.q-plate) {
   position: relative;
@@ -56,7 +56,7 @@
   /* A flex column (H-036): the categories scroll, the Changelog foot is pinned under them and never widens the column. */
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--c-line-line);
 }
 .q-vb-cats {
   flex: 1;
@@ -66,7 +66,7 @@
 .q-vb-foot {
   flex: none;
   padding: 12px 20px 14px 17px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-line-line);
 }
 /* The Changelog link: the stand-alone text link's type is the class `t-body` (H-038); the rest is About's Changelog link, a quiet ↗ after it. */
 .q-vb-changelog {
@@ -166,7 +166,7 @@
 }
 .q-vb-headrow {
   padding: 0 14px 10px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-line-line);
 }
 .q-vb-colhead { display: flex; justify-content: flex-start; }
 .q-vb-colhead.number { justify-content: flex-end; }
@@ -195,7 +195,7 @@
   width: 100%;
   padding: 11px 14px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
   background: transparent;
   color: var(--ink);
   text-align: left;

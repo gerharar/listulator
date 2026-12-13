@@ -21,8 +21,8 @@
 .q-input {
   width: 100%;
   padding: 11px 13px;
-  border: 1px solid var(--line);
-  background: var(--field);
+  border: 1px solid var(--c-field-line);
+  background: var(--c-surface-field);
   color: var(--ink);
   font: var(--type-name) var(--font-sans);
   line-height: 1.2;
@@ -30,7 +30,7 @@
 /* A field whose value is wrong (H-004, H-006; DS card Field, state Invalid): a 2px ink border with the padding one pixel
    less, so the field keeps its size; never red (README: errors are never red). */
 .q-input[aria-invalid='true'] {
-  border: 2px solid var(--ink);
+  border: 2px solid var(--c-field-invalid);
   padding: 10px 12px;
 }
 .q-input.sm[aria-invalid='true'] {
@@ -77,7 +77,7 @@
   display: none;
 }
 .q-input[readonly] {
-  background: var(--fill);
+  background: var(--c-panel-ground);
   color: var(--ink3);
   cursor: text;
 }
@@ -98,8 +98,8 @@
   right: 9px;
   bottom: 13px;
   padding: 3px 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: var(--c-surface-ground);
+  border: 1px solid var(--c-edge-line-line);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;

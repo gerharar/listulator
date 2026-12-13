@@ -4,7 +4,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 4px 11px 6px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
   cursor: pointer;
 }
 .q-result:hover {
@@ -83,7 +83,7 @@
   /* Left edge = the row's text: 6px padding + 12px chevron + 12px gap (SearchResultRow.layout.test.ts). */
   padding: 0 16px 14px 30px;
   background: var(--hover);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
 }
 .q-result-more .desc {
   font: var(--type-body) var(--font-sans);

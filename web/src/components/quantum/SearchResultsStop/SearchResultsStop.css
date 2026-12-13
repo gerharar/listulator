@@ -6,7 +6,7 @@
   /* The strong rule overlaps the last row's light rule, so the list reads as closed. */
   margin-top: -1px;
   padding: 14px 6px 4px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--c-rule-line);
 }
 .q-search-stop-caption {
   font: var(--type-caps) var(--font-mono);

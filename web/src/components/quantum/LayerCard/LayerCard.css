@@ -19,8 +19,8 @@
   /* The cap is --layer-max; a list or a Preview names its own (App sets --layer-cap to --layer-max-list), which is the same number in Quantum. */
   max-width: calc(var(--layer-cap, var(--layer-max)) - 2 * var(--peek-inset, 0px));
   margin: 0 auto;
-  background: var(--card);
-  border: 2px solid var(--rule);
+  background: var(--c-surface-ground);
+  border: 2px solid var(--c-frame-line);
   overflow: hidden;
   box-shadow: var(--e-layer-rest);
   color: var(--ink);
@@ -50,7 +50,7 @@
   position: relative;
   flex: none;
   padding: 18px 24px 14px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -78,8 +78,8 @@
   gap: 10px;
   padding: 0 17px;
   border: 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--fill);
+  border-bottom: 1px solid var(--c-line-line);
+  background: var(--c-tint-ground);
   color: var(--ink2);
   font: var(--type-button) var(--font-sans);
   text-align: left;
@@ -95,7 +95,7 @@
   inset: 0;
   z-index: 5;
   cursor: pointer;
-  background: var(--veil);
+  background: var(--c-veil-ground);
 }
 
 /*

@@ -26,7 +26,7 @@
 .q-info hr {
   margin: 2px 0;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-line-line);
 }
 /* "Your note" and its ✎: the pencil is quieter than the row's and tucked into the corner (the design's .n-head). */
 .q-info-head {

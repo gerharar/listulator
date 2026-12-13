@@ -7,8 +7,8 @@
   position: relative;
   z-index: var(--z-sheet);
   max-width: var(--sheet-max);
-  background: var(--card);
-  border: 2px solid var(--rule);
+  background: var(--c-surface-ground);
+  border: 2px solid var(--c-edge-line);
   box-shadow: var(--e-sheet);
 }
 
@@ -18,7 +18,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 18px 22px 14px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
   overflow: hidden;
 }
 .q-sheet-head > div {
@@ -54,8 +54,8 @@
   flex-wrap: wrap;
   gap: 10px;
   padding: 12px 22px;
-  border-bottom: 1px solid var(--line);
-  background: var(--fill);
+  border-bottom: 1px solid var(--c-line-line);
+  background: var(--c-tint-ground);
   font: var(--type-body) var(--font-sans);
   line-height: 1.3;
 }

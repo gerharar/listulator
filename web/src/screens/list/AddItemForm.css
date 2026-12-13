@@ -2,7 +2,7 @@
 .q-add-item {
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 2px solid var(--rule);
+  border-top: 2px solid var(--c-rule-line);
 }
 .q-add-item-row {
   display: flex;

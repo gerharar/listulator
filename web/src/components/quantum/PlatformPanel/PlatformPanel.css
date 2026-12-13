@@ -6,9 +6,9 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: var(--card);
+  background: var(--c-surface-ground);
   color: var(--ink);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }
 
@@ -62,8 +62,8 @@
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 8px;
-  border: 1px solid var(--rule);
-  background: var(--fill);
+  border: 1px solid var(--c-rule-line);
+  background: var(--c-tint-ground);
   color: var(--ink);
   font: var(--type-meta) var(--font-mono);
   /* A 14px line: the chip is 24px, the height its row reserves (1.2 of the role's 12px is 14.4 and would grow the row by 0.4px when the first pick lands). */
@@ -81,8 +81,8 @@
 
 .q-platpanel-search {
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  background: var(--field);
+  border: 1px solid var(--c-field-line);
+  background: var(--c-surface-field);
   color: var(--ink);
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
@@ -98,7 +98,7 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-line-line);
 }
 .q-platpanel-section {
   padding: 12px 6px 6px;
@@ -106,7 +106,7 @@
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--ink3);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-line-line);
 }
 .q-platpanel-row {
   width: 100%;
@@ -115,7 +115,7 @@
   gap: 10px;
   padding: 7px 6px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -132,7 +132,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--c-rule-line);
   font: var(--type-meta) var(--font-mono);
 }
 .q-platpanel-row[aria-pressed='true'] .q-platpanel-box {
