@@ -112,3 +112,132 @@ html {
   /* Off the roles, as design lists them (H-038): the ✓ glyph in the done box (DoneCheckbox.css, mono). eX-Zed draws its tick as a mask and sets this to 0. */
   --glyph-done-size: 13px;
 }
+
+/*
+ * The colour roles (60.1, design's H-040 and H-041; the roles of design's file of 2026-12-13): one token a role and slot, `--<role>-<slot>`. Quantum's value is the palette
+ * token of `quantum/tokens.css` that role and slot name, so it follows the skin; `html.theme-exzed` in exzed.css gives eX-Zed's. Components read these in 60.2 and 60.3 and
+ * never a palette token. A slot design describes in words only (`(unchanged)`, `(none)`) is `initial`: no value, the element keeps what it has.
+ *
+ * **Today's value, where design's differs.** A line marked "today's" holds what Quantum draws now; the value after it is design's (H-042, H-044, H-045), which the phase named in
+ * `colourRoles.guard.test.ts` (`PENDING`) brings, and deletes the mark. The three temporary tokens below hold the second value of a role that merges two things the code draws
+ * differently today (design's answer, 2026-12-13); the phase that changes the value deletes the token.
+ */
+html {
+  /* Grounds */
+  --c-stage-ground: var(--bg);
+  --c-header-ground: var(--card);
+  --c-header-ink: var(--ink);
+  --c-surface-ground: var(--card);
+  --c-panel-ground: var(--fill);
+  --c-tint-ground: var(--fill);
+  --c-scrim-ground: var(--scrim);
+  --c-scrim-busy: var(--o-busy);
+  --c-veil-ground: var(--veil);
+
+  /* Lines */
+  --c-line-line: var(--line);
+  --c-field-line: var(--line);  /* today's; design: rule */
+  --c-field-invalid: var(--ink);
+  --c-divider-line: var(--line);
+  --c-rule-line: var(--rule);
+  --c-edge-line: var(--rule);
+  --c-frame-line: var(--rule);
+
+  /* Text */
+  --c-title-ink: var(--ink);
+  --c-text-ink: var(--ink);
+  --c-text-2-ink: var(--ink2);
+  --c-text-2-plate: var(--headSub);
+  --c-muted-ink: var(--ink3);
+  --c-label-ink: var(--ink3);
+  --c-link-ink: var(--ink);
+  --c-link-underline: var(--line);
+  --c-link-hover: var(--ink);
+  --c-link-quiet-ink: var(--ink2);
+
+  /* Controls */
+  --c-control-ink: var(--ink);
+  --c-control-line: var(--line);  /* today's; design: rule */
+  --c-control-quiet-ink: var(--ink2);
+  --c-toggle-ink: var(--ink2);
+  --c-toggle-line: var(--line);  /* today's; design: rule */
+  --c-toggle-choice-ink: var(--ink);
+  --c-toggle-plat-ground: var(--fill);
+  --c-tool-ink: var(--ink2);
+  --c-tool-line: var(--line);  /* today's; design: rule */
+  --c-tool-hover: var(--hover);
+  --c-tool-pressed: initial;
+  --c-icon-ink: var(--ink3);
+  --c-icon-hover: var(--ink);
+  --c-disabled-look: var(--o-disabled);
+
+  /* States */
+  --c-hover-ground: var(--hover);
+  --c-hover-ink: initial;
+  --c-hover-line: var(--rule);
+  --c-hover-quiet-ground: var(--hover);
+  --c-hover-quiet-ink: var(--ink);
+  --c-hover-quiet-line: initial;
+  --c-pick-line: var(--accent);
+  --c-pick-ground: initial;
+  --c-pick-ink: initial;
+  --c-selected-ground: var(--accent);  /* today's; design: selected */
+  --c-selected-ink: var(--accentInk);  /* today's; design: ink */
+  --c-selected-line: var(--rule);  /* today's; design: accent */
+  --c-selected-hover: var(--hover-filter);
+  --c-current-ground: var(--fill);
+  --c-current-ink: initial;
+  --c-current-bar: var(--accent);
+  --c-pulse-ground: var(--pulseTint);
+  --c-pulse-bar: var(--accent);
+  --c-pulse-ink: initial;
+  --c-drag-look: var(--o-dragging);
+
+  /* Actions */
+  --c-primary-ground: var(--accent);
+  --c-primary-ink: var(--accentInk);
+  --c-primary-hover: var(--hover-filter);
+  --c-danger-ground: var(--danger);
+  --c-danger-ink: var(--accentInk);
+  --c-danger-hover: var(--hover-filter);
+  --c-check-ground: var(--accent);
+  --c-check-mark: var(--accentInk);
+  --c-check-line: var(--accent);
+  --c-accent-ink: var(--accent);
+
+  /* Marks */
+  --c-notice-ground: var(--fill);
+  --c-notice-line: var(--line);
+  --c-notice-ink: var(--ink);
+  --c-notice-narrow-ground: var(--fill);
+  --c-notice-narrow-ink: var(--ink);
+  --c-attribute-ground: initial;
+  --c-attribute-star: var(--star);
+  --c-attribute-hand: var(--ink3);
+  --c-mark-ongoing-ground: var(--fill);
+  --c-mark-ongoing-ink: var(--info);  /* today's; design: ink2 */
+  --c-mark-new-ground: var(--info);
+  --c-mark-new-ink: var(--info);  /* today's; design: card */
+  --c-chip-ground: var(--card);  /* today's; design: fill */
+  --c-chip-ink: var(--ink);  /* today's; design: ink2 */
+  --c-mark-done-ground: var(--fill);
+  --c-mark-done-ink: var(--statusGold);  /* today's; design: ink2 */
+  --c-mark-ok-ground: var(--accent);  /* today's; design: ok */
+  --c-mark-ok-ink: var(--accentInk);  /* today's; design: card */
+  --c-mark-bad-ground: var(--ink);
+  --c-mark-bad-ink: var(--ink);  /* today's; design: card */
+  --c-mark-bad-mark: var(--card);
+  --c-complete-ink: var(--gold);
+  --c-meter-filled: var(--accent);
+  --c-meter-empty: var(--barEmpty);
+  --c-meter-complete: linear-gradient(90deg, var(--goldDeep), var(--gold) 28%, var(--goldLite) 50%, var(--gold) 72%, var(--goldDeep));
+  --c-meter-frame: initial;
+  --c-meter-track: var(--bg);
+  --c-meter-spinner: var(--line);
+  --c-meter-spinner-head: var(--ink);
+
+  /* Temporary (61.2): a field and a done row are on the surface, a field in a sentence is a tint; until then they draw what they always did. */
+  --c-surface-field: var(--field);
+  --c-tint-field: var(--field);
+  --c-surface-done: var(--done);
+}

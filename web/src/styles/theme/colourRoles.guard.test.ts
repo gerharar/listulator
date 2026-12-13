@@ -1,0 +1,198 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { customProperties, declarations, read } from './cssGuard.js'
+
+/**
+ * Task 60.1 (Phase 60, design's H-040 and H-041, X-020 and X-021): the 45 colour roles are tokens. A component says what an element is (a hairline, a title,
+ * a pressed chip) and the theme gives the colour, so a third theme fills the same names.
+ *
+ * The naming: one token a role and slot, `--<role>-<slot>` with the slot's spaces as dashes (`--c-surface-ground`, `--c-control-quiet-ink`). Quantum's value is a
+ * palette token of `quantum/tokens.css` (so it follows the skin); eX-Zed's is one of `exzed-tokens.css` (`--zx-*`), set under `html.theme-exzed`. A slot design
+ * describes in words and no value (`(unchanged)`, `(none)`, a pattern, a sequence) is `initial` in that theme (no value: the element keeps what it has, or the theme draws it).
+ *
+ * **Today's value, not design's (the owner, option (a), 2026-12-13).** Design's file already holds H-042, H-044 and H-045, which are Phases 61 and 62; Quantum's identity
+ * stays zero in 60.2 only if each token holds what the code draws today. `PENDING` is the list of slots where the two differ: the phase that changes the value deletes
+ * its line, so this list is the record of what Phases 61 and 62 still have to change. `TEMPORARY` is the second kind of difference: a later role merges two things the code
+ * draws differently (an input's `field` against a layer's `card` in `c-surface`), so a temporary token holds the second value until the phase that changes it deletes it.
+ *
+ * The data is `scripts/colour-roles.json`, written by `node scripts/colour-roles.mjs --refresh` from design's two `tokens.json` (the app repo is public and cannot read `docs/`).
+ */
+interface Roles {
+  source: { tokens: string[] }
+  roles: Record<string, { quantum: Record<string, string>; exzed: Record<string, string> }>
+}
+const data = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'scripts', 'colour-roles.json'), 'utf8')) as Roles
+const contractCss = read('styles/theme/contract.css')
+const exzedCss = read('styles/theme/exzed.css')
+const contract = customProperties(contractCss)
+const exzedThemed = customProperties(
+  `html.theme-exzed{${declarations(exzedCss)
+    .filter((d) => d.selector.replace(/\s+/g, ' ').trim() === 'html.theme-exzed')
+    .map((d) => `${d.property}:${d.value};`)
+    .join('')}}`,
+)
+
+/** The palette Quantum's roles name (design's `color.tokens`, and `veil`, which the app adds in contract.css). */
+const PALETTE = new Set([...data.source.tokens, 'veil'])
+
+const tokenName = (role: string, slot: string, suffix = '') => `--${role}-${slot.replace(/ /g, '-')}${suffix}`
+
+/** A slot design writes in words that still names one value Quantum draws: the token it is, as Quantum writes it today. `''` is the slot's own token; another suffix is a second token. */
+const SPECIAL_QUANTUM: Record<string, Record<string, string>> = {
+  'c-scrim.busy': { '': 'var(--o-busy)' },
+  'c-veil.ground': { '': 'var(--veil)' },
+  'c-field.invalid': { '': 'var(--ink)' },
+  'c-link.hover': { '': 'var(--ink)' },
+  'c-icon.hover': { '': 'var(--ink)' },
+  'c-disabled.look': { '': 'var(--o-disabled)' },
+  'c-drag.look': { '': 'var(--o-dragging)' },
+  'c-primary.hover': { '': 'var(--hover-filter)' },
+  'c-danger.hover': { '': 'var(--hover-filter)' },
+  // Design says the wash over the tint replaces the filter in 62; until then it is today's.
+  'c-selected.hover': { '': 'var(--hover-filter)' },
+  'c-mark-bad.mark': { '': 'var(--card)' },
+  'c-meter.complete': { '': 'linear-gradient(90deg, var(--goldDeep), var(--gold) 28%, var(--goldLite) 50%, var(--gold) 72%, var(--goldDeep))' },
+  'c-meter.spinner': { '': 'var(--line)', '-head': 'var(--ink)' },
+}
+
+/** Slots design describes in words and no value: no token (a theme draws them). */
+const WORDS_ONLY_QUANTUM = new Set(['c-tool.pressed', 'c-hover.ink', 'c-hover-quiet.line', 'c-pick.ground', 'c-pick.ink', 'c-current.ink', 'c-pulse.ink', 'c-attribute.ground', 'c-meter.frame'])
+
+/** A slot that is one word, or one word and a remark in parentheses (`accent (3px inset, left)`): that word. */
+const leadingWord = (text: string) => /^([A-Za-z0-9-]+)(?: \(.*\))?$/.exec(text)?.[1]
+
+function quantumValues(role: string, slot: string, text: string): Record<string, string> {
+  const special = SPECIAL_QUANTUM[`${role}.${slot}`]
+  if (special) return special
+  if (WORDS_ONLY_QUANTUM.has(`${role}.${slot}`)) return { '': 'initial' }
+  const word = leadingWord(text)
+  if (word && PALETTE.has(word)) return { '': `var(--${word})` }
+  throw new Error(`${role}.${slot} = "${text}": design wrote a slot this guard does not know. Add it to SPECIAL_QUANTUM (a value) or WORDS_ONLY_QUANTUM (words only).`)
+}
+
+/** Where today's value is not design's slot: the token holds today's. The line says which entry brings design's value, and the phase that deletes this line. */
+const PENDING: Record<string, { today: string; by: string }> = {
+  'c-toggle.line': { today: 'var(--line)', by: 'H-045, 62.2: every control at rest on `rule`' },
+  'c-control.line': { today: 'var(--line)', by: 'H-045, 62.2' },
+  'c-tool.line': { today: 'var(--line)', by: 'H-045, 62.2' },
+  'c-field.line': { today: 'var(--line)', by: 'H-042 and H-045, 61.2 and 62.2: a field has a `rule` border' },
+  'c-selected.ground': { today: 'var(--accent)', by: 'H-045, 62.3: a selection is the `selected` tint' },
+  'c-selected.ink': { today: 'var(--accentInk)', by: 'H-045, 62.3' },
+  'c-selected.line': { today: 'var(--rule)', by: 'H-045, 62.3: an accent edge' },
+  'c-chip.ink': { today: 'var(--ink)', by: 'H-044, 62.1: a fact is `ink2`' },
+  'c-chip.ground': { today: 'var(--card)', by: 'H-044, 62.1: a fact is filled' },
+  'c-mark-new.ink': { today: 'var(--info)', by: 'H-044, 62.1: NEW is a filled `info` with `card` words' },
+  'c-mark-ongoing.ink': { today: 'var(--info)', by: 'H-044, 62.1' },
+  'c-mark-done.ink': { today: 'var(--statusGold)', by: 'H-044, 62.1' },
+  'c-mark-ok.ground': { today: 'var(--accent)', by: 'H-044, 62.1: a working key is `ok`' },
+  'c-mark-ok.ink': { today: 'var(--accentInk)', by: 'H-044, 62.1' },
+  'c-mark-bad.ink': { today: 'var(--ink)', by: 'H-044, 62.1' },
+}
+
+/**
+ * The second value a merged role holds today (design's DECISIONS 2026-12-13, 60.1), deleted by the phase that changes it. Two are design's own; `--c-surface-done` is the third
+ * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
+ */
+const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
+  '--c-surface-field': { value: 'var(--field)', deletedBy: '61.2: a field sits on the surface' },
+  '--c-tint-field': { value: 'var(--field)', deletedBy: '61.2: a field in a sentence is a tint' },
+  '--c-surface-done': { value: 'var(--done)', deletedBy: '61.2: a done row has no background' },
+}
+
+/** The names of the five Quantum skins and the six eX-Zed skins. */
+const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
+
+/** The slots where eX-Zed's words name more than one value: the spinner's cells are `frame` and its head `ink` (the Spinner card). */
+const SPECIAL_EXZED: Record<string, Record<string, string>> = {
+  'c-meter.spinner': { '': 'var(--zx-frame)', '-head': 'var(--zx-ink)' },
+}
+
+/** eX-Zed's slot: one token word (or one with a remark in parentheses), `transparent`, or words only (a pattern, a sequence): no token. */
+function exzedValue(text: string): string | null {
+  const word = leadingWord(text)
+  if (word === 'transparent') return 'transparent'
+  if (word && /^[a-z]/.test(word) && !['unchanged', 'none'].includes(word)) return `var(--zx-${word})`
+  return null
+}
+
+const roleSlots = Object.entries(data.roles).flatMap(([role, spec]) => Object.entries(spec.quantum).map(([slot, text]) => ({ role, slot, text })))
+
+describe('the 45 colour roles as tokens (60.1)', () => {
+  it('are design’s 45 roles', () => {
+    expect(Object.keys(data.roles)).toHaveLength(45)
+  })
+
+  it('give every slot that has a value a Quantum token in the contract: design’s palette token, or today’s where PENDING says they differ', () => {
+    const wrong: string[] = []
+    for (const { role, slot, text } of roleSlots) {
+      for (const [suffix, value] of Object.entries(quantumValues(role, slot, text))) {
+        const expected = suffix === '' && PENDING[`${role}.${slot}`] ? PENDING[`${role}.${slot}`]!.today : value
+        const name = tokenName(role, slot, suffix)
+        const found = contract.get(name)
+        if (found?.length !== 1 || found[0] !== expected) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${expected}`)
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+  it('keep PENDING honest: each entry is a slot design gives another value for, and no slot differs without one', () => {
+    for (const [key, { today, by }] of Object.entries(PENDING)) {
+      const [role, ...slot] = key.split('.')
+      const design = quantumValues(role!, slot.join('.'), data.roles[role!]!.quantum[slot.join('.')]!)['']
+      expect(design, key).toBeDefined()
+      expect(design, `${key}: today's value is design's, so it is not pending (${by})`).not.toBe(today)
+    }
+  })
+
+  it('hold the three temporary tokens, and nothing else of the role names is in the contract that design’s file does not give', () => {
+    for (const [name, { value }] of Object.entries(TEMPORARY)) expect(contract.get(name), name).toEqual([value])
+    const derived = new Set(roleSlots.flatMap(({ role, slot, text }) => Object.keys(quantumValues(role, slot, text)).map((suffix) => tokenName(role, slot, suffix))))
+    const stray = [...contract.keys()].filter((name) => name.startsWith('--c-') && !derived.has(name) && !(name in TEMPORARY))
+    expect(stray).toEqual([])
+  })
+
+  it('give eX-Zed a token for every slot design fills with a token, under `html.theme-exzed`, and the temporary ones its own ground', () => {
+    const wrong: string[] = []
+    for (const [role, spec] of Object.entries(data.roles)) {
+      for (const [slot, text] of Object.entries(spec.exzed)) {
+        // A slot only eX-Zed has (a ring, a toast, a menu row) is not one the Quantum roles share: eX-Zed's own rules draw it until 60.3 says otherwise.
+        if (!(slot in spec.quantum)) continue
+        // A slot eX-Zed draws itself (a pattern, a sequence) is `initial`: the contract guard wants every token in both themes, and `initial` says "no value here".
+        const wanted = SPECIAL_EXZED[`${role}.${slot}`] ?? { '': exzedValue(text) ?? 'initial' }
+        for (const [suffix, expected] of Object.entries(wanted)) {
+          const found = exzedThemed.get(tokenName(role, slot, suffix))
+          if (found?.length !== 1 || found[0] !== expected) wrong.push(`${tokenName(role, slot, suffix)}: ${found?.join(' | ') ?? 'missing'}, expected ${expected} (${text.slice(0, 40)})`)
+        }
+      }
+    }
+    expect(wrong).toEqual([])
+    expect(exzedThemed.get('--c-surface-field')).toEqual(['var(--zx-paper)'])
+    expect(exzedThemed.get('--c-surface-done')).toEqual(['var(--zx-paper)'])
+    expect(exzedThemed.get('--c-tint-field')).toEqual(['transparent'])
+  })
+
+  it('have a value in all eleven skins: each palette token a role names is defined in every Quantum skin, each `--zx-` token in every eX-Zed skin', () => {
+    const quantumCss = read('styles/quantum/tokens.css')
+    const skinDeclares = (css: string, skin: string, name: string) =>
+      declarations(css).some((d) => d.property === name && d.selector.includes(`data-theme="${skin}"`))
+    const palette = new Set<string>()
+    for (const value of Object.values(Object.fromEntries([...contract].filter(([n]) => n.startsWith('--c-')).map(([n, v]) => [n, v[0]!])))) {
+      for (const m of value.matchAll(/var\(--([A-Za-z0-9]+)\)/g)) palette.add(m[1]!)
+    }
+    const missing: string[] = []
+    for (const word of palette) {
+      // `veil` and the opacity and filter tokens are in the contract (not per skin); everything else is a palette token.
+      if (['veil', 'hover-filter'].includes(word) || contract.has(`--${word}`)) continue
+      for (const skin of QUANTUM_SKINS) if (!skinDeclares(quantumCss, skin, `--${word}`)) missing.push(`--${word} in ${skin}`)
+    }
+    const exzedTokensCss = read('styles/theme/exzed-tokens.css')
+    const zx = new Set<string>()
+    for (const values of exzedThemed.values()) for (const v of values) for (const m of v.matchAll(/var\(--zx-([a-z0-9-]+)\)/g)) zx.add(m[1]!)
+    for (const word of zx) for (const skin of EXZED_SKINS) if (!skinDeclares(exzedTokensCss, skin, `--zx-${word}`)) missing.push(`--zx-${word} in ${skin}`)
+    expect(missing).toEqual([])
+    expect(palette.size).toBeGreaterThan(20)
+    expect(zx.size).toBeGreaterThan(15)
+  })
+})
