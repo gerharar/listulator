@@ -14,7 +14,8 @@ const QUANTUM = {
   '--group-h': '47px',
   '--control-h': '40px',
   '--control-h-icon': '36px',
-  '--control-h-list': '34px',
+  // 63.2 (H-047, H-042's unbuilt item): the list header's buttons are 36 × 36, as design said; the token held 34 (the 1.4.0 value) until then.
+  '--control-h-list': '36px',
 } as const
 
 const EXZED = { '--row-h': '32px', '--group-h': '32px', '--control-h': '40px', '--control-h-icon': '40px', '--control-h-list': '40px' } as const

@@ -52,6 +52,31 @@ test('the ✕ of Settings, About and New List is 36 × 36', async ({ page }) => 
   expect(await box(page.getByRole('button', { name: en.quantum.categoryPicker.closeLabel })), 'New List').toEqual({ width: 36, height: 36 })
 })
 
+/**
+ * 63.2 (H-042's unbuilt item): the list header's buttons are 36 × 36 (`--control-h-list` was 34). The ⋮ and the ✕ are always there; the refresh (a list built
+ * from a source) is the same `.q-icon-btn.list`. A real list on the dev server, removed in a `finally`.
+ */
+test('the list header’s ⋮ and ✕ are 36 × 36', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const title = `e2e icon-buttons ${Date.now()}`
+  const made = await page.request.post('/api/lists/from-file', { data: { yaml: `title: ${title}\ncategory: movie\nitems:\n  - { title: "One", minutes: 30 }\n  - { title: "Two", minutes: 30 }\n` } })
+  expect(made.status()).toBe(201)
+  const id = (await made.json()).id as string
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.locator('.q-item').first().waitFor()
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+
+    const actions = page.locator('.q-list-actions')
+    expect(await box(actions.getByRole('button', { name: 'List Actions', exact: true })), '⋮').toEqual({ width: 36, height: 36 })
+    expect(await box(actions.getByRole('button', { name: 'Close', exact: true })), '✕').toEqual({ width: 36, height: 36 })
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})
+
 test('a helper sheet’s ✕ stays 36 × 36', async ({ page }) => {
   await home(page)
 

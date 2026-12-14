@@ -29,10 +29,10 @@ html {
 
   /* Sizes (48.4). --row-h (46px) and --control-h (40px, design's file of 2026-12-10) are in tokens.css with Quantum's value and the rows and buttons
      read them; a group's header is a pixel taller than a row (its border). The rest are the ones design's file does not have. The icon buttons are 36px
-     and the list header's 34px. (Until 2026-12-10 Quantum's text buttons had no height of their own, and this file said `--control-h: auto`.) */
+     and the list header's 36px too (34px until 63.2, H-047). (Until 2026-12-10 Quantum's text buttons had no height of their own, and this file said `--control-h: auto`.) */
   --group-h: 47px;
   --control-h-icon: 36px;
-  --control-h-list: 34px;
+  --control-h-list: 36px;
 
   /* Widths (48.4). --layer-max (1280px since 58.0) is in tokens.css; the layers read it. Quantum's list and Preview are as wide as every layer (they stayed at 1080px
      beside the 1280px others until the owner's look of 2026-12-11), so their own cap is a token of its own that is the same number: eX-Zed's is 1620. 61.4 replaces both
