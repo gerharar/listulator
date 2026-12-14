@@ -28,7 +28,8 @@
   border: 0;
   border-top: 1px solid var(--c-line-line);
 }
-/* "Your note" and its ✎: the pencil is quieter than the row's and tucked into the corner (the design's .n-head). */
+/* "Your note" and its ✎: the pencil is quieter than the row's and tucked into the corner (the design's .n-head). It is an in-line control, not a window icon button (H-047):
+   28 × 28, no edge at rest or on hover, ink3 and then ink, and no wash until H-045's lands (62.5). */
 .q-info-head {
   display: flex;
   align-items: center;
@@ -40,8 +41,10 @@
   width: 28px;
   height: 28px;
   margin: -7px -7px -7px 0;
+  border: 0;
   color: var(--c-icon-ink);
 }
 .q-info-head .q-icon-btn:not(:disabled):hover {
+  background: transparent;
   color: var(--c-icon-hover);
 }

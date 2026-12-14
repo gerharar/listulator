@@ -85,6 +85,21 @@ describe('ItemInfoCard (H-003): the notes of an item, and whose they are', () =>
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
+  it('the pencil is an in-line control (H-047): 28 × 28, no edge at rest or on hover, ink3 and then ink, and no wash', () => {
+    // jsdom does not apply the stylesheet, so the rules are read from it.
+    const css = readFileSync(join(import.meta.dirname, 'ItemInfoCard.css'), 'utf8')
+    const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.()]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+    const rest = rule('.q-info-head .q-icon-btn')
+    const hover = rule('.q-info-head .q-icon-btn:not(:disabled):hover')
+
+    expect(rest).toMatch(/width:\s*28px/)
+    expect(rest).toMatch(/height:\s*28px/)
+    expect(rest).toMatch(/border:\s*0\s*;/)
+    expect(rest).toMatch(/color:\s*var\(--c-icon-ink\)/)
+    expect(hover).toMatch(/color:\s*var\(--c-icon-hover\)/)
+    expect(hover).toMatch(/background:\s*transparent/)
+  })
+
   it('has the title bold, in the sans family the prototype names (the app’s --font does not exist)', () => {
     const css = readFileSync(join(import.meta.dirname, 'ItemInfoCard.css'), 'utf8')
 
