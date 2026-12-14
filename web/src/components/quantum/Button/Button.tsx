@@ -60,7 +60,7 @@ export function Button({
 }
 
 /** design-system/components/Button's `.q-icon-btn` — glyph-only, always with `aria-label` and a `title`. */
-export type IconButtonSize = 'header' | 'sq' | 'list' | 'rail' | 'row'
+export type IconButtonSize = 'header' | 'list' | 'rail' | 'row'
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: IconButtonSize
@@ -72,7 +72,6 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 
 const ICON_SIZE_CLASS: Record<IconButtonSize, string> = {
   header: '',
-  sq: 'sq',
   list: 'list',
   rail: 'rail',
   row: 'row',

@@ -28,7 +28,6 @@ const USES: readonly { file: string; selector: string; token: keyof typeof QUANT
   { file: 'components/quantum/Button/Button.css', selector: '.q-icon-btn.row', token: '--row-h' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn', token: '--control-h' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-icon-btn', token: '--control-h-icon' },
-  { file: 'components/quantum/Button/Button.css', selector: '.q-icon-btn.sq', token: '--control-h-icon' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-icon-btn.list', token: '--control-h-list' },
   // The header\'s skin button stands beside the icon buttons and is as tall as they are (found by the owner at 49.12: a literal 36px was 4px short under eX-Zed).
   { file: 'components/quantum/AppHeader/AppHeader.css', selector: '.q-skin-btn', token: '--control-h-icon' },
@@ -37,6 +36,15 @@ const USES: readonly { file: string; selector: string; token: keyof typeof QUANT
 describe('size tokens: rows and controls', () => {
   it.each(USES)('$selector in $file takes its height from $token, not from a literal', ({ file, selector, token }) => {
     expect(declared(read(file), selector, 'height')).toBe(`var(${token})`)
+  })
+
+  // H-047 (63.1): an icon button is square at its tier, so its width is its height's token, not a literal 40 (eX-Zed's squares stay 40 through the same token and its own rules).
+  it('an icon button’s width is its height’s token: the button is square', () => {
+    expect(declared(read('components/quantum/Button/Button.css'), '.q-icon-btn', 'width')).toBe('var(--control-h-icon)')
+  })
+
+  it('there is no separate square variant: the sheet’s ✕ is the default icon button (H-047)', () => {
+    expect(read('components/quantum/Button/Button.css')).not.toMatch(/\.q-icon-btn\.sq\b/)
   })
 
   it.each(Object.entries(QUANTUM))('Quantum’s %s is exactly the value it replaced', (token, literal) => {
