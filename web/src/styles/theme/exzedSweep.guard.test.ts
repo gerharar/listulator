@@ -3,7 +3,7 @@ import { DUMP_PROPS, type DumpedElement, type PageDump } from '../../../e2e-tool
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { MARK_CLASSES, summarise, sweepDump } from '../../../e2e-tools/identity/sweep.js'
-import { declarations, read, stylesheets, drawnUnderExzed } from './cssGuard.js'
+import { declarations, read, stylesheets } from './cssGuard.js'
 
 /**
  * The eX-Zed sweep (51.12, X-007): its rules over a dump, so the tool is tested like any other code (the screens it reads are `IDENTITY_MODE=sweep npm run identity`), and the one rule a dump cannot
