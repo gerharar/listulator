@@ -64,7 +64,7 @@ for (const theme of ['exzed', 'quantum'] as const) {
         expect(await heightOf(page, 'header .q-icon-btn, .q-icon-btn')).toBe(quantum ? 36 : 40)
 
         await openList(page, title)
-        expect(await heightOf(page, '.q-icon-btn.list')).toBe(quantum ? 34 : 40)
+        expect(await heightOf(page, '.q-icon-btn.list')).toBe(quantum ? 36 : 40)
       } finally {
         await page.request.delete(`/api/lists/${id}`)
       }

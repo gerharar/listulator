@@ -261,5 +261,5 @@ test('Quantum draws none of it: a button keeps its 1px line, its 13px bold label
   await inject(page, '<button class="q-btn" data-t="b">Cancel</button><button class="q-icon-btn" data-t="i" aria-label="x"><svg width="16" height="16"/></button>')
   expect(await style(T(page, 'b'), ['border-top-width', 'font-size', 'font-weight'])).toMatchObject({ 'border-top-width': '1px', 'font-size': '13px', 'font-weight': '600' })
   expect(await pseudo(T(page, 'b'), '::before')).toMatch(/none|normal/)
-  expect((await T(page, 'i').boundingBox())!.width).toBe(40)
+  expect((await T(page, 'i').boundingBox())!.width, 'an icon button is square at 36 in Quantum (H-047)').toBe(36)
 })
