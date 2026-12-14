@@ -286,7 +286,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
                 {text.addButton}
               </Button>
             )}
-            <IconButton label={text.closeLabel} onClick={() => layerStack.pop()}>
+            <IconButton size="lg" label={text.closeLabel} onClick={() => layerStack.pop()}>
               <ThemedIcon name="close" fallback={<X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
             </IconButton>
           </div>

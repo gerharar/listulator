@@ -77,6 +77,45 @@ test('the list header’s ⋮ and ✕ are 36 × 36', async ({ page }) => {
   }
 })
 
+/**
+ * 63.3 (H-047, the correction of 2026-12-13): an icon button in a group with a 40px control is 40 × 40 (`lg`), so the two share their top and bottom: Home's refresh
+ * beside New List, and Preview's ✕ beside Add This List. The layer heads' lone ✕ stay 36.
+ */
+test('Home’s refresh is 40 × 40 and shares its top and bottom with New List', async ({ page }) => {
+  await home(page)
+
+  const refresh = page.getByRole('button', { name: q.home.checkForUpdates })
+  const create = page.getByRole('button', { name: 'New List' })
+  const [a, b] = await Promise.all([refresh.evaluate((e) => e.getBoundingClientRect().toJSON()), create.evaluate((e) => e.getBoundingClientRect().toJSON())])
+
+  expect({ width: a.width, height: a.height }).toEqual({ width: 40, height: 40 })
+  expect(a.top, 'top').toBeCloseTo(b.top, 1)
+  expect(a.bottom, 'bottom').toBeCloseTo(b.bottom, 1)
+})
+
+test('Preview’s ✕ is 40 × 40 and shares its top and bottom with Add This List', async ({ page }) => {
+  const items = Array.from({ length: 4 }, (_, index) => ({ title: `Entry ${index + 1}`, timeToConsumeMinutes: 30, year: 2000 }))
+  const entries = ['movie', 'tv', 'game'].map((category) => ({ externalRef: `canonical:lists/${category}/nl.yaml`, title: `NL ${category}`, category, itemCount: 4 }))
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await useHomeFixture(page)
+  await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries, reachable: true } }))
+  await page.route('**/api/media-types/*/expansion**', (route) => route.fulfill({ json: { itemCount: 4, status: 'complete', items } }))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New List' }).click()
+  await page.locator('.q-vault-card').first().click()
+  await expect(page.locator('.q-preview-row')).toHaveCount(4)
+  await page.waitForFunction(() => document.getAnimations().length === 0)
+
+  const close = page.locator('.q-preview-actions').getByRole('button', { name: en.quantum.preview.closeLabel })
+  const add = page.locator('.q-preview-actions .q-btn.primary')
+  const [a, b] = await Promise.all([close.evaluate((e) => e.getBoundingClientRect().toJSON()), add.evaluate((e) => e.getBoundingClientRect().toJSON())])
+
+  expect({ width: a.width, height: a.height }).toEqual({ width: 40, height: 40 })
+  expect(a.top, 'top').toBeCloseTo(b.top, 1)
+  expect(a.bottom, 'bottom').toBeCloseTo(b.bottom, 1)
+})
+
 test('a helper sheet’s ✕ stays 36 × 36', async ({ page }) => {
   await home(page)
 

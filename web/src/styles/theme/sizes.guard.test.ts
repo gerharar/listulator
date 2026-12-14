@@ -44,6 +44,11 @@ describe('size tokens: rows and controls', () => {
     expect(declared(read('components/quantum/Button/Button.css'), '.q-icon-btn', 'width')).toBe('var(--control-h-icon)')
   })
 
+  // H-047 (63.3): an icon button in a group with a 40px control (Home's refresh, Preview's ✕) is the control's own square, in both axes.
+  it.each(['width', 'height'])('.q-icon-btn.lg reads --control-h for its %s: a 40 × 40 square beside a 40px control', (property) => {
+    expect(declared(read('components/quantum/Button/Button.css'), '.q-icon-btn.lg', property)).toBe('var(--control-h)')
+  })
+
   it('there is no separate square variant: the sheet’s ✕ is the default icon button (H-047)', () => {
     expect(read('components/quantum/Button/Button.css')).not.toMatch(/\.q-icon-btn\.sq\b/)
   })

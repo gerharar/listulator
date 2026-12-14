@@ -84,6 +84,10 @@
   border-color: var(--c-hover-line);
   background: var(--c-hover-ground);
 }
+.q-icon-btn.lg {
+  width: var(--control-h);
+  height: var(--control-h);
+}
 .q-icon-btn.list {
   width: 36px;
   height: var(--control-h-list);
