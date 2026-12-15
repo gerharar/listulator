@@ -136,7 +136,7 @@ html {
 
   /* Lines */
   --c-line-line: var(--line);
-  --c-field-line: var(--line);  /* today's; design: rule */
+  --c-field-line: var(--rule);
   --c-field-invalid: var(--ink);
   --c-divider-line: var(--line);
   --c-rule-line: var(--rule);
@@ -238,12 +238,8 @@ html {
 
   /* Temporary (60.1, 60.2): where a role merges two things the code draws differently today, or the role-slot is drawn in several values today, the second value has a token
      of its own. Each is deleted by the phase `colourRoles.guard.test.ts` names (TEMPORARY), which changes the value. */
-  --c-surface-field: var(--field);
-  --c-tint-field: var(--field);
-  --c-surface-done: var(--done);
   --c-control-line-rule: var(--rule);
   --c-edge-line-line: var(--line);
-  --c-field-line-rule: var(--rule);
   --c-hover-ink-ink: var(--ink);
   --c-hover-ground-fill: var(--fill);
   --c-hover-ground-line: var(--line);

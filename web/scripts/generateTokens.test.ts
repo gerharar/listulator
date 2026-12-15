@@ -108,6 +108,18 @@ describe('generateTokenCss', () => {
     expect(css).toContain('.q-root [data-theme="light-bone"]')
   })
 
+  it('does not emit a retired colour, though the design tokens still list it (`field` and `done`, H-042, 61.2: a field has a `rule` border and no wash, a done row no background)', () => {
+    const tokens = fixture()
+    tokens.color.tokens.push({ name: 'field', value: { 'dark-orange': 'rgba(237,230,222,0.055)', 'light-bone': 'rgba(34,31,25,0.035)' } })
+    tokens.color.tokens.push({ name: 'done', value: { 'dark-orange': 'rgba(237,230,222,0.035)', 'light-bone': 'rgba(34,31,25,0.025)' } })
+
+    const css = generateTokenCss(tokens, SCOPE)
+
+    expect(css).not.toMatch(/--field:/)
+    expect(css).not.toMatch(/--done:/)
+    expect(css).toMatch(/--ink: #ede6de;/)
+  })
+
   it('a token with a letter-spacing-less style omits the property entirely', () => {
     const css = generateTokenCss(fixture(), '.q-root')
 

@@ -60,6 +60,12 @@ export interface QuantumTokens {
 
 const ALIAS_PATTERN = /^\{(\w+)\}$/
 
+/**
+ * Colours the design tokens still list and the app no longer draws (61.2, H-042): `field` (the 5.5% wash in an input) and `done` (the 3.5% wash on a done row) went when a field took a `rule` border and a
+ * done row lost its background; the design system keeps them in `tokens.json`, which we copy byte for byte, so they are left out here. Delete the entry when design takes the colour out of `tokens.json`.
+ */
+export const RETIRED_COLOURS: ReadonlySet<string> = new Set(['field', 'done'])
+
 function colorBlock(
   scope: string,
   themeId: string,
@@ -76,6 +82,7 @@ function colorBlock(
     : `${scope}[data-theme="${themeId}"], ${nested}`
 
   const lines = tokens
+    .filter((token) => !RETIRED_COLOURS.has(token.name))
     .map((token) => {
       if (typeof token.value === 'string') {
         const alias = ALIAS_PATTERN.exec(token.value)

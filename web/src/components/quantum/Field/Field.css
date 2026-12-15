@@ -24,7 +24,7 @@
   height: var(--control-h);
   padding: 0 13px;
   border: 1px solid var(--c-field-line);
-  background: var(--c-surface-field);
+  background: var(--c-surface-ground);
   color: var(--c-text-ink);
   font: var(--type-name) var(--font-sans);
   line-height: 1.2;

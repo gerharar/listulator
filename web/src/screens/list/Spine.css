@@ -8,7 +8,6 @@
 /* The tint under the mouse is `data-pointer`, set from the pointer's own events (useRowHover, BL-105), not `:hover`: the Mac webview left it on rows after a drag. */
 .q-item[data-pointer], .q-item.is-hover { background: var(--c-hover-ground); }
 .q-item:focus-visible, .q-group:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
-.q-item.is-done { background: var(--c-surface-done); }
 .q-item.is-done .title { color: var(--c-muted-ink); text-decoration: line-through; }
 .q-item.dragging, .q-group.dragging { opacity: var(--c-drag-look); cursor: grabbing; }
 .q-item.pulse, .q-group.pulse { animation: q-rowPulse 1900ms linear; }
@@ -51,7 +50,7 @@
 .q-group .q-group-remove { flex: none; height: 26px; margin-right: -10px; } /* the handle's height: a row-size button is 46px and would fatten the row */
 /* Rename (11.18): the pencil is the handle's height so it does not fatten the row; the editor is as tall as the name. */
 .q-group .q-group-rename { flex: none; width: 26px; height: 26px; margin-left: -4px; }
-.q-group-input { flex: 1; min-width: 0; padding: 3px 8px; border: 1px solid var(--c-field-line-rule); background: var(--c-surface-field); color: var(--c-text-ink); font: var(--type-heading) var(--font-sans); line-height: 1.15; }
+.q-group-input { flex: 1; min-width: 0; padding: 3px 8px; border: 1px solid var(--c-field-line); background: var(--c-surface-ground); color: var(--c-text-ink); font: var(--type-heading) var(--font-sans); line-height: 1.15; }
 .q-group-input[aria-invalid='true'] { border: 2px solid var(--c-field-invalid); padding: 2px 7px; }
 /* The refusal of a taken name, under the header (H-006): over the rows below, so nothing moves. */
 .q-group-msg { position: absolute; left: 4px; right: 18px; top: 100%; z-index: 3; padding: 8px 10px; background: var(--c-surface-ground); border: 1px solid var(--c-edge-line-line); }

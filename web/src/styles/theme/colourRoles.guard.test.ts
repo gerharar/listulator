@@ -76,7 +76,6 @@ const PENDING: Record<string, { today: string; by: string }> = {
   'c-toggle.line': { today: 'var(--line)', by: 'H-045, 62.2: every control at rest on `rule`' },
   'c-control.line': { today: 'var(--line)', by: 'H-045, 62.2' },
   'c-tool.line': { today: 'var(--line)', by: 'H-045, 62.2' },
-  'c-field.line': { today: 'var(--line)', by: 'H-042 and H-045, 61.2 and 62.2: a field has a `rule` border' },
   'c-selected.ground': { today: 'var(--accent)', by: 'H-045, 62.3: a selection is the `selected` tint' },
   'c-selected.ink': { today: 'var(--accentInk)', by: 'H-045, 62.3' },
   'c-selected.line': { today: 'var(--rule)', by: 'H-045, 62.3: an accent edge' },
@@ -95,12 +94,8 @@ const PENDING: Record<string, { today: string; by: string }> = {
  * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
  */
 const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
-  '--c-surface-field': { value: 'var(--field)', deletedBy: '61.2: an input, a filter and a platform search sit on the surface (H-042)' },
-  '--c-tint-field': { value: 'var(--field)', deletedBy: '61.2: the field in a sentence or a control is a tint (H-042)' },
-  '--c-surface-done': { value: 'var(--done)', deletedBy: '61.2: a done row has no background (H-042)' },
   '--c-control-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a button at rest draws its edge in `rule` (H-045: every control at rest on `rule`)' },
   '--c-edge-line-line': { value: 'var(--line)', deletedBy: '62.2: a floating hint and a message draw `line` today (H-045: `rule`)' },
-  '--c-field-line-rule': { value: 'var(--rule)', deletedBy: '61.2: the group-name field draws `rule` already (H-042: a field border is `rule`)' },
   '--c-hover-ink-ink': { value: 'var(--ink)', deletedBy: '62.2: a hovered quiet button or tab lights its words to `ink` (design: a hover changes the ground, the ink is unchanged)' },
   '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: '62.2: the home row, the tab and the rail hover in `fill` (H-042, H-045: the `hover` wash)' },
   '--c-hover-ground-line': { value: 'var(--line)', deletedBy: '62.2: the tab hover underline is drawn as a `line` gradient (design: superseded, goes with H-042 and H-045)' },
