@@ -147,6 +147,65 @@ for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'li
   })
 }
 
+/** What a token resolves to as a ground, in the skin on the page. */
+const tokenGround = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement('i')
+    probe.style.background = `var(${name})`
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).backgroundColor
+    probe.remove()
+
+    return colour
+  }, token)
+
+for (const skin of ['dark-orange', 'light-bone']) {
+  test.describe(`Quantum, ${skin}: design's answers of 2026-12-15 to H-045`, () => {
+    test.beforeEach(async ({ page }) => {
+      await boot(page, { theme: 'quantum', skin })
+    })
+
+    test('a tab, a Home row and a rail entry under the pointer take the hover wash, and an unchosen tab has no underline', async ({ page }) => {
+      await mount(page, [
+        { name: 'tab', html: `<div class="q-tabs"><button aria-selected="false">One</button><button aria-selected="true">Two</button></div>` },
+        { name: 'home row', html: '<button class="q-home-row"><span class="name">A list</span></button>' },
+        { name: 'rail entry', html: '<button class="q-rail-entry">Group</button>' },
+      ])
+      const hover = await tokenGround(page, '--hover')
+      for (const [name, pick] of [
+        ['tab', "button[aria-selected='false']"],
+        ['home row', 'button'],
+        ['rail entry', 'button'],
+      ] as const) {
+        await page.locator(`[data-probe="${name}"] ${pick}`).hover()
+        const over = await look(page, name, pick)
+        expect(over.ground, `${name}: the hover wash and nothing under it`).toBe(`${hover} | none`)
+      }
+    })
+
+    test('Preview’s read-only platform chip is a fact: fill, no edge, ink2, and the pointer changes nothing', async ({ page }) => {
+      await mount(page, [{ name: 'read-only chip', html: '<span class="q-plat readonly">PS3</span>' }])
+      const fill = await tokenGround(page, '--fill')
+      await page.mouse.move(0, 0)
+      const rest = await look(page, 'read-only chip', 'span')
+      expect(rest.ground, 'the fill ground').toBe(`${fill} | none`)
+      expect(rest.edge, 'a transparent edge keeps the control chip’s box').toBe('rgba(0, 0, 0, 0)')
+      const ink2 = await page.evaluate(() => {
+        const probe = document.createElement('i')
+        probe.style.color = 'var(--ink2)'
+        document.body.append(probe)
+        const colour = getComputedStyle(probe).color
+        probe.remove()
+
+        return colour
+      })
+      expect(rest.colour, 'ink2 words').toBe(ink2)
+      await page.locator('[data-probe="read-only chip"] span').hover()
+      expect(await look(page, 'read-only chip', 'span'), 'no hover').toEqual(rest)
+    })
+  })
+}
+
 /** A facet run of empty-labelled buttons narrow enough to wrap onto three rows, nothing pressed. */
 async function mountRun(page: Page) {
   await page.evaluate(() => {

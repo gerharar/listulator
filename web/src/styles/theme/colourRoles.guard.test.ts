@@ -83,8 +83,6 @@ const PENDING: Record<string, { today: string; by: string }> = {
  * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
  */
 const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
-  '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: 'a question for design (62.2): the home row, the tab and the rail entry hover in `fill` here and in the live bundle.css, while design\'s answers of 2026-12-13 say they go to the `hover` wash with H-042 and H-045; the rail stub and fold took it in 61.3' },
-  '--c-hover-ground-line': { value: 'var(--line)', deletedBy: 'a question for design (62.2; goes with the one above, and 62.3 draws the chosen tab): the tab hover underline is a `line` gradient here and an inset `line` shadow in the live bundle.css' },
   '--c-selected-ground-hover': { value: 'var(--hover)', deletedBy: '62.3: a picked platform row is the `hover` wash today (H-045: `selected`)' },
   '--c-selected-ink-ink': { value: 'var(--ink)', deletedBy: '62.3: a picked platform row keeps `ink` today' },
   '--c-selected-line-accent': { value: 'var(--accent)', deletedBy: '62.3: a selection draws an accent edge in one place today (the skin chip; H-045: all)' },
@@ -231,7 +229,6 @@ const isTheme = (path: string) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
 const KEPT: Record<string, string> = {
   'components/quantum/FacetToggle/FacetToggle.css | .q-facet-seg | border-left': 'no slot on purpose: a joined run\'s edges are `ruleSolid`, `rule` laid on `card`, an opaque palette token (design, H-045: c-toggle\'s joined runs), so a shared edge drawn once cannot darken off 100% zoom',
   'components/quantum/FacetToggle/FacetToggle.css | .q-facet-seg button | border': 'no slot on purpose: a joined run\'s edges are `ruleSolid` (see the run\'s own left edge)',
-  'components/quantum/PlatformChip/PlatformChip.css | .q-plat.readonly | border-color': 'a question for design (62.2): the Preview\'s read-only platform chip is a label, not a control, and keeps the `line` edge it drew before H-045 put every control on `rule`; moving it to the chip look gets a before / after board first (design, 2026-12-13)',
   'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .wash | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .fine | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .coarse | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',

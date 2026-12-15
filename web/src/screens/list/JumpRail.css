@@ -55,7 +55,7 @@
   text-align: left;
   cursor: pointer;
 }
-.q-rail-entry:hover { background: var(--c-hover-ground-fill); }
+.q-rail-entry:hover { background: var(--c-hover-ground); }
 .q-rail-entry.complete { color: var(--c-muted-ink); }
 .q-rail-entry .tick { flex: none; width: 12px; text-align: center; font-size: 12px; color: var(--c-muted-ink); }
 .q-rail-entry .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

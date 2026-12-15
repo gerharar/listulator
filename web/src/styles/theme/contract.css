@@ -243,8 +243,6 @@ html {
 
   /* Temporary (60.1, 60.2): where a role merges two things the code draws differently today, or the role-slot is drawn in several values today, the second value has a token
      of its own. Each is deleted by the phase `colourRoles.guard.test.ts` names (TEMPORARY), which changes the value. */
-  --c-hover-ground-fill: var(--fill);
-  --c-hover-ground-line: var(--line);
   --c-selected-ground-hover: var(--hover);
   --c-selected-ink-ink: var(--ink);
   --c-selected-line-accent: var(--accent);

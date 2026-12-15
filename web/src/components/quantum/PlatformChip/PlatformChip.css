@@ -27,10 +27,10 @@
   visibility: hidden;
 }
 .q-plat:hover { background: var(--c-hover-quiet-ground); color: var(--c-hover-quiet-ink); }
-/* The Preview layer's chip: a label, not a control. Its edge stays the `line` it drew before H-045 put every control on `rule` (62.2): design says moving a label to the chip look gets a before / after board first,
-   so it is a question for design (HANDOFF-STATUS), and the hover resets restate its rest look. */
-.q-plat.readonly { cursor: default; border-color: var(--line); }
-.q-plat.readonly:hover { background: var(--c-toggle-plat-ground); color: var(--c-toggle-ink); }
+/* The Preview layer's chip is a fact, not a control (H-044; design 2026-12-15, after the before / after board): the chip role (`fill`, `ink2`), no visible edge (a transparent border keeps the control chip's
+   box), no hover. A row's platform chip keeps its `rule` edge, so the two read apart. */
+.q-plat.readonly { cursor: default; border-color: transparent; background: var(--c-chip-ground); color: var(--c-chip-ink); }
+.q-plat.readonly:hover { background: var(--c-chip-ground); color: var(--c-chip-ink); }
 .q-plat:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 1px; }
 
 /* U5: an untagged item's [+] once the list has tags — the same box, dashed, the + centred (owner).

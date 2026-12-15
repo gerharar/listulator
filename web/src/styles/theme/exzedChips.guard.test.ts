@@ -53,11 +53,13 @@ describe('eX-Zed’s chips and tabs', () => {
   })
 })
 
-describe('Quantum’s tab hover underline', () => {
-  it('is a background, not a shadow: the sweep for shadows has nothing to allow in TabStrip.css', () => {
+describe('Quantum’s tab under the pointer (62.2, design 2026-12-15)', () => {
+  it('takes the hover wash and ink words, no underline: an unchosen tab has no partial edge', () => {
     const tabs = readFileSync(join(import.meta.dirname, '..', '..', 'components', 'quantum', 'TabStrip', 'TabStrip.css'), 'utf8')
     expect(tabs).not.toMatch(/box-shadow:\s*inset/)
-    expect(tabs).toMatch(/\.q-tabs button:hover\s*{[^}]*background-image:\s*linear-gradient\(var\(--c-hover-ground-line\), var\(--c-hover-ground-line\)\);[^}]*background-size:\s*100% 3px;/)
+    const hover = /\.q-tabs button:hover\s*{([^}]*)}/.exec(tabs)?.[1] ?? ''
+    expect(hover).toMatch(/background:\s*var\(--c-hover-ground\);/)
+    expect(hover).not.toMatch(/background-image|background-size|--c-hover-ground-line/)
     const guard = readFileSync(join(import.meta.dirname, 'componentStyles.guard.test.ts'), 'utf8')
     expect(guard).not.toContain("components/quantum/TabStrip/TabStrip.css'")
   })

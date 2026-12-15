@@ -95,3 +95,35 @@ describe('joined buttons draw each shared edge once (62.2)', () => {
     expect(plain(chip.find((d) => d.property === 'margin')?.value ?? '')).toBe('0')
   })
 })
+
+describe('a tab, a Home row and a rail entry take the hover wash (62.2, design 2026-12-15)', () => {
+  const rule = (file: string, selector: string, property: string) => plain(declarations(read(file)).find((d) => d.selector === selector && d.property === property)?.value ?? '')
+
+  it.each([
+    ['components/quantum/TabStrip/TabStrip.css', '.q-tabs button:hover'],
+    ['components/quantum/HomeRow/HomeRow.css', '.q-home-row:hover'],
+    ['screens/list/JumpRail.css', '.q-rail-entry:hover'],
+  ])('has %s read the hover wash in %s', (file, selector) => {
+    expect(rule(file, selector, 'background')).toBe('var(--c-hover-ground)')
+  })
+
+  it('has no token left for the `fill` hover or the tab underline', () => {
+    for (const file of stylesheets()) expect(read(file), file).not.toMatch(/--c-hover-ground-fill|--c-hover-ground-line/)
+  })
+})
+
+describe('Preview’s read-only platform chip is a fact chip (62.2, design 2026-12-15)', () => {
+  const file = 'components/quantum/PlatformChip/PlatformChip.css'
+  const rule = (selector: string, property: string) => plain(declarations(read(file)).find((d) => d.selector === selector && d.property === property)?.value ?? '')
+
+  it('is the chip role at rest: fill ground, ink2 words, a transparent edge that keeps the control chip’s box', () => {
+    expect(rule('.q-plat.readonly', 'border-color')).toBe('transparent')
+    expect(rule('.q-plat.readonly', 'background')).toBe('var(--c-chip-ground)')
+    expect(rule('.q-plat.readonly', 'color')).toBe('var(--c-chip-ink)')
+  })
+
+  it('has no hover: the pointer restates the rest look', () => {
+    expect(rule('.q-plat.readonly:hover', 'background')).toBe('var(--c-chip-ground)')
+    expect(rule('.q-plat.readonly:hover', 'color')).toBe('var(--c-chip-ink)')
+  })
+})
