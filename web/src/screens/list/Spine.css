@@ -12,7 +12,7 @@
 .q-item.dragging, .q-group.dragging { opacity: var(--c-drag-look); cursor: grabbing; }
 .q-item.pulse, .q-group.pulse { animation: q-rowPulse 1900ms linear; }
 [data-reduced] .q-item.pulse, [data-reduced] .q-group.pulse { animation: none; }
-@keyframes q-rowPulse { 0%, 21% { background: var(--pulseTint); box-shadow: inset 3px 0 0 var(--accent); } 100% { background: transparent; box-shadow: inset 3px 0 0 transparent; } }
+@keyframes q-rowPulse { 0%, 21% { background: var(--pulseTint); box-shadow: inset 3px 0 0 var(--c-current-bar); } 100% { background: transparent; box-shadow: inset 3px 0 0 transparent; } }
 .q-dropline { position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--c-accent-ink); z-index: 4; pointer-events: none; }
 .q-dropline.after { top: auto; bottom: -2px; }
 /* A group taller than the list has its real drop line off screen: it is pinned to the list's top or bottom edge (H-014), over the scroller (left and width are set on it). */
@@ -39,7 +39,6 @@
 /* The drop target while a block is carried (H-009, H-014): the rows' hover ground over the card colour. `--hover` is a translucent wash in some skins, and this header is sticky:
    on its own it would show the rows scrolled under it, so it is painted over `--card`. */
 .q-group.is-target { background: linear-gradient(var(--c-hover-quiet-ground), var(--c-hover-quiet-ground)) var(--c-surface-ground); }
-.q-group.complete::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c-text-2-ink); }
 .q-group .q-handle { height: 26px; }
 .q-group .name { flex: 0 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
 .q-group .name.editing { flex: 1; }

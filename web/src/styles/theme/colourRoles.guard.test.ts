@@ -97,7 +97,7 @@ const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
   '--c-control-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a button at rest draws its edge in `rule` (H-045: every control at rest on `rule`)' },
   '--c-edge-line-line': { value: 'var(--line)', deletedBy: '62.2: a floating hint and a message draw `line` today (H-045: `rule`)' },
   '--c-hover-ink-ink': { value: 'var(--ink)', deletedBy: '62.2: a hovered quiet button or tab lights its words to `ink` (design: a hover changes the ground, the ink is unchanged)' },
-  '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: '62.2: the home row, the tab and the rail hover in `fill` (H-042, H-045: the `hover` wash)' },
+  '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: '62.2: the home row, the tab and the rail entry hover in `fill` (H-042, H-045: the `hover` wash; the rail stub and fold took it in 61.3)' },
   '--c-hover-ground-line': { value: 'var(--line)', deletedBy: '62.2: the tab hover underline is drawn as a `line` gradient (design: superseded, goes with H-042 and H-045)' },
   '--c-hover-quiet-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a chip hovers to a `rule` edge today (design: unchanged from rest, which is `rule` after H-045)' },
   '--c-mark-new-ink-accent': { value: 'var(--accent)', deletedBy: "62.1: a row's NEW is accent today (H-044: it leaves the accent)" },
