@@ -55,10 +55,10 @@
   flex: 0 0 100%;
 }
 
-/* As tall as the key field beside it: .q-input.key's padding, one 14px × 1.2 line, and the borders. */
+/* As tall as the key field beside it: 40px (`control-h`, H-042, 61.1; the key field is a plain field in design's bundle, not a small one). */
 .q-key-row > .q-btn {
   box-sizing: border-box;
-  height: calc(18px + 16.8px + 2px);
+  height: var(--control-h);
 }
 /* How? is a link dressed as the quiet button: no underline, and its ↗ is quieter than the label. */
 .q-key-row > a.q-btn {

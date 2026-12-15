@@ -80,7 +80,9 @@
 }
 
 .q-platpanel-search {
-  padding: 8px 10px;
+  /* 36px (`toolbar-h`, H-042, 61.1): a small field; the design system names no height for this one. */
+  height: var(--toolbar-h);
+  padding: 0 10px;
   border: 1px solid var(--c-field-line);
   background: var(--c-surface-field);
   color: var(--c-text-ink);

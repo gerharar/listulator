@@ -5,7 +5,9 @@
   border-bottom: 2px solid var(--c-rule-line);
 }
 .q-tabs button {
-  padding: 11px 15px;
+  /* 40px (`control-h`, H-042, 61.1). */
+  height: var(--control-h);
+  padding: 0 15px;
   border: 0;
   background: transparent;
   color: var(--c-icon-ink);

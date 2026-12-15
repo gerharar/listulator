@@ -66,6 +66,8 @@ html.theme-exzed {
   --control-h: 40px;
   --control-h-icon: 40px;
   --control-h-list: 40px;
+  /* eX-Zed has no small tier: its `.sm` buttons were 40 and stay 40 when Quantum's 32px (`control-sm`, H-042, 61.1) is read from this token. Its chips, facets, fields and the rest draw their own heights. */
+  --control-sm: 40px;
 }
 
 /*

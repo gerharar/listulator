@@ -239,3 +239,37 @@ describe('size tokens: the kind tag’s column (Phase 49, found at Checkpoint D;
     expect(plain(declared(read('styles/theme/exzed-tags.css'), 'html.theme-exzed .q-tag.kind', 'width')!)).toBe('calc(var(--kind-ch) * 1ch + 8px)')
   })
 })
+
+/**
+ * 61.1 (H-042): Quantum has three control heights, read from tokens: `control-h` 40 (buttons, fields, tabs), `toolbar-h` 36 (the small fields) and `control-sm` 32 (chips, facets, toggles,
+ * the status picker, small and ghost buttons). eX-Zed has no small tier: its own `--control-sm` is 40, so its `.sm` buttons stay the 40 they were. The pixels are `control-heights.spec.ts`'s.
+ */
+const THREE: readonly { file: string; selector: string; token: '--control-h' | '--toolbar-h' | '--control-sm' }[] = [
+  { file: 'components/quantum/Button/Button.css', selector: '.q-btn.sm', token: '--control-sm' },
+  { file: 'components/quantum/Button/Button.css', selector: '.q-btn.ghost', token: '--control-sm' },
+  { file: 'components/quantum/ToggleChip/ToggleChip.css', selector: '.q-chip', token: '--control-sm' },
+  { file: 'components/quantum/FacetToggle/FacetToggle.css', selector: '.q-facet button', token: '--control-sm' },
+  { file: 'components/quantum/StatusPicker/StatusPicker.css', selector: '.q-status-picker button', token: '--control-sm' },
+  { file: 'screens/list/EndsButton.css', selector: '.q-ends', token: '--control-sm' },
+  { file: 'components/quantum/Field/Field.css', selector: '.q-input', token: '--control-h' },
+  { file: 'components/quantum/Field/Field.css', selector: '.q-input.sm', token: '--toolbar-h' },
+  { file: 'components/quantum/TabStrip/TabStrip.css', selector: '.q-tabs button', token: '--control-h' },
+  { file: 'screens/list/ListScreen.css', selector: '.q-filter-input', token: '--toolbar-h' },
+  { file: 'components/quantum/PlatformPanel/PlatformPanel.css', selector: '.q-platpanel-search', token: '--toolbar-h' },
+]
+
+describe('size tokens: three control heights (61.1, H-042)', () => {
+  it.each(THREE)('$selector in $file takes its height from $token, not from a literal or the padding', ({ file, selector, token }) => {
+    expect(declared(read(file), selector, 'height')).toBe(`var(${token})`)
+  })
+
+  it('holds Quantum’s 40, 36 and 32 in tokens.css', () => {
+    expect(definitions('--control-h', ['styles/quantum/tokens.css']).map(plain)).toEqual(['40px'])
+    expect(definitions('--toolbar-h', ['styles/quantum/tokens.css']).map(plain)).toEqual(['36px'])
+    expect(definitions('--control-sm', ['styles/quantum/tokens.css']).map(plain)).toEqual(['32px'])
+  })
+
+  it('has eX-Zed draw its small buttons at its own 40', () => {
+    expect(new RegExp('--control-sm\\s*:\\s*([^;]+);').exec(read('styles/theme/exzed.css'))?.[1]?.trim()).toBe('40px')
+  })
+})

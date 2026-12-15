@@ -20,7 +20,9 @@
 }
 .q-input {
   width: 100%;
-  padding: 11px 13px;
+  /* 40px (`control-h`, H-042, 61.1): the height sets it, not the padding and the line. A textarea grows with its rows (below). */
+  height: var(--control-h);
+  padding: 0 13px;
   border: 1px solid var(--c-field-line);
   background: var(--c-surface-field);
   color: var(--c-text-ink);
@@ -31,13 +33,16 @@
    less, so the field keeps its size; never red (README: errors are never red). */
 .q-input[aria-invalid='true'] {
   border: 2px solid var(--c-field-invalid);
+  padding: 0 12px;
+}
+textarea.q-input[aria-invalid='true'] {
   padding: 10px 12px;
 }
 .q-input.sm[aria-invalid='true'] {
-  padding: 8px 10px;
+  padding: 0 10px;
 }
 .q-input.key[aria-invalid='true'] {
-  padding: 8px 35px 8px 10px;
+  padding: 0 35px 0 10px;
 }
 /* The sentence under a wrong field: the icon and one sentence in the ink colour. */
 .q-field-msg {
@@ -61,13 +66,20 @@
   line-height: 1.2;
   color: var(--c-muted-ink);
 }
+/* A textarea grows with its rows: no fixed height, and the padding makes its first line. */
+textarea.q-input {
+  height: auto;
+  padding: 11px 13px;
+}
+/* 36px (`toolbar-h`): the small fields, in popovers, the list toolbar and the Add row. */
 .q-input.sm {
-  padding: 9px 11px;
+  height: var(--toolbar-h);
+  padding: 0 11px;
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
 }
 .q-input.key {
-  padding: 9px 36px 9px 11px;
+  padding: 0 36px 0 11px;
   font: 500 14px/1.2 var(--font-mono);
 }
 /* Edge's engine (WebView2, the Windows desktop app) draws its own reveal eye in a password field once it holds

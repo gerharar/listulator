@@ -30,10 +30,10 @@
 }
 .q-keycard-field.one { width: 300px; }
 .q-keycard-field .q-key { width: 100%; }
-/* As tall as the key field beside it, as in Settings' rows. */
+/* As tall as the key field beside it, as in Settings' rows: 40px (`control-h`). */
 .q-keycard-row > .q-btn {
   box-sizing: border-box;
-  height: calc(18px + 16.8px + 2px);
+  height: var(--control-h);
 }
 .q-keycard-link {
   font: var(--type-body) var(--font-sans);

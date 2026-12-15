@@ -13,10 +13,10 @@
   flex: 1;
   min-width: 0;
 }
-/* As tall as the small fields beside it: .q-input.sm's padding, one 14px × 1.2 line, and the borders. */
+/* As tall as the small fields beside it: 36px (`toolbar-h`), which a `.sm` button of 32 would not be (H-042: a button beside a field takes the field's height). */
 .q-add-item-row > .q-btn {
   box-sizing: border-box;
-  height: calc(18px + 16.8px + 2px);
+  height: var(--toolbar-h);
 }
 .q-add-item-msgs {
   display: flex;

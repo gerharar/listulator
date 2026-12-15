@@ -82,6 +82,11 @@
 .q-platfield {
   align-items: baseline;
 }
+/* Baseline-aligned items sit at the top of a box taller than they are (a flex line is not centred in it), so now that the field's 36px is its height (61.1) and not its padding's doing,
+   the padding that holds its one 16.8px line returns: 9px above it, as before (a whole pixel, so the line and the triangle snap as they did), and what is left, 8.2px, below. */
+.q-input.q-platfield {
+  padding-block: 9px 8.2px;
+}
 .q-platfield-caret {
   position: relative;
   top: calc((0.73 * 13px - 5px) / -2);
