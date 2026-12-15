@@ -27,8 +27,8 @@ const USES: readonly { file: string; selector: string; property: string; token: 
   { file: 'components/quantum/LayerCard/LayerCard.css', selector: '.q-veil', property: 'background', token: '--c-veil-ground' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn.primary:where(:not(:disabled)):hover', property: 'filter', token: '--c-primary-hover' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn.danger:where(:not(:disabled)):hover', property: 'filter', token: '--c-danger-hover' },
-  { file: 'components/quantum/StatusPicker/StatusPicker.css', selector: '.q-status-picker button:hover', property: 'filter', token: '--c-selected-hover' },
-  { file: 'components/quantum/FacetToggle/FacetToggle.css', selector: '.q-facet button:hover', property: 'filter', token: '--c-selected-hover' },
+  { file: 'components/quantum/StatusPicker/StatusPicker.css', selector: ".q-status-picker button[aria-pressed='true']:hover", property: 'filter', token: '--c-selected-hover' },
+  { file: 'components/quantum/FacetToggle/FacetToggle.css', selector: ".q-facet button[aria-pressed='true']:hover", property: 'filter', token: '--c-selected-hover' },
   { file: 'components/quantum/TabStrip/TabStrip.css', selector: ".q-tabs button[aria-selected='true']:hover", property: 'filter', token: '--c-selected-hover-hover-filter-tab' },
 ]
 

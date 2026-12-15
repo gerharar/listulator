@@ -63,6 +63,8 @@ html.theme-exzed .q-shelves {
 html.theme-exzed .q-facet-seg {
   gap: 8px;
   padding: 0;
+  /* Quantum's joined run draws its first edge on the run (H-045, 62.2); these are chips 8px apart, each with its own 2px frame. */
+  border-left: 0;
 }
 /*
  * A facet dropdown's button is a Field, not a chip (57.12j, D65 answer 3, X-012; it reverses 51.3's chip look): a 40px box with a 2px `frame` border on the `paper`, its label `ink` and its chevron `ctl`,

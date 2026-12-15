@@ -33,7 +33,6 @@
   cursor: pointer;
 }
 .q-skin-btn:hover {
-  border-color: var(--c-hover-line);
   background: var(--c-hover-ground);
 }
 /* The picker triangle of canvas H-027 (6 x 5, Triangle.tsx), centred by the button, which centres its children. Design's answer of 2026-11-06 withdrew the
@@ -62,7 +61,6 @@
 }
 .q-pop-menu button:hover {
   background: var(--c-hover-ground);
-  border-color: var(--c-hover-line);
 }
 .q-pop-menu button[aria-current='true'] {
   border-color: var(--c-selected-line);

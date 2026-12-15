@@ -54,7 +54,7 @@
 .q-group-input { flex: 1; min-width: 0; padding: 3px 8px; border: 1px solid var(--c-field-line); background: var(--c-surface-ground); color: var(--c-text-ink); font: var(--type-heading) var(--font-sans); line-height: 1.15; }
 .q-group-input[aria-invalid='true'] { border: 2px solid var(--c-field-invalid); padding: 2px 7px; }
 /* The refusal of a taken name, under the header (H-006): over the rows below, so nothing moves. */
-.q-group-msg { position: absolute; left: 4px; right: 18px; top: 100%; z-index: 3; padding: 8px 10px; background: var(--c-surface-ground); border: 1px solid var(--c-edge-line-line); }
+.q-group-msg { position: absolute; left: 4px; right: 18px; top: 100%; z-index: 3; padding: 8px 10px; background: var(--c-surface-ground); border: 1px solid var(--c-edge-line); }
 .q-group-input:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 1px; }
 /* A group head's time left is the meta role (500 12px/1, mono): 12px where the row's figure is 14. Its all-done mark is the caps role already (ProgressSentence.css), so it has no rule here. The shorthand resets the figures. */
 .q-group .q-left:not(.all-done) { font: var(--type-meta) var(--font-mono); font-variant-numeric: tabular-nums; }

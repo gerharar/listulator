@@ -162,14 +162,14 @@ html {
 
   /* Controls */
   --c-control-ink: var(--ink);
-  --c-control-line: var(--line);  /* today's; design: rule */
+  --c-control-line: var(--rule);
   --c-control-quiet-ink: var(--ink2);
   --c-toggle-ink: var(--ink2);
-  --c-toggle-line: var(--line);  /* today's; design: rule */
+  --c-toggle-line: var(--rule);
   --c-toggle-choice-ink: var(--ink);
   --c-toggle-plat-ground: var(--fill);
   --c-tool-ink: var(--ink2);
-  --c-tool-line: var(--line);  /* today's; design: rule */
+  --c-tool-line: var(--rule);
   --c-tool-hover: var(--hover);
   --c-tool-pressed: initial;
   --c-icon-ink: var(--ink3);
@@ -243,12 +243,8 @@ html {
 
   /* Temporary (60.1, 60.2): where a role merges two things the code draws differently today, or the role-slot is drawn in several values today, the second value has a token
      of its own. Each is deleted by the phase `colourRoles.guard.test.ts` names (TEMPORARY), which changes the value. */
-  --c-control-line-rule: var(--rule);
-  --c-edge-line-line: var(--line);
-  --c-hover-ink-ink: var(--ink);
   --c-hover-ground-fill: var(--fill);
   --c-hover-ground-line: var(--line);
-  --c-hover-quiet-line-rule: var(--rule);
   --c-selected-ground-hover: var(--hover);
   --c-selected-ink-ink: var(--ink);
   --c-selected-line-accent: var(--accent);

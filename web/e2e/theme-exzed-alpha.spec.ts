@@ -148,10 +148,11 @@ for (const [theme, expected] of Object.entries(THEMES)) {
         await page.getByRole('tab', { name: q.createList.handTab }).click()
         await page.getByRole('tab', { name: q.createList.handTab }).hover()
         await expect.poll(() => style(page, ".q-tabs button[aria-selected='true']:hover", 'filter')).toBe(expected.filterTab)
-        await page.locator('.q-status-picker button').last().hover()
-        await expect.poll(() => style(page, '.q-status-picker button:hover', 'filter')).toBe(expected.filter)
+        // A pressed button keeps its brightness step until 62.3 turns a selection into a tint; an unpressed one takes the hover wash (62.2, H-045), which is no filter.
+        await page.locator(".q-status-picker button[aria-pressed='true']").first().hover()
+        await expect.poll(() => style(page, ".q-status-picker button[aria-pressed='true']:hover", 'filter')).toBe(expected.filter)
 
-        await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="q-facet"><button id="zz-facet">facet</button></div>'))
+        await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `<div class="q-facet"><button id="zz-facet" aria-pressed="true">facet</button></div>`))
         await page.locator('#zz-facet').hover()
         await expect.poll(() => style(page, '#zz-facet:hover', 'filter')).toBe(expected.filter)
 

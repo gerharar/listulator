@@ -73,9 +73,6 @@ function quantumValues(role: string, slot: string, text: string): Record<string,
 
 /** Where today's value is not design's slot: the token holds today's. The line says which entry brings design's value, and the phase that deletes this line. */
 const PENDING: Record<string, { today: string; by: string }> = {
-  'c-toggle.line': { today: 'var(--line)', by: 'H-045, 62.2: every control at rest on `rule`' },
-  'c-control.line': { today: 'var(--line)', by: 'H-045, 62.2' },
-  'c-tool.line': { today: 'var(--line)', by: 'H-045, 62.2' },
   'c-selected.ground': { today: 'var(--accent)', by: 'H-045, 62.3: a selection is the `selected` tint' },
   'c-selected.ink': { today: 'var(--accentInk)', by: 'H-045, 62.3' },
   'c-selected.line': { today: 'var(--rule)', by: 'H-045, 62.3: an accent edge' },
@@ -86,12 +83,8 @@ const PENDING: Record<string, { today: string; by: string }> = {
  * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
  */
 const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
-  '--c-control-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a button at rest draws its edge in `rule` (H-045: every control at rest on `rule`)' },
-  '--c-edge-line-line': { value: 'var(--line)', deletedBy: '62.2: a floating hint and a message draw `line` today (H-045: `rule`)' },
-  '--c-hover-ink-ink': { value: 'var(--ink)', deletedBy: '62.2: a hovered quiet button or tab lights its words to `ink` (design: a hover changes the ground, the ink is unchanged)' },
-  '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: '62.2: the home row, the tab and the rail entry hover in `fill` (H-042, H-045: the `hover` wash; the rail stub and fold took it in 61.3)' },
-  '--c-hover-ground-line': { value: 'var(--line)', deletedBy: '62.2: the tab hover underline is drawn as a `line` gradient (design: superseded, goes with H-042 and H-045)' },
-  '--c-hover-quiet-line-rule': { value: 'var(--rule)', deletedBy: '62.2: a chip hovers to a `rule` edge today (design: unchanged from rest, which is `rule` after H-045)' },
+  '--c-hover-ground-fill': { value: 'var(--fill)', deletedBy: 'a question for design (62.2): the home row, the tab and the rail entry hover in `fill` here and in the live bundle.css, while design\'s answers of 2026-12-13 say they go to the `hover` wash with H-042 and H-045; the rail stub and fold took it in 61.3' },
+  '--c-hover-ground-line': { value: 'var(--line)', deletedBy: 'a question for design (62.2; goes with the one above, and 62.3 draws the chosen tab): the tab hover underline is a `line` gradient here and an inset `line` shadow in the live bundle.css' },
   '--c-selected-ground-hover': { value: 'var(--hover)', deletedBy: '62.3: a picked platform row is the `hover` wash today (H-045: `selected`)' },
   '--c-selected-ink-ink': { value: 'var(--ink)', deletedBy: '62.3: a picked platform row keeps `ink` today' },
   '--c-selected-line-accent': { value: 'var(--accent)', deletedBy: '62.3: a selection draws an accent edge in one place today (the skin chip; H-045: all)' },
@@ -236,6 +229,9 @@ const isTheme = (path: string) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
 
 /** Where a Quantum rule still reads a palette token, and why. Keyed `path | selector | property`. */
 const KEPT: Record<string, string> = {
+  'components/quantum/FacetToggle/FacetToggle.css | .q-facet-seg | border-left': 'no slot on purpose: a joined run\'s edges are `ruleSolid`, `rule` laid on `card`, an opaque palette token (design, H-045: c-toggle\'s joined runs), so a shared edge drawn once cannot darken off 100% zoom',
+  'components/quantum/FacetToggle/FacetToggle.css | .q-facet-seg button | border': 'no slot on purpose: a joined run\'s edges are `ruleSolid` (see the run\'s own left edge)',
+  'components/quantum/PlatformChip/PlatformChip.css | .q-plat.readonly | border-color': 'a question for design (62.2): the Preview\'s read-only platform chip is a label, not a control, and keeps the `line` edge it drew before H-045 put every control on `rule`; moving it to the chip look gets a before / after board first (design, 2026-12-13)',
   'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .wash | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .fine | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .coarse | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
@@ -257,10 +253,6 @@ const KEPT: Record<string, string> = {
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate[data-side] > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
-  'components/quantum/HelperSheet/HelperSheet.css | html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover | border-color': 'a reset: it restates the rest look to cancel a hover (design 2026-12-13)',
-  'components/quantum/HelperSheet/HelperSheet.css | html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover | color': 'a reset: it restates the rest look to cancel a hover (design 2026-12-13)',
-  'components/quantum/PlatformChip/PlatformChip.css | .q-plat.readonly:hover | border-color': 'a reset: it restates the rest look to cancel a hover (design 2026-12-13)',
-  'components/quantum/PlatformChip/PlatformChip.css | .q-plat.readonly:hover | color': 'a reset: it restates the rest look to cancel a hover (design 2026-12-13)',
   'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex::after | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/VaultBrowser/VaultBrowser.css | .q-vb-art | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',

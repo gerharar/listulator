@@ -26,10 +26,11 @@
   border: 0;
   visibility: hidden;
 }
-.q-plat:hover { border-color: var(--c-hover-line); color: var(--c-hover-ink-ink); }
-/* The Preview layer's chip: a label, not a control. */
-.q-plat.readonly { cursor: default; }
-.q-plat.readonly:hover { border-color: var(--line); color: var(--ink2); }
+.q-plat:hover { background: var(--c-hover-quiet-ground); color: var(--c-hover-quiet-ink); }
+/* The Preview layer's chip: a label, not a control. Its edge stays the `line` it drew before H-045 put every control on `rule` (62.2): design says moving a label to the chip look gets a before / after board first,
+   so it is a question for design (HANDOFF-STATUS), and the hover resets restate its rest look. */
+.q-plat.readonly { cursor: default; border-color: var(--line); }
+.q-plat.readonly:hover { background: var(--c-toggle-plat-ground); color: var(--c-toggle-ink); }
 .q-plat:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 1px; }
 
 /* U5: an untagged item's [+] once the list has tags — the same box, dashed, the + centred (owner).
@@ -43,8 +44,7 @@ button.q-tag-add.q-tag-add {
   cursor: pointer;
 }
 button.q-tag-add.q-tag-add:hover {
-  border-color: var(--c-hover-line);
-  color: var(--c-hover-ink-ink);
+  color: var(--c-hover-quiet-ink);
 }
 .q-tag-add:focus-visible {
   outline: 2px solid var(--c-accent-ink);

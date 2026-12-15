@@ -72,7 +72,7 @@
   align-items: flex-start;
   min-height: var(--tile-min-h);
   padding: 16px;
-  border: 2px solid var(--c-control-line-rule);
+  border: 2px solid var(--c-rule-line);
   background: transparent;
   color: var(--c-text-ink);
   text-align: left;

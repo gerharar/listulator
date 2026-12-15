@@ -234,7 +234,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   cursor: pointer;
 }
 .q-fold:hover,
-.q-hide-done:hover { border-color: var(--c-hover-line); color: var(--c-hover-ink-ink); background: var(--c-hover-ground); }
+.q-hide-done:hover { color: var(--c-hover-quiet-ink); background: var(--c-hover-ground); }
 /* On: the pressed look of the facet chips (ToggleChip.css). */
 .q-hide-done[aria-pressed='true'],
 .q-hide-done[aria-pressed='true']:hover {

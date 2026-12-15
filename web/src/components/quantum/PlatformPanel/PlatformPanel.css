@@ -195,6 +195,5 @@
   cursor: pointer;
 }
 .q-platpanel-source button:hover {
-  border-color: var(--c-hover-line);
   background: var(--c-hover-ground);
 }

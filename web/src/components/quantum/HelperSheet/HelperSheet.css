@@ -43,7 +43,7 @@
   text-align: left;
   cursor: pointer;
 }
-.q-tired-picker .option:hover { background: var(--c-hover-ground); border-color: var(--c-hover-line); }
+.q-tired-picker .option:hover { background: var(--c-hover-ground); }
 .q-tired-picker .option.current { border-color: var(--c-selected-line); }
 .q-tired-picker .none { margin: 0; font: var(--type-small) var(--font-sans); font-variant-numeric: inherit; color: var(--c-text-2-ink); }
 
@@ -57,8 +57,8 @@
 /* Surprise Me (10.29): shelf chips, the six dials and the landed list. */
 .q-shelves { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .q-shelves .q-chip.none { opacity: var(--c-disabled-look); cursor: default; }
-/* A disabled chip has no hover look; eX-Zed's own chips are drawn in exzed-chips.css. */
-html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover { border-color: var(--line); color: var(--ink2); }
+/* A disabled chip has no hover look (it restates its rest look: ground, edge and words); eX-Zed's own chips are drawn in exzed-chips.css. */
+html:not(.theme-exzed) .q-shelves .q-chip.none:where(:not(:disabled)):hover { background: transparent; border-color: var(--c-toggle-line); color: var(--c-toggle-ink); }
 .q-reel { margin-top: 20px; border: 2px solid var(--c-rule-line); padding: 18px 19px; }
 .q-reel-head { display: flex; align-items: center; gap: 10px; }
 .q-dials { display: flex; gap: 3px; }

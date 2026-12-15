@@ -188,7 +188,7 @@
   color: var(--c-label-ink);
   cursor: pointer;
 }
-.q-vb-sort:hover { color: var(--c-hover-ink-ink); }
+.q-vb-sort:hover { color: var(--c-hover-quiet-ink); }
 .q-vb-sort.on { color: var(--c-text-ink); }
 /* A number column's header ends exactly on its numbers' right edge: the arrow goes on the label's left, takes no room when the column is not sorted, and the label's trailing letter-spacing is cancelled. */
 .q-vb-colhead.number .q-vb-sort { flex-direction: row-reverse; }

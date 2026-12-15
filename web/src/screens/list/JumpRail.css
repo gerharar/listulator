@@ -40,7 +40,7 @@
   font: 600 15px/1 var(--font-sans);
   cursor: pointer;
 }
-.q-rail-toggle:hover { color: var(--c-hover-ink-ink); border-color: var(--c-hover-line); }
+.q-rail-toggle:hover { color: var(--c-hover-quiet-ink); background: var(--c-hover-ground); }
 .q-rail-entry {
   width: 100%;
   display: flex;
@@ -73,7 +73,7 @@
 }
 .q-rail-stub:hover { background: var(--c-hover-ground); }
 .q-rail-stub:hover .q-rail-toggle,
-.q-rail-fold:hover .q-rail-toggle { color: var(--c-hover-ink-ink); border-color: var(--c-hover-line); }
+.q-rail-fold:hover .q-rail-toggle { color: var(--c-hover-quiet-ink); }
 .q-rail-stub .label,
 .q-rail-fold .label {
   writing-mode: vertical-rl;

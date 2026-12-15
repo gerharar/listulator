@@ -7,13 +7,15 @@
   flex-wrap: wrap;
 }
 /* Wraps (the prototype's run assumed a handful): a real Games list has twenty-odd platforms.
-   Every button draws its own full border, overlapping its neighbours by 1px, so the lines
-   follow the buttons: a wrapped run's top line stops at its last button, not at the row's end. */
+   Joined buttons draw each shared edge once (H-045, 62.2): a button has no left edge and the run draws the first, so two 1px edges are never laid on one pixel (off 100% zoom, Windows
+   display scaling at 125% or 150%, the overlapped line was painted twice and came out up to 1.5x as dark). Rows still overlap by 1px (`margin-bottom: -1px`), so a wrapped run keeps its
+   seams, and every edge is `ruleSolid`, `rule` laid on `card`, so that one overlap cannot darken either. A wrapped run's top line still stops at its last button, not at the row's end. */
 .q-facet-seg {
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
-  padding: 0 1px 1px 0;
+  padding: 0 0 1px 0;
+  border-left: 1px solid var(--ruleSolid);
 }
 .q-facet button {
   display: flex;
@@ -33,15 +35,21 @@
   border: 1px solid var(--c-toggle-line);
 }
 .q-facet-seg button {
-  border: 1px solid var(--c-toggle-line);
-  margin: 0 -1px -1px 0;
+  border: 1px solid var(--ruleSolid);
+  border-left: 0;
+  margin: 0 0 -1px 0;
 }
 .q-facet button:hover {
-  filter: var(--c-selected-hover);
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
 }
 .q-facet button[aria-pressed='true'] {
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
+}
+/* A pressed button is still the accent fill until 62.3 (a selection is a tint): it keeps its brightness step, not the wash. */
+.q-facet button[aria-pressed='true']:hover {
+  filter: var(--c-selected-hover);
 }
 
 /* A flag's option (Live): the row chip's dot (Marks.css .q-tag-mark), to the left of the name, as a hint (owner).
@@ -79,4 +87,7 @@
 .q-facet .q-facet-summary[data-on='true'] {
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
+}
+.q-facet .q-facet-summary[data-on='true']:hover {
+  filter: var(--c-selected-hover);
 }

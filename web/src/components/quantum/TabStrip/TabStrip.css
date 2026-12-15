@@ -18,7 +18,7 @@
 }
 .q-tabs button:hover {
   background: var(--c-hover-ground-fill);
-  color: var(--c-hover-ink-ink);
+  color: var(--c-hover-quiet-ink);
   /* The hover underline: the bottom 3px in `--line`, drawn as a background, so the sweep for shadows has nothing to allow (51.3). */
   background-image: linear-gradient(var(--c-hover-ground-line), var(--c-hover-ground-line));
   background-size: 100% 3px;

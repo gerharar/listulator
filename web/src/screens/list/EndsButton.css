@@ -20,6 +20,6 @@
   cursor: pointer;
 }
 .q-ends-half + .q-ends-half { border-top: 1px solid var(--c-tool-line); }
-.q-ends-half:not(:disabled):hover { color: var(--c-hover-ink-ink); background: var(--c-hover-ground); }
+.q-ends-half:not(:disabled):hover { color: var(--c-hover-quiet-ink); background: var(--c-hover-ground); }
 .q-ends-half:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
 .q-ends-half:disabled { color: var(--c-muted-ink); opacity: var(--c-disabled-look); cursor: default; }

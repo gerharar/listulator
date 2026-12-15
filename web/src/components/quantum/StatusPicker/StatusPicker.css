@@ -22,13 +22,17 @@
   text-align: left;
 }
 .q-status-picker button:hover {
-  filter: var(--c-selected-hover);
-  border-color: var(--c-hover-quiet-line-rule);
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
 }
 .q-status-picker button[aria-pressed='true'] {
   border-color: var(--c-selected-line);
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
+}
+/* A pressed button is still the accent fill until 62.3 (a selection is a tint): it keeps its brightness step, not the wash. */
+.q-status-picker button[aria-pressed='true']:hover {
+  filter: var(--c-selected-hover);
 }
 
 /* Not in bundle.css under its own selector — the README states the size

@@ -41,7 +41,8 @@ describe('eX-Zed’s chips and tabs', () => {
   })
 
   it('retires the joined bar and draws a tab without a bottom border', () => {
-    expect(css).toMatch(/\.q-facet-seg\s*{\s*gap:\s*8px;\s*padding:\s*0;\s*}/)
+    // Padding 0 and, since H-045's joined edges (62.2), no left edge: Quantum's run draws its first edge on the run, these are chips apart.
+    expect(css).toMatch(/\.q-facet-seg\s*{\s*gap:\s*8px;\s*padding:\s*0;\s*border-left:\s*0;\s*}/)
     expect(css).toMatch(/\.q-tabs button\s*{[^}]*height:\s*40px;[^}]*border-bottom:\s*0;/)
   })
 

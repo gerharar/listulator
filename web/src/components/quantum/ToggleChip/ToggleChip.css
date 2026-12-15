@@ -12,7 +12,7 @@
   text-align: left;
 }
 .q-chip:where(:not(:disabled)):hover {
-  border-color: var(--c-hover-quiet-line-rule);
+  background: var(--c-hover-quiet-ground);
   color: var(--c-hover-quiet-ink);
 }
 .q-chip[aria-pressed='true'] {
