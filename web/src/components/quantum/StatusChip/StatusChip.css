@@ -1,25 +1,37 @@
 /* design-system/components/StatusChip, ported from `statusChip()` in the reference engine. */
+/* Chips by kind (H-044, 62.1): a list's status is a fact, a quiet fill with no edge, its icon first (archive: Complete, footprints: Ongoing); gold is your own progress only. */
 .q-status {
   display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
   /* Nudges the chip onto a 24px title's x-height centre rather than its cap-height. */
   margin-top: 4px;
-  padding: 4px 7px;
-  border: 1px solid var(--gold);
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-mark-done-ground);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--c-mark-done-ink);
 }
 .q-status.ongoing {
-  border-color: var(--info);
+  background: var(--c-mark-ongoing-ground);
   color: var(--c-mark-ongoing-ink);
+}
+.q-status svg {
+  flex: none;
 }
 .q-status.short {
   margin-top: 1px;
-  padding: 2px 5px;
+  height: 18px;
+  padding: 0 5px;
 }
 
+/* On My Lists the status is the bare icon in `ink2`: no box, no edge (H-044). */
 .q-status-mark {
   display: inline-flex;
   flex: none;
@@ -27,11 +39,9 @@
   justify-content: center;
   width: var(--mark);
   height: var(--mark);
-  border: 1px solid var(--gold);
   color: var(--c-mark-done-ink);
   cursor: help;
 }
 .q-status-mark.ongoing {
-  border-color: var(--info);
   color: var(--c-mark-ongoing-ink);
 }

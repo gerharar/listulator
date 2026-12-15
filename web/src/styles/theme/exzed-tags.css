@@ -1,6 +1,9 @@
 /*
  * eX-Zed's tags, marks and chips (Phase 51, 51.6, X-007; design's Tag and Mark cards, the Choose Your Fighter board, answer 4), drawn on Quantum's own classes:
- *  - a status tag (`.q-status` Complete and Ongoing, `.q-new`) is a 20px block of its fixed Spectrum colour (`ok` for Complete, `info` for Ongoing and NEW) with `chip-ink` text and a 2px
+ *  - X-022 (62.1, H-044: only a control has an outline): a fact (`.q-status` Complete and Ongoing, the kind tag `.q-tag`, In My Lists, Untested and Testing, the tile's count and Free key needed) is the `ink2` block
+ *    with `paper` words inside a 2px `chip-ink` ring, in every skin, Complete and Ongoing told apart by the word (the stock icon the chip draws in Quantum is not shown); NEW is `info` and a Test's result `ok` or `warn`, with
+ *    `chip-ink` text; the platform chip and the add chip are the only outlined chips (`ctl`). Before: Complete `ok`, Ongoing `info`, the medium tag an `ink2` outline.
+ *  - a status tag (`.q-status`, `.q-new`) is a 20px block of its colour with `chip-ink` text and a 2px
  *    `chip-ink` ring outside it (an outline, so it takes no room), 16px capitals, `0 2px` of padding inside its 2px border, in every skin; a tag and a mark keep 2px each side outside their box, so the ring does not eat the gap to the words beside it;
  *  - a mark (the curated star, also the one beside Hold My Beer's picked name (`.q-curated`, 57.12a), the by-hand and added-by-hand hand, the complete and ongoing marks on My Lists) is the Icons board's 8x8 drawing in its colour (`star`, `ink2`, `ok`, `info`) on a 16px
  *    `chip-ink` cell with the same 2px ring, on Lotus too (an attribute cell is black, not ink); the drawing is a mask on a pseudo-element and the stock icon in the DOM is hidden;
@@ -27,28 +30,34 @@ html.theme-exzed .q-new {
   outline-offset: 0;
   color: var(--zx-chip-ink);
 }
-html.theme-exzed .q-status:not(.ongoing) {
-  --tag: var(--zx-ok);
+/* A list's status is a fact (X-022): the `ink2` block with `paper` words, the same for Complete and Ongoing, told apart by the word; Quantum's icon is not drawn. */
+html.theme-exzed .q-status {
+  --tag: var(--zx-ink2);
+  color: var(--zx-paper);
+}
+html.theme-exzed .q-status > svg {
+  display: none;
 }
 
-/* Settings' key states: every one is as wide as the longest label (the app's `--pill-chars`); Untested and Testing are the outline, Working `ok`, the rest `warn`. */
+/* Settings' key states: every one is as wide as the longest label (the app's `--pill-chars`) and the 16px (!) a refusal draws first, with its 8px; Untested and Testing are facts (the `ink2` block with `paper` words), Working
+   `ok`, the rest `warn`, each in the 2px `chip-ink` ring. */
 html.theme-exzed .q-key-pill {
+  --tag: var(--zx-ink2);
   box-sizing: border-box;
-  width: calc(var(--pill-chars) * 1ch + 8px);
+  gap: 8px;
+  width: calc(var(--pill-chars) * 1ch + 8px + 16px + 8px);
   height: 20px;
   padding: 0 2px;
-  border: 2px solid var(--zx-ink2);
-  background: transparent;
-  color: var(--zx-ink2);
+  border: 2px solid var(--tag);
+  background: var(--tag);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-paper);
 }
 html.theme-exzed .q-key-pill.working,
 html.theme-exzed .q-key-pill.rejected,
 html.theme-exzed .q-key-pill.failed,
 html.theme-exzed .q-key-pill.unreachable {
-  border-color: var(--tag);
-  background: var(--tag);
-  outline: 2px solid var(--zx-chip-ink);
-  outline-offset: 0;
   color: var(--zx-chip-ink);
 }
 html.theme-exzed .q-key-pill.working {
@@ -58,6 +67,21 @@ html.theme-exzed .q-key-pill.rejected,
 html.theme-exzed .q-key-pill.failed,
 html.theme-exzed .q-key-pill.unreachable {
   --tag: var(--zx-warn);
+}
+/* The (!) of a refusal: the stock icon is not drawn, a pixel `!` is, 16px, in the role's mark colour (`c-mark-bad`). */
+html.theme-exzed .q-key-pill > svg {
+  display: none;
+}
+html.theme-exzed .q-key-pill.rejected::before,
+html.theme-exzed .q-key-pill.failed::before,
+html.theme-exzed .q-key-pill.unreachable::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--c-mark-bad-mark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 
 /* A mark: the board's 8x8 drawing, 16px, in its colour on a black cell with a 2px ring. */
@@ -108,19 +132,17 @@ html.theme-exzed .q-manual {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v3H1zM3 0h1v4H3zM5 1h1v3H5zM7 3h1v2H7zM1 4h6v3H1zM2 7h4v1H2z'/%3E%3C/svg%3E");
 }
 html.theme-exzed .q-status-mark {
-  --mark: var(--zx-ok);
+  --mark: var(--zx-hand);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H0zM0 1h1v1H0zM7 1h1v1H7zM0 2h8v1H0zM1 3h1v3H1zM6 3h1v3H6zM3 4h2v1H3zM1 6h6v1H1z'/%3E%3C/svg%3E");
 }
 html.theme-exzed .q-status-mark.ongoing {
-  --mark: var(--zx-info);
+  --mark: var(--zx-hand);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v4H1zM1 5h2v1H1zM5 2h2v4H5zM5 7h2v1H5z'/%3E%3C/svg%3E");
 }
 
-/* The medium tag and the platform chip: the Tag card's `medium`, a 2px `ink2` outline on nothing, centred. */
-html.theme-exzed .q-tag,
+/* The platform chip: the Tag card's `medium`, a 2px outline on nothing, centred. The medium tag and In My Lists are facts (X-022): the `ink2` block with `paper` words inside the 2px `chip-ink` ring. */
 html.theme-exzed .q-plat,
-html.theme-exzed .q-plat-gap,
-html.theme-exzed .q-vb-mine {
+html.theme-exzed .q-plat-gap {
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
@@ -130,9 +152,18 @@ html.theme-exzed .q-vb-mine {
   background: transparent;
   color: var(--zx-ink2);
 }
-/* The medium tag sets no type of Quantum's own, so its tracking is a rule here; the chips beside it take the caps role's (0 in this theme). */
-html.theme-exzed .q-tag {
-  letter-spacing: 0;
+html.theme-exzed .q-tag,
+html.theme-exzed .q-vb-mine {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 2px;
+  border: 2px solid var(--zx-ink2);
+  background: var(--zx-ink2);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-paper);
 }
 html.theme-exzed .q-tag.kind {
   width: calc(var(--kind-ch) * 1ch + 8px);
@@ -149,6 +180,7 @@ html.theme-exzed .q-plat-gap {
 html.theme-exzed button.q-tag-add.q-tag-add {
   padding: 0 2px;
   border: 2px solid var(--zx-ctl);
+  outline: 0;
   background: transparent;
   color: var(--zx-ctl);
 }
@@ -207,19 +239,18 @@ html.theme-exzed .q-key-chip {
   align-items: center;
   height: 20px;
   padding: 0 2px;
-  border: 2px solid var(--zx-frame);
-  background: transparent;
-  color: var(--zx-ink);
+  border: 2px solid var(--zx-ink2);
+  background: var(--zx-ink2);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-paper);
 }
 /* The count chip sets no tracking of Quantum's own; the key chip takes the caps role's (0 in this theme). */
 html.theme-exzed .q-count-chip {
   letter-spacing: 0;
 }
-/* The key chip floats over the tile's art, so it is a plate of paper like the source line (the board's `.lab cnt`); the count chip sits on the name's plate. */
-html.theme-exzed .q-key-chip {
-  background: var(--zx-paper);
-}
 html.theme-exzed .q-tile-foot {
+  min-height: 20px;
   flex-direction: column-reverse;
   align-items: flex-start;
   justify-content: flex-start;

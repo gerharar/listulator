@@ -46,7 +46,14 @@ export function StatusChip({ status, short = false }: StatusChipProps) {
     .filter(Boolean)
     .join(' ')
 
-  return <span className={className}>{data.label}</span>
+  const Icon = data.value === 'ongoing' ? Footprints : Archive
+
+  return (
+    <span className={className}>
+      <Icon width={short ? 10 : 12} height={short ? 10 : 12} strokeWidth={2.1} aria-hidden="true" />
+      {data.label}
+    </span>
+  )
 }
 
 export interface StatusMarkProps {

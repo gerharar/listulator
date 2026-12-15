@@ -70,31 +70,39 @@
 
 /* One fixed width per language, so pressing Test (Untested → Testing → Working) moves nothing.
    --pill-chars is set on .q-key-rows by ApiKeysSection: the longest status label of the current language.
-   Each character is 1ch plus its letter-spacing; 22px is the padding and border. */
+   Each character is 1ch plus its letter-spacing; 36px is the padding and border (18) and the room for the (!) a refusal draws first (12 and its 6px gap).
+   Chips by kind (H-044, 62.1): Untested and Testing are facts (a quiet fill, no edge), a result is the loudest: Working `ok`, Rejected, Offline and Failed `ink`, each with `card` words. */
 .q-key-pill {
   flex: none;
   box-sizing: border-box;
-  width: calc(var(--pill-chars) * (1ch + 0.06em) + 22px);
-  text-align: center;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  color: var(--c-chip-ink-ink3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(var(--pill-chars) * (1ch + 0.06em) + 36px);
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-chip-ground);
+  color: var(--c-chip-ink);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   white-space: nowrap;
 }
+.q-key-pill svg {
+  flex: none;
+}
 .q-key-pill.working {
-  border-color: var(--rule);
   background: var(--c-mark-ok-ground);
   color: var(--c-mark-ok-ink);
 }
 .q-key-pill.rejected,
 .q-key-pill.failed,
 .q-key-pill.unreachable {
+  background: var(--c-mark-bad-ground);
   color: var(--c-mark-bad-ink);
 }
-
 .q-key-pop {
   display: flex;
   flex-direction: column;

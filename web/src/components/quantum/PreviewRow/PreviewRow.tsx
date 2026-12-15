@@ -35,7 +35,7 @@ export function PreviewRow({ item, grouped, facets, platformWidthCh, place }: Pr
       {platformWidthCh !== undefined ? (
         <PlatformChip tags={item.tags ?? []} widthCh={platformWidthCh} itemTitle={item.title} />
       ) : (
-        kind && <KindTag label={kind} kind flags={chip?.flags} />
+        kind && <KindTag label={kind} flags={chip?.flags} />
       )}
       <span className="tt">
         <Tip className="title" text={item.title} whenClipped>

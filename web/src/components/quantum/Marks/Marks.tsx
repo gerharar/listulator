@@ -58,10 +58,6 @@ export function NewBadge({ count }: NewBadgeProps) {
 
 export interface KindTagProps {
   label: string
-  /** The fixed-58px preview-row variant, vs. the default facet-tag width. */
-  kind?: boolean
-  /** Fixed width for the default variant — widest label among the row's tags, plus 16px. */
-  width?: string
   /**
    * Flags on the value (Music: Live), drawn as a mark after the label, a space
    * apart (owner): `Album · Live` would not fit the 58px chip. Named on hover
@@ -70,12 +66,11 @@ export interface KindTagProps {
   flags?: readonly string[]
 }
 
-/** Book / Game / Episode / Language facets, and a preview row's medium. */
-export function KindTag({ label, kind = false, width, flags = [] }: KindTagProps) {
-  const className = ['q-tag', kind && 'kind'].filter(Boolean).join(' ')
+/** A row's medium (Book, Game, Episode, Language, ...), in a list row and in a preview row. The only variant: H-044 removed the unused one. */
+export function KindTag({ label, flags = [] }: KindTagProps) {
   const full = [label, ...flags].join(' · ')
   return (
-    <Tip className={className} style={!kind && width ? { width } : undefined} text={flags.length > 0 ? full : undefined}>
+    <Tip className="q-tag kind" text={flags.length > 0 ? full : undefined}>
       {label}
       {flags.length > 0 && (
         <>

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { q } from './fixtures.js'
 
 /**
- * Two field parts under eX-Zed, drawn as design's D66 answered (2026-11-29), on the real screens, in both engines and all six skins. **The "CLICK TO EDIT" hint in Import's read-only box (BL-186) is the
+ * Two field parts under eX-Zed, drawn as design's D66 answered (2026-11-29), on the real screens, in both engines and all six skins. **The "CLICK TO EDIT" hint in Import's read-only box (BL-186) was the
  * kicker's style, 16px capitals in `lab`, inside the box, 8px from its top-right corner, on the `paper`, with no box of its own. The key fields' eye (BL-187) is a 32x32 block of `ctl` inside the field,
  * 4px from its top, right and bottom edge (2px inside the border), drawn as design's pixel icons: `show-done`, the eye, while the key is masked (the toggle that shows it), and `hide-done`, the eye with
  * the slash, while it is shown (the toggle that hides it); the highlight on hover.** Quantum is not touched.
@@ -40,42 +40,21 @@ const asRgb = (page: Page, value: string) =>
   }, value)
 
 for (const skin of SKINS) {
-  test(`${skin}: "CLICK TO EDIT" in Import's read-only box is a lab kicker on the paper, 8px from the box's top-right corner, with no box of its own (BL-186)`, async ({ page }) => {
+  test(`${skin}: Import's read-only box has no "CLICK TO EDIT" hint (BL-186 drew it; H-044 and X-022 point 1 took it out, 62.1), and one click still makes it editable`, async ({ page }) => {
     await seed(page, skin)
     await page.goto('/')
     await page.getByRole('button', { name: q.home.newList }).click()
     await page.locator('.q-tile', { hasText: /^Movies/ }).click()
     await page.getByRole('tab', { name: q.createList.importTab }).click()
     await page.locator('.q-import input[type="file"]').setInputFiles({ name: 'drinks.yaml', mimeType: 'text/yaml', buffer: Buffer.from('title: Drinks\ncategory: movie\nitems:\n  - { title: A }\n') })
-    const hint = page.locator('.q-import .q-buffer-hint')
-    await hint.waitFor()
-    await page.evaluate(() => document.fonts.ready)
+    const box = page.locator('.q-import .q-buffer textarea')
+    await expect(box).toHaveValue(/title: Drinks/)
+    await expect(box).toHaveJSProperty('readOnly', true)
+    await expect(page.locator('.q-buffer-hint')).toHaveCount(0)
+    await expect(page.getByText(/click to edit/i)).toHaveCount(0)
 
-    const [lab, paper] = await Promise.all([asRgb(page, await token(page, '--zx-lab')), asRgb(page, await token(page, '--zx-paper'))])
-    const read = await hint.evaluate((node) => {
-      const style = getComputedStyle(node)
-      const box = node.getBoundingClientRect()
-      const outer = node.closest('.q-buffer')!.getBoundingClientRect()
-
-      return {
-        borders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
-        background: style.backgroundColor,
-        colour: style.color,
-        // `letter-spacing: 0` computes to `normal` in one engine and `0px` in another: both mean none.
-        font: [style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing === 'normal' ? '0px' : style.letterSpacing, style.textTransform],
-        right: outer.right - box.right,
-        top: box.top - outer.top,
-        height: box.height,
-      }
-    })
-
-    expect(read.borders, 'no box of its own').toEqual(['0px', '0px', '0px', '0px'])
-    expect(read.background, 'on the paper').toBe(paper)
-    expect(read.colour, 'in lab').toBe(lab)
-    expect(read.font, 'the kicker: 16px capitals at weight 400 on a 16px line, no spacing').toEqual(['16px', '400', '16px', '0px', 'uppercase'])
-    expect(read.right, '8px from the right edge').toBe(8)
-    expect(read.top, '8px from the top').toBe(8)
-    expect(read.height, 'one line').toBe(16)
+    await box.click()
+    await expect(box).toHaveJSProperty('readOnly', false)
   })
 
   test(`${skin}: a key field's eye is a 32x32 ctl block 4px in, show-done while the key is masked and hide-done while it is shown, the highlight on hover (BL-187)`, async ({ page }) => {

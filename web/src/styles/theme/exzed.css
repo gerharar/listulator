@@ -449,9 +449,6 @@ html.theme-exzed {
   --c-hover-ground-fill: var(--zx-paper);
   --c-hover-ground-line: var(--zx-frame);
   --c-hover-quiet-line-rule: var(--zx-frame);
-  --c-mark-new-ink-accent: var(--zx-acc);
-  --c-chip-ink-ink2: var(--zx-ink2);
-  --c-chip-ink-ink3: var(--zx-ink2);
   --c-selected-ground-hover: var(--zx-paper);
   --c-selected-ink-ink: var(--zx-ink);
   --c-selected-line-accent: var(--zx-acc);

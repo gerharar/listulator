@@ -132,14 +132,19 @@
 /* A small version of the tiles' count chip. */
 .q-vb-count {
   flex: none;
-  padding: 3px 6px;
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-chip-ground);
   font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--c-chip-ink-ink2);
+  color: var(--c-chip-ink);
 }
 .q-vb-cat.empty .q-vb-count { color: var(--c-muted-ink); }
-.q-vb-cat.on .q-vb-count { border-color: var(--rule); color: var(--c-chip-ink); }
 /* While the library loads there is no number yet: room for one, nothing drawn, so the column does not jump when the counts arrive. */
 .q-vb-count:empty {
   min-width: 26px;
@@ -224,12 +229,18 @@
 }
 .q-vb-mine {
   flex: none;
-  padding: 2px 5px;
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-chip-ground);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
-  color: var(--c-chip-ink-ink2);
+  color: var(--c-chip-ink);
 }
 .q-vb-status { display: flex; }
 .q-vb-status .q-status.short { margin-top: 0; }

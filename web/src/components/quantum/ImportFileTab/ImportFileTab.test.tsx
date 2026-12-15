@@ -130,7 +130,7 @@ describe('ImportFileTab', () => {
     await waitFor(() => expect(box().value).toBe(YAML))
     expect(screen.getByText('comfort-rewatches.yaml · 2 KB · 4 lines')).toBeTruthy()
     expect(box().readOnly).toBe(true)
-    expect(screen.getByText('Click to edit')).toBeTruthy()
+    expect(screen.queryByText('Click to edit')).toBeNull() // H-044: no hint; the box still turns editable on one click
 
     fireEvent.click(box())
     expect(box().readOnly).toBe(false)

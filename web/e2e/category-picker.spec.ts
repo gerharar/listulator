@@ -415,9 +415,9 @@ test('a “Free key needed” chip fits the tile’s bottom row: at its right, l
     }
   }, picker.keyNeeded)
 
-  expect(read.before).toBeGreaterThanOrEqual(20)
-  // The row grows by no more than the chip's half pixel over its 20px minimum.
-  expect(read.after - read.before).toBeLessThanOrEqual(1)
+  // The row is a fact's height (22, H-044) with or without the chip, so the chip does not make it taller.
+  expect(read.before).toBeGreaterThanOrEqual(22)
+  expect(read.after - read.before).toBeLessThanOrEqual(0.5)
   expect(Math.abs(read.after - read.other)).toBeLessThanOrEqual(1)
   expect(read.chipRight).toBe(0)
   expect(read.centreGap).toBeLessThanOrEqual(1)

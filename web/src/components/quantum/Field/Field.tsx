@@ -81,8 +81,8 @@ export function FieldTextArea({ label, code, className, meta, id, ref, ...rest }
 
 /**
  * Text the app read, not text you typed (README) — read-only and dimmed
- * with a *Click to edit* tag until the first click, which turns it into
- * an ordinary field at full strength. Once editing starts it stays
+ * until the first click, which turns it into an ordinary field at full
+ * strength (no "Click to edit" tag: H-044 removed it, in every theme). Once editing starts it stays
  * editable; there's no way back to the dimmed state from here.
  */
 export interface ReadOnlyBufferProps {
@@ -120,7 +120,6 @@ export function ReadOnlyBuffer({ label, value, onChange, rows = 4, code, locked,
           onChange={(event) => onChange(event.target.value)}
           onClick={() => setEditing(true)}
         />
-        {!editing && <span className="q-buffer-hint">{copy.quantum.common.clickToEdit}</span>}
       </div>
     </label>
   )

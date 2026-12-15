@@ -204,8 +204,6 @@ html.theme-exzed .q-item[data-pointer] .q-icon-btn.row,
 html.theme-exzed .q-item[data-flash] .q-icon-btn.row,
 html.theme-exzed .q-item[data-pointer] .q-icon-btn.row.info.lit,
 html.theme-exzed .q-item[data-flash] .q-icon-btn.row.info.lit,
-html.theme-exzed .q-item[data-pointer] .q-tag,
-html.theme-exzed .q-item[data-flash] .q-tag,
 html.theme-exzed .q-item[data-pointer] .q-plat,
 html.theme-exzed .q-item[data-flash] .q-plat,
 html.theme-exzed .q-group[data-pointer] .q-year,
@@ -224,8 +222,6 @@ html.theme-exzed .q-group[data-pointer] .q-sep,
 html.theme-exzed .q-group[data-flash] .q-sep {
   color: var(--zx-hl-ink);
 }
-html.theme-exzed .q-item[data-pointer] .q-tag,
-html.theme-exzed .q-item[data-flash] .q-tag,
 html.theme-exzed .q-item[data-pointer] .q-plat,
 html.theme-exzed .q-item[data-flash] .q-plat {
   border-color: var(--zx-hl-ink);

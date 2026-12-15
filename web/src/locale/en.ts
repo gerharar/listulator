@@ -290,7 +290,6 @@ export const en = {
       keep: 'Keep',
       toggleDone: 'Toggle done',
       backToLayer: 'Back to this window',
-      clickToEdit: 'Click to edit',
       showKey: 'Show key',
       hideKey: 'Hide key',
     },

@@ -260,7 +260,6 @@ export const de: Locale = {
       keep: 'Behalten',
       toggleDone: 'Als erledigt markieren',
       backToLayer: 'Zurück zu diesem Fenster',
-      clickToEdit: 'Zum Bearbeiten klicken',
       showKey: 'Schlüssel anzeigen',
       hideKey: 'Schlüssel verbergen',
     },

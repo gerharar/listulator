@@ -1,6 +1,6 @@
 import './ApiKeysSection.css'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { CircleHelp } from 'lucide-react'
+import { CircleAlert, CircleHelp } from 'lucide-react'
 import { copy } from '../../locale/index.js'
 import { getLocalSettings, type LocalSettings } from '../../lib/config/localConfig.js'
 import { KEY_FIELDS, pasteSentence, saveAndReload } from '../../lib/config/keySources.js'
@@ -156,6 +156,7 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
         {text.test}
       </Button>
       <span className={`q-key-pill ${current}`} role="status">
+        {(current === 'rejected' || current === 'failed' || current === 'unreachable') && <CircleAlert width={12} height={12} strokeWidth={2.1} aria-hidden="true" />}
         {text.status[current]}
       </span>
       {shown && checks.message(shown)}

@@ -267,7 +267,6 @@ export const ru: Locale = {
       keep: 'Оставить',
       toggleDone: 'Отметить как завершённое',
       backToLayer: 'Назад к этому окну',
-      clickToEdit: 'Нажми, чтобы изменить',
       showKey: 'Показать ключ',
       hideKey: 'Скрыть ключ',
     },

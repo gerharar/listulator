@@ -184,7 +184,7 @@ function ItemRowView({
               onAdd={addTag && ((anchor) => addTag.onAdd(item, anchor))}
             />
           ) : kind ? (
-            <KindTag label={kind} kind flags={tagChip?.flags} />
+            <KindTag label={kind} flags={tagChip?.flags} />
           ) : (
             addTag && (
               <Tip

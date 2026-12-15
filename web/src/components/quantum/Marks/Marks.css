@@ -12,41 +12,45 @@
   color: var(--c-attribute-hand);
 }
 
+/* News (H-044): NEW is a filled `info` with `card` words, the same on a Home row ("N NEW") and on an item's row; it left the accent. Teal means news and nothing else. */
 .q-new {
   display: inline-flex;
   flex: none;
-  padding: 3px 7px;
-  border: 1px solid var(--info);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-mark-new-ground);
   color: var(--c-mark-new-ink);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   white-space: nowrap;
 }
-.q-new.item {
-  padding: 3px 6px;
-  border-color: var(--accent);
-  color: var(--c-mark-new-ink-accent);
-}
 
-.q-tag {
+/* The kind tag (H-044): a fact, a quiet fill with no edge and no click of its own (a click falls through to the row). 22 tall; 20 in a row's tag column, beside the platform chip. */
+.q-tag.kind {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  padding: 0 8px;
-  background: var(--c-tint-ground);
-  color: var(--c-text-2-ink);
-  font: var(--type-meta) var(--font-mono);
-  white-space: nowrap;
-}
-.q-tag.kind {
+  box-sizing: border-box;
   width: 58px;
-  border: 1px solid var(--line);
-  color: var(--c-chip-ink-ink3);
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-chip-ground);
+  color: var(--c-chip-ink);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
+  white-space: nowrap;
+}
+.q-item .q-tag.kind {
+  height: 20px;
+  padding: 0;
 }
 
 /* A flag on the kind chip (Music: Live, owner 2026-09-27): an accent dot a space after the label. */

@@ -129,13 +129,13 @@ async function readMark(page: Page, mark: Locator, icon: IconName, colour: Rgb, 
   }
 }
 
-/** A tag: 20px, the colour as its fill, `chip-ink` text, and the ring a 2px outline of `chip-ink`, never a shadow. */
-async function readTag(page: Page, tag: Locator, fill: Rgb, r: Roles, label: string) {
+/** A tag: 20px, the colour as its fill, `chip-ink` text (a fact, X-022: `paper` words on `ink2`), and the ring a 2px outline of `chip-ink`, never a shadow. */
+async function readTag(page: Page, tag: Locator, fill: Rgb, r: Roles, label: string, words: Rgb = r['chip-ink']) {
   const s = await style(tag, ['height', 'background-color', 'color', 'outline-style', 'outline-width', 'outline-color', 'box-shadow', 'font-size', 'font-weight', 'text-transform'])
   expect(s, label).toMatchObject({
     height: '20px',
     'background-color': css(fill),
-    color: css(r['chip-ink']),
+    color: css(words),
     'outline-style': 'solid',
     'outline-width': '2px',
     'outline-color': css(r['chip-ink']),
@@ -160,9 +160,10 @@ for (const skin of SKINS) {
     const byHand = page.locator('.q-home-row', { hasText: 'By hand and ongoing' })
 
     await readMark(page, curated.locator('.q-star'), 'star', r.star, r, 'the curated star')
-    await readMark(page, curated.locator('.q-status-mark'), 'complete', r.ok, r, 'the complete mark')
+    // X-022 (62.1): Complete and Ongoing on My Lists are facts told apart by their drawing alone, both in `hand`.
+    await readMark(page, curated.locator('.q-status-mark'), 'complete', r.hand, r, 'the complete mark')
     await readMark(page, byHand.locator('.q-byhand'), 'hand', r.hand, r, 'the by-hand mark (the fixed `hand` colour, answer D18)')
-    await readMark(page, byHand.locator('.q-status-mark'), 'ongoing', r.info, r, 'the ongoing mark')
+    await readMark(page, byHand.locator('.q-status-mark'), 'ongoing', r.hand, r, 'the ongoing mark')
     await readTag(page, byHand.locator('.q-new'), r.info, r, '3 NEW')
   })
 
@@ -174,7 +175,7 @@ for (const skin of SKINS) {
     const r = await roles(page)
 
     await readMark(page, page.locator('.q-list-title .q-star'), 'star', r.star, r, 'the title’s star')
-    await readTag(page, page.locator('.q-list-title .q-status'), r.info, r, 'the Ongoing tag')
+    await readTag(page, page.locator('.q-list-title .q-status'), r.ink2, r, 'the Ongoing tag (a fact: `ink2` with `paper` words)', r.paper)
     await readTag(page, page.locator('.q-item .q-new').first(), r.info, r, 'the NEW tag')
 
     // The platform tags: a 2px `ctl` outline on nothing, centred text, one width for the column (five characters, the card's `0 2px` and the 2px border). They are buttons (a click opens the
@@ -315,7 +316,7 @@ for (const skin of SKINS) {
 
 test.describe('Choose Your Fighter', () => {
   for (const skin of SKINS) {
-    test(`${skin}: a tile's count chip is a 20px box with a 2px frame border (the board's), and on hover its border is the highlight's ink`, async ({ page }) => {
+    test(`${skin}: a tile's count chip is a fact (X-022): a 20px ink2 block with paper words, the same on hover`, async ({ page }) => {
       const list = await (await page.request.post('/api/lists', { data: { title: `Tags ${test.info().project.name} ${Date.now()}`, mediaType: 'documentary' } })).json()
       try {
         await page.setViewportSize({ width: 1440, height: 1000 })
@@ -340,16 +341,17 @@ test.describe('Choose Your Fighter', () => {
           height: '20px',
           'border-top-width': '2px',
           'border-top-style': 'solid',
-          'border-top-color': css(r.frame),
+          'border-top-color': css(r.ink2),
           'padding-left': '2px',
           'padding-right': '2px',
-          'background-color': 'rgba(0, 0, 0, 0)',
-          color: css(r.ink),
+          'background-color': css(r.ink2),
+          color: css(r.paper),
           'box-sizing': 'border-box',
           'font-size': '16px',
         })
+        // A fact keeps its block when the tile is lit (X-022): only the tile's own text plates take the highlight.
         await tile.hover()
-        expect((await style(chip, ['border-top-color']))['border-top-color'], 'on hover').toBe(css(r['acc-ink']))
+        expect(await style(chip, ['background-color', 'color'])).toEqual({ 'background-color': css(r.ink2), color: css(r.paper) })
       } finally {
         await page.request.delete(`/api/lists/${list.id}`)
       }
@@ -359,7 +361,7 @@ test.describe('Choose Your Fighter', () => {
 
 test.describe('the free-key chip on a tile', () => {
   for (const skin of SKINS) {
-    test(`${skin}: it is the board's 20px box with a 2px frame border on a paper plate, standing above the source line with 6px between`, async ({ page }) => {
+    test(`${skin}: it is a fact (X-022): a 20px ink2 block with paper words, standing above the source line with 6px between`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 1000 })
       await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
       await page.route('**/api/lists', (route) => route.fulfill({ json: [] }))
@@ -390,10 +392,10 @@ test.describe('the free-key chip on a tile', () => {
         height: '20px',
         'border-top-width': '2px',
         'border-top-style': 'solid',
-        'border-top-color': css(r.frame),
+        'border-top-color': css(r.ink2),
         'padding-left': '2px',
-        'background-color': css(r.paper),
-        color: css(r.ink),
+        'background-color': css(r.ink2),
+        color: css(r.paper),
         'font-size': '16px',
       })
       const key = (await chip.boundingBox())!

@@ -99,7 +99,7 @@
   line-height: 1.15;
   letter-spacing: var(--type-subtitle-tracking);
 }
-/* The bottom row: the source name at the left, the "Free key needed" chip at the right. It keeps the chip's height (20px) with or without it,
+/* The bottom row: the source name at the left, the "Free key needed" chip at the right. It keeps the chip's height (22px, a fact's: H-044) with or without it,
    so the source names stay level across a row of tiles (H-018). */
 .q-tile-foot {
   position: relative;
@@ -108,7 +108,7 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 20px;
+  min-height: 22px;
   margin-top: auto;
 }
 .q-tile-src {
@@ -116,22 +116,26 @@
   font: var(--type-meta) var(--font-mono);
   color: var(--c-muted-ink);
 }
-.q-count-chip {
-  flex: none;
-  padding: 4px 7px;
-  border: 1px solid var(--rule);
-  font: var(--type-meta) var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--c-chip-ink);
-}
-
-/* "Free key needed": over the tile's line art, so it has its own ground (H-018). */
+/* Chips by kind (H-044): the count and "Free key needed" are facts, a quiet fill with no edge, 22 tall. The key chip sits over the tile's line art (H-018), so its fill is drawn on the card colour: the same look as a fact on a layer, but opaque. */
+.q-count-chip,
 .q-key-chip {
   flex: none;
-  padding: 4px 6px;
-  border: 1px solid var(--rule);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
   background: var(--c-chip-ground);
   color: var(--c-chip-ink);
+}
+.q-count-chip {
+  font: var(--type-meta) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.q-key-chip {
+  background: linear-gradient(var(--c-chip-ground), var(--c-chip-ground)), var(--c-surface-ground);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;

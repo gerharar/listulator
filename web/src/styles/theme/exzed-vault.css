@@ -63,8 +63,11 @@ html.theme-exzed .q-vb-cat.on .q-vb-count {
   color: inherit;
 }
 html.theme-exzed .q-vb-count {
+  display: block;
+  height: auto;
   padding: 0;
   border: 0;
+  background: transparent;
   letter-spacing: 0;
   color: inherit;
 }
@@ -132,12 +135,8 @@ html.theme-exzed .q-vb-row:where(:not(:disabled)):hover {
 }
 html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-items,
 html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-time,
-html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-unknown,
-html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-mine {
+html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-unknown {
   color: var(--zx-hl-ink);
-}
-html.theme-exzed .q-vb-row:where(:not(:disabled)):hover .q-vb-mine {
-  border-color: var(--zx-hl-ink);
 }
 html.theme-exzed .q-vb-nm {
   gap: 16px;

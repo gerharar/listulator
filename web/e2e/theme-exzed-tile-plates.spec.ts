@@ -29,7 +29,7 @@ async function boot(page: Page, { skin = 'exzed-1d', theme = 'exzed' } = {}) {
 }
 
 const tileOf = (page: Page, art: string) => page.locator('.q-tile', { has: page.locator(`.q-catbanner[data-art="${art}"]`) })
-const tokens = (page: Page) => page.evaluate(() => ['--zx-paper', '--zx-acc', '--zx-acc-ink'].map((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()))
+const tokens = (page: Page) => page.evaluate(() => ['--zx-paper', '--zx-acc', '--zx-acc-ink', '--zx-ink2'].map((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()))
 const styleOf = (locator: Locator) =>
   locator.evaluate((element) => {
     const style = getComputedStyle(element)
@@ -108,9 +108,9 @@ test.describe('the tile text plates', () => {
     }
   })
 
-  test('the free-key chip is a plate too: paper at rest, the accent with its ink on hover', async ({ page }) => {
+  test('the free-key chip is a fact (X-022, 62.1), not a plate: the `ink2` block with `paper` words, the same on hover', async ({ page }) => {
     await boot(page)
-    const [paper, acc, accInk] = await tokens(page)
+    const [paper, , , ink2] = await tokens(page)
     const tile = tileOf(page, 'games')
     // The web build never needs a key (only the desktop app does): put the chip in as the markup has it.
     await tile.locator('.q-tile-foot').evaluate((foot) => {
@@ -120,11 +120,13 @@ test.describe('the tile text plates', () => {
       foot.append(chip)
     })
     const chip = tile.locator('.q-key-chip')
-    expect((await styleOf(chip)).background).toBe(rgb(paper!))
+    const rest = await styleOf(chip)
+    expect(rest.background).toBe(rgb(ink2!))
+    expect(rest.color).toBe(rgb(paper!))
     await tile.hover()
     const lit = await styleOf(chip)
-    expect(lit.background).toBe(rgb(acc!))
-    expect(lit.color).toBe(rgb(accInk!))
+    expect(lit.background).toBe(rgb(ink2!))
+    expect(lit.color).toBe(rgb(paper!))
   })
 
   for (const skin of SKINS) {

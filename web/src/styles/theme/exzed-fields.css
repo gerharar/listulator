@@ -151,16 +151,6 @@ html.theme-exzed .q-key button:where(:not(:disabled)):hover {
   color: var(--zx-acc-ink);
 }
 
-/* "CLICK TO EDIT" in a read-only box (D66, 2026-11-29; BL-186): the kicker's style, 16px capitals in `lab`, inside the box 8px from its top-right corner, on the `paper`, with no box round it. */
-html.theme-exzed .q-buffer-hint {
-  top: 8px;
-  right: 8px;
-  bottom: auto;
-  padding: 0;
-  border: 0;
-  color: var(--zx-lab);
-}
-
 /* The ✕ inside the filter field (57.12d, LS7; the List-Popovers board): 32x32, 4px in from the field's top, right and bottom edge (2px inside its border), `ctl`; hover is the highlight block. */
 html.theme-exzed .q-filter-clear {
   top: 4px;
