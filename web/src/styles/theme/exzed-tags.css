@@ -80,8 +80,8 @@ html.theme-exzed .q-key-pill.unreachable::before {
   width: 16px;
   height: 16px;
   background: var(--c-mark-bad-mark);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
 }
 
 /* A mark: the board's 8x8 drawing, 16px, in its colour on a black cell with a 2px ring. */

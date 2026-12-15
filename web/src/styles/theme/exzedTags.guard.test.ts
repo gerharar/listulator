@@ -58,7 +58,7 @@ describe('eX-Zed’s tags, marks and chips', () => {
     expect(body('html.theme-exzed .q-key-pill.working')).toMatch(/--tag:\s*var\(--zx-ok\);/)
     for (const state of ['rejected', 'failed', 'unreachable']) {
       expect(body(`html.theme-exzed .q-key-pill.${state}`)).toMatch(/--tag:\s*var\(--zx-warn\);/)
-      expect(body(`html.theme-exzed .q-key-pill.${state}::before`)).toMatch(/width:\s*16px;[^}]*background:\s*var\(--c-mark-bad-mark\);[^}]*mask:\s*url/)
+      expect(body(`html.theme-exzed .q-key-pill.${state}::before`)).toMatch(/width:\s*16px;[^}]*background:\s*var\(--c-mark-bad-mark\);[^}]*mask:\s*var\(--icon-refusal\)/)
     }
     expect(body('html.theme-exzed .q-key-pill > svg')).toMatch(/display:\s*none;/)
   })

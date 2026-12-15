@@ -85,3 +85,15 @@ describe('"Click to edit" and the unused KindTag variant are gone (62.1)', () =>
     expect(props).not.toMatch(/\bkind\??:|\bwidth\??:/)
   })
 })
+
+describe('eX-Zed draws the refusal (!) from one source (62.1, X-033)', () => {
+  const PATH = 'M3 0h2v5H3zM3 6h2v2H3z'
+
+  it('has the (!) path in exactly one place, `--icon-refusal`, and every mask read it', () => {
+    const files = stylesheets().filter((file) => read(file).includes(PATH))
+    expect(files).toEqual(['styles/theme/exzed-fields.css'])
+    expect(read('styles/theme/exzed-fields.css').split(PATH)).toHaveLength(2)
+    expect(read('styles/theme/exzed-tags.css')).toContain('mask: var(--icon-refusal)')
+    expect(read('styles/theme/exzed-search.css')).toContain('mask: var(--icon-refusal)')
+  })
+})

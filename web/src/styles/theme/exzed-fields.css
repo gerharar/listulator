@@ -72,6 +72,11 @@ html.theme-exzed textarea.q-input[aria-invalid='true'] {
   padding: 8px;
 }
 
+html.theme-exzed {
+  /* design's `refusal.svg` (the Icons set: "Refusal (!)", X-033, 2026-12-15): an 8 x 8 bar and dot that starts a refusal, never a button and never red. One source for the invalid field's icon, Import's and a taken name's refusal line, the Search tab's, and a refused key's chip; each draws it as a 16px mask in its own colour. */
+  --icon-refusal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E");
+}
+
 /* D14 (design, 2026-11-12): the refusal icon (an 8x8 bar and dot) at the invalid field's right end, in `ink`; the border alone would not show on Lotus, where `frame` and `ink` are both
    black. Drawn on the field's label (the sentence is a sibling outside it), vertically in the middle of a one-line field and at the foot of a multi-line one; a masked key's sits left
    of its eye. */
@@ -87,8 +92,8 @@ html.theme-exzed .q-key:has(> .q-input[aria-invalid='true'])::after {
   width: 16px;
   height: 16px;
   background: var(--zx-ink);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 html.theme-exzed .q-field:has(> textarea.q-input[aria-invalid='true'])::after {
@@ -122,8 +127,8 @@ html.theme-exzed .q-field-msg::before {
   width: 16px;
   height: 16px;
   background: var(--zx-ink2);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
 }
 
 /* Focus and open: the border turns `acc`, with no outline. */
