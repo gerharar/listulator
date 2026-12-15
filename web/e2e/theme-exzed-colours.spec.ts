@@ -8,9 +8,9 @@ import { expect, test, type Page } from '@playwright/test'
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
-/** Quantum token to eX-Zed role, as in the accepted table of 49.0. */
+/** Quantum token to eX-Zed role, as in the accepted table of 49.0 (`field` and `done` retired in 61.2; `ruleSolid` and `selected` are the two the table has instead: this list is `colours.guard.test.ts`'s). */
 const MAPPING: Record<string, string> = {
-  bg: 'stage', card: 'paper', ink: 'ink', ink2: 'ink2', ink3: 'ink2', line: 'frame', rule: 'frame', fill: 'paper', field: 'paper', hover: 'paper', done: 'paper',
+  bg: 'stage', card: 'paper', ink: 'ink', ink2: 'ink2', ink3: 'ink2', line: 'frame', rule: 'frame', fill: 'paper', hover: 'paper', ruleSolid: 'frame', selected: 'acc',
   barEmpty: 'prog-dim', accent: 'acc', accentInk: 'acc-ink', pulseTint: 'paper', info: 'info', statusGold: 'ok', star: 'star', goldDeep: 'ok', gold: 'ok',
   goldLite: 'ok', danger: 'danger', warn: 'warn', ok: 'ok', sec: 'skin', deep: 'prog-dim', cyan: 'info', washA: 'stage', washB: 'stage', washC: 'stage',
   scrim: 'stage', headSub: 'ink',

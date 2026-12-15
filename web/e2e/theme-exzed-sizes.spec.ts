@@ -160,11 +160,11 @@ test('with the theme quantum, the gap is 20px or more at any width and a list is
       await openList(page, title)
       expect(await layerWidth(page)).toBe(width % 2 === 0 ? 1280 : 1279)
     }
-    for (const width of [800, 1000, 1128, 1272]) {
+    for (const width of [800, 1000, 1128, 1272, 1500]) {
       await page.setViewportSize({ width, height: 900 })
       await openList(page, title)
-      // Never less than 20px; a layer at its 1280 cap is centred, so wider windows give it more.
-      const expected = Math.min(1280, width - 40)
+      // Never less than 20px each side; a layer is `clamp(1080, screen - 360, 1280)` (61.4, H-043), so 1080 up to a 1440 screen and centred, wider windows give it more.
+      const expected = Math.min(Math.min(1280, Math.max(1080, width - 360)), width - 40)
       expect(await layerWidth(page), `the width at ${width}px`).toBe(expected)
       expect(await layerLeft(page), `the gap at ${width}px`).toBe((width - expected) / 2)
     }
