@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 24px;
+  padding: 11px var(--gutter);
   background: var(--c-notice-ground);
   border-bottom: 1px solid var(--c-notice-line);
   font: var(--type-body) var(--font-sans);

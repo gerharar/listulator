@@ -12,7 +12,7 @@
 .q-preview-head {
   position: relative;
   flex: none;
-  padding: 22px 26px 0;
+  padding: 22px var(--gutter) 0;
   background: var(--c-tint-ground);
   border-bottom: 2px solid var(--c-rule-line);
 }
@@ -60,7 +60,7 @@
   /* The screen moves the scroller itself (Home / End, a jump, a fold) and the window redraws the rows around it; the browser's own scroll
      anchoring would move the view again when the spacers change height (the list's body says the same, BL-110). */
   overflow-anchor: none;
-  padding: 0 22px;
+  padding: 0 calc(var(--gutter) - 4px);
 }
 /* Home / End leave focus on the scroller (see `onBodyKeyDown`); it is not a control, so it draws no ring. */
 .q-preview-body:focus { outline: none; }
@@ -132,7 +132,7 @@
 .q-preview-footer {
   flex: none;
   margin: 0;
-  padding: 12px 26px;
+  padding: 12px var(--gutter);
   border-top: 2px solid var(--c-rule-line);
   color: var(--c-muted-ink);
 }

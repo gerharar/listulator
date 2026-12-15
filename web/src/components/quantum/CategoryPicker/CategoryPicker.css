@@ -18,7 +18,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 26px;
+  padding: 22px var(--gutter);
   background: var(--c-tint-ground);
   border-bottom: 2px solid var(--c-rule-line);
 }
@@ -52,7 +52,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 22px 26px;
+  padding: 22px var(--gutter);
 }
 
 /* The first-run key card above the tiles; the gap below it is the tiles' own gap. */

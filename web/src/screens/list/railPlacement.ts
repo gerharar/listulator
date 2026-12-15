@@ -15,18 +15,28 @@ import { QUANTUM_RAIL_LIMITS, type RailLimits } from './railLimits.js'
 
 export type RailPlacement = 'inside' | 'outside'
 
-/** The card's width cap, and the stage's inset on each side of the window. */
+/**
+ * The card's width cap, and the stage's inset on each side of the window. `min` and `margin` are design's clamp (H-043, 61.4): the card is the window less `margin`, between `min` and `cardMax`, so a
+ * Quantum card is 1080 up to a 1440 window and 1280 from 1920. Without them (a theme that takes nothing off the window: `margin` 0, eX-Zed) the card fills the room up to its cap.
+ */
 export interface RailGeometry {
   cardMax: number
   inset: number
+  min?: number
+  margin?: number
 }
 
-/** Quantum's: the fallbacks of the tokens `--layer-max-list` and `--stage-gap` (`styles/theme/contract.css`, which a test holds equal to these). */
-export const QUANTUM_GEOMETRY: RailGeometry = { cardMax: 1280, inset: 20 }
+/** Quantum's: the fallbacks of the tokens `--layer-max-list`, `--stage-gap`, `--layer-min` and `--layer-margin` (`styles/theme/contract.css` and `quantum/tokens.css`, which a test holds equal to these). */
+export const QUANTUM_GEOMETRY: RailGeometry = { cardMax: 1280, inset: 20, min: 1080, margin: 360 }
 
 /** The card and the gap as the page has them now. */
 export function railGeometry(): RailGeometry {
-  return { cardMax: tokenPx('--layer-max-list', QUANTUM_GEOMETRY.cardMax), inset: tokenPx('--stage-gap', QUANTUM_GEOMETRY.inset) }
+  return {
+    cardMax: tokenPx('--layer-max-list', QUANTUM_GEOMETRY.cardMax),
+    inset: tokenPx('--stage-gap', QUANTUM_GEOMETRY.inset),
+    min: tokenPx('--layer-min', QUANTUM_GEOMETRY.min!),
+    margin: tokenPx('--layer-margin', QUANTUM_GEOMETRY.margin!),
+  }
 }
 
 /**
@@ -55,9 +65,14 @@ function room(windowWidth: number, geometry: RailGeometry): number {
   return windowWidth - 2 * geometry.inset
 }
 
+/** The width the card is drawn at, were the window to leave it room: the window less the margin, between the minimum and the cap (design's clamp). Without a minimum and a margin it is the cap. */
+function cardTarget(windowWidth: number, geometry: RailGeometry): number {
+  return Math.min(geometry.cardMax, Math.max(geometry.min ?? 0, windowWidth - (geometry.margin ?? 0)))
+}
+
 /** The room beside the card on each side: the window minus its inset, minus the card, halved. */
 export function cardMargin(windowWidth: number, geometry: RailGeometry = railGeometry()): number {
-  return Math.max(0, (room(windowWidth, geometry) - Math.min(geometry.cardMax, room(windowWidth, geometry))) / 2)
+  return Math.max(0, (room(windowWidth, geometry) - Math.min(cardTarget(windowWidth, geometry), room(windowWidth, geometry))) / 2)
 }
 
 export function railPlacement(windowWidth: number, current: RailPlacement, geometry: RailGeometry = railGeometry(), limits: RailLimits = QUANTUM_RAIL_LIMITS): RailPlacement {
@@ -122,11 +137,12 @@ export function layerBorderWidth(devicePixelRatio: number, width = 2): number {
  * The card's width at a window that leaves it room to centre: 1px less when the
  * remainder is odd, so each margin is a whole pixel and the rail's border lies
  * exactly over the card's (owner's 800% check showed a 1px step). `null` while
- * the card fills the window and its own CSS sizes it.
+ * the card fills the window and its own CSS sizes it. The width is the clamp the
+ * CSS draws (`LayerCard.css`): the window less the margin, between the minimum and the cap.
  */
 export function listCardWidth(windowWidth: number, geometry: RailGeometry = railGeometry()): number | null {
-  const { cardMax } = geometry
-  if (room(windowWidth, geometry) < cardMax) return null
+  const target = cardTarget(windowWidth, geometry)
+  if (room(windowWidth, geometry) < target) return null
 
-  return (room(windowWidth, geometry) - cardMax) % 2 === 0 ? cardMax : cardMax - 1
+  return (room(windowWidth, geometry) - target) % 2 === 0 ? target : target - 1
 }

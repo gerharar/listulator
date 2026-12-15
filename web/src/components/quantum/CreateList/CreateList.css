@@ -13,7 +13,7 @@
 .q-create-head {
   position: relative;
   flex: none;
-  padding: 22px 26px 0;
+  padding: 22px var(--gutter) 0;
   background: var(--c-tint-ground);
   /* The rule runs window edge to edge (prototype: it is the header block's own
      border), not just under the tabs inside the padding (F6). */
@@ -61,5 +61,5 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 22px 26px;
+  padding: 22px var(--gutter);
 }

@@ -118,6 +118,11 @@ html.theme-exzed {
   --layer-min: 1080px;
   --layer-max: 1620px;
   --layer-max-list: 1620px;
+  /* Quantum's layer is the screen less 360 between its minimum and its cap (H-043, 61.4); eX-Zed's is the screen less its two gaps, so nothing is taken off the screen first. */
+  --layer-margin: 0px;
+  /* Quantum's gutter is 28 (H-043, 61.4). eX-Zed's is the Window card's `space-3`, 24 (D57, D58): every layer's head and body has its own rule under `html.theme-exzed` (exzed-titles, exzed-list-gutters, exzed-layer-gutters ...),
+     and the two that have none (the layer card's head, Home's body) read this token, so they stand where they stood. */
+  --gutter: 24px;
 }
 
 /*
@@ -136,6 +141,11 @@ html.theme-exzed {
  */
 html.theme-exzed .q-layer {
   border: 4px solid var(--zx-frame-hi);
+  /* Its width is its own cap and its own gap, not Quantum's clamp of the screen less 360 (H-043, 61.4): the same cap as before, and the same computed width (a clamp would change that of every layer). The app sets
+     `--layer-cap` (a list and a Preview) and `--peek-inset` (a layer behind) on the element itself, which beats these two defaults; this stylesheet reads no custom property with a fallback. */
+  --layer-cap: var(--layer-max);
+  --peek-inset: 0px;
+  max-width: calc(var(--layer-cap) - 2 * var(--peek-inset));
 }
 html.theme-exzed .q-layer.reach {
   border-width: var(--q-bw);

@@ -46,6 +46,8 @@ test('a completed group head draws no bar, and the rail’s stub takes the `hove
     expect(bar.width).not.toBe('3px')
 
     // The rail's stub, on hover: the `hover` wash (7.5%), not `fill` (8%) and never a stripe.
+    // The skin is set here, not left to what another spec running beside this one has saved: in light-bone the two washes are the same colour.
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark-orange'))
     const [hover, fill] = [await probe(page, 'background:var(--hover)'), await probe(page, 'background:var(--fill)')]
     expect(hover.background, 'the two washes differ in this skin, or the check below says nothing').not.toBe(fill.background)
     await page.getByRole('button', { name: q.list.rail.hide }).click()

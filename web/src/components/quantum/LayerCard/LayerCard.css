@@ -16,8 +16,10 @@
    */
   display: flex;
   flex-direction: column;
-  /* The cap is --layer-max; a list or a Preview names its own (App sets --layer-cap to --layer-max-list), which is the same number in Quantum. */
-  max-width: calc(var(--layer-cap, var(--layer-max)) - 2 * var(--peek-inset, 0px));
+  /* Design's clamp (H-043, 61.4): the screen less --layer-margin, between --layer-min and the cap, so a layer is 1080 up to a 1440 screen and 1280 from 1920. The cap is --layer-max; a list or a Preview names its own
+     (App sets --layer-cap to --layer-max-list), which is the same number in Quantum. The stage's side gap (20px) still decides the width of a window narrower than the minimum, as it did. eX-Zed's margin is 0: its
+     width is its own cap and its own gap. */
+  max-width: calc(clamp(var(--layer-min), calc(100% - var(--layer-margin)), var(--layer-cap, var(--layer-max))) - 2 * var(--peek-inset, 0px));
   margin: 0 auto;
   background: var(--c-surface-ground);
   border: 2px solid var(--c-frame-line);
@@ -49,7 +51,7 @@
 .q-layer-head {
   position: relative;
   flex: none;
-  padding: 18px 24px 14px;
+  padding: 18px var(--gutter) 14px;
   border-bottom: 2px solid var(--c-rule-line);
   display: flex;
   align-items: flex-start;

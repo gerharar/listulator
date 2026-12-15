@@ -12,7 +12,7 @@
 .q-list-head {
   position: relative;
   flex: none;
-  padding: 22px 26px 0;
+  padding: 22px var(--gutter) 0;
   background: var(--c-tint-ground);
   border-bottom: 2px solid var(--c-rule-line);
 }
@@ -134,7 +134,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
 
 .q-list-error {
   flex: none;
-  padding: 10px 26px 0;
+  padding: 10px var(--gutter) 0;
 }
 
 .q-list-body {
@@ -144,14 +144,14 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   /* The screen keeps the reader's place itself (scrollAfterChange). The browser's own scroll anchoring moved the view by a line when a row was
      moved under a group header at the top (BL-110: Chromium and WebKit), and it fights the windowed rows. */
   overflow-anchor: none;
-  padding: 0 22px 22px;
+  padding: 0 calc(var(--gutter) - 4px) 22px;
 }
 .q-list-progress {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 56px;
-  padding: 22px 26px;
+  padding: 22px var(--gutter);
 }
 .q-list-empty {
   margin: 22px 4px;
@@ -174,7 +174,7 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 13px 26px 11px;
+  padding: 13px var(--gutter) 11px;
   /* The prototype's 1px line under the toolbar (H-019 relies on it: the outside rail's top border lies over it). */
   border-bottom: 1px solid var(--c-line-line);
 }

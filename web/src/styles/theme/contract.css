@@ -35,9 +35,14 @@ html {
   --control-h-list: 36px;
 
   /* Widths (48.4). --layer-max (1280px since 58.0) is in tokens.css; the layers read it. Quantum's list and Preview are as wide as every layer (they stayed at 1080px
-     beside the 1280px others until the owner's look of 2026-12-11), so their own cap is a token of its own that is the same number: eX-Zed's is 1620. 61.4 replaces both
-     with design's clamp. The stage's side gap is the 20px that was written twice, in the stage's CSS and in the rail's rule (railPlacement.ts, which now reads both). */
+     beside the 1280px others until the owner's look of 2026-12-11), so their own cap is a token of its own that is the same number: eX-Zed's is 1620. Since 61.4 (H-043) every layer is design's clamp: the screen less `--layer-margin` (360) between `--layer-min` (1080) and
+     that cap, so 1080 up to a 1440 screen and 1280 from 1920 (LayerCard.css; railPlacement.ts draws the same number). The stage's side gap is the 20px that was written twice, in the stage's CSS and in the rail's rule
+     (railPlacement.ts, which now reads both). */
   --layer-max-list: 1280px;
+  /* The cap a layer is drawn under and how far a layer behind is inset: the defaults of two things the app sets on the layer itself (a list and a Preview take `--layer-max-list`; a layer behind the front one is inset by its depth),
+     so a stylesheet can read them with no fallback (eX-Zed's `.q-layer` rule, 61.4). */
+  --layer-cap: var(--layer-max);
+  --peek-inset: 0px;
   --stage-gap: 20px;
   /* Where the gap starts to shrink (--layer-min, an input to the gap and not a width on the layer; 1080px in tokens.css since 2026-12-10, where Quantum's
      gap cannot shrink anyway, as it shrinks to the 20px it is) and what it shrinks to. */
