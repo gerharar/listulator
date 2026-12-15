@@ -33,7 +33,7 @@ const itemBox = (page: Page, title: string) => page.locator('.q-item', { hasText
 const square = async (box: ReturnType<typeof groupBox>) => (await box.locator('> span').boundingBox())!
 
 for (const skin of ['dark-orange', 'light-bone']) {
-  test(`${skin}: the group box is the item box's size, on its left edge, and its dash is a 9 x 3px bar at 4px and 7px`, async ({ page }) => {
+  test(`${skin}: the group box is the item box's size, on its left edge, and its dash is a 10 x 2px bar at 4px and 8px`, async ({ page }) => {
     const title = `e2e group-done geometry ${skin} ${Date.now()}`
     const id = await makeList(page.request, title)
 
@@ -62,9 +62,8 @@ for (const skin of ['dark-orange', 'light-bone']) {
           const style = getComputedStyle(node, '::after')
           return [style.left, style.top, style.width, style.height, style.position]
         })
-      // Unchanged by the 20px box: the dash is 9 x 3 at 4px and 7px, which sat in the middle of the 17px interior of the 19px box and now sits half a pixel left and up of the middle of the
-      // 18px interior. Design's H-042 gives the box 20 and says nothing of the dash; Phase 61.5 (even sizes) settles it.
-      expect(dash).toEqual(['4px', '7px', '9px', '3px', 'absolute'])
+      // 61.5 (H-043): the 20px box has an 18px interior, so the dash is even too: 10 x 2, 4px either side and 8px above and below (it was 9 x 3 at 4px and 7px, half a pixel off the middle).
+      expect(dash).toEqual(['4px', '8px', '10px', '2px', 'absolute'])
       expect(await groupBox(page, 'Season 1').textContent()).toBe('')
     } finally {
       await page.request.delete(`/api/lists/${id}`)

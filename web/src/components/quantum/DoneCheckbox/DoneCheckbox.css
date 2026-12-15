@@ -24,8 +24,10 @@
 .q-done[aria-checked='true'] > span {
   background: var(--c-check-ground);
 }
-/* H-026: "some are done" is a bar drawn in the box, not a character. 9 x 3px, 4px from the box's inner left and 7px from its inner top, in
-   the 17px interior (19px less the 1px border): whole pixels on every side, so it cannot sit half a pixel off (a 2px bar could not centre). */
+/* H-026: "some are done" is a bar drawn in the box, not a character. 10 x 2px, 4px from the box's inner left and 8px from its inner top, in the 18px
+   interior (the 20px box less the 1px border): the same space either side on both axes, whole pixels, so it cannot sit half a pixel off. It was 9 x 3 at 4px
+   and 7px in the 17px interior of the 19px box (an odd bar centres in an odd interior); 61.5 (H-043) made the box 20 and the bar even. Design's bundle.css
+   still draws 9 x 3 there, half a pixel off the middle: 61.5 settled it (DECISIONS). */
 .q-done[aria-checked='mixed'] > span {
   position: relative;
 }
@@ -33,9 +35,9 @@
   content: '';
   position: absolute;
   left: 4px;
-  top: 7px;
-  width: 9px;
-  height: 3px;
+  top: 8px;
+  width: 10px;
+  height: 2px;
   background: var(--c-text-ink);
 }
 /* Windows High Contrast (forced colors) throws the page's colours away and a bar drawn as a background took the page's own, so the dash was white on a
@@ -46,7 +48,7 @@
     background: CanvasText;
   }
 }
-/* The box on a group head: 28 x 26, drawn the same 19px box; its 10px left margin takes back the head's gap so it lines up with the item boxes below. */
+/* The box on a group head: 28 x 26, drawn the same 20px box; its 10px left margin takes back the head's gap so it lines up with the item boxes below. */
 .q-done.q-group-done {
   width: 28px;
   height: 26px;

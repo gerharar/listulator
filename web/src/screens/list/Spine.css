@@ -3,7 +3,9 @@
  * bundle.css: ItemRow (.q-item), GroupRow (.q-group), the runtime column and
  * the year. Class names and values are the design's own.
  */
-.q-item { position: relative; display: flex; align-items: center; height: var(--row-h); padding: 0 8px 0 4px; border-bottom: 1px solid var(--c-divider-line); cursor: pointer; }
+/* A row is 46 with its 1px divider inside it, so its content is 45 tall and a 46px child (the done button, the handle) centred in it sat half a pixel high. The 1px of padding on top balances the divider: the
+   content's centre is the row's centre (23), the 20px box stands 13px from the top and every even-sized child on whole pixels (61.5, H-043). eX-Zed has no divider and sets its own padding. */
+.q-item { position: relative; display: flex; align-items: center; height: var(--row-h); padding: 1px 8px 0 4px; border-bottom: 1px solid var(--c-divider-line); cursor: pointer; }
 .q-item.in-group { padding-left: 30px; }
 /* The tint under the mouse is `data-pointer`, set from the pointer's own events (useRowHover, BL-105), not `:hover`: the Mac webview left it on rows after a drag. */
 .q-item[data-pointer], .q-item.is-hover { background: var(--c-hover-ground); }
