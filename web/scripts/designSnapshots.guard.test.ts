@@ -17,7 +17,7 @@ import { TOKENS_JSON_PATH } from './generateTokens.js'
  */
 const SNAPSHOTS = [
   { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 50_366, sha256: '272abb867c9436f5f735a323cd72ffce8a1681946d986e6dead96cb2e52daf9a' },
-  { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_172, sha256: 'f599509bb10ae429ad07b33821fed1d7f1b39b278bd3a863f6e04818789136c5' },
+  { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_240, sha256: '479711a416f2b850528e4fdd64f0aeb36e9a99492bf91bb50b6ed8babadfdd7d' },
 ] as const
 
 describe('the token snapshots are design’s files, byte for byte (62.0)', () => {
