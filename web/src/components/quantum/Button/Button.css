@@ -86,7 +86,7 @@
   line-height: 1;
   cursor: pointer;
 }
-/* A row icon's open look is its own (the wash square, 62.5). */
+/* A row icon's open look is its own: the wash square below. */
 .q-icon-btn:where(:not(:disabled)):hover,
 .q-icon-btn:where(:not(.row))[aria-expanded='true'] {
   background: var(--c-hover-ground);
@@ -112,8 +112,12 @@
   border: 0;
   color: var(--c-icon-ink);
 }
-.q-icon-btn.row:where(:not(:disabled)):hover {
-  background: transparent;
+/* A row icon (ⓘ, ✎, ↗, the trash, a group's rename and trash) lights as `ink` over the `hover` wash in a 26px square behind it: under the pointer, while its popover is open and on keyboard focus
+   (H-045's addendum, board Row-icons). The lit ⓘ keeps the accent (`Spine.css` out-ranks this colour). Quantum only: eX-Zed draws its row controls its own way. */
+html:not(.theme-exzed) .q-icon-btn.row:where(:not(:disabled)):hover,
+html:not(.theme-exzed) .q-icon-btn.row[aria-expanded='true'],
+html:not(.theme-exzed) .q-icon-btn.row:focus-visible {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)) center / 26px 26px no-repeat;
   color: var(--c-icon-hover);
 }
 .q-icon-btn:disabled {
