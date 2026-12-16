@@ -161,6 +161,26 @@ test('Quantum: pressing a joined facet moves none of its neighbours', async ({ p
   expect(after[1]![1], 'and ends where it did').toBeCloseTo(before[1]![1]!, 1)
 })
 
+/** eX-Zed's run is chips 8px apart: a press moves and resizes nothing, its own button included (Quantum's 1px reach must not leak). */
+for (const skin of ['exzed-1d', 'exzed-1l']) {
+  test(`eX-Zed, ${skin}: pressing a facet of a run moves and redraws no edge`, async ({ page }) => {
+    await boot(page, { theme: 'exzed', exzedSkin: skin })
+    await mount(page, [{ name: 'run', html: '<div class="q-facet"><span class="q-facet-seg"><button aria-pressed="false">One</button><button aria-pressed="false">Two</button><button aria-pressed="false">Three</button></span></div>' }])
+    const read = () =>
+      page.locator('[data-probe="run"] button').evaluateAll((all) =>
+        all.map((b) => {
+          const rect = b.getBoundingClientRect()
+          const style = getComputedStyle(b)
+
+          return { left: rect.left, right: rect.right, margin: style.marginLeft, edge: `${style.borderLeftWidth} ${style.borderLeftStyle}` }
+        }),
+      )
+    const before = await read()
+    await page.locator('[data-probe="run"] button').nth(1).evaluate((b) => b.setAttribute('aria-pressed', 'true'))
+    expect(await read()).toEqual(before)
+  })
+}
+
 /** What eX-Zed selects with option C: the block and the gap. The lit helper, the picked boss and the picked platform row are not selections there (X-031; X-022 lists neither). */
 const EXZED_GAP = ['toggle chip', 'settings choice', 'current skin in Settings', 'All facet', 'joined facet', 'facet dropdown with picks', 'status option', 'current skin in the menu', 'pressed Hide Done', 'chosen tab']
 
