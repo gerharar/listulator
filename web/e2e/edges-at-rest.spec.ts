@@ -253,7 +253,7 @@ for (const scale of [1.25, 1.5]) {
         /** The runs of pixels unlike the ground along a line (a scan across a seam), as [start, width, darkest]. */
         const runs = (line: (t: number) => readonly number[], length: number) => {
           const found: { at: number; width: number; peak: number }[] = []
-          let open: { at: number; width: number; peak: number } | null = null
+          let open = null as { at: number; width: number; peak: number } | null
           for (let t = 0; t < length; t++) {
             const d = dark(line(t))
             if (d > 12) open = open ? { ...open, width: open.width + 1, peak: Math.max(open.peak, d) } : { at: t, width: 1, peak: d }
