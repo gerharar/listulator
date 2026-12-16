@@ -124,12 +124,13 @@ html.theme-exzed .q-handle::before {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1H2zM5 0h1v1H5zM2 2h1v1H2zM5 2h1v1H5zM2 4h1v1H2zM5 4h1v1H5zM2 6h1v1H2zM5 6h1v1H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 
-/* A carried row, or a carried group's head (`c-drag`, design's X-020 Q1, board Drag-Options A): drawn through the 2px checker, every other pixel, in its own colours on the paper (only the alpha of the
-   mask's colour counts). It is this theme's stand-in for a fade (`--o-dragging` is 1): no alpha and no colour of its own. The drop line is never on the carried row, and a carried group folds, so nothing scrolls under it. */
+/* A carried row, or a carried group's head (`c-drag`, design's X-020 Q1 and X-036): drawn through a 1px checker, in its own colours on the paper (only the alpha of the mask's colour counts). It is this
+   theme's stand-in for a fade (`--o-dragging` is 1): no alpha and no colour of its own. 1px, so that every font pixel is half drawn wherever it sits (the 2px checker kept or dropped whole ones). The drop line
+   is never on the carried row, and a carried group folds, so nothing scrolls under it. */
 html.theme-exzed .q-item.dragging,
 html.theme-exzed .q-group.dragging {
-  -webkit-mask: repeating-conic-gradient(var(--zx-chip-ink) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
-  mask: repeating-conic-gradient(var(--zx-chip-ink) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+  -webkit-mask: repeating-conic-gradient(var(--zx-chip-ink) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  mask: repeating-conic-gradient(var(--zx-chip-ink) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
 }
 
 /* The row buttons: 32x32, borderless, `ink2`, the board's drawing in place of the stock icon. */
@@ -186,7 +187,7 @@ html.theme-exzed .q-item .q-icon-btn.row.info.lit {
   color: var(--zx-acc);
 }
 
-/* Hover: the whole row is the highlight and everything in it `acc-ink`; the button under the pointer is an `acc-ink` block with its icon in `acc`. */
+/* Hover: the whole row is the highlight and everything in it `acc-ink`; the button under the pointer is an `acc-ink` block with its icon in `acc`, and so is the drag handle (X-037). */
 html.theme-exzed .q-item[data-pointer],
 html.theme-exzed .q-item[data-flash],
 html.theme-exzed .q-item.is-hover,
@@ -247,6 +248,8 @@ html.theme-exzed .q-group[data-checker] {
   background: repeating-conic-gradient(var(--zx-acc-dim) 0 25%, var(--zx-paper) 0 50%) 0 0 / 4px 4px;
   color: var(--zx-ink);
 }
+html.theme-exzed .q-item[data-pointer] .q-handle:hover,
+html.theme-exzed .q-group[data-pointer] .q-handle:hover,
 html.theme-exzed .q-item[data-pointer] .q-icon-btn.row:where(:not(:disabled)):hover,
 html.theme-exzed .q-group[data-pointer] .q-icon-btn.row:where(:not(:disabled)):hover,
 html.theme-exzed .q-item[data-pointer] .q-plat:where(:not(:disabled):not(.readonly)):hover,

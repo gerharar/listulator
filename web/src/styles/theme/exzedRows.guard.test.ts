@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { read, drawnUnderExzed } from './cssGuard.js'
@@ -40,6 +40,16 @@ describe('eX-Zed’s list rows', () => {
     for (const selector of rules().flatMap(([list]) => list.split(',').map((s) => s.trim()))) {
       if (/\.q-icon-btn[^ ]*:hover/.test(selector)) expect(selector, selector).toContain(':where(:not(:disabled))')
     }
+  })
+
+  it('draws a carried row or group head through a 1px checker, and nothing else in the theme uses a 1px pattern (X-036)', () => {
+    const checker = String.raw`repeating-conic-gradient\(var\(--zx-chip-ink\) 0 25%, transparent 0 50%\) 0 0 \/ 2px 2px;`
+    for (const row of ['q-item', 'q-group']) {
+      expect(body(`html.theme-exzed .${row}.dragging`)).toMatch(new RegExp(String.raw`-webkit-mask:\s*${checker}\s*mask:\s*${checker}`))
+    }
+    const theme = readdirSync(import.meta.dirname).filter((name) => /^exzed.*\.css$/.test(name)).map((name) => read(`styles/theme/${name}`)).join('')
+    // The two declarations of the one rule, and no other.
+    expect(theme.match(/\/ 2px 2px/g)).toHaveLength(2)
   })
 
   it('has no shadow, alpha, radius, opacity, filter or literal colour, and only the Row card’s sizes', () => {

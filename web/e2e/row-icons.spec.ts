@@ -3,7 +3,8 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 /**
  * H-045's addendum, "Row icons" (Phase 62, task 62.5; board `Row-icons.dc.html`, "After: ink + wash"): in Quantum a row's ⓘ, ✎, ↗ and trash, a group's rename and trash and the note card's ✎ are `ink3`
  * at rest, and `ink` over the `hover` wash in a 26px square behind the icon under the pointer, while a popover they opened is open, and on keyboard focus. The drag handle (24 wide) does the same under the
- * pointer and while its row is carried; a row under the pointer lights neither. The lit ⓘ keeps the accent. eX-Zed draws its row controls its own way and takes none of this. In neither theme does a handle light as another row is carried past it (BL-207).
+ * pointer and while its row is carried; a row under the pointer lights neither. The lit ⓘ keeps the accent. eX-Zed draws its row controls its own way and takes no wash: its handle under the pointer is an
+ * `acc-ink` block with `acc` dots, as its row buttons are (X-037). In neither theme does a handle light as another row is carried past it (BL-207).
  */
 const QUANTUM = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
 const EXZED = ['exzed-1d', 'exzed-1l']
@@ -214,11 +215,14 @@ for (const skin of QUANTUM) {
 
 /** eX-Zed (X-007) draws a row control's hover and open state itself and keeps its focus ring: none of Quantum's wash or `ink` may reach it. */
 for (const skin of EXZED) {
-  test(`eX-Zed, ${skin}: a focused row icon, a hovered or carried handle and the note card’s ✎ take no wash`, async ({ page }) => {
-    const { list, icons, handles } = await openList(page, { theme: 'exzed', exzedSkin: skin })
+  test(`eX-Zed, ${skin}: no wash; the handle under the pointer is its own block, not with its row and not while carried (X-037)`, async ({ page }) => {
+    const { list, row, group, icons, handles } = await openList(page, { theme: 'exzed', exzedSkin: skin })
     try {
       const role = (name: string) => resolved(page, `var(--zx-${name})`, 'color')
       const [ctl, onBlock] = [await role('ctl'), await role('acc-ink')]
+      // The row buttons' block: the row's ink as its ground, the row's highlight as the drawing.
+      const [blockGround, blockInk] = [await role('hl-ink'), await role('hl-bg')]
+      const clear = 'rgba(0, 0, 0, 0)'
       for (const [name, icon] of Object.entries(icons)) {
         await page.mouse.move(0, 0)
         await focus(page, icon)
@@ -226,12 +230,14 @@ for (const skin of EXZED) {
         await icon.blur()
       }
       for (const [name, handle] of Object.entries(handles)) {
+        await (name === 'the row’s handle' ? row : group).locator(name === 'the row’s handle' ? '.title' : '.name').hover()
+        expect(await look(handle), `${name}, its row under the pointer (the row is the block)`).toMatchObject({ colour: onBlock, ground: clear, image: 'none' })
         await handle.hover()
-        expect(await look(handle), `${name} under the pointer (the row is the block)`).toMatchObject({ colour: onBlock, image: 'none' })
+        expect(await look(handle), `${name} under the pointer`).toMatchObject({ colour: blockInk, ground: blockGround, image: 'none' })
         await page.mouse.move(0, 0)
         const drop = await pickUp(page, handle)
         const carried = await look(page.locator('.dragging .q-handle'))
-        expect(carried.image, `${name}, carried: no wash`).toBe('none')
+        expect(carried, `${name}, carried: no wash and no block`).toMatchObject({ ground: clear, image: 'none' })
         expect([ctl, onBlock], `${name}, carried: its own colour`).toContain(carried.colour)
         await drop()
         await expect(page.locator('.dragging')).toHaveCount(0)
