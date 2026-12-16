@@ -51,6 +51,13 @@ html.theme-exzed .q-facet .q-facet-summary[data-on='true'] {
   background: var(--zx-hl-bg);
   border-color: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
+  /* A selection (X-022, option C): a 2px paper gap inside the edge tells it from the plain block, the primary's and a lit opener's. */
+  box-shadow: var(--e-selected-gap);
+}
+/* Quantum lifts a pressed button of a joined run over its neighbour (H-045); here the chips stand apart. */
+html.theme-exzed .q-facet-seg button[aria-pressed='true'] {
+  position: static;
+  z-index: auto;
 }
 
 /* Chips wrap with 8px between them (Quantum's rows kept 6 and 7). */
@@ -138,6 +145,7 @@ html.theme-exzed .q-tabs button[aria-selected='true']:where(:not(:disabled)):hov
   border-color: var(--zx-hl-bg);
   border-bottom: 0;
   color: var(--zx-hl-ink);
+  box-shadow: var(--e-selected-gap);
 }
 
 

@@ -34,6 +34,9 @@ html.theme-exzed {
   --e-toast: 0 0 0 4px var(--zx-paper);
   --e-sheet: 0 0 0 4px var(--zx-paper);
   --e-vb-sel: none;
+  /* A selection is the `acc` block with a 2px `paper` gap inside its edge (X-022, option C); the chosen tab is drawn by its own rule (exzed-chips.css). */
+  --e-selected-tab: none;
+  --e-selected-gap: inset 0 0 0 2px var(--zx-paper);
   --e-layer-rest: 0 0 0 4px var(--zx-paper), 0 0 0 8px var(--zx-frame), 0 0 0 12px var(--zx-paper);
   --e-layer-covered: none;
   --e-tooltip: none;
@@ -52,7 +55,6 @@ html.theme-exzed {
   --o-busy: 1;
   --veil: transparent;
   --hover-filter: none;
-  --hover-filter-tab: none;
 }
 
 /*
@@ -268,6 +270,7 @@ html.theme-exzed .q-pop-menu button[aria-current=true] {
   background: var(--zx-acc);
   border-color: var(--zx-acc);
   color: var(--zx-acc-ink);
+  box-shadow: var(--e-selected-gap);
 }
 
 /* The kind tag's width (Phase 49, found at Checkpoint D; the Tag card's "as wide as the longest") moved to exzed-tags.css with the other tags (51.6). */
@@ -396,7 +399,7 @@ html.theme-exzed {
   --c-selected-ground: var(--zx-acc);
   --c-selected-ink: var(--zx-acc-ink);
   --c-selected-line: var(--zx-acc);
-  --c-selected-hover: var(--hover-filter);
+  --c-selected-hover: initial;
   --c-current-ground: var(--zx-acc);
   --c-current-ink: var(--zx-acc-ink);
   --c-current-bar: var(--zx-acc);
@@ -443,9 +446,5 @@ html.theme-exzed {
   --c-meter-track: var(--zx-paper);
   --c-meter-spinner: var(--zx-frame);
   --c-meter-spinner-head: var(--zx-ink);
-  --c-selected-ground-hover: var(--zx-paper);
-  --c-selected-ink-ink: var(--zx-ink);
-  --c-selected-line-accent: var(--zx-acc);
-  --c-selected-hover-hover-filter-tab: var(--hover-filter-tab);
   --c-meter-frame-rule: var(--zx-frame);
 }

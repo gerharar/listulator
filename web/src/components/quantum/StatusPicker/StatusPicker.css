@@ -30,9 +30,9 @@
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
 }
-/* A pressed button is still the accent fill until 62.3 (a selection is a tint): it keeps its brightness step, not the wash. */
 .q-status-picker button[aria-pressed='true']:hover {
-  filter: var(--c-selected-hover);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 
 /* Not in bundle.css under its own selector — the README states the size

@@ -64,4 +64,9 @@
 }
 .q-pop-menu button[aria-current='true'] {
   border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
+.q-pop-menu button[aria-current='true']:hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
 }

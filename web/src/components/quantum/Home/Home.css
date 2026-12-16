@@ -70,6 +70,9 @@
   color: var(--c-selected-ink);
   border-color: var(--c-selected-line);
 }
+.q-help-row .q-btn.quiet.on:where(:not(:disabled)):hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+}
 /*
  * The scrim behind a helper sheet (H-028): from the help row's bottom edge (its 1px `line` stays above) to the card's inner bottom edge, across the anchor's full width, which is the
  * card's inner width. `--help-room` is measured to the card's bottom less the sheet's drop, so room plus the 18px drop reaches it, and the card clips what is past. Flat `scrim`

@@ -235,12 +235,15 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
 }
 .q-fold:hover,
 .q-hide-done:hover { color: var(--c-hover-quiet-ink); background: var(--c-hover-ground); }
-/* On: the pressed look of the facet chips (ToggleChip.css). */
-.q-hide-done[aria-pressed='true'],
+/* On: a selection, as the facet chips (H-045). */
+.q-hide-done[aria-pressed='true'] {
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
 .q-hide-done[aria-pressed='true']:hover {
-  border-color: var(--rule);
-  background: var(--accent);
-  color: var(--accentInk);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 .q-filter-note {
   flex: none;

@@ -49,15 +49,13 @@ const SPECIAL_QUANTUM: Record<string, Record<string, string>> = {
   'c-drag.look': { '': 'var(--o-dragging)' },
   'c-primary.hover': { '': 'var(--hover-filter)' },
   'c-danger.hover': { '': 'var(--hover-filter)' },
-  // Design says the wash over the tint replaces the filter in 62; until then it is today's.
-  'c-selected.hover': { '': 'var(--hover-filter)' },
   'c-mark-bad.mark': { '': 'var(--card)' },
   'c-meter.complete': { '': 'linear-gradient(90deg, var(--goldDeep), var(--gold) 28%, var(--goldLite) 50%, var(--gold) 72%, var(--goldDeep))' },
   'c-meter.spinner': { '': 'var(--line)', '-head': 'var(--ink)' },
 }
 
 /** Slots design describes in words and no value: no token (a theme draws them). */
-const WORDS_ONLY_QUANTUM = new Set(['c-tool.pressed', 'c-hover.ink', 'c-hover-quiet.line', 'c-pick.ground', 'c-pick.ink', 'c-current.ink', 'c-pulse.ink', 'c-attribute.ground', 'c-meter.frame'])
+const WORDS_ONLY_QUANTUM = new Set(['c-tool.pressed', 'c-selected.hover', 'c-hover.ink', 'c-hover-quiet.line', 'c-pick.ground', 'c-pick.ink', 'c-current.ink', 'c-pulse.ink', 'c-attribute.ground', 'c-meter.frame'])
 
 /** A slot that is one word, or one word and a remark in parentheses (`accent (3px inset, left)`): that word. */
 const leadingWord = (text: string) => /^([A-Za-z0-9-]+)(?: \(.*\))?$/.exec(text)?.[1]
@@ -73,9 +71,6 @@ function quantumValues(role: string, slot: string, text: string): Record<string,
 
 /** Where today's value is not design's slot: the token holds today's. The line says which entry brings design's value, and the phase that deletes this line. */
 const PENDING: Record<string, { today: string; by: string }> = {
-  'c-selected.ground': { today: 'var(--accent)', by: 'H-045, 62.3: a selection is the `selected` tint' },
-  'c-selected.ink': { today: 'var(--accentInk)', by: 'H-045, 62.3' },
-  'c-selected.line': { today: 'var(--rule)', by: 'H-045, 62.3: an accent edge' },
 }
 
 /**
@@ -83,10 +78,6 @@ const PENDING: Record<string, { today: string; by: string }> = {
  * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
  */
 const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
-  '--c-selected-ground-hover': { value: 'var(--hover)', deletedBy: '62.3: a picked platform row is the `hover` wash today (H-045: `selected`)' },
-  '--c-selected-ink-ink': { value: 'var(--ink)', deletedBy: '62.3: a picked platform row keeps `ink` today' },
-  '--c-selected-line-accent': { value: 'var(--accent)', deletedBy: '62.3: a selection draws an accent edge in one place today (the skin chip; H-045: all)' },
-  '--c-selected-hover-hover-filter-tab': { value: 'var(--hover-filter-tab)', deletedBy: "62.3: the selected tab's hover is a step lower than the other filters (H-045: the wash)" },
   '--c-meter-frame-rule': { value: 'var(--rule)', deletedBy: "a question for design: the import bar's track is framed in `rule`; design's meter has no frame" },
 }
 
@@ -255,12 +246,6 @@ const KEPT: Record<string, string> = {
   'components/quantum/VaultBrowser/VaultBrowser.css | .q-vb-art | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Wordmark/Wordmark.css | .q-wordmark > b | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Wordmark/Wordmark.css | .q-wordmark > b | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
-  'screens/list/ListScreen.css | .q-hide-done[aria-pressed=\'true\'] | border-color': 'c-tool pressed is a composite (the selected tint and an accent edge): 62.3 gives it its tokens',
-  'screens/list/ListScreen.css | .q-hide-done[aria-pressed=\'true\']:hover | border-color': 'c-tool pressed is a composite (the selected tint and an accent edge): 62.3 gives it its tokens',
-  'screens/list/ListScreen.css | .q-hide-done[aria-pressed=\'true\'] | background': 'c-tool pressed is a composite (the selected tint and an accent edge): 62.3 gives it its tokens',
-  'screens/list/ListScreen.css | .q-hide-done[aria-pressed=\'true\']:hover | background': 'c-tool pressed is a composite (the selected tint and an accent edge): 62.3 gives it its tokens',
-  'screens/list/ListScreen.css | .q-hide-done[aria-pressed=\'true\'] | color': 'c-tool pressed is a composite (the selected tint and an accent edge): 62.3 gives it its tokens',
-  'screens/list/ListScreen.css | .q-hide-done[aria-pressed=\'true\']:hover | color': 'c-tool pressed is a composite (the selected tint and an accent edge): 62.3 gives it its tokens',
 }
 
 function paletteReads(): string[] {

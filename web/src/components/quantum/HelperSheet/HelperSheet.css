@@ -44,7 +44,8 @@
   cursor: pointer;
 }
 .q-tired-picker .option:hover { background: var(--c-hover-ground); }
-.q-tired-picker .option.current { border-color: var(--c-selected-line); }
+.q-tired-picker .option.current { border-color: var(--c-selected-line); background: var(--c-selected-ground); }
+.q-tired-picker .option.current:hover { background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground); }
 .q-tired-picker .none { margin: 0; font: var(--type-small) var(--font-sans); font-variant-numeric: inherit; color: var(--c-text-2-ink); }
 
 .q-pick { border: 1px solid var(--c-rule-line); padding: 17px 19px; }

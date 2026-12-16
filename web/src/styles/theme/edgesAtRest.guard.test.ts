@@ -59,7 +59,7 @@ describe('under the pointer a control changes its ground, never its edge (62.2)'
     expect(found.filter((entry) => !/\.q-plat\.readonly|\.q-chip\.none/.test(entry))).toEqual([])
   })
 
-  it('has the facet and the status picker hover as the wash with ink words on an unpressed button, and keep the brightness step for a pressed one until 62.3', () => {
+  it('has the facet and the status picker hover as the wash with ink words on an unpressed button', () => {
     for (const [file, selector] of [
       ['components/quantum/FacetToggle/FacetToggle.css', '.q-facet button'],
       ['components/quantum/StatusPicker/StatusPicker.css', '.q-status-picker button'],

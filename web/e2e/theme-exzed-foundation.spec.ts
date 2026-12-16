@@ -192,8 +192,8 @@ test.describe('no radius, no shadow but the frame rings, no alpha, no opacity, n
         const css = getComputedStyle(element)
         const name = element.tagName.toLowerCase() + (element.classList.length ? `.${element.classList[0]}` : '')
         for (const side of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'] as const) if (css[side] !== '0px') found.push(`radius ${css[side]} (${name})`)
-        // A ring is `0 0 0 Npx` in an opaque colour (design's frames); a blur or an offset or a translucent colour is a shadow.
-        if (css.boxShadow !== 'none' && !/^(rgb\([^)]*\) 0px 0px 0px \d+px(, )?)+$/.test(css.boxShadow)) found.push(`shadow ${css.boxShadow} (${name})`)
+        // A ring is `0 0 0 Npx` in an opaque colour (design's frames); a blur or an offset or a translucent colour is a shadow. The one inset ring is a selection's 2px gap (X-022, option C).
+        if (css.boxShadow !== 'none' && !/^(rgb\([^)]*\) 0px 0px 0px \d+px(, )?)+$/.test(css.boxShadow) && !/^rgb\([^)]*\) 0px 0px 0px 2px inset$/.test(css.boxShadow)) found.push(`shadow ${css.boxShadow} (${name})`)
         if (css.textShadow !== 'none') found.push(`text-shadow ${css.textShadow} (${name})`)
         if (css.opacity !== '1') found.push(`opacity ${css.opacity} (${name})`)
         if (css.filter !== 'none') found.push(`filter ${css.filter} (${name})`)

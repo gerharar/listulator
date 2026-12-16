@@ -69,6 +69,10 @@ html.theme-exzed .q-platpanel-row {
   padding: 7px 8px;
   border-bottom: 2px solid var(--zx-frame);
 }
+/* The ticked box says a row is picked: the row itself stays on the paper (Quantum tints it, H-045). */
+html.theme-exzed .q-platpanel-row[aria-pressed='true'] {
+  background: var(--zx-paper);
+}
 
 html.theme-exzed .q-platpanel-box,
 html.theme-exzed .q-platpanel-row[aria-pressed='true'] .q-platpanel-box {

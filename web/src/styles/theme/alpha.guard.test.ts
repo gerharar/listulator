@@ -13,7 +13,6 @@ const QUANTUM = {
   '--o-busy': '.45',
   '--veil': 'color-mix(in srgb,var(--bg) 94%,transparent)',
   '--hover-filter': 'brightness(1.12)',
-  '--hover-filter-tab': 'brightness(1.1)',
 } as const
 
 const USES: readonly { file: string; selector: string; property: string; token: string }[] = [
@@ -27,9 +26,6 @@ const USES: readonly { file: string; selector: string; property: string; token: 
   { file: 'components/quantum/LayerCard/LayerCard.css', selector: '.q-veil', property: 'background', token: '--c-veil-ground' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn.primary:where(:not(:disabled)):hover', property: 'filter', token: '--c-primary-hover' },
   { file: 'components/quantum/Button/Button.css', selector: '.q-btn.danger:where(:not(:disabled)):hover', property: 'filter', token: '--c-danger-hover' },
-  { file: 'components/quantum/StatusPicker/StatusPicker.css', selector: ".q-status-picker button[aria-pressed='true']:hover", property: 'filter', token: '--c-selected-hover' },
-  { file: 'components/quantum/FacetToggle/FacetToggle.css', selector: ".q-facet button[aria-pressed='true']:hover", property: 'filter', token: '--c-selected-hover' },
-  { file: 'components/quantum/TabStrip/TabStrip.css', selector: ".q-tabs button[aria-selected='true']:hover", property: 'filter', token: '--c-selected-hover-hover-filter-tab' },
 ]
 
 describe('alpha tokens', () => {
@@ -60,6 +56,6 @@ describe('eX-Zed’s alpha', () => {
   it('draws everything at full strength: opacity 1, no veil, no hover filter', () => {
     for (const token of ['--o-disabled', '--o-dragging', '--o-busy']) expect(value(token), token).toBe('1')
     expect(value('--veil')).toBe('transparent')
-    for (const token of ['--hover-filter', '--hover-filter-tab']) expect(value(token), token).toBe('none')
+    expect(value('--hover-filter')).toBe('none')
   })
 })

@@ -44,16 +44,24 @@
   color: var(--c-hover-quiet-ink);
 }
 .q-facet button[aria-pressed='true'] {
+  border-color: var(--c-selected-line);
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
 }
-/* A pressed button is still the accent fill until 62.3 (a selection is a tint): it keeps its brightness step, not the wash. */
+/* In a joined run the pressed one draws its own left edge over its neighbour's, 1px to the left, so its accent edge is whole and nothing moves. */
+.q-facet-seg button[aria-pressed='true'] {
+  position: relative;
+  z-index: 1;
+  margin-left: -1px;
+  border-left: 1px solid var(--c-selected-line);
+}
 .q-facet button[aria-pressed='true']:hover {
-  filter: var(--c-selected-hover);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 
 /* A flag's option (Live): the row chip's dot (Marks.css .q-tag-mark), to the left of the name, as a hint (owner).
-   On a pressed option the accent is the background, so the dot takes the text's colour. */
+   On a pressed option the dot takes the words' colour. */
 .q-facet-mark {
   flex: none;
   width: 5px;
@@ -85,9 +93,11 @@
   color: inherit;
 }
 .q-facet .q-facet-summary[data-on='true'] {
+  border-color: var(--c-selected-line);
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
 }
 .q-facet .q-facet-summary[data-on='true']:hover {
-  filter: var(--c-selected-hover);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }

@@ -25,8 +25,13 @@ html.theme-exzed .q-hide-done[aria-pressed='true']:where(:not(:disabled)):hover 
   background: var(--zx-hl-bg);
   border-color: var(--zx-hl-bg);
   color: var(--zx-hl-ink);
+  box-shadow: var(--e-selected-gap);
 }
 
+/* The boss in force is told by its `acc` edge, as before (Quantum tints it, H-045). */
+html.theme-exzed .q-tired-picker .option.current:not(:hover) {
+  background: transparent;
+}
 html.theme-exzed .q-tired-picker .option:where(:not(:disabled)):hover,
 html.theme-exzed .q-vault-card:where(:not(:disabled)):hover {
   border-color: var(--zx-hl-bg);

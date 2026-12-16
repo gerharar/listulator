@@ -20,6 +20,11 @@
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
 }
+/* A selection is a tint (H-045): under the pointer the wash lies over it. */
+.q-chip[aria-pressed='true']:where(:not(:disabled)):hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
 .q-chip.choice {
   padding: 0 15px;
   color: var(--c-toggle-choice-ink);

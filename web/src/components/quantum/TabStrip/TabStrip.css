@@ -21,11 +21,13 @@
   background: var(--c-hover-ground);
   color: var(--c-hover-quiet-ink);
 }
+/* The chosen tab is a selection and grows out of the strip (H-045): an accent edge on top and sides, none at the bottom, and the strip's 2px line turns accent under it. */
 .q-tabs button[aria-selected='true'] {
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
-  box-shadow: none;
+  box-shadow: var(--e-selected-tab);
 }
 .q-tabs button[aria-selected='true']:hover {
-  filter: var(--c-selected-hover-hover-filter-tab);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }

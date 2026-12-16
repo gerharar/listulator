@@ -28,7 +28,9 @@ describe('eX-Zed’s fixes from the owner’s first look', () => {
   })
 
   it('has no shadow, alpha, radius, opacity, filter or literal colour of its own', () => {
-    expect(css).not.toMatch(/box-shadow|border-radius|opacity\s*:|[;{\s]filter\s*:|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
+    expect(css).not.toMatch(/border-radius|opacity\s*:|[;{\s]filter\s*:|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
+    // The one shadow: the gap a pressed tool takes (a selection, X-022).
+    for (const [, value] of css.matchAll(/box-shadow:\s*([^;]+);/g)) expect(value).toBe('var(--e-selected-gap)')
   })
 
   it('keeps `:where(:not(:disabled))` on every hover of a control that can be disabled', () => {
