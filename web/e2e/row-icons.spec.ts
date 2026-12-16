@@ -281,3 +281,96 @@ for (const [theme, stored] of [['Quantum', { theme: 'quantum', skin: 'dark-orang
     }
   })
 }
+
+/** Every colour and ground an element and what is in it are painted with. */
+const paint = (target: Locator) =>
+  target.evaluate((element) =>
+    [element, ...element.querySelectorAll('*')]
+      .map((node) => {
+        const style = getComputedStyle(node)
+
+        return [style.color, style.backgroundColor, style.backgroundImage, style.borderTopColor, style.boxShadow].join()
+      })
+      .join('|'),
+  )
+
+/** A game list, so that a row draws every control it can: a note's ⓘ, a platform chip, and the add button on a row with no platform. */
+async function openGameList(page: Page, stored: Record<string, string>) {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.addInitScript((entries) => {
+    for (const [key, value] of entries) localStorage.setItem(key, value)
+  }, Object.entries({ reducedMotion: 'true', ...stored }))
+  const title = `e2e row icons carried ${test.info().project.name} ${Date.now()} ${Math.random().toString(36).slice(2, 7)}`
+  const { id } = (await (await page.request.post('/api/lists', { data: { title, mediaType: 'game' } })).json()) as { id: string }
+  const item = { timeToConsumeMinutes: 60, group: 'Main' }
+  const items = [
+    { ...item, title: 'Heat', tags: ['PS2'] },
+    { ...item, title: 'Ronin', tags: ['PS2'], year: 1998, notes: 'A note' },
+    { ...item, title: 'Collateral' },
+  ]
+  await page.request.post(`/api/lists/${id}/items/import`, { data: { source: 'import', items } })
+  // A game's ↗ needs a page name the source has answered with, which an import does not give: the list is served with one.
+  await page.route(`**/api/lists/${id}`, async (route) => {
+    const body = (await (await route.fetch()).json()) as { items: { title: string; link?: unknown }[] }
+    body.items.find((entry) => entry.title === 'Ronin')!.link = { url: 'https://example.com/ronin', source: 'IGDB' }
+    await route.fulfill({ json: body })
+  })
+  await page.goto('/')
+  await page.locator('.q-home-row', { hasText: title }).click()
+  const row = (name: string) => page.locator('.q-item', { hasText: name })
+  await row('Collateral').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  const [ronin, group] = [row('Ronin'), page.locator('.q-group', { hasText: 'Main' })]
+
+  return {
+    id,
+    carried: row('Heat'),
+    year: ronin.locator('.q-year'),
+    controls: {
+      'ⓘ': ronin.locator('.q-icon-btn.row.info'),
+      '✎': ronin.locator('.q-icon-btn.row.edit'),
+      '↗': ronin.locator('.q-icon-btn.row.link'),
+      'trash': ronin.locator('.q-icon-btn.row.remove'),
+      'the platform chip': ronin.locator('.q-plat'),
+      'the add-platform button': row('Collateral').locator('.q-tag-add'),
+      'the group’s rename': group.locator('.q-group-rename'),
+      'the group’s trash': group.locator('.q-group-remove'),
+    },
+  }
+}
+
+for (const [theme, stored] of [['Quantum', { theme: 'quantum', skin: 'dark-orange' }], ['eX-Zed', { theme: 'exzed', exzedSkin: 'exzed-1d' }]] as const) {
+  test(`${theme}: nothing in a row lights as a carried row passes over it, and it lights again after the drop (BL-208)`, async ({ page }) => {
+    const { id, carried, year, controls } = await openGameList(page, stored)
+    try {
+      const rest = new Map<string, string>()
+      await page.mouse.move(0, 0)
+      for (const [name, control] of Object.entries(controls)) {
+        await expect(control, name).toBeVisible()
+        rest.set(name, await paint(control))
+      }
+      const over = async (target: Locator) => {
+        const box = (await target.boundingBox())!
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 })
+      }
+      await over(carried.locator('.q-handle'))
+      await page.mouse.down()
+      for (const [name, control] of Object.entries(controls)) {
+        await over(control)
+        await expect(carried, 'the carry').toHaveClass(/dragging/)
+        expect.soft(await paint(control), `${name}, under a carry`).toBe(rest.get(name))
+      }
+      await over(year)
+      await page.waitForTimeout(800)
+      await expect(page.getByRole('tooltip'), 'no tooltip under a carry').toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await page.mouse.up()
+      await expect(page.locator('.dragging')).toHaveCount(0)
+      await page.mouse.move(0, 0)
+      await controls['✎'].hover()
+      expect(await paint(controls['✎']), '✎ under the pointer after the carry').not.toBe(rest.get('✎'))
+    } finally {
+      await page.request.delete(`/api/lists/${id}`)
+    }
+  })
+}

@@ -93,3 +93,6 @@ html:not(.theme-exzed) .q-group.dragging .q-handle { background: linear-gradient
 /* While a row is being dragged: no text selection anywhere, and the grabbing cursor (BL-019). */
 body.q-dragging { -webkit-user-select: none; user-select: none; cursor: grabbing; }
 body.q-dragging * { cursor: grabbing !important; }
+/* Nothing in a row takes the pointer while one is carried (BL-208): Chromium keeps matching `:hover` during a drag, so buttons and chips lit on the way past and tooltips opened. The rows themselves still take it
+   (the drop target is read from the row under the pointer, `useRowDrag`), and so does the handle, which a finger's drag starts on; a handle lights on `data-pointer` instead (BL-207). */
+body.q-dragging :is(.q-item, .q-group) :not(.q-handle) { pointer-events: none; }
