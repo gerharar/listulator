@@ -147,7 +147,7 @@ for (const skin of QUANTUM) {
       if (real.field) return
       expect(open.ground.split(' | ')[0], `${real.name}: the wash`).toBe(hover)
       expect(open.edge, `${real.name}: the edge it had at rest`).toEqual(rest.edge)
-      if (real.name !== 'skin button' && real.name !== 'List Actions') expect(open.colour, `${real.name}: ink words`).toBe(ink)
+      expect(open.colour, `${real.name}: ink words`).toBe(ink)
     })
   })
 
