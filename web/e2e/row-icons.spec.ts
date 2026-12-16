@@ -360,6 +360,9 @@ for (const [theme, stored] of [['Quantum', { theme: 'quantum', skin: 'dark-orang
         await expect(carried, 'the carry').toHaveClass(/dragging/)
         expect.soft(await paint(control), `${name}, under a carry`).toBe(rest.get(name))
       }
+      // The carried row's handle keeps the pointer (a finger's drag started on it); the others give it up with the rest of their rows.
+      await expect(carried.locator('.q-handle')).toHaveCSS('pointer-events', 'auto')
+      await expect(page.locator('.q-item', { hasText: 'Ronin' }).locator('.q-handle')).toHaveCSS('pointer-events', 'none')
       await over(year)
       await page.waitForTimeout(800)
       await expect(page.getByRole('tooltip'), 'no tooltip under a carry').toHaveCount(0)
