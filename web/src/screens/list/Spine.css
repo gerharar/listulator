@@ -25,8 +25,10 @@
 .q-droppin.top > span { top: 3px; }
 .q-droppin.bottom > span { bottom: 3px; }
 .q-handle { flex: none; width: var(--handle-w); height: var(--row-h); display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; color: var(--c-icon-ink); font: 500 15px/1 var(--font-mono); letter-spacing: -3px; }
-/* The handle lights as the row icons do (H-045's addendum), under the pointer and while its row is carried: it is 24 wide, so the 26px square shows as 24 × 26. A row under the pointer does not light it. */
-html:not(.theme-exzed) .q-handle:hover,
+/* The handle lights as the row icons do (H-045's addendum), under the pointer and while its row is carried: it is 24 wide, so the 26px square shows as 24 × 26. A row under the pointer does not light it.
+   "Under the pointer" is the row's `data-pointer`, which is off during a drag: with `:hover` alone every handle carried past lit up (BL-207). */
+html:not(.theme-exzed) .q-item[data-pointer] .q-handle:hover,
+html:not(.theme-exzed) .q-group[data-pointer] .q-handle:hover,
 html:not(.theme-exzed) .q-item.dragging .q-handle,
 html:not(.theme-exzed) .q-group.dragging .q-handle { background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)) center / 26px 26px no-repeat; color: var(--c-icon-hover); }
 .q-item .tags { flex: none; display: flex; align-items: center; gap: 6px; margin-right: 12px; }

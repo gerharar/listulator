@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 /**
  * H-045's addendum, "Row icons" (Phase 62, task 62.5; board `Row-icons.dc.html`, "After: ink + wash"): in Quantum a row's ⓘ, ✎, ↗ and trash, a group's rename and trash and the note card's ✎ are `ink3`
  * at rest, and `ink` over the `hover` wash in a 26px square behind the icon under the pointer, while a popover they opened is open, and on keyboard focus. The drag handle (24 wide) does the same under the
- * pointer and while its row is carried; a row under the pointer lights neither. The lit ⓘ keeps the accent. eX-Zed draws its row controls its own way and takes none of this.
+ * pointer and while its row is carried; a row under the pointer lights neither. The lit ⓘ keeps the accent. eX-Zed draws its row controls its own way and takes none of this. In neither theme does a handle light as another row is carried past it (BL-207).
  */
 const QUANTUM = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
 const EXZED = ['exzed-1d', 'exzed-1l']
@@ -244,6 +244,32 @@ for (const skin of EXZED) {
       await page.mouse.move(0, 0)
       await focus(page, pencil)
       expect(await look(pencil), 'the card’s ✎ focused').toMatchObject({ colour: ctl, image: 'none' })
+    } finally {
+      await page.request.delete(`/api/lists/${list.id}`)
+    }
+  })
+}
+
+for (const [theme, stored] of [['Quantum', { theme: 'quantum', skin: 'dark-orange' }], ['eX-Zed', { theme: 'exzed', exzedSkin: 'exzed-1d' }]] as const) {
+  test(`${theme}: a handle passed over while a row is carried stays unlit, and none stays lit afterwards (BL-207)`, async ({ page }) => {
+    const { list, row } = await openList(page, stored)
+    try {
+      const other = page.locator('.q-item', { hasText: 'Ronin' }).locator('.q-handle')
+      await page.mouse.move(0, 0)
+      const rest = await look(other)
+      const from = (await row.locator('.q-handle').boundingBox())!
+      const to = (await other.boundingBox())!
+      const x = from.x + from.width / 2
+      await page.mouse.move(x, from.y + from.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(x, to.y + to.height / 2, { steps: 8 })
+      await expect(row).toHaveClass(/dragging/)
+      expect(await look(other), 'the handle under the pointer of a carry').toEqual(rest)
+      await page.mouse.move(x, from.y + from.height / 2, { steps: 8 })
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+      await expect(page.locator('.dragging')).toHaveCount(0)
+      expect(await look(other), 'after the drop').toEqual(rest)
     } finally {
       await page.request.delete(`/api/lists/${list.id}`)
     }
