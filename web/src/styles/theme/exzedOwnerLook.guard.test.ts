@@ -75,8 +75,8 @@ describe('eX-Zed’s fixes from the owner’s first look', () => {
     expect(body('html.theme-exzed .q-about-chevron')).toMatch(/color:\s*var\(--zx-ctl\);/)
   })
 
-  it('gives a tile’s source line the category colour on Lotus alone, and not under the pointer', () => {
-    expect(body("html.theme-exzed[data-theme='exzed-1l'] .q-tile:not(:hover) .q-tile-src")).toMatch(/color:\s*var\(--zx-ink\);/)
+  it('has no Lotus rule for a tile’s source line: it is the secondary text, as in every skin (X-034)', () => {
+    expect(css).not.toMatch(/\.q-tile-src/)
   })
 
   it('makes the toast as wide as its sentence, to the window less 16px a side, so a short sentence is one line', () => {

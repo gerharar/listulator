@@ -88,6 +88,12 @@ html.theme-exzed .q-sheet-bar {
   background: transparent;
   line-height: 24px;
 }
+/* The picker's options are framed choices: 2px, as every framed choice here (X-034's board); the padding (the board's 12px at the sides) keeps one line 40 high. */
+html.theme-exzed .q-tired-picker .option {
+  border-width: 2px;
+  padding: 8px 12px;
+}
+
 html.theme-exzed .q-tired-target {
   gap: 8px;
   height: 40px;

@@ -22,7 +22,7 @@ const SELECTIONS: Selection[] = [
   { name: 'joined facet', html: '<div class="q-facet"><span class="q-facet-seg"><button aria-pressed="true">Facet</button></span></div>', pick: 'button', edge: 'border' },
   { name: 'facet dropdown with picks', html: '<div class="q-facet"><button class="q-facet-summary" data-on="true">Picks</button></div>', pick: 'button', edge: 'border' },
   { name: 'status option', html: '<div class="q-status-picker"><button aria-pressed="true">Status</button></div>', pick: 'button', edge: 'border' },
-  { name: 'current skin in the menu', html: '<div class="q-pop-menu"><button aria-current="true">Skin</button></div>', pick: 'button', edge: 'border' },
+  { name: 'current skin in the menu', html: '<div class="q-pop-menu"><button aria-current="true"><span class="q-zx-swatch"></span>Skin</button></div>', pick: 'button', edge: 'border' },
   { name: 'pressed Hide Done', html: '<button class="q-hide-done" aria-pressed="true">Hide Done</button>', pick: 'button', edge: 'border' },
   { name: 'lit helper', html: '<div class="q-help-row"><button class="q-btn quiet on" aria-pressed="true">Helper</button></div>', pick: 'button', edge: 'border' },
   { name: 'picked boss', html: '<div class="q-tired-picker"><div class="options"><button class="option current">Boss</button></div></div>', pick: 'button', edge: 'border' },
@@ -68,6 +68,7 @@ const look = (page: Page, selector: string) =>
       edge: [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor],
       colour: style.color,
       shadow: style.boxShadow,
+      frame: style.borderTopWidth,
       filter: style.filter,
     }
   }, selector)
@@ -181,26 +182,36 @@ for (const skin of ['exzed-1d', 'exzed-1l']) {
   })
 }
 
-/** What eX-Zed selects with option C: the block and the gap. The lit helper, the picked boss and the picked platform row are not selections there (X-031; X-022 lists neither). */
-const EXZED_GAP = ['toggle chip', 'settings choice', 'current skin in Settings', 'All facet', 'joined facet', 'facet dropdown with picks', 'status option', 'current skin in the menu', 'pressed Hide Done', 'chosen tab']
+/** What eX-Zed selects with option C: the block and the gap (the picked boss since X-034). The lit helper is not a selection there (X-031), nor is a picked platform row, whose tick box says it (X-034). */
+const EXZED_GAP = ['toggle chip', 'settings choice', 'current skin in Settings', 'All facet', 'joined facet', 'facet dropdown with picks', 'status option', 'current skin in the menu', 'pressed Hide Done', 'picked boss', 'chosen tab']
 
 for (const skin of ['exzed-1d', 'exzed-1b', 'exzed-1l']) {
   test(`eX-Zed, ${skin}: a selection is the acc block with a 2px paper gap, at rest and under the pointer; the primary and the lit helper have no gap`, async ({ page }) => {
     await boot(page, { theme: 'exzed', exzedSkin: skin })
-    await mount(page, [...SELECTIONS, { name: 'primary', html: '<button class="q-btn primary">Primary</button>' }])
+    const unpicked = { name: 'unpicked boss', html: '<div class="q-tired-picker"><div class="options"><button class="option">Boss</button></div></div>', pick: 'button' }
+    await mount(page, [...SELECTIONS, unpicked, { name: 'primary', html: '<button class="q-btn primary">Primary</button>' }])
     const gap = await resolved(page, 'inset 0 0 0 2px var(--zx-paper)', 'box-shadow')
     const block = await resolved(page, 'var(--zx-acc)', 'background')
+    const words = await resolved(page, 'var(--zx-acc-ink)', 'color')
     for (const control of SELECTIONS.filter((s) => EXZED_GAP.includes(s.name))) {
       await page.mouse.move(0, 0)
       const rest = await look(page, at(control))
       expect(rest.ground, `${control.name}: the block`).toBe(block)
       expect(rest.shadow, `${control.name}: the gap`).toBe(gap)
+      expect(rest.colour, `${control.name}: its words`).toBe(words)
+      expect(rest.frame, `${control.name}: a 2px edge round the gap (X-022)`).toBe('2px')
       await page.locator(at(control)).hover()
       const over = await look(page, at(control))
       expect(over, `${control.name}: hover changes nothing`).toEqual(rest)
     }
     for (const control of [SELECTIONS.find((s) => s.name === 'lit helper')!, { name: 'primary', pick: 'button' }]) {
       expect((await look(page, at(control))).shadow, `${control.name}: the plain block`).toBe('none')
+    }
+    // I'm Tired's options are framed choices (X-034's board): 2px and 40 high for one line, picked or not, so picking one moves nothing.
+    for (const name of ['unpicked boss', 'picked boss']) {
+      const option = page.locator(at({ name, pick: 'button' }))
+      expect((await look(page, at({ name, pick: 'button' }))).frame, `${name}: its frame`).toBe('2px')
+      expect((await option.boundingBox())!.height, `${name}: its height`).toBe(40)
     }
     // No Quantum rule of this task reaches eX-Zed's chips, rows or picker.
     const chip = await page.locator('[data-probe="joined facet"] button').evaluate((b) => {
@@ -211,6 +222,5 @@ for (const skin of ['exzed-1d', 'exzed-1b', 'exzed-1l']) {
     expect(chip, 'a chip: no overlap, its own 2px edge').toEqual(['static', 'auto', '0px', '2px'])
     const paper = await resolved(page, 'var(--zx-paper)', 'background')
     expect((await look(page, at({ name: 'picked platform row', pick: 'button' }))).ground, 'a picked platform row stays on paper').toBe(paper)
-    expect((await look(page, at({ name: 'picked boss', pick: 'button' }))).ground, 'a picked boss keeps no fill').not.toBe(block)
   })
 }

@@ -113,13 +113,13 @@ for (const skin of SKINS) {
   })
 }
 
-test('Lotus: a tile names its source in the category colour (ink), not the art blue', async ({ page }) => {
+test('Lotus: a tile names its source in the secondary grey (X-034: `c-muted`, as in every skin)', async ({ page }) => {
   await open(page, 'exzed-1l')
   await page.getByRole('button', { name: 'New List', exact: true }).click()
   const source = page.locator('.q-tile-src').first()
   await source.waitFor()
   await page.mouse.move(0, 0)
-  expect((await style(source, ['color'])).color).toBe(rgbOf(await token(page, '--zx-ink')))
+  expect((await style(source, ['color'])).color).toBe(rgbOf(await token(page, '--zx-ink2')))
   // The name beside it is a subtitle with the two-band fill (X-018, 59.2): its colour is clear and the fill is the gradient, not the art blue's flat colour.
   const name = await style(page.locator('.q-tile-name b').first(), ['color', 'background-image'])
   expect(name.color, 'the name is drawn by its fill').toBe('rgba(0, 0, 0, 0)')
