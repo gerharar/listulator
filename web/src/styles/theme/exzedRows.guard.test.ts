@@ -48,8 +48,9 @@ describe('eX-Zed’s list rows', () => {
       expect(body(`html.theme-exzed .${row}.dragging`)).toMatch(new RegExp(String.raw`-webkit-mask:\s*${checker}\s*mask:\s*${checker}`))
     }
     const theme = readdirSync(import.meta.dirname).filter((name) => /^exzed.*\.css$/.test(name)).map((name) => read(`styles/theme/${name}`)).join('')
-    // The two declarations of the one rule, and no other.
-    expect(theme.match(/\/ 2px 2px/g)).toHaveLength(2)
+    // A 1px pattern is a tile of 2px or less, or a repeating gradient with a 1px stop: the two declarations of the one rule, and no other.
+    expect(theme.match(/(?:\/|-size:)\s*[12]px(?:\s+[12]px)?\s*[;,]/g)).toHaveLength(2)
+    expect(theme.match(/repeating-[a-z]+-gradient\([^;]*[\s,]1px/g)).toBeNull()
   })
 
   it('has no shadow, alpha, radius, opacity, filter or literal colour, and only the Row card’s sizes', () => {
