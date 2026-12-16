@@ -205,7 +205,9 @@ html.theme-exzed button.q-plat:where(:not(.q-tag-add)) {
   color: var(--zx-ctl);
 }
 html.theme-exzed .q-plat:where(:not(:disabled):not(.readonly)):hover,
-html.theme-exzed button.q-tag-add.q-tag-add:where(:not(:disabled)):hover {
+html.theme-exzed button.q-plat[aria-expanded='true'],
+html.theme-exzed button.q-tag-add.q-tag-add:where(:not(:disabled)):hover,
+html.theme-exzed button.q-tag-add.q-tag-add[aria-expanded='true'] {
   background: var(--zx-hl-bg);
   border-color: var(--zx-hl-bg);
   color: var(--zx-hl-ink);

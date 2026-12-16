@@ -4,6 +4,10 @@
   flex-direction: column;
   gap: 6px;
 }
+/* Export's and Reorder's answers (a menu after a note) are two buttons, not menu rows: they keep a button's height. */
+.q-pop-note + .q-pop-menu .q-btn {
+  height: var(--control-h);
+}
 .q-pop-menu .q-btn {
   justify-content: flex-start;
   text-align: left;

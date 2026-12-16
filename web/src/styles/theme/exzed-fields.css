@@ -227,7 +227,8 @@ html.theme-exzed .q-tagchoice svg {
 
 /* The chevron flips up while the menu is open. */
 html.theme-exzed .q-tagchoice[aria-expanded='true'] .q-triangle,
-html.theme-exzed .q-facet-summary[aria-expanded='true'] .q-triangle {
+html.theme-exzed .q-facet-summary[aria-expanded='true'] .q-triangle,
+html.theme-exzed .q-skin-btn[aria-expanded='true'] .q-triangle {
   transform: rotate(180deg);
 }
 html.theme-exzed .q-combo-label::after {

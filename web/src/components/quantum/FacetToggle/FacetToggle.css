@@ -92,12 +92,18 @@
 .q-facet .q-facet-summary[data-on='true'] svg {
   color: inherit;
 }
+/* The open dropdown keeps the hover look (H-045's addendum). */
+.q-facet .q-facet-summary[aria-expanded='true'] {
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
+}
 .q-facet .q-facet-summary[data-on='true'] {
   border-color: var(--c-selected-line);
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
 }
-.q-facet .q-facet-summary[data-on='true']:hover {
+.q-facet .q-facet-summary[data-on='true']:hover,
+.q-facet .q-facet-summary[data-on='true'][aria-expanded='true'] {
   background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
   color: var(--c-selected-ink);
 }

@@ -123,7 +123,7 @@ html.theme-exzed .q-ends-half:disabled svg {
 /*
  * The call sites (51.2b): the roles above fall on Quantum's own classes, and a few places have a role of their own, which these rules find from the structure that is already there, so
  * Quantum's DOM and classes are as they were:
- *  - the ⋯ menu's rows (a `.q-pop-menu` right after the popover's kicker) are MENU ITEMS: 40px, `ink`, left, full width, no brackets, hover = the highlight; the Delete List row is
+ *  - the ⋯ menu's rows (a `.q-pop-menu` right after the popover's kicker) are MENU ITEMS: 32px (X-022), `ink`, left, full width, no brackets, hover = the highlight; the Delete List row is
  *    not red (the label was in the danger colour in Quantum: red is the final confirm only);
  *  - the export and Reorder answers (a `.q-pop-menu` after a note) are CHOICES, one under the other: a 2px `frame` box, `ink`, full width, left, hover = the highlight (the owner, at
  *    Checkpoint G1: export is built as Reorder is, two like buttons stacked, not the board's primary and bracketed pair in a row);

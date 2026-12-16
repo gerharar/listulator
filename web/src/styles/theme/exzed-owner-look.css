@@ -75,10 +75,10 @@ html.theme-exzed .q-pop.w240:has(.q-kicker + .q-pop-menu) {
   min-width: 240px;
   max-width: 400px;
 }
-/* A row longer than the 400px cap wraps inside its highlight, and the row grows by a line; a row of one line is the 40px it was. */
+/* A row longer than the 400px cap wraps inside its highlight, and the row grows by a line; a row of one line is 32px (X-022). */
 html.theme-exzed .q-pop.w240:has(.q-kicker + .q-pop-menu) .q-pop-menu .q-btn {
   height: auto;
-  min-height: 40px;
+  min-height: 32px;
   padding-block: 6px;
   white-space: normal;
 }

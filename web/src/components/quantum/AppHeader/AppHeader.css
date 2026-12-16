@@ -32,7 +32,8 @@
   background: transparent;
   cursor: pointer;
 }
-.q-skin-btn:hover {
+.q-skin-btn:hover,
+.q-skin-btn[aria-expanded='true'] {
   background: var(--c-hover-ground);
 }
 /* The picker triangle of canvas H-027 (6 x 5, Triangle.tsx), centred by the button, which centres its children. Design's answer of 2026-11-06 withdrew the
@@ -49,6 +50,8 @@
 .q-pop-menu button {
   display: flex;
   align-items: center;
+  /* A menu row is 36px, `toolbar-h` (H-045). */
+  height: var(--toolbar-h);
   gap: 9px;
   padding: 8px 10px;
   border: 1px solid var(--c-control-line);

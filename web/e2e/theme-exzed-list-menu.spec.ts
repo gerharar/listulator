@@ -3,7 +3,7 @@ import { q } from './fixtures.js'
 
 /**
  * eX-Zed's list ⋯ menu against the List-Popovers board (57.12e: LS2; the Menu card's `.zx-menu`), on the real screen, in both engines and all six skins. **The card is `padding:4px 0`: its rows
- * are 40px high and run edge to edge, from the inside of the 2px border on one side to the inside on the other, with their words 16px in; the menu has no padding at the sides. The
+ * are 32px high (X-022; 40 before) and run edge to edge, from the inside of the 2px border on one side to the inside on the other, with their words 16px in; the menu has no padding at the sides. The
  * "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): 16px in from the border like the rows' words, 12px from the card's top (D66, 2026-11-29: it had been 16), and the first row 8px under it (it had been 16).** Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
@@ -37,7 +37,7 @@ async function openMenu(page: Page, skin: string) {
 }
 
 for (const skin of SKINS) {
-  test(`${skin}: the ⋯ menu's rows run edge to edge inside a 4px 0 card, 40px high, their words 16px in; the kicker is 12px from the top and the first row 8px under it (LS2, D66)`, async ({ page }) => {
+  test(`${skin}: the ⋯ menu's rows run edge to edge inside a 4px 0 card, 32px high, their words 16px in; the kicker is 12px from the top and the first row 8px under it (LS2, D66)`, async ({ page }) => {
     const id = await openMenu(page, skin)
     try {
       const pop = page.locator('.q-pop').first()
@@ -68,7 +68,7 @@ for (const skin of SKINS) {
       for (const row of geometry.rows) {
         expect(row.x, 'a row starts at the inside of the border').toBe(inner.left)
         expect(row.width, 'and ends at the inside of the other').toBe(inner.width)
-        expect(row.bottom - row.top, 'a row is 40px').toBe(40)
+        expect(row.bottom - row.top, 'a row is 32px (X-022)').toBe(32)
         expect(row.text, 'its words are 16px in').toBe(16)
       }
       for (let i = 1; i < geometry.rows.length; i++) expect(geometry.rows[i]!.top, `row ${i} touches the one above`).toBe(geometry.rows[i - 1]!.bottom)

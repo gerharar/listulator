@@ -10,7 +10,8 @@ const WASH = 'linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var
 const value = (file: string, selector: string, property: string) =>
   plain(
     declarations(read(file))
-      .filter((d) => d.selector.replace(/\s+/g, ' ').trim() === selector && d.property === property)
+      // Any part of a selector list: the facet dropdown's hover rule is its open rule too (62.4).
+      .filter((d) => [d.selector, ...d.selector.split(',')].some((part) => part.replace(/\s+/g, ' ').trim() === selector) && d.property === property)
       .at(-1)?.value ?? '',
   )
 

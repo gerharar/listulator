@@ -97,7 +97,8 @@ html.theme-exzed .q-tired-target {
   color: var(--zx-ink);
   line-height: 16px;
 }
-html.theme-exzed .q-tired-target:where(:not(:disabled)):hover {
+html.theme-exzed .q-tired-target:where(:not(:disabled)):hover,
+html.theme-exzed .q-tired-target[aria-expanded='true'] {
   background: var(--zx-hl-bg);
   border-color: var(--zx-hl-bg);
   color: var(--zx-hl-ink);

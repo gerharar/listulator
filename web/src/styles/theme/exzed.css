@@ -259,6 +259,20 @@ html.theme-exzed .q-skin-btn .q-zx-swatch {
   background: linear-gradient(var(--zx-hdr) 0 50%, var(--zx-skin) 50%);
 }
 
+/* The skin menu's rows are the Menu card's: full-width toggle chips (X-022 point 3): 32px, 2px `frame`, 16px words, 8px apart, the swatch first. */
+/* (The kicker too: the ⋯ menu's edge-to-edge rule, `.q-kicker + .q-pop-menu` in exzed-buttons.css, is as specific as the class alone.) */
+html.theme-exzed .q-kicker + .q-pop-menu:has(.q-zx-swatch) {
+  gap: 8px;
+}
+html.theme-exzed .q-pop-menu button:has(> .q-zx-swatch) {
+  height: 32px;
+  gap: 8px;
+  padding: 0 12px;
+  border: 2px solid var(--zx-frame);
+  color: var(--zx-ctl);
+  font: var(--type-button) var(--font-sans);
+  letter-spacing: 0;
+}
 /* A skin row under the pointer is a toggle chip's hover (the Menu card: the rows are toggle chips), `acc-dim` with `acc-ink`; Quantum's rule drew eX-Zed's `--hover`, which is `paper`,
    so nothing changed (the owner, Checkpoint H, 2026-12-02). Only rows with a swatch: the ⋯ menu's and the export choices keep the highlight. The row in force stays `acc` under the pointer. */
 html.theme-exzed .q-pop-menu button:has(> .q-zx-swatch):not([aria-current='true']):hover {

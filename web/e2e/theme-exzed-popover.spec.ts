@@ -208,7 +208,7 @@ async function openGameList(page: Page, skin: string, height = 900) {
 }
 
 for (const skin of SKINS) {
-  test(`${skin}: the list menu's rows are 40px menu items that take the highlight and Delete is not red; the skin menu's current skin is the highlight`, async ({ page }) => {
+  test(`${skin}: the list menu's rows are 32px menu items that take the highlight and Delete is not red; the skin menu's current skin is the highlight`, async ({ page }) => {
     await open(page, skin)
     const [ink, acc, accInk] = (await Promise.all(['--zx-ink', '--zx-acc', '--zx-acc-ink'].map((n) => token(page, n)))).map((hex) => rgbOf(hex)) as [Rgb, Rgb, Rgb]
 
@@ -226,7 +226,7 @@ for (const skin of SKINS) {
     await page.getByRole('button', { name: 'List Actions', exact: true }).click()
     const rows = page.locator('.q-pop .q-pop-menu .q-btn')
     expect(await rows.count()).toBeGreaterThanOrEqual(4)
-    for (let n = 0; n < (await rows.count()); n++) expect((await style(rows.nth(n), ['height', 'color']))).toEqual({ height: '40px', color: css(ink) })
+    for (let n = 0; n < (await rows.count()); n++) expect((await style(rows.nth(n), ['height', 'color']))).toEqual({ height: '32px', color: css(ink) })
     const last = rows.last()
     await last.hover()
     expect(await style(last, ['background-color', 'color'])).toEqual({ 'background-color': css(acc), color: css(accInk) })

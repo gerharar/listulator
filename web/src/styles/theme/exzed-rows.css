@@ -242,7 +242,8 @@ html.theme-exzed .q-group[data-checker] {
 html.theme-exzed .q-item[data-pointer] .q-icon-btn.row:where(:not(:disabled)):hover,
 html.theme-exzed .q-group[data-pointer] .q-icon-btn.row:where(:not(:disabled)):hover,
 html.theme-exzed .q-item[data-pointer] .q-plat:where(:not(:disabled):not(.readonly)):hover,
-html.theme-exzed .q-item[data-pointer] button.q-tag-add.q-tag-add:where(:not(:disabled)):hover {
+html.theme-exzed .q-item[data-pointer] button.q-tag-add.q-tag-add:where(:not(:disabled)):hover,
+html.theme-exzed .q-item[data-pointer] button.q-plat[aria-expanded='true'] {
   background: var(--zx-hl-ink);
   color: var(--zx-hl-bg);
 }

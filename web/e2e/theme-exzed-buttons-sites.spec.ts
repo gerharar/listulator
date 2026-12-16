@@ -52,7 +52,7 @@ const item = (page: Page, name: string) => page.locator('.q-pop .q-btn', { hasTe
 
 test.describe('the ⋯ menu, its export and reorder answers', () => {
   for (const skin of SKINS) {
-    test(`${skin}: menu rows are 40px items in \`ink\` with no brackets and the highlight on hover (Delete List not red); the opener is lit while it is open`, async ({ page }) => {
+    test(`${skin}: menu rows are 32px items in \`ink\` with no brackets and the highlight on hover (Delete List not red); the opener is lit while it is open`, async ({ page }) => {
       const list = await makeList(page)
       try {
         await boot(page, { skin })
@@ -64,7 +64,7 @@ test.describe('the ⋯ menu, its export and reorder answers', () => {
         for (const name of ['Edit List', 'Export List', 'Reorder List', 'Delete List']) {
           const row = item(page, name)
           const css = await style(row, ['height', 'padding-left', 'color', 'background-color', 'text-align'])
-          expect([css.height, css['padding-left'], css['text-align']], name).toEqual(['40px', '16px', 'left'])
+          expect([css.height, css['padding-left'], css['text-align']], name).toEqual(['32px', '16px', 'left'])
           expect(css.color, `${name}: ink, and Delete List is not red`).toBe(rgb(ink!))
           expect(css.color).not.toBe(rgb(danger!) === rgb(ink!) ? '' : rgb(danger!))
           noBrackets(await pseudo(row, '::before'))

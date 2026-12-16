@@ -26,7 +26,8 @@
   border: 0;
   visibility: hidden;
 }
-.q-plat:hover { background: var(--c-hover-quiet-ground); color: var(--c-hover-quiet-ink); }
+.q-plat:hover,
+.q-plat[aria-expanded='true'] { background: var(--c-hover-quiet-ground); color: var(--c-hover-quiet-ink); }
 /* The Preview layer's chip is a fact, not a control (H-044; design 2026-12-15, after the before / after board): the chip role (`fill`, `ink2`), no visible edge (a transparent border keeps the control chip's
    box), no hover. A row's platform chip keeps its `rule` edge, so the two read apart. */
 .q-plat.readonly { cursor: default; border-color: transparent; background: var(--c-chip-ground); color: var(--c-chip-ink); }
@@ -43,7 +44,9 @@ button.q-tag-add.q-tag-add {
   color: var(--c-icon-ink);
   cursor: pointer;
 }
-button.q-tag-add.q-tag-add:hover {
+button.q-tag-add.q-tag-add:hover,
+button.q-tag-add.q-tag-add[aria-expanded='true'] {
+  background: var(--c-hover-quiet-ground);
   color: var(--c-hover-quiet-ink);
 }
 .q-tag-add:focus-visible {

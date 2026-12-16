@@ -117,15 +117,15 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
 
   useOverlayRegistration('popover', id, open, onEscape ?? onDismiss)
 
-  // Under eX-Zed the button that opened a popover is lit while it is open (the Popover card), by its `aria-expanded`. Most openers set it themselves; one that does not (a row's ✎, a
-  // group's bin) gets it from here for as long as the popover is open, and gives it back when it closes. Quantum's buttons are as they were.
+  // The button that opened a popover keeps its hover look while it is open (H-045's addendum), by its `aria-expanded`. Most openers set it themselves; one that does not (a row's ✎, the
+  // platform chip, I'm Tired's target) gets it from here for as long as the popover is open, and gives it back when it closes.
   useEffect(() => {
-    if (!exzed || !open || !anchorEl || anchorEl.hasAttribute('aria-expanded')) return
+    if (!open || !anchorEl || anchorEl.hasAttribute('aria-expanded')) return
 
     anchorEl.setAttribute('aria-expanded', 'true')
 
     return () => anchorEl.removeAttribute('aria-expanded')
-  }, [exzed, open, anchorEl])
+  }, [open, anchorEl])
 
   if (!open) return null
 

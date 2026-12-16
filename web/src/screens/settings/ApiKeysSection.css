@@ -35,7 +35,8 @@
   color: var(--c-icon-ink);
   cursor: pointer;
 }
-.q-key-info:hover {
+.q-key-info:hover,
+.q-key-info[aria-expanded='true'] {
   color: var(--c-icon-hover);
 }
 /* One width in every language (owner): the buttons and pill after it move over, this never resizes.

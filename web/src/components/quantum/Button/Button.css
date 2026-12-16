@@ -16,7 +16,9 @@
   cursor: pointer;
   border-radius: 0;
 }
-.q-btn:where(:not(:disabled)):hover {
+/* An open opener keeps its hover look (H-045's addendum, 62.4). A primary or danger button keeps its own; a ghost button's `aria-expanded` is a fold, not a popover. */
+.q-btn:where(:not(:disabled)):hover,
+.q-btn:where(:not(.primary):not(.danger):not(.ghost))[aria-expanded='true'] {
   background: var(--c-hover-ground);
 }
 .q-btn.primary {
@@ -39,7 +41,8 @@
 .q-btn.quiet {
   color: var(--c-control-quiet-ink);
 }
-.q-btn.quiet:where(:not(:disabled)):hover {
+.q-btn.quiet:where(:not(:disabled)):hover,
+.q-btn.quiet[aria-expanded='true'] {
   color: var(--c-hover-quiet-ink);
 }
 .q-btn.ghost {
@@ -83,7 +86,9 @@
   line-height: 1;
   cursor: pointer;
 }
-.q-icon-btn:where(:not(:disabled)):hover {
+/* A row icon's open look is its own (the wash square, 62.5). */
+.q-icon-btn:where(:not(:disabled)):hover,
+.q-icon-btn:where(:not(.row))[aria-expanded='true'] {
   background: var(--c-hover-ground);
 }
 .q-icon-btn.lg {

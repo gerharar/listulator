@@ -2,8 +2,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 
 /**
  * eX-Zed's facet dropdowns (57.12j: D65 answer 3, X-012; it reverses 51.3's chip look), on the real screen, in both engines and all six skins. **The button is a Field: a 40px box with a 2px `frame`
- * border on the `paper`, its label `ink` and its pixel chevron `ctl`, `0 8px` of padding; under the pointer it is the highlight block, picked it is the highlight block, and open an unpicked one is
- * lit with an `acc` border; it stops at 320px (20 characters) and the label is cut with an ellipsis. Its popover is 480px wide, its left edge on the button's left edge and its tail centred on the button,
+ * border on the `paper`, its label `ink` and its pixel chevron `ctl`, `0 8px` of padding; under the pointer it is the highlight block, picked it is the highlight block, and open it keeps that block, its chevron up
+ * (X-022, O1); it stops at 320px (20 characters) and the label is cut with an ellipsis. Its popover is 480px wide, its left edge on the button's left edge and its tail centred on the button,
  * and when there is no room to the right it is flipped to the button's right edge.** Quantum's chip and its 180px cap are as they were.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
@@ -72,13 +72,13 @@ const read = (page: Page) =>
   })
 
 for (const skin of SKINS) {
-  test(`${skin}: the facet button is a Field: 40px, a 2px frame on the paper, ink, a ctl chevron; the highlight under the pointer, and when picked; lit when open (D65 3)`, async ({ page }) => {
+  test(`${skin}: the facet button is a Field: 40px, a 2px frame on the paper, ink, a ctl chevron; the highlight under the pointer, and when picked and while open (D65 3, X-022)`, async ({ page }) => {
     await seed(page, skin, 1440)
     const title = `e2e facet field ${skin} ${test.info().project.name} ${Date.now()}`
     const id = await makeList(page.request, title, 'game', gameItems(['PS3', 'X360', 'PC']))
     try {
       await openList(page, id, title)
-      const [frame, paper, ink, ctl, acc, hlBg, hlInk] = await Promise.all(['--zx-frame', '--zx-paper', '--zx-ink', '--zx-ctl', '--zx-acc', '--zx-hl-bg', '--zx-hl-ink'].map((n) => token(page, n)))
+      const [frame, paper, ink, ctl, hlBg, hlInk] = await Promise.all(['--zx-frame', '--zx-paper', '--zx-ink', '--zx-ctl', '--zx-hl-bg', '--zx-hl-ink'].map((n) => token(page, n)))
       const button = page.locator('.q-filterbar .q-facet-summary').first()
 
       await page.mouse.move(0, 0)
@@ -100,8 +100,8 @@ for (const skin of SKINS) {
       await page.locator('.q-pop').waitFor()
       await page.mouse.move(0, 0)
       const open = await read(page)
-      expect(open.border[2], 'open: the border is lit (acc)').toBe(acc)
-      expect([open.background, open.colour], 'open and unpicked: still the paper and ink').toEqual([paper, ink])
+      expect([open.background, open.colour], 'open: it keeps the hover block (X-022, O1)').toEqual([hlBg, hlInk])
+      expect(open.chevron[1], 'the chevron follows the ink').toBe(hlInk)
 
       await page.getByRole('dialog').getByRole('button', { name: 'PS3', exact: true }).click()
       await page.keyboard.press('Escape')
