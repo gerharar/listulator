@@ -21,6 +21,8 @@ export interface KeyCardProps {
   save?: (patch: Partial<LocalSettings>) => Promise<void>
   /** Called once the key is saved, after the toast. The card has gone by then. */
   onSaved?: () => void
+  /** One main button per screen (design, Checkpoint N): where the screen has its own, as the Search tab's Search, Save is a secondary. */
+  yieldsPrimary?: boolean
 }
 
 /**
@@ -28,7 +30,7 @@ export interface KeyCardProps {
  * the first-run screen and in Create → Search. A key is stored exactly as Settings stores it (its status there is Untested until tested).
  * Nothing about the key itself ever reaches the toast, the screen reader's live region or an error message.
  */
-export function KeyCard({ source, title, children, save = saveAndReload, onSaved }: KeyCardProps) {
+export function KeyCard({ source, title, children, save = saveAndReload, onSaved, yieldsPrimary = false }: KeyCardProps) {
   const text = copy.quantum.keyCard
   const keys = copy.quantum.settings.keys
   const fields = KEY_FIELDS.find((candidate) => candidate.id === source)!.fields
@@ -86,7 +88,7 @@ export function KeyCard({ source, title, children, save = saveAndReload, onSaved
             />
           </span>
         ))}
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant={yieldsPrimary ? 'secondary' : 'primary'}>
           {text.saveKey}
         </Button>
         <ExternalLink className="q-keycard-link" href={keyGuideUrl(source)}>

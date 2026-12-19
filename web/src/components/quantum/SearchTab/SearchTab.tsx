@@ -408,7 +408,7 @@ export function SearchTab({ mediaType, onBuilt, libraryCategory, initialQuery, i
   return (
     <div className="q-search">
       {keySource !== null && (
-        <KeyCard source={keySource} title={text.keyCard.title(source)}>
+        <KeyCard source={keySource} title={text.keyCard.title(source)} yieldsPrimary>
           {text.keyCard.body}
         </KeyCard>
       )}

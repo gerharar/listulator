@@ -132,6 +132,12 @@ for (const skin of SKINS) {
     expect(at.saveHeight, 'Save is 40px high').toBe(40)
     near(at.rowToBody, 16, 'the row under the words')
     near(at.cardToForm, 24, 'the card above the search form')
+
+    // One main button: Search is the `acc` block, Save the bracketed secondary (design, Checkpoint N; X-038 5; BL-216).
+    const save = page.locator('.q-keycard-row > button[type="submit"]')
+    expect(await save.evaluate((el) => getComputedStyle(el, '::before').content), 'Save is bracketed').toContain('[')
+    const fill = (locator: typeof save) => locator.evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(await fill(save), 'and not filled as Search is').not.toBe(await fill(page.getByRole('button', { name: 'Search', exact: true })))
   })
 
   test(`${skin}: the progress line has no box: a 24px spinner and its words 8px after, 16px ink2 on a 24px line (NL3)`, async ({ page }) => {

@@ -319,6 +319,13 @@ describe('the first-run subline and the TMDB callout (H-018, 33.3)', () => {
     delete (window as unknown as Record<string, unknown>)['__TAURI_INTERNALS__']
   })
 
+  it('keeps the card’s Save as the main button: the screen has no other (design, Checkpoint N; BL-216)', () => {
+    inDesktop()
+    renderFirstRun(TMDB_KEYLESS)
+
+    expect(callout()!.querySelector('button[type="submit"]')!.classList.contains('primary')).toBe(true)
+  })
+
   it('reads as the design says on a first run', () => {
     renderFirstRun(TMDB_KEYLESS)
 

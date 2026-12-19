@@ -1378,6 +1378,14 @@ describe('the key card in Create → Search (H-018, 33.4)', () => {
     expect(card()!.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('has one main button: Search, and the card’s Save is a secondary (design, Checkpoint N; BL-216)', () => {
+    desktop()
+    renderTab(mediaType({ searchAvailable: false }))
+
+    expect(card()!.querySelector('button[type="submit"]')!.classList.contains('primary')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Search' }).classList.contains('primary')).toBe(true)
+  })
+
   it('asks for both IGDB fields, and names IGDB', () => {
     desktop()
     renderTab(mediaType({ key: 'game', label: 'Games', sourceName: 'IGDB', searchAvailable: false }))
