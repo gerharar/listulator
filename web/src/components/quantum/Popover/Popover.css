@@ -85,6 +85,11 @@
   left: auto;
   right: -9px;
 }
+/* The Edit window slid sideways to make room for its Platform panel (H-048, X-039): a tail that touches no button is dropped. */
+.q-pop[data-slid] > .q-pop-tail {
+  display: none;
+}
+
 /* side="below": the tail on the top edge pointing up (or, flipped above, on the bottom edge pointing down); --tail-x from the arrow
    middleware centres it on the anchor. */
 .q-pop-tail.up,
