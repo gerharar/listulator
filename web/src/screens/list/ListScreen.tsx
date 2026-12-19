@@ -59,6 +59,7 @@ import { GroupRow } from './GroupRow.js'
 import { ConfirmPopover } from '../../components/quantum/ConfirmPopover/ConfirmPopover.js'
 import { invertPatch, type ItemPatch } from './itemActions.js'
 import { invertListPatch, type ListFields, type ListPatch } from './listActions.js'
+import { RowPlatformPicker } from './RowPlatformPicker.js'
 import { ItemEditPopover } from './ItemEditPopover.js'
 import { minutesColumnWidth } from './lengthLabel.js'
 import { tagField } from './tagFields.js'
@@ -257,11 +258,10 @@ const NO_FOLDS: ReadonlyMap<string, boolean> = new Map()
 const RUNTIME_POLL_MS = 3000
 
 type OpenPopover = {
-  kind: 'info' | 'edit' | 'platform'
+  /** `picker` is the Platform picker alone (H-048: the row's [+], the platform card's Edit). */
+  kind: 'info' | 'edit' | 'platform' | 'picker'
   itemId: string
   anchor: HTMLElement
-  /** Edit only: open with the Platform panel already open (U5: the row's [+], the platform card's Edit). */
-  openPanel?: boolean
   /** Edit only: open with the cursor in Note (the ✎ on "Your note" in the ⓘ card, H-003). */
   focusNote?: boolean
 }
@@ -447,10 +447,14 @@ function ListView({
     void saveHideDone(getPreferencesStore(), listId, on)
   }
   const facetGroups = useMemo(() => deriveFacets(items, mediaType?.facets), [items, mediaType])
-  const shownIds = useMemo(
-    () => shownItemIds(items, mediaType?.facets, filter, doneThisVisit),
-    [items, mediaType, filter, doneThisVisit],
-  )
+  const picking = popover?.kind === 'picker' ? popover.itemId : null
+  const shownIds = useMemo(() => {
+    const ids = shownItemIds(items, mediaType?.facets, filter, doneThisVisit)
+    // A pick can take a row out of the filter that is on (Untagged): it stays while its picker hangs from it.
+    if (picking) ids.add(picking)
+
+    return ids
+  }, [items, mediaType, filter, doneThisVisit, picking])
   // What stays on the spine: a loose item that matches, and a group with a matching item (its items narrowed).
   const shownUnits = useMemo(
     () =>
@@ -565,10 +569,10 @@ function ListView({
   // A category whose convention names platforms gets chips; the column is as wide as the widest label.
   const platformColumn = useMemo(
     () =>
-      anyTags && mediaType?.facets?.some((facet) => facet.key === 'platform')
+      (anyTags || picking) && mediaType?.facets?.some((facet) => facet.key === 'platform')
         ? { widthCh: Math.max(5, ...items.map((entry) => platformChipLabel(entry.tags ?? [])?.length ?? 0)) }
         : undefined,
-    [anyTags, mediaType, items],
+    [anyTags, picking, mediaType, items],
   )
 
   // A length still being looked up shows as "-" (15.7), so it counts for its own width, not the estimate's.
@@ -1428,9 +1432,9 @@ function ListView({
   const onRowHandle = useStableCallback((event: ReactPointerEvent, row: ListItem) => moves.startDrag(event, row.id))
   const onRowPlatform = useStableCallback((row: ListItem, anchor: HTMLElement) => setPopover({ kind: 'platform', itemId: row.id, anchor }))
   const platformKind = tagEditor?.kind
-  // The Edit window, not a dialog of its own (owner); Games open on the Platform panel.
+  // Games: the press asks for a platform, so the picker alone (H-048). A short fixed set is a field of the Edit window.
   const onRowAddTag = useStableCallback((row: ListItem, anchor: HTMLElement) =>
-    setPopover({ kind: 'edit', itemId: row.id, anchor, openPanel: platformKind === 'platform' }),
+    setPopover({ kind: platformKind === 'platform' ? 'picker' : 'edit', itemId: row.id, anchor }),
   )
   const platformWidthCh = platformColumn?.widthCh
   const rowPlatform = useMemo(
@@ -1439,8 +1443,8 @@ function ListView({
   )
   const addTagLabel = tagEditor ? (tagEditor.kind === 'choice' ? tagEditor.label : '') : undefined
   const rowAddTag = useMemo(
-    () => (anyTags && addTagLabel !== undefined ? { label: addTagLabel, onAdd: onRowAddTag } : undefined),
-    [anyTags, addTagLabel, onRowAddTag],
+    () => ((anyTags || picking) && addTagLabel !== undefined ? { label: addTagLabel, onAdd: onRowAddTag } : undefined),
+    [anyTags, picking, addTagLabel, onRowAddTag],
   )
 
   // Under eX-Zed the kind tags are as wide as the longest in the list (design's Tag card); Quantum draws them at a fixed 58px and is not asked.
@@ -1777,11 +1781,27 @@ function ListView({
             itemTitle={popoverItem.title}
             onEdit={
               tagEditor?.kind === 'platform'
-                ? () => setPopover({ kind: 'edit', itemId: popoverItem.id, anchor: popover.anchor, openPanel: true })
+                ? () => setPopover({ kind: 'picker', itemId: popoverItem.id, anchor: popover.anchor })
                 : undefined
             }
           />
         </Popover>
+      )}
+      {popover?.kind === 'picker' && popoverItem && (
+        <RowPlatformPicker
+          key={popoverItem.id}
+          item={popoverItem}
+          listTags={listTags}
+          anchorEl={popover.anchor}
+          save={async (tags) => {
+            setError(null)
+            await api.updateItem(listId, popoverItem.id, { tags })
+            await refresh()
+          }}
+          onFail={() => setError(actions.editFailed)}
+          onClose={() => setPopover(null)}
+          loadSource={() => api.itemSource(listId, popoverItem.id)}
+        />
       )}
       {popover?.kind === 'edit' && popoverItem && (
         <ItemEditPopover
@@ -1794,7 +1814,6 @@ function ListView({
           onDiscard={() => setPopover(null)}
           tagField={tagEditor}
           listTags={listTags}
-          openPanel={popover.openPanel}
           focusNote={popover.focusNote}
           loadSource={() => api.itemSource(listId, popoverItem.id)}
         />

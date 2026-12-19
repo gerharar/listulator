@@ -93,6 +93,18 @@
   color: var(--c-muted-ink);
 }
 
+/* The picker alone, from a row (H-048): the panel's look and its 460px, the list its only scroller. The popover draws the card. */
+.q-rowpicker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  max-height: 430px;
+}
+.q-rowpicker > :not(.q-platpanel-list) {
+  flex: none;
+}
+
 /* The list is the one part that gives way (BL-214, design's answer of Checkpoint N): the search's explicit height let the flex column squeeze it to its words' height. */
 .q-platpanel > :not(.q-platpanel-list) {
   flex: none;

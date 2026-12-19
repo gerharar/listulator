@@ -109,7 +109,7 @@ test('a music item’s Type is one pick from its short list, Live ticked on top;
   }
 })
 
-test('once a list has tags, an untagged item shows a centred + that opens its Edit window; the card has Edit', async ({ page }) => {
+test('once a list has tags, an untagged item shows a centred + that opens the platform picker alone, as the card’s Edit does (H-048)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const title = `e2e item-tags plus ${Date.now()}`
   const id = await makeList(page.request, title, 'game', [
@@ -140,14 +140,14 @@ test('once a list has tags, an untagged item shows a centred + that opens its Ed
 
     await plus.click()
     await expect(page.getByRole('dialog', { name: tags.panelLabel })).toBeVisible()
-    await page.keyboard.press('Escape')
+    await expect(page.locator('.q-edit')).toHaveCount(0)
     await page.keyboard.press('Escape')
 
     await page.locator('.q-item', { hasText: 'Assassin’s Creed' }).locator('.q-plat').click()
     await page.screenshot({ path: test.info().outputPath('card-edit.png') })
     await page.getByRole('button', { name: 'Edit platforms for Assassin’s Creed' }).click()
     await expect(page.getByRole('dialog', { name: tags.panelLabel })).toBeVisible()
-    await page.keyboard.press('Escape')
+    await expect(page.locator('.q-edit')).toHaveCount(0)
     await page.keyboard.press('Escape')
 
     await page.goto('/')

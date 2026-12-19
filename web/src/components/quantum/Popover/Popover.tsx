@@ -9,7 +9,7 @@ import {
   size,
   useFloating,
 } from '@floating-ui/react'
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useOverlayRegistration } from '../overlay/OverlayManagerContext.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
 import { staircaseGeometry, tailGeometry, type TailKind } from './popoverTail.js'
@@ -114,6 +114,11 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
     ],
     whileElementsMounted: autoUpdate,
   })
+
+  // floating-ui keeps the first element it was given as the thing to place against: an opener replaced while its popover is open (a row's [+] becoming its chip) has to be handed over.
+  useLayoutEffect(() => {
+    if (anchorEl) refs.setPositionReference(anchorEl)
+  }, [anchorEl, refs])
 
   useOverlayRegistration('popover', id, open, onEscape ?? onDismiss)
 

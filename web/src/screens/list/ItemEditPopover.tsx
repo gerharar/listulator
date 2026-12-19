@@ -48,8 +48,6 @@ export interface ItemEditPopoverProps {
   tagField?: TagField | null
   /** Every tag the list's items carry: the Platform panel's "In this list". */
   listTags?: readonly string[]
-  /** Open with the Platform panel already open: the row's [+] and the platform card's Edit. */
-  openPanel?: boolean
   /** Open with the cursor in Note, not Title: the card's ✎ on Your note (H-003). */
   focusNote?: boolean
   /** What the item's source says for its tags: "Source says …" and Reset to source. */
@@ -80,7 +78,6 @@ export function ItemEditPopover({
   onDiscard,
   tagField = null,
   listTags = [],
-  openPanel = false,
   focusNote = false,
   loadSource,
 }: ItemEditPopoverProps) {
@@ -107,7 +104,7 @@ export function ItemEditPopover({
   const [platforms, setPlatforms] = useState(() => platformDraft(item.tags))
   const choice = tagField?.kind === 'choice' ? tagField : null
   const [chosen, setChosen] = useState(() => (choice ? readChoice(item.tags, choice) : null))
-  const [panelOpen, setPanelOpen] = useState(openPanel && tagField?.kind === 'platform')
+  const [panelOpen, setPanelOpen] = useState(false)
   const [source, setSource] = useState<ItemSourceTags | null>(null)
   const editRef = useRef<HTMLDivElement>(null)
   // The card the panel sits beside, taken when the window's body lands in the DOM (the popover is

@@ -142,6 +142,12 @@ html.theme-exzed .q-platpanel {
   line-height: 24px;
 }
 
+/* The picker alone (X-039 3): the joined panel's gap and line. */
+html.theme-exzed .q-rowpicker {
+  gap: 12px;
+  line-height: 24px;
+}
+
 /* One frame round both (X-038 9, BL-220): the panel's ring stops at the edge it shares, or it paints 4px of paper over the Edit window's frame line beside the divider. */
 html.theme-exzed .q-platpanel[data-side='right'] {
   clip-path: inset(-4px -4px -4px 0);

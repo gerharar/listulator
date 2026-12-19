@@ -196,11 +196,6 @@ describe('ItemEditPopover — Platform (U5)', () => {
     expect(panel()).toBeTruthy()
   })
 
-  it('can open with the panel already open (the row’s [+] and the platform card’s Edit)', () => {
-    renderEdit({ openPanel: true })
-    expect(panel()).toBeTruthy()
-  })
-
   it('says what the source has and resets to it', async () => {
     const loadSource = vi.fn(async () => ({ sourced: true, tags: ['PS3'] }))
     const props = renderEdit({ loadSource })

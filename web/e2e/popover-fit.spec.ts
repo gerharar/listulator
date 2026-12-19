@@ -42,7 +42,7 @@ test('the add row’s platform picker fits a short window: all of it on screen, 
   }
 })
 
-test('the [+] platform editor is never drawn at the left edge before it jumps beside the Edit window', async ({ page }) => {
+test('the [+] platform picker is never drawn at the left edge before it lands beside the [+]', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 })
   const list = await gamesList(page, `e2e popover-fit plus ${Date.now()}`)
 
@@ -52,12 +52,12 @@ test('the [+] platform editor is never drawn at the left edge before it jumps be
     const plus = page.getByRole('button', { name: 'Set platforms for Unity' })
     await expect(plus).toBeVisible()
 
-    // Every frame from the click on: where the panel is, and whether it can be seen.
+    // Every frame from the click on: where the picker is, and whether it can be seen.
     await page.evaluate(() => {
       const seen: { left: number; opacity: number }[] = []
       ;(window as unknown as { __panelFrames: typeof seen }).__panelFrames = seen
       const tick = () => {
-        const panel = document.querySelector<HTMLElement>('.q-platpanel')
+        const panel = document.querySelector<HTMLElement>('.q-rowpicker')?.closest<HTMLElement>('.q-pop')
         if (panel) seen.push({ left: panel.getBoundingClientRect().left, opacity: Number(getComputedStyle(panel).opacity) })
         requestAnimationFrame(tick)
       }
