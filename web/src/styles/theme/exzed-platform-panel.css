@@ -73,6 +73,15 @@ html.theme-exzed .q-platpanel-row {
 html.theme-exzed .q-platpanel-row[aria-pressed='true'] {
   background: var(--zx-paper);
 }
+/* Under the pointer the whole line is the highlight, picked or not, as Settings' check rows are (design's Checkbox card). The code has a colour of its own, so it is named too. */
+html.theme-exzed .q-platpanel-row:hover,
+html.theme-exzed .q-platpanel-row[aria-pressed='true']:hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-platpanel-row:hover .q-platpanel-code {
+  color: var(--zx-hl-ink);
+}
 
 html.theme-exzed .q-platpanel-box,
 html.theme-exzed .q-platpanel-row[aria-pressed='true'] .q-platpanel-box {
