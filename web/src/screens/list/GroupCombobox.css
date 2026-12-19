@@ -35,6 +35,12 @@
   background: var(--c-hover-ground);
 }
 
+/* "No group" is the empty choice and not a group's name (BL-215; design's answer of Checkpoint N, and its Field card for any choice list): the placeholder's look. */
+.q-combo-list li.none .q-combo-text {
+  font-style: italic;
+  color: var(--c-muted-ink);
+}
+
 .q-combo-label {
   display: flex;
   flex-direction: column;

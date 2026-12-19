@@ -24,3 +24,14 @@ html.theme-exzed .q-add-plat-value.empty {
   line-height: 16px;
   letter-spacing: 0;
 }
+
+/* The group list's "No group" is the empty choice, a helper too (X-038 4, BL-215; Quantum's italic is in GroupCombobox.css). Under the highlight it takes the highlight's words, as every option. */
+html.theme-exzed .q-combo-list li.none .q-combo-text {
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-combo-list li.none:hover .q-combo-text,
+html.theme-exzed .q-combo-list li.none.active .q-combo-text {
+  color: inherit;
+}

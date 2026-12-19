@@ -149,7 +149,7 @@ export function GroupCombobox({
               key={option.key}
               role="option"
               aria-selected={index === active}
-              className={[index === active ? 'active' : '', isCurrent(option) ? 'current' : ''].filter(Boolean).join(' ') || undefined}
+              className={[index === active ? 'active' : '', isCurrent(option) ? 'current' : '', option.key === 'none' ? 'none' : ''].filter(Boolean).join(' ') || undefined}
               // Before the input's blur, or the list would close under the click.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(option)}

@@ -107,6 +107,17 @@ for (const skin of SKINS) {
       await page.evaluate(() => document.querySelectorAll('style').forEach((tag) => tag.textContent?.includes('font-style: normal !important') && tag.remove()))
     }
 
+    // "No group" in the group menu is a helper too (D21a; X-038 4, BL-215), the groups' names are not.
+    await page.getByPlaceholder('No group').click()
+    const none = page.locator('.q-add-item .q-combo-list li', { hasText: 'No group' }).locator('.q-combo-text')
+    expect(await styleOf(none, null), 'the menu’s "No group"').toMatchObject({ style: 'italic', size: '16px', weight: '400', color: ink2 })
+    // Under the pointer it takes the highlight's words, as every option: grey on the lit block would not read.
+    const option = page.locator('.q-add-item .q-combo-list li', { hasText: 'No group' })
+    await option.hover()
+    expect((await styleOf(none, null)).color, 'lit: the option’s own ink').toBe((await styleOf(option, null)).color)
+    expect((await styleOf(none, null)).color).not.toBe(ink2)
+    await page.keyboard.press('Escape')
+
     // The Edit window's "Not set" (an item with no platform).
     await page.locator('.q-item', { hasText: 'Game 2' }).locator('.q-icon-btn.edit').click()
     const empty = page.locator('.q-platfield-value.empty')
