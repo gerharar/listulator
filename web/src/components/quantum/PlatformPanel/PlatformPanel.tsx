@@ -51,7 +51,7 @@ export function PlatformPanel({ reference, ...picker }: PlatformPanelProps) {
 function PositionedPanel({ reference, ...picker }: PlatformPanelProps & { reference: HTMLElement }) {
   // Under eX-Zed the panel is joined to the Edit window (the Popover card: one shared frame, one 2px divider): it overlaps the popover's 2px border instead of standing 8px off.
   const joined = useTheme() === 'exzed'
-  const { refs, floatingStyles, isPositioned } = useFloating({
+  const { refs, floatingStyles, isPositioned, placement } = useFloating({
     open: true,
     placement: 'right-start',
     elements: { reference },
@@ -61,7 +61,12 @@ function PositionedPanel({ reference, ...picker }: PlatformPanelProps & { refere
       shift({ padding: 8 }),
       size({
         padding: 12,
-        apply({ availableHeight, elements }) {
+        apply({ availableHeight, elements, rects }) {
+          // Joined, the two are one window (X-038 9, BL-220): the panel is as tall as the Edit window, whatever it holds, and its list scrolls.
+          if (joined) {
+            elements.floating.style.height = `${rects.reference.height}px`
+            return
+          }
           elements.floating.style.maxHeight = `${Math.min(460, Math.max(availableHeight, 200))}px`
         },
       }),
@@ -75,6 +80,8 @@ function PositionedPanel({ reference, ...picker }: PlatformPanelProps & { refere
         ref={refs.setFloating}
         style={{ ...floatingStyles, opacity: isPositioned ? 1 : 0 }}
         className="q-platpanel"
+        // The side of the Edit window it landed on: a theme that joins the two needs to know which edge is shared.
+        data-side={placement.split('-')[0]}
         role="dialog"
         aria-label={copy.quantum.list.tags.panelLabel}
       >

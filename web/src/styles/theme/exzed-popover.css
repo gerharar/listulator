@@ -130,7 +130,9 @@ html.theme-exzed .q-skin-btn[aria-expanded='true'] .q-zx-swatch {
 
 /*
  * The second layer (the Popover card: "a side panel joined to the popover (one shared frame, one 2px divider)"): the Platform panel is the same kind of box (2px `frame-hi`, 16px padding, the 4px
- * `paper` ring), 560px wide (400 on the card; the owner found a platform name cut off there, 51.13), and `PlatformPanel` places it overlapping the popover's 2px border (`offset(-2)`), so the two frames meet in one 2px line, from the same top.
+ * `paper` ring), and `PlatformPanel` places it overlapping the popover's 2px border (`offset(-2)`), so the two frames meet in one 2px line, as tall as the Edit window (X-038 9).
+ * 560px wide, not the card's 400 (X-038 9 lets the rows ask for more). Measured 2026-12-19 over all 186 platforms: at 400, 71 names wrap ("PlayStation 3" among them) and so does the heading; at
+ * 560, 12 still wrap; all on one line would take 824px.
  */
 html.theme-exzed .q-platpanel {
   width: 560px;
@@ -138,6 +140,14 @@ html.theme-exzed .q-platpanel {
   padding: 16px;
   border: 2px solid var(--zx-frame-hi);
   line-height: 24px;
+}
+
+/* One frame round both (X-038 9, BL-220): the panel's ring stops at the edge it shares, or it paints 4px of paper over the Edit window's frame line beside the divider. */
+html.theme-exzed .q-platpanel[data-side='right'] {
+  clip-path: inset(-4px -4px -4px 0);
+}
+html.theme-exzed .q-platpanel[data-side='left'] {
+  clip-path: inset(-4px 0 -4px -4px);
 }
 
 /* A row's or a group head's button whose popover is open (`Popover` marks it `aria-expanded` while open, under this theme): lit, the highlight block with its icon in `acc-ink`. */

@@ -30,7 +30,8 @@ describe('eX-Zed’s popovers', () => {
   it('has no shadow, alpha, radius, opacity, filter or literal colour of its own, and only the card’s sizes', () => {
     expect(css).not.toMatch(/box-shadow|border-radius|opacity\s*:|[;{\s]filter\s*:|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
     // 32: the Row card's button, the ✎ on the notes card's "Your note" (57.12g).
-    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '8', '10', '12', '16', '24', '32', '560']).toContain(size)
+    // 4: the ring the joined panel clips at the edge it shares (X-038 9, BL-220).
+    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '10', '12', '16', '24', '32', '560']).toContain(size)
   })
 
   it('draws the box (2px frame-hi border, 16px padding, 24px leading) and the staircase tail in the border’s colour with paper inside', () => {
