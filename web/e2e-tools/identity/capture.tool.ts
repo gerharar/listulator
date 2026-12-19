@@ -8,13 +8,18 @@ import { summarise, sweepDump } from './sweep.js'
 import { dumpPage, type PageDump } from './dump.js'
 import { LIBRARY } from './library.js'
 import { SEED, STATES, ownedIds, type IdentityState } from './states.js'
+import { findFit } from './fit.js'
+import { FIT_STATES } from './fitStates.js'
 import { THEMES } from './themes.js'
 
 /**
  * One test per (theme, skin, state) in each engine. `IDENTITY_MODE=capture` writes the screenshot and the dump of the page under
  * baselines/<IDENTITY_BASELINE>/<theme>/<skin>/<engine>/; `compare` takes the same capture afresh and fails on every difference from the
  * baseline of that name. `IDENTITY_THEME` limits it to one theme (default: every theme in themes.ts), `IDENTITY_STATE` to one state. `sweep` (51.12) takes no baseline: it reads
- * each page's dump against eX-Zed's rules (`sweep.ts`: no radius, no shadow but the rings, no alpha, type on the pixel grid) and fails on any violation.
+ * each page's dump against eX-Zed's rules (`sweep.ts`: no radius, no shadow but the rings, no alpha, type on the pixel grid) and fails on any violation. `fit` (H-049) takes no
+ * baseline either: at the window size `IDENTITY_SIZE` (e.g. 800x600) it writes each state's screenshot and what does not fit it (`fit.ts`) under `IDENTITY_FIT_OUT`, with the
+ * states of `fitStates.ts` added. `IDENTITY_NO_NOTICE=1`
+ * measures eX-Zed as it is after its narrow-window notice is dismissed.
  */
 const mode = process.env['IDENTITY_MODE']
 const label = process.env['IDENTITY_BASELINE']
@@ -22,8 +27,14 @@ const only = process.env['IDENTITY_THEME']
 const onlyState = process.env['IDENTITY_STATE']
 const root = new URL('../baselines/', import.meta.url).pathname
 
-if (mode !== 'capture' && mode !== 'compare' && mode !== 'sweep') throw new Error('Set IDENTITY_MODE to capture, compare or sweep.')
-if (mode !== 'sweep' && (label === undefined || !/^[\w.-]+$/.test(label))) throw new Error('Set IDENTITY_BASELINE to a name for this capture, e.g. the commit it was taken at.')
+if (mode !== 'capture' && mode !== 'compare' && mode !== 'sweep' && mode !== 'fit') throw new Error('Set IDENTITY_MODE to capture, compare, sweep or fit.')
+if ((mode === 'capture' || mode === 'compare') && (label === undefined || !/^[\w.-]+$/.test(label))) throw new Error('Set IDENTITY_BASELINE to a name for this capture, e.g. the commit it was taken at.')
+const size = /^(\d+)x(\d+)$/.exec(process.env['IDENTITY_SIZE'] ?? '')
+const fitOut = process.env['IDENTITY_FIT_OUT']
+const noNotice = process.env['IDENTITY_NO_NOTICE'] === '1'
+if (mode === 'fit' && (size === null || fitOut === undefined)) throw new Error('Set IDENTITY_SIZE (e.g. 800x600) and IDENTITY_FIT_OUT (a folder).')
+// The wide-window states of the captures are not a narrow window's business.
+const states = mode === 'fit' ? [...STATES.filter((state) => state.viewport === undefined), ...FIT_STATES] : STATES
 
 const seeded = new Set<string>(Object.values(SEED))
 
@@ -137,15 +148,31 @@ if (themes.length === 0) throw new Error(`No theme called ${only}.`)
 
 for (const [themeName, theme] of themes) {
   for (const skin of theme.skins) {
-    for (const state of STATES.filter((candidate: IdentityState) => onlyState === undefined || candidate.id === onlyState)) {
+    for (const state of states.filter((candidate: IdentityState) => onlyState === undefined || candidate.id === onlyState)) {
       test(`${themeName} / ${skin} / ${state.id}`, async ({ page, browserName }) => {
         if (state.viewport !== undefined) await page.setViewportSize(state.viewport)
+        if (mode === 'fit') await page.setViewportSize({ width: Number(size![1]), height: Number(size![2]) })
         await steady(page, skin, theme.skinKey, theme.seed)
+        // eX-Zed's narrow-window notice dismissed with its own button as soon as it is drawn: what is under it can then be reached (H-049).
+        if (mode === 'fit' && noNotice) {
+          await page.addInitScript(() =>
+            document.addEventListener('DOMContentLoaded', () =>
+              new MutationObserver(() => document.querySelector<HTMLElement>('.q-banner-narrow .q-banner-actions button:last-child')?.click()).observe(document.body, { subtree: true, childList: true }),
+            ),
+          )
+        }
         const undo = await state.setup(page)
         try {
           if (state.keepPointer !== true) await page.mouse.move(0, 0)
           await settle(page, state.pending !== true, state.pending === true)
           const picture = await page.screenshot({ caret: 'hide', animations: 'allow' })
+          if (mode === 'fit') {
+            const folder = join(fitOut!, `${size![0]}${noNotice ? '-dismissed' : ''}`, themeName, skin, browserName)
+            mkdirSync(folder, { recursive: true })
+            writeFileSync(join(folder, `${state.id}.png`), picture)
+            writeFileSync(join(folder, `${state.id}.json`), JSON.stringify(await findFit(page)))
+            return
+          }
           const dump = await dumpPage(page)
 
           if (mode === 'sweep') {

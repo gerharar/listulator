@@ -36,6 +36,19 @@ Each line is one difference, by the last three steps of the element's path: `box
 `added`, `removed`. The screenshot line says how many pixels differ and within which box. A change that moves nothing visible shows in the dump only;
 one that only changes pixels (a gradient, an image) shows in the screenshot only.
 
+## What does not fit a window (`fit`, H-049)
+
+Not a comparison: no baseline. At the window size asked for, each screen's screenshot and a list of what does not fit (`identity/fit.ts`: sideways scrolling, things past the edge or
+under one another, cut or vanished words, and how many lines and rows each thing takes). The screens are the captures' own and the ones in `identity/fitStates.ts` (long names, popovers over
+them, the helper sheets). Run it at the narrow size and again at 1440x900, and read only what the narrow one has and the wide one has not (more lines, more rows, or a new finding):
+
+```bash
+IDENTITY_MODE=fit IDENTITY_SIZE=800x600 IDENTITY_FIT_OUT=/tmp/fit npm run identity
+IDENTITY_MODE=fit IDENTITY_SIZE=1440x900 IDENTITY_FIT_OUT=/tmp/fit npm run identity
+```
+
+`IDENTITY_NO_NOTICE=1` measures eX-Zed with its narrow-window notice dismissed. A finding is a lead: look at the screenshot before believing it.
+
 ## Adding a theme, a skin or a screen
 
 - A theme or a skin: an entry in `identity/themes.ts`: its skin keys, the preferences that select it (`seed`) and the preference its skin is stored under
