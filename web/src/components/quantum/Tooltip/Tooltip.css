@@ -16,6 +16,10 @@
 }
 
 /* A number or a time (H-024: My Lists' time left): mono, one line, as the design draws it. */
+/* A tooltip put together from more than one text (a cut name and its description) keeps its lines. */
+.q-tooltip.lines {
+  white-space: pre-line;
+}
 .q-tooltip.mono {
   padding: 6px 9px;
   font: var(--type-meta) var(--font-mono);

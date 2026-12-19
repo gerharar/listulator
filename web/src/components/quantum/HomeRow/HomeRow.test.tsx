@@ -345,4 +345,34 @@ describe('HomeRow', () => {
       expect(screen.getByRole('button').textContent?.match(/35h left/g)).toHaveLength(1)
     })
   })
+
+  describe('the name’s tooltip (H-050: a name cut short is given in full)', () => {
+    const description = 'Every film, in story order'
+    const draw = (cut: boolean, text: string | null = description) => {
+      render(<HomeRow title="A very long list name" description={text} mark={null} status={null} done={1} total={2} minutesLeft={60} onOpen={vi.fn()} />)
+      const title = document.querySelector('.q-home-row .title') as HTMLElement
+      // jsdom lays nothing out: a cut name is one whose text is wider than its box.
+      Object.defineProperty(title, 'scrollWidth', { configurable: true, get: () => (cut ? 500 : 100) })
+      Object.defineProperty(title, 'clientWidth', { configurable: true, get: () => 100 })
+
+      return document.querySelector('.q-home-row .name') as HTMLElement
+    }
+
+    it('is the description while the name is whole', async () => {
+      expect(await hoverTooltip(draw(false))).toBe(description)
+    })
+
+    it('is the name, then the description, on two lines, when the name is cut', async () => {
+      fireEvent.pointerEnter(draw(true), { pointerType: 'mouse' })
+      const tooltip = await screen.findByRole('tooltip', undefined, { timeout: 1500 })
+      expect(tooltip.textContent).toBe(`A very long list name\n${description}`)
+      expect(tooltip.classList.contains('lines')).toBe(true)
+    })
+
+    it('is the name alone when a cut name has no description, and nothing when it is whole', async () => {
+      expect(await hoverTooltip(draw(true, null))).toBe('A very long list name')
+      cleanup()
+      expect(await hoverTooltip(draw(false, null))).toBeNull()
+    })
+  })
 })

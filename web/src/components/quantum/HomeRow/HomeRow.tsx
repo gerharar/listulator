@@ -59,13 +59,20 @@ export function HomeRow({
   const time = left === null ? copy.quantum.progress.emptyList : left.replace(/^✓\s*/, '')
   const tipText = runtimesPending && left !== null && done < total ? `${time} · ${copy.quantum.progress.runtimesPendingTip(runtimesPending)}` : time
   const tip = useTooltip(showTime ? undefined : tipText, { placement: 'top-end', mono: true, anchorTo: () => cluster.current })
+  const nameTip = (cell: HTMLElement) => {
+    const name = cell.querySelector<HTMLElement>('.title')
+    if (name && name.scrollWidth > name.clientWidth) return [title, description].filter(Boolean).join('\n')
+
+    return description ?? undefined
+  }
 
   // The pointer's tooltip belongs to the cluster, the keyboard's to the row (a button the cluster is not): each handler goes where it is meant.
   const { onFocus, onPointerEnter } = tip.props<{ onFocus?: FocusEventHandler<HTMLElement>; onPointerEnter?: PointerEventHandler<HTMLElement> }>({})
 
   return (
     <button type="button" className="q-home-row" onClick={onOpen} onFocus={onFocus}>
-      <Tip className="name" text={description ?? undefined}>
+      {/* A name cut short is given in full, then the description (H-050; the owner's default of 2026-12-19). */}
+      <Tip className="name" text={nameTip}>
         {mark === 'curated' && <CuratedStar />}
         {mark === 'byHand' && <ByHandMark />}
         <span className="title">{title}</span>

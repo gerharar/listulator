@@ -1,13 +1,13 @@
 import { createElement, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { useTooltip } from './useTooltip.js'
+import { useTooltip, type TooltipText } from './useTooltip.js'
 
 type TipTag = 'span' | 'div' | 'b' | 'button' | 'label'
 
 export interface TipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The element to draw. */
   as?: TipTag
-  /** The hover text, in place of a native `title`. Nothing: no tooltip. */
-  text: string | undefined
+  /** The hover text, in place of a native `title`, or how to work it out at the hover. Nothing: no tooltip. */
+  text: TooltipText
   /** Also read out as the element's description (`aria-description`): for a control whose name is not this text. */
   describe?: boolean
   /** For a name that repeats what is written: a tooltip only when the text is cut off by an ellipsis. */
@@ -25,7 +25,7 @@ export function Tip({ as = 'span', text, describe = false, whenClipped = false, 
 
   return (
     <>
-      {createElement(as, tip.props({ ...rest, ...(describe && text ? { 'aria-description': text } : {}) }), children)}
+      {createElement(as, tip.props({ ...rest, ...(describe && typeof text === 'string' && text ? { 'aria-description': text } : {}) }), children)}
       {tip.node}
     </>
   )
