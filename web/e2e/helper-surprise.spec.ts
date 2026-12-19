@@ -144,3 +144,34 @@ test('says when the community library could not be reached', async ({ page }) =>
   await expect(sheet(page)).toContainText(surpriseCopy.unreachable)
   await expect(sheet(page).getByRole('button', { name: q.helper.retry })).toBeVisible()
 })
+
+test('a helper sheet is 680 wide on the 28 gutter, and Surprise Me’s sentence is one line (design, Checkpoint N; BL-213)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await stubLibrary(page)
+  await page.goto('/')
+  await surprise(page).click()
+  await expect(sheet(page)).toContainText(surpriseCopy.title)
+  await page.evaluate(() => document.fonts.ready)
+  const sides = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const style = getComputedStyle(element)
+
+      return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]
+    })
+
+  expect((await sheet(page).boundingBox())!.width).toBe(680)
+  expect(await sides('.q-sheet-head')).toEqual(['18px', '28px', '14px', '28px'])
+  expect(await sides('.q-sheet-body')).toEqual(['18px', '28px', '18px', '28px'])
+  const explain = await page.locator('.q-sheet-explain').evaluate((element) => {
+    const style = getComputedStyle(element)
+
+    return { cap: style.maxWidth, lines: element.getBoundingClientRect().height / parseFloat(style.lineHeight) }
+  })
+  expect(explain.cap).toBe('568px')
+  expect(Math.round(explain.lines), 'one line in English').toBe(1)
+
+  // I'm Tired, Boss has a row between the head and the body: on the same gutter.
+  await page.getByRole('button', { name: "I'm Tired, Boss" }).click()
+  await page.locator('.q-sheet-bar').waitFor()
+  expect(await sides('.q-sheet-bar')).toEqual(['12px', '28px', '12px', '28px'])
+})

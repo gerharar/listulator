@@ -364,7 +364,7 @@ for (const skin of SKINS) {
   })
 }
 
-test('Quantum is as it was: the sheet keeps its 640px width and its 1px-class rule', async ({ page }) => {
+test('Quantum keeps its own sheet: 680px wide (BL-213, design’s Checkpoint N; it was 640) and no veil of eX-Zed’s', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/api/lists', (route) => route.fulfill({ json: [LIST] }))
   await page.route('**/api/suggestions/finalizer', (route) => route.fulfill({ json: { picks: [PICK] } }))
@@ -373,6 +373,6 @@ test('Quantum is as it was: the sheet keeps its 640px width and its 1px-class ru
   await page.getByRole('button', { name: 'Finalizer', exact: true }).click()
   const sheet = page.locator('.q-sheet')
   await sheet.waitFor()
-  expect((await style(sheet, ['max-width']))['max-width']).toBe('640px')
+  expect((await style(sheet, ['max-width']))['max-width']).toBe('680px')
   expect(await page.locator('.q-help-anchor').evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none')
 })

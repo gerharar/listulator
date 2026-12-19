@@ -108,6 +108,13 @@ describe('the layer caps, as Quantum has them (H-021, and the tokens of Phase 48
   })
 })
 
+// BL-213: design's Checkpoint N answer is 680 and its token is still 640, so Quantum's sheet says 680 over it. The `--sheet-max` line above goes red when the token catches up: delete the rule then.
+describe('a helper sheet is 680 wide in Quantum (design, Checkpoint N)', () => {
+  it('says so over the token, in Sheet.css', () => {
+    expect(declarationsOf(css('components/quantum/Sheet/Sheet.css'), 'html:not(.theme-exzed) .q-sheet').join(' ')).toMatch(/--sheet-max:\s*680px/)
+  })
+})
+
 describe('no layer is "wide" any more (BL-165: the design tokens of 2026-11-16 have no --layer-max-wide)', () => {
   it('the layer card has no wide prop or rule, and no stylesheet or token mentions the wide cap', () => {
     expect(css('components/quantum/LayerCard/LayerCard.css')).not.toMatch(/\.q-layer\.wide|layer-max-wide/)

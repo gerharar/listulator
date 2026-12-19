@@ -46,10 +46,11 @@ describe('the gutter is 28 (61.4, H-043)', () => {
     expect(plain(declared(read(file), selector, 'padding') ?? '')).toBe(padding)
   })
 
-  it('leaves a sheet’s body and bar at 22 (design’s `.q-sheet-body`: only the head moves) and the app header at its own 26', () => {
+  // At 61.4 design moved only a sheet's head; at Checkpoint N (2026-12-18 and 19) the body and the extra row under the head followed (BL-213).
+  it('has a sheet’s body and bar on the gutter too (design, Checkpoint N) and the app header at its own 26', () => {
     const sheet = read('components/quantum/Sheet/Sheet.css')
-    expect(plain(declared(sheet, '.q-sheet-body', 'padding') ?? '')).toBe('18px 22px')
-    expect(plain(declared(sheet, '.q-sheet-bar', 'padding') ?? '')).toBe('12px 22px')
+    expect(plain(declared(sheet, '.q-sheet-body', 'padding') ?? '')).toBe('18px var(--gutter)')
+    expect(plain(declared(sheet, '.q-sheet-bar', 'padding') ?? '')).toBe('12px var(--gutter)')
     expect(definitions('--header-gutter', ['styles/theme/contract.css']).map(plain)).toEqual(['26px'])
   })
 })

@@ -12,6 +12,14 @@
   box-shadow: var(--e-sheet);
 }
 
+/*
+ * BL-213 (design's answer of Checkpoint N, 2026-12-18): a helper sheet is 680 wide. Design changed its component CSS and not its `sheet-max` token, which still says 640
+ * (tokens.json `272abb86…`), so the value is said here, over the generated one. **Revisit at the next token snapshot refresh:** when `sheet-max` reads 680, delete this rule.
+ */
+html:not(.theme-exzed) .q-sheet {
+  --sheet-max: 680px;
+}
+
 .q-sheet-head {
   position: relative;
   display: flex;
@@ -42,9 +50,14 @@
   font: var(--type-body) var(--font-sans);
   color: var(--c-text-2-ink);
 }
+/* The head's width less the ✕ and its gap (BL-213). eX-Zed's sheet is its own width. */
+html:not(.theme-exzed) .q-sheet-explain {
+  max-width: 568px;
+}
 
+/* Head, the extra row and the body on the one gutter (BL-213, design's answers of Checkpoint N: the sheet is 680 wide, the body 18px top and bottom and 28px at the sides). */
 .q-sheet-body {
-  padding: 18px 22px;
+  padding: 18px var(--gutter);
 }
 
 /* A full-width row under the head, before the body (prototype: the tired-of row). */
@@ -53,7 +66,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 12px 22px;
+  padding: 12px var(--gutter);
   border-bottom: 1px solid var(--c-line-line);
   background: var(--c-tint-ground);
   font: var(--type-body) var(--font-sans);
