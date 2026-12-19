@@ -200,3 +200,31 @@ test('the add row picks the next item’s platforms, keeps them for the next, an
     await page.request.delete(`/api/lists/${list.id}`)
   }
 })
+
+test('the platform search stays 36 high however long the list is: only the list scrolls (design, Checkpoint N; BL-214)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const title = `e2e item-tags search height ${Date.now()}`
+  const id = await makeList(page.request, title, 'game', [
+    { title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3', 'WIN', 'X360'] },
+    { title: 'Unity', timeToConsumeMinutes: 900 },
+  ])
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.getByRole('button', { name: 'Edit Unity' }).click()
+    await page.getByRole('button', { name: tags.fieldLabel(tags.platform, tags.notSet) }).click()
+    const panel = page.getByRole('dialog', { name: tags.panelLabel })
+    const search = panel.getByPlaceholder(tags.search(186))
+    await search.waitFor()
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const height = async () => (await search.boundingBox())!.height
+    expect(await height(), 'at rest').toBe(36)
+
+    await search.fill('p')
+    expect(await panel.locator('.q-platpanel-list').evaluate((list) => list.scrollHeight > list.clientHeight), 'the list has to scroll, or this proves nothing').toBe(true)
+    expect(await height(), 'with many matches').toBe(36)
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})

@@ -93,6 +93,11 @@
   color: var(--c-muted-ink);
 }
 
+/* The list is the one part that gives way (BL-214, design's answer of Checkpoint N): the search's explicit height let the flex column squeeze it to its words' height. */
+.q-platpanel > :not(.q-platpanel-list) {
+  flex: none;
+}
+
 /* The only scroller: head, tokens, search and the source line stay in view. */
 .q-platpanel-list {
   flex: 1;
