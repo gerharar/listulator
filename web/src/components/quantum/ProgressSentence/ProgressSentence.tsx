@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Tip } from '../Tooltip/Tip.js'
 import './ProgressSentence.css'
 import { formatDuration } from '../../../formatDuration.js'
@@ -6,6 +7,7 @@ import { MeterBar, PercentLabel } from '../MeterBar/MeterBar.js'
 import type { PickedStatus } from '../StatusPicker/StatusPicker.js'
 import { LeftText } from './LeftText.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { GroupMeter, useGroupBarWidths } from '../MeterBar/GroupMeter.js'
 import type { Theme } from '../../../lib/preferences/theme.js'
 
 const SENTENCE_SIZES = {
@@ -200,6 +202,7 @@ export function ProgressSentence({
       {count}
     </span>
   )
+  const barWidths = useGroupBarWidths()
   const leftText = left !== null && (
     <Tip
       className={allDone ? 'q-left all-done' : 'q-left'}
@@ -211,8 +214,12 @@ export function ProgressSentence({
   )
 
   return (
-    <div id={id} className={size === 'header' ? 'q-progress header' : 'q-progress'}>
-      <MeterBar done={done} total={total} big={size === 'header'} />
+    <div
+      id={id}
+      className={size === 'header' ? 'q-progress header' : slotted ? 'q-progress group' : 'q-progress'}
+      style={slotted ? ({ '--bar-full': `${barWidths.full}px`, '--bar-least': `${barWidths.least}px` } as CSSProperties) : undefined}
+    >
+      {slotted ? <GroupMeter done={done} total={total} /> : <MeterBar done={done} total={total} big={size === 'header'} />}
       <PercentLabel done={done} total={total} px={sizes.percent} />
       <span className="q-sep">·</span>
       {slotted ? (

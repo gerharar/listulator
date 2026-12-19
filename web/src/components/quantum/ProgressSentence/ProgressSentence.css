@@ -4,6 +4,23 @@
   align-items: center;
   gap: 8px;
 }
+/*
+ * A group head's sentence gives way before the group's name (H-050, X-041): its first column, the bar, is anything from the smallest bar to the whole one (`--bar-least`, `--bar-full`, set by
+ * the sentence), and every other column is its content. The shrink factor is large so that no sliver of the loss reaches the name while the bar can still give: a name a fraction of a pixel short is
+ * drawn with its "…".
+ */
+.q-progress.group {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(var(--bar-least), var(--bar-full));
+  grid-auto-columns: max-content;
+  flex: 0 100000 auto;
+}
+.q-meter-slot {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
 .q-count {
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;

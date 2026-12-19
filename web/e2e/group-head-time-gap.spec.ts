@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test'
  * The owner, 2026-12-02 (eX-Zed, a screenshot of a Dungeon Siege list): on each group head the dot after `0/2` hung far from `72h left`. The time sits right-aligned in a slot
  * every head shares (BL-160), and the slot was sized for every minute a group passes through on the way down, `71h 59m left`, which two items of 54h and 18h can never
  * show. It is now sized by the sums of the items still unticked, and by the finished label as the theme draws it, so the dot is at most the finished label's extra width
- * from the time. The bars still start in one column, and the finished label still fits its slot. Mocked API, so no list is written.
+ * from the time. Bars of one size still start in one column, every sentence ends at one edge, and the finished label still fits its slot. A head short of room shortens its own bar (H-050, X-041), so bars of
+ * different sizes do not start together. Mocked API, so no list is written.
  */
 const base = { description: null, externalRef: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 const SHAPE: { group: string; minutes: number[]; done?: boolean }[] = [
@@ -62,6 +63,8 @@ const heads = (page: Page) =>
 
       return {
         bar: head.querySelector('.q-meter')!.getBoundingClientRect().left,
+        barWidth: Math.round(head.querySelector('.q-meter')!.getBoundingClientRect().width),
+        barEnd: head.querySelector('.q-meter')!.getBoundingClientRect().right,
         gap: text.getBoundingClientRect().left - dots[1]!.getBoundingClientRect().right,
         slot: slot.getBoundingClientRect().width,
         text: text.getBoundingClientRect().width,
@@ -70,6 +73,16 @@ const heads = (page: Page) =>
       }
     }),
   )
+
+/** Every bar ends in one column, so the percentages, counts and times after it do; bars of one width also start in one. */
+function expectOneColumn(all: Array<{ bar: number; barWidth: number; barEnd: number }>) {
+  const spread = (values: number[]) => Math.max(...values) - Math.min(...values)
+  expect(spread(all.map((head) => head.barEnd)), `bars end at ${all.map((head) => head.barEnd).join(', ')}`).toBeLessThan(0.5)
+  for (const width of new Set(all.map((head) => head.barWidth))) {
+    const starts = all.filter((head) => head.barWidth === width).map((head) => head.bar)
+    expect(spread(starts), `${width}px bars start at ${starts.join(', ')}`).toBeLessThan(0.5)
+  }
+}
 
 for (const theme of ['exzed', 'quantum'] as const) {
   test(`${theme}: the time sits close to its dot, as close as the finished label allows, and the bars stay in one column`, async ({ page }) => {
@@ -84,8 +97,7 @@ for (const theme of ['exzed', 'quantum'] as const) {
       // The sentence's own 8px gap, the finished label's extra width, and up to one character of rounding (Quantum counts the label in whole characters).
       expect(head.gap, `gap ${head.gap}px, text ${head.text}px, slot ${head.slot}px, finished ${finished!.text}px`).toBeLessThanOrEqual(8 + room + head.ch + 0.5)
     }
-    const bars = [first!.bar, second!.bar, finished!.bar]
-    expect(Math.max(...bars) - Math.min(...bars), `bars at ${bars.join(', ')}`).toBeLessThan(0.5)
+    expectOneColumn([first!, second!, finished!])
   })
 }
 
@@ -96,7 +108,6 @@ for (const language of ['ru', 'de'] as const) {
     const finished = all.find((head) => head.done)!
 
     expect(finished.text, `label ${finished.text}px in a ${finished.slot}px slot`).toBeLessThanOrEqual(finished.slot + 0.5)
-    const bars = all.map((head) => head.bar)
-    expect(Math.max(...bars) - Math.min(...bars), `bars at ${bars.join(', ')}`).toBeLessThan(0.5)
+    expectOneColumn(all)
   })
 }

@@ -30,7 +30,7 @@ describe('the percentage beside the bar (H-024)', () => {
     const pct = view.querySelector('.q-pct')!
 
     expect(pct.textContent).toBe('3%')
-    expect(pct.previousElementSibling?.classList.contains('q-meter')).toBe(true)
+    expect((pct.previousElementSibling?.querySelector('.q-meter') ?? pct.previousElementSibling)?.classList.contains('q-meter')).toBe(true)
     expect(pct.classList.contains('full')).toBe(false)
   })
 
@@ -96,7 +96,7 @@ describe('the percentage beside the bar (H-024)', () => {
     const pct = view.querySelector('.q-pct')!
 
     expect(pct.textContent).toBe('3%')
-    expect(pct.previousElementSibling?.classList.contains('q-meter')).toBe(true)
+    expect((pct.previousElementSibling?.querySelector('.q-meter') ?? pct.previousElementSibling)?.classList.contains('q-meter')).toBe(true)
     expect(pct.classList.contains('full')).toBe(false)
   })
 

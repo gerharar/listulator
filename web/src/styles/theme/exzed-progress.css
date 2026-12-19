@@ -23,10 +23,17 @@ html.theme-exzed .q-meter.lg {
   width: 320px;
   height: 24px;
 }
+/* A group head short of room (X-041): 20 steps of 4px in an 80px inside, the frame and the dither as they are. */
+html.theme-exzed .q-meter.short {
+  width: 80px;
+}
 html.theme-exzed .q-meter:not(.full) {
   background-image: linear-gradient(90deg, var(--zx-prog) 0 calc(var(--f) * 8px), transparent calc(var(--f) * 8px)), repeating-conic-gradient(var(--zx-prog-dim) 0 25%, var(--zx-paper) 0 50%);
   background-size: 100% 100%, 4px 4px;
   background-repeat: no-repeat, repeat;
+}
+html.theme-exzed .q-meter.short:not(.full) {
+  background-image: linear-gradient(90deg, var(--zx-prog) 0 calc(var(--f) * 4px), transparent calc(var(--f) * 4px)), repeating-conic-gradient(var(--zx-prog-dim) 0 25%, var(--zx-paper) 0 50%);
 }
 html.theme-exzed .q-meter.lg:not(.full) {
   background-image: linear-gradient(90deg, var(--zx-prog) 0 calc(var(--f) * 16px), transparent calc(var(--f) * 16px)), repeating-conic-gradient(var(--zx-prog-dim) 0 25%, var(--zx-paper) 0 50%);
@@ -43,6 +50,13 @@ html.theme-exzed .q-meter.full {
   background-size: 160px 16px;
   background-position: 0 0;
   background-repeat: no-repeat;
+}
+/* The 80px finished bar is drawn by MeterBar (there is no art at that size). */
+html.theme-exzed .q-meter.short.full {
+  background-image: none;
+}
+html.theme-exzed .q-meter.short.full svg {
+  display: block;
 }
 html.theme-exzed .q-meter.lg.full {
   background-image: url('./art/finished-bar-320x24.svg');
