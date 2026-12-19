@@ -154,7 +154,7 @@ for (const skin of SKINS) {
     await expect(page.locator('.q-field-msg')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     await page.mouse.move(0, 0)
-    const [ink, ink2, paper, danger] = await Promise.all(['--zx-ink', '--zx-ink2', '--zx-paper', '--zx-danger'].map((n) => token(page, n)))
+    const [ink, paper, danger] = await Promise.all(['--zx-ink', '--zx-paper', '--zx-danger'].map((n) => token(page, n)))
 
     expect(await title.getAttribute('aria-invalid')).toBe('true')
     await title.evaluate((el) => (el as HTMLElement).blur())
