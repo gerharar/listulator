@@ -2,9 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 import { q } from './fixtures.js'
 
 /**
- * eX-Zed's list ⋯ menu against the List-Popovers board (57.12e: LS2; the Menu card's `.zx-menu`), on the real screen, in both engines and all six skins. **The card is `padding:4px 0`: its rows
- * are 32px high (X-022; 40 before) and run edge to edge, from the inside of the 2px border on one side to the inside on the other, with their words 16px in; the menu has no padding at the sides. The
- * "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): 16px in from the border like the rows' words, 12px from the card's top (D66, 2026-11-29: it had been 16), and the first row 8px under it (it had been 16).** Quantum is not touched.
+ * eX-Zed's list ⋯ menu and its skin menu are one drawing (X-038 8, BL-219; the owner, 2026-12-19, board Menus-Boxed-X038), on the real screen, in both engines and all six skins. **The card has 16px of
+ * padding inside its 2px border; the "LIST ACTIONS" kicker, then 16px (its 8px margin and the card's 8px gap), then the rows: 32px boxes with a 2px `frame` edge, 12px of padding, `ctl` words,
+ * 8px apart, the card's width less the padding. Under the pointer a row is the `acc` block (edge and fill), its words `acc-ink`.** It was edge to edge (LS2, D66; X-022 point 3), which was wrong
+ * against Quantum, where both menus are stacked boxed rows. The width stays 240 to 400px (D45). Quantum is not touched.
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
 
@@ -36,47 +37,74 @@ async function openMenu(page: Page, skin: string) {
   return id
 }
 
+const colour = (page: Page, name: string) =>
+  page.evaluate((n) => {
+    const probe = document.createElement('i')
+    probe.style.color = `var(${n})`
+    document.body.append(probe)
+    const found = getComputedStyle(probe).color
+    probe.remove()
+
+    return found
+  }, name)
+
+/** The open menu popover's drawing, read the same way for both menus. */
+const drawing = (page: Page) =>
+  page.locator('.q-pop').first().evaluate((el) => {
+    const r = (e: Element) => e.getBoundingClientRect()
+    const card = r(el)
+    const style = getComputedStyle(el)
+    const kicker = r(el.querySelector('.q-kicker')!)
+    const rows = [...el.querySelectorAll('.q-pop-menu button')]
+    const first = getComputedStyle(rows[0]!)
+
+    return {
+      padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+      border: style.borderLeftWidth,
+      kickerAt: [kicker.x - card.x, kicker.y - card.y],
+      firstRowUnderKicker: r(rows[0]!).top - kicker.bottom,
+      gaps: rows.slice(1).map((row, at) => r(row).top - r(rows[at]!).bottom),
+      heights: rows.map((row) => r(row).height),
+      inset: rows.map((row) => [r(row).left - card.left, card.right - r(row).right]),
+      row: [first.borderTopWidth, first.borderTopStyle, first.paddingLeft, first.paddingRight, first.fontSize],
+      width: card.width,
+    }
+  })
+
+const BOXED = { padding: ['16px', '16px', '16px', '16px'], border: '2px', firstRowUnderKicker: 16, row: ['2px', 'solid', '12px', '12px', '16px'] }
+
 for (const skin of SKINS) {
-  test(`${skin}: the ⋯ menu's rows run edge to edge inside a 4px 0 card, 32px high, their words 16px in; the kicker is 12px from the top and the first row 8px under it (LS2, D66)`, async ({ page }) => {
+  test(`${skin}: the ⋯ menu's rows are boxed and 8px apart, drawn as the skin menu's (X-038 8)`, async ({ page }) => {
     const id = await openMenu(page, skin)
     try {
-      const pop = page.locator('.q-pop').first()
-      const padding = await pop.evaluate((el) => {
-        const s = getComputedStyle(el)
-
-        return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft, s.borderLeftWidth]
-      })
-      expect(padding, 'the card: 4px 0 inside a 2px border').toEqual(['4px', '0px', '4px', '0px', '2px'])
-      const geometry = await pop.evaluate((el) => {
-        const r = (e: Element) => e.getBoundingClientRect()
-        const card = r(el)
-        const kickerEl = el.querySelector('.q-kicker')!
-        const ks = getComputedStyle(kickerEl)
-        const kr = r(kickerEl)
-        // The kicker's words, inside its own padding.
-        const kicker = { x: kr.x + parseFloat(ks.paddingLeft), y: kr.y + parseFloat(ks.paddingTop), bottom: kr.bottom - parseFloat(ks.paddingBottom) }
-        const rows = [...el.querySelectorAll('.q-pop-menu .q-btn')].map((b) => {
-          const s = getComputedStyle(b)
-
-          return { x: r(b).x, width: r(b).width, top: r(b).top, bottom: r(b).bottom, text: parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth) }
-        })
-
-        return { card: { x: card.x, y: card.y, width: card.width, height: card.height }, kicker: { x: kicker.x, y: kicker.y, bottom: kicker.bottom }, rows }
-      })
-      const inner = { left: geometry.card.x + 2, width: geometry.card.width - 4, top: geometry.card.y + 2, bottom: geometry.card.y + geometry.card.height - 2 }
-      expect(geometry.rows.length, 'five rows (a hand-made list would have four)').toBeGreaterThanOrEqual(4)
-      for (const row of geometry.rows) {
-        expect(row.x, 'a row starts at the inside of the border').toBe(inner.left)
-        expect(row.width, 'and ends at the inside of the other').toBe(inner.width)
-        expect(row.bottom - row.top, 'a row is 32px (X-022)').toBe(32)
-        expect(row.text, 'its words are 16px in').toBe(16)
+      const frame = await colour(page, '--zx-frame')
+      const rows = page.locator('.q-pop').first().locator('.q-pop-menu button')
+      const actions = await drawing(page)
+      expect(actions).toMatchObject(BOXED)
+      expect(actions.gaps.length, 'five rows (a hand-made list would have four)').toBeGreaterThanOrEqual(3)
+      for (const gap of actions.gaps) expect(gap).toBe(8)
+      for (const height of actions.heights) expect(height).toBe(32)
+      for (const inset of actions.inset) expect(inset, 'inset by the card’s border and padding').toEqual([18, 18])
+      expect(actions.width, 'at least the card’s 240px, at most 400 (D45)').toBeGreaterThanOrEqual(240)
+      expect(actions.width).toBeLessThanOrEqual(400)
+      for (const row of await rows.all()) {
+        expect(await row.evaluate((el) => [getComputedStyle(el).borderTopColor, getComputedStyle(el).color])).toEqual([frame, await colour(page, '--zx-ctl')])
       }
-      for (let i = 1; i < geometry.rows.length; i++) expect(geometry.rows[i]!.top, `row ${i} touches the one above`).toBe(geometry.rows[i - 1]!.bottom)
-      expect(geometry.kicker.x - inner.left, 'the kicker is 16px in').toBe(16)
-      expect(geometry.kicker.y - inner.top, 'the kicker is 12px under the card’s top').toBe(12)
-      expect(geometry.rows[0]!.top - geometry.kicker.bottom, 'the first row is 8px under the kicker').toBe(8)
-      expect(inner.bottom - geometry.rows[geometry.rows.length - 1]!.bottom, 'the last row is 4px above the card’s bottom').toBe(4)
-      expect(geometry.card.width, 'at least the card’s 240px, at most 400 (D45)').toBeGreaterThanOrEqual(240)
+      await rows.first().hover()
+      const acc = await colour(page, '--zx-acc')
+      expect(await rows.first().evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor, getComputedStyle(el).color])).toEqual([acc, acc, await colour(page, '--zx-acc-ink')])
+
+      // The skin menu is the one drawing: the same card, the same boxes, the same spacing.
+      await page.keyboard.press('Escape')
+      await page.locator('.q-skin-btn').click()
+      await page.locator('.q-pop .q-pop-menu .q-zx-swatch').first().waitFor()
+      await expect(page.locator('.q-pop').first()).toHaveCSS('opacity', '1')
+      await page.mouse.move(0, 0)
+      const skins = await drawing(page)
+      expect(skins).toMatchObject(BOXED)
+      expect(skins.kickerAt, 'the kickers stand alike').toEqual(actions.kickerAt)
+      for (const gap of skins.gaps) expect(gap).toBe(8)
+      for (const height of skins.heights) expect(height).toBe(32)
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }

@@ -123,8 +123,9 @@ html.theme-exzed .q-ends-half:disabled svg {
 /*
  * The call sites (51.2b): the roles above fall on Quantum's own classes, and a few places have a role of their own, which these rules find from the structure that is already there, so
  * Quantum's DOM and classes are as they were:
- *  - the ⋯ menu's rows (a `.q-pop-menu` right after the popover's kicker) are MENU ITEMS: 32px (X-022), `ink`, left, full width, no brackets, hover = the highlight; the Delete List row is
- *    not red (the label was in the danger colour in Quantum: red is the final confirm only);
+ *  - the ⋯ menu's rows (a `.q-pop-menu` right after the popover's kicker) are MENU ITEMS, drawn as the skin menu's rows are (X-038 8, BL-219: both themes draw the two menus alike): a full-width
+ *    32px box with a 2px `frame` edge, 8px from the next, `ctl` words at the left, no brackets, hover = the `acc` block; the Delete List row is not red (the label was in the danger colour in
+ *    Quantum: red is the final confirm only);
  *  - the export and Reorder answers (a `.q-pop-menu` after a note) are CHOICES, one under the other: a 2px `frame` box, `ink`, full width, left, hover = the highlight (the owner, at
  *    Checkpoint G1: export is built as Reorder is, two like buttons stacked, not the board's primary and bracketed pair in a row);
  *  - the Need-help helpers (Home) are GHOST buttons (no brackets, no box); they are 24px high with `0 8px` of padding, a 2px `frame`
@@ -132,32 +133,35 @@ html.theme-exzed .q-ends-half:disabled svg {
  * Specificity: the rest looks stay below the generic hover rule, so the hover wins; the bracket removals tie with the generic ones and come after them.
  */
 html.theme-exzed .q-kicker + .q-pop-menu {
-  gap: 0;
+  gap: 8px;
 }
 html.theme-exzed .q-kicker + .q-pop-menu .q-btn,
 html.theme-exzed .q-pop-note + .q-pop-menu .q-btn {
   width: 100%;
   justify-content: flex-start;
   text-align: left;
-  color: var(--zx-ink);
+}
+html.theme-exzed .q-kicker + .q-pop-menu .q-btn {
+  color: var(--zx-ctl);
 }
 html.theme-exzed .q-pop-note + .q-pop-menu .q-btn {
+  color: var(--zx-ink);
   border-color: var(--zx-frame);
 }
 /*
- * The ⋯ menu is the Menu card's `.zx-menu` (57.12e, LS2): `padding:4px 0` inside its 2px border, its rows edge to edge, their words 16px in (the row has no border here and its 16px of padding;
- * the highlight is its background, so it runs the card's whole inside width). The "LIST ACTIONS" kicker is the app's and stays (D65, answer 9): 16px in from the
- * border like the rows' words, 12px from the card's top (4px of the card's padding and 8px of its own margin) and the first row 8px under it (the popover's 16px gap less a margin of -8; D66, 2026-11-29: it had been 16 and 16).
+ * The ⋯ menu's card is a popover's own (16px inside its frame, 16px between the kicker and the first row), as the skin menu's is: its rows are the Menu card's `.zx-menu-item` (X-038 8; the board
+ * Menus-Boxed-X038). Until then they ran edge to edge (57.12e, LS2), which was wrong against Quantum.
  */
-html.theme-exzed .q-pop.w240:has(.q-kicker + .q-pop-menu) {
-  padding: 4px 0;
-}
-html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker:has(+ .q-pop-menu) {
-  margin: 8px 0 -8px;
-  padding: 0 16px;
-}
 html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker + .q-pop-menu .q-btn {
-  border-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 2px solid var(--zx-frame);
+}
+/* A row is an action: no picked state, and under the pointer the `acc` block, edge and fill. (The skin menu's rows are choices: theirs is `acc-dim`, exzed.css.) */
+html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker + .q-pop-menu:not(:has(.q-zx-swatch)) .q-btn:where(:not(:disabled)):hover {
+  background: var(--zx-acc);
+  border-color: var(--zx-acc);
+  color: var(--zx-acc-ink);
 }
 html.theme-exzed .q-kicker + .q-pop-menu .q-btn::before,
 html.theme-exzed .q-kicker + .q-pop-menu .q-btn::after,

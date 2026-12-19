@@ -61,8 +61,8 @@ describe('eX-Zed’s buttons', () => {
     expect(css).toMatch(/\.q-pop-actions,\s*html\.theme-exzed \.q-edit-actions\s*{\s*flex-wrap:\s*wrap;/)
   })
 
-  it('uses no shadow, alpha, radius, opacity, filter or literal colour, and only the Button card’s sizes (the helpers’ 24px and their 10px separator gap, and the Popover card’s widths)', () => {
+  it('uses no shadow, alpha, radius, opacity, filter or literal colour, and only the Button card’s sizes (the helpers’ 24px and their 10px separator gap, the Menu card’s 12px inside a menu row (X-038 8), and the Popover card’s widths)', () => {
     expect(css).not.toMatch(/box-shadow|text-shadow|border-radius|opacity|filter|rgba?\(|hsla?\(|color-mix|#[0-9a-f]{3,8}\b/i)
-    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '10', '16', '24', '32', '40', '48', '400', '480', '560']).toContain(size)
+    for (const [, size] of css.matchAll(/(\d+)px/g)) expect(['0', '2', '4', '8', '10', '12', '16', '24', '32', '40', '48', '400', '480', '560']).toContain(size)
   })
 })

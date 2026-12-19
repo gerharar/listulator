@@ -233,8 +233,8 @@ describe('red is for the Delete confirms alone', () => {
     expect([...new Set(readers)].sort()).toEqual(['components/quantum/Button/Button.css: .q-btn.danger', 'components/quantum/Button/Button.css: .q-btn.danger:where(:not(:disabled)):hover'])
   })
 
-  it('draws the menu’s Delete row in ink under eX-Zed, not in the danger colour', () => {
+  it('draws the menu’s Delete row in the menu’s `ctl` under eX-Zed (X-038 8), not in the danger colour', () => {
     const rows = declarations(read('styles/theme/exzed-buttons.css')).filter((d) => d.property === 'color' && d.selector.split(',').some((part) => part.trim() === 'html.theme-exzed .q-kicker + .q-pop-menu .q-btn'))
-    expect(rows.map((d) => d.value)).toEqual(['var(--zx-ink)'])
+    expect(rows.map((d) => d.value)).toEqual(['var(--zx-ctl)'])
   })
 })

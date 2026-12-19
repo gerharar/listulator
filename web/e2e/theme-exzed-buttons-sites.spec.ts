@@ -52,21 +52,22 @@ const item = (page: Page, name: string) => page.locator('.q-pop .q-btn', { hasTe
 
 test.describe('the ⋯ menu, its export and reorder answers', () => {
   for (const skin of SKINS) {
-    test(`${skin}: menu rows are 32px items in \`ink\` with no brackets and the highlight on hover (Delete List not red); the opener is lit while it is open`, async ({ page }) => {
+    test(`${skin}: menu rows are 32px boxed items in \`ctl\` (X-038 8) with no brackets and the highlight on hover (Delete List not red); the opener is lit while it is open`, async ({ page }) => {
       const list = await makeList(page)
       try {
         await boot(page, { skin })
         await openList(page, list.title)
         await more(page).click()
         await page.locator('.q-pop').first().waitFor()
-        const [ink, acc, accInk, danger] = await Promise.all(['--zx-ink', '--zx-acc', '--zx-acc-ink', '--zx-danger'].map((n) => token(page, n)))
+        const [ctl, frame, acc, accInk, danger] = await Promise.all(['--zx-ctl', '--zx-frame', '--zx-acc', '--zx-acc-ink', '--zx-danger'].map((n) => token(page, n)))
 
         for (const name of ['Edit List', 'Export List', 'Reorder List', 'Delete List']) {
           const row = item(page, name)
-          const css = await style(row, ['height', 'padding-left', 'color', 'background-color', 'text-align'])
-          expect([css.height, css['padding-left'], css['text-align']], name).toEqual(['32px', '16px', 'left'])
-          expect(css.color, `${name}: ink, and Delete List is not red`).toBe(rgb(ink!))
-          expect(css.color).not.toBe(rgb(danger!) === rgb(ink!) ? '' : rgb(danger!))
+          const css = await style(row, ['height', 'padding-left', 'color', 'background-color', 'text-align', 'border-top-width', 'border-top-color'])
+          expect([css.height, css['padding-left'], css['text-align']], name).toEqual(['32px', '12px', 'left'])
+          expect([css['border-top-width'], css['border-top-color']], `${name}: boxed`).toEqual(['2px', rgb(frame!)])
+          expect(css.color, `${name}: ctl, and Delete List is not red`).toBe(rgb(ctl!))
+          expect(css.color).not.toBe(rgb(danger!) === rgb(ctl!) ? '' : rgb(danger!))
           noBrackets(await pseudo(row, '::before'))
           noBrackets(await pseudo(row, '::after'))
           expect((await row.boundingBox())!.width, `${name}: full width of the popover's content`).toBeGreaterThan(150)
