@@ -155,12 +155,37 @@ html.theme-exzed .q-layer.reach {
 
 /*
  * The covered layer's tab is a solid `paper` strip with a 4px `frame` border and a `ctl` label (an `ink2` one until D47), no ring (49.4, design's answer 10; BL-166). Its ground and
- * label are already those roles through the mapping (`--fill` and `--ink2`, exzed-colours.css), so nothing shows through it and the covered layer's own
- * heading under it is hidden; they are not set again here so the tab keeps Quantum's hover hook (`--hover`, `paper` until X-007 draws the hover).
- * Quantum's border (1px `line` under the tab, none elsewhere) is replaced on all four sides.
+ * label are already those roles through the mapping (`--fill` and `--ink2`, exzed-colours.css); they are not set again here so the tab keeps Quantum's hover hook (`--hover`, `paper` until X-007
+ * draws the hover).
+ *
+ * **The tab is the whole of a covered layer's drawing** (X-038 7, BL-218; the About board): the layer keeps its box and draws no frame of its own, and the tab stands at the box's top, as wide as
+ * it, with no bottom edge, its label on a 16px line 8px inside the border (12 to 28 from the tab's top), which is what the window in front leaves showing. It was drawn 2px inside the covered
+ * window's own frame, so two frames showed and the second covered tab's name was cut. A border in no colour, not of no width, so nothing inside the layer moves.
  */
+html.theme-exzed .q-layer.covered {
+  border-color: transparent;
+  overflow: visible;
+}
+/* The tab reaches over the layer's clear border, so the clip is the border box (a layer whose rail hangs outside was never clipped). */
+html.theme-exzed .q-layer.covered:not(.reach) {
+  clip-path: inset(0);
+}
 html.theme-exzed .q-layer-tab {
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  align-items: flex-start;
+  padding: 8px 16px 0;
   border: 4px solid var(--zx-frame);
+  border-bottom: 0;
+}
+html.theme-exzed .q-layer.reach > .q-layer-tab {
+  top: calc(-1 * var(--q-bw));
+  left: calc(-1 * var(--q-bw));
+  right: calc(-1 * var(--q-bw));
+}
+html.theme-exzed .q-layer-tab > span {
+  line-height: 16px;
 }
 /* The label is a control at rest: `ctl`, not the secondary grey (design's D47); under the pointer Quantum's hover colour is left alone. */
 html.theme-exzed .q-layer-tab:not(:hover) {

@@ -3,7 +3,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 /**
  * eX-Zed's covered-layer tab (Phase 49.4, design's answer 10; BL-166), in both engines: with a list opened over Home and Settings over the list, each
  * covered layer shows a tab that is the skin's `paper`, solid (the covered layer's own heading and kicker do not show through it), its label `ctl`, a
- * 4px `frame` border and no ring. Read as computed styles and as pixels of a screenshot of the tab's visible strip: the first four rows are the frame, then
+ * 4px `frame` border with no bottom edge and no ring. **The tab is the whole of a covered layer's drawing** (X-038 7, BL-218, as the About board): its top is the layer's top, it is as wide as the
+ * layer, its label stands on a 16px line 8px inside the border (12 to 28 from the tab's top), so the 28px left above the window in front shows it whole. Read as computed styles and as pixels of a screenshot of the tab's visible strip: the first four rows are the frame, then
  * the inside is one flat paper colour apart from the label. Quantum's tab is not touched (the identity tool). Real writes on the dev server, removed in a `finally`.
  */
 const SKINS = {
@@ -67,6 +68,28 @@ for (const [skin, want] of Object.entries(SKINS)) {
       await page.request.delete(`/api/lists/${id}`)
     })
 
+    test('each covered tab stands at its layer’s top, as wide as it, its label whole above the window in front (X-038 7)', async ({ page }) => {
+      const read = await page.evaluate(() => {
+        const layers = [...document.querySelectorAll<HTMLElement>('.q-layer')]
+
+        return layers.slice(0, -1).map((layer, at) => {
+          const tab = layer.querySelector<HTMLElement>('.q-layer-tab')!
+          const label = tab.querySelector('span')!.getBoundingClientRect()
+          const box = layer.getBoundingClientRect()
+          const next = layers[at + 1]!.getBoundingClientRect()
+          const t = tab.getBoundingClientRect()
+
+          return { top: t.y - box.y, left: t.x - box.x, right: box.right - t.right, height: t.height, labelTop: label.y - t.y, labelHeight: label.height, clear: next.y - 12 - label.bottom, window: getComputedStyle(layer).borderTopColor }
+        })
+      })
+
+      expect(read).toHaveLength(2)
+      for (const [at, tab] of read.entries()) {
+        expect(tab, `tab ${at}`).toMatchObject({ top: 0, left: 0, right: 0, height: 48, labelTop: 12, labelHeight: 16, window: 'rgba(0, 0, 0, 0)' })
+        expect(tab.clear, `tab ${at}: the label ends above the front window’s outer ring`).toBeGreaterThanOrEqual(0)
+      }
+    })
+
     test('each covered tab is paper, its label ctl, its border 4px frame, with no ring', async ({ page }) => {
       const paper = `rgb(${want.paper.join(', ')})`
       const frame = `rgb(${want.frame.join(', ')})`
@@ -75,7 +98,7 @@ for (const [skin, want] of Object.entries(SKINS)) {
         const style = await page.locator('.q-layer-tab').nth(at).evaluate((tab) => {
           const s = getComputedStyle(tab)
           const side = (name: 'Top' | 'Right' | 'Bottom' | 'Left') => [s[`border${name}Width`], s[`border${name}Style`], s[`border${name}Color`]].join(' ')
-          return { background: s.backgroundColor, color: s.color, top: side('Top'), right: side('Right'), bottom: side('Bottom'), left: side('Left'), shadow: s.boxShadow }
+          return { background: s.backgroundColor, color: s.color, top: side('Top'), right: side('Right'), bottom: s.borderBottomWidth, left: side('Left'), shadow: s.boxShadow }
         })
 
         expect(style, `tab ${at}`).toEqual({
@@ -83,7 +106,7 @@ for (const [skin, want] of Object.entries(SKINS)) {
           color: want.ctl,
           top: `4px solid ${frame}`,
           right: `4px solid ${frame}`,
-          bottom: `4px solid ${frame}`,
+          bottom: '0px',
           left: `4px solid ${frame}`,
           shadow: 'none',
         })
