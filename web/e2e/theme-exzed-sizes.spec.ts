@@ -108,7 +108,7 @@ test('with the theme exzed, a long list is drawn as a window of 32px rows that t
  * Widths (48.4, as design settled them in answers 3 and 7). Every eX-Zed layer, a list and a Preview too, is elastic: 1080px at the least and 1620px
  * at the most, the window minus 2 x 96 between (1440 -> 1248, 1920 and wider -> 1620), and as the window narrows the side gap shrinks from 96px to a
  * 24px floor first, so a layer stays 1080px down to a 1128px window and is the window minus 48 below that, as in Quantum. Quantum's list is 1080 like
- * the rest. The rail's rule reads the same card and gap, so it goes outside at 2244 (1620 + 2 x 96 + 2 x 216) and back inside below 2212; until
+ * the rest. The rail's rule reads the same card and gap, so it goes outside at 2356 (1620 + 2 x 96 + 2 x 272) and back inside below 2324; until
  * 48.5 caps the app at 2560 it also goes outside at 3440 and 3840.
  */
 const layerWidth = (page: Page) => page.locator('.q-layer:not(.covered)').evaluate((el) => el.getBoundingClientRect().width)
@@ -173,7 +173,7 @@ test('with the theme quantum, the gap is 20px or more at any width and a list is
   }
 })
 
-test('with the theme exzed, the jump rail goes outside at 2244px, holds down to 2212 and not below, and a list opened at 2000px is laid out for eX-Zed from its first render', async ({ page }) => {
+test('with the theme exzed, the jump rail goes outside at 2356px, holds down to 2324 and not below, and a list opened at 2000px is laid out for eX-Zed from its first render', async ({ page }) => {
   const title = `e2e widths rail ${Date.now()}`
   const id = await makeList(page.request, title)
 
@@ -184,15 +184,15 @@ test('with the theme exzed, the jump rail goes outside at 2244px, holds down to 
     await openList(page, title)
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'inside')
 
-    await page.setViewportSize({ width: 2243, height: 900 })
+    await page.setViewportSize({ width: 2355, height: 900 })
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'inside')
-    await page.setViewportSize({ width: 2244, height: 900 })
+    await page.setViewportSize({ width: 2356, height: 900 })
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'outside')
 
-    // The 16px of hysteresis: once outside it holds down to 2212 and goes back in below that.
-    await page.setViewportSize({ width: 2212, height: 900 })
+    // The 16px of hysteresis: once outside it holds down to 2324 and goes back in below that.
+    await page.setViewportSize({ width: 2324, height: 900 })
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'outside')
-    await page.setViewportSize({ width: 2211, height: 900 })
+    await page.setViewportSize({ width: 2323, height: 900 })
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'inside')
   } finally {
     await page.request.delete(`/api/lists/${id}`)

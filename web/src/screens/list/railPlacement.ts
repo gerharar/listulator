@@ -11,7 +11,7 @@
  */
 
 import { tokenPx } from '../../lib/themeSizes.js'
-import { QUANTUM_RAIL_LIMITS, type RailLimits } from './railLimits.js'
+import { QUANTUM_RAIL_LIMITS, RAIL_WIDTH_UNSET, type RailLimits } from './railLimits.js'
 
 export type RailPlacement = 'inside' | 'outside'
 
@@ -114,8 +114,8 @@ export function shownRailWidth(
   geometry: RailGeometry = railGeometry(),
   limits: RailLimits = QUANTUM_RAIL_LIMITS,
 ): number {
-  // Never narrower than the minimum (D76): a width stored before eX-Zed's title raised it is shown at the minimum, and stays stored as it was.
-  const kept = Math.max(limits.min, stored)
+  // A width nobody set is the theme's starting one; a stored one is never drawn narrower than the minimum (D76: it may date from before eX-Zed's title raised it), and stays stored as it was.
+  const kept = stored > RAIL_WIDTH_UNSET ? Math.max(limits.min, stored) : limits.default
   if (where.placement === 'outside') return outsideRailWidth(kept, cardMargin(where.windowWidth, geometry))
 
   return where.carried ? carriedRailWidth(kept, where.windowWidth, geometry, limits) : kept

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cardMargin, carriedRailWidth, carryFloorWidth, layerBorderWidth, listCardWidth, outsideRailWidth, railPlacement, shownRailWidth } from './railPlacement.js'
-import { QUANTUM_RAIL_LIMITS, railLimitsFor } from './railLimits.js'
+import { QUANTUM_RAIL_LIMITS, RAIL_WIDTH_UNSET, railLimitsFor } from './railLimits.js'
 
 /** H-019: the jump rail sits inside the card or outside it, decided by the window and the card alone. */
 
@@ -151,24 +151,35 @@ describe('the carry floor', () => {
 
 /**
  * D76 (the eX-Zed canvas, 2026-12-02): under eX-Zed the rail cannot be narrower than its title. Its minimum is the title's width plus the head's 66px (16px left padding, 8px gap, the 32px
- * « button, 8px right padding, the 2px rule), never under 160; its default is at least 200 and never under the minimum. The rule for going outside counts from the default (design: out at
- * default + 16, back in below the default). Where the minimum is the default (Russian, German), going back in at the default would leave an outside rail 16px narrower than its title (the
- * outside cap is the margin less 16px), so it goes back in below min + 16 instead (DECISIONS 2026-12-02): English keeps design's 216 / 200 exactly. Quantum's limits are 160 and 200, as before.
+ * « button, 8px right padding, the 2px rule), never under 160; its default is at least 256 (X-041: a name of 8 characters keeps its count beside it) and never under the minimum. The rule for going outside counts from the default (design: out at
+ * default + 16, back in below the default). Where going back in at the default would leave an outside rail narrower than its title (the outside cap is the margin less 16px),
+ * it goes back in below min + 16 instead (DECISIONS 2026-12-02). Quantum's limits are 160 and 200, as before.
  */
 describe('railLimitsFor (D76)', () => {
   it('is 160 and 200 for a title that fits Quantum’s rail, and title + 66 when it does not, the default never under it', () => {
-    expect(railLimitsFor(90)).toEqual({ min: 160, default: 200 })
-    expect(railLimitsFor(112)).toEqual({ min: 178, default: 200 })
-    expect(railLimitsFor(144)).toEqual({ min: 210, default: 210 })
-    expect(railLimitsFor(176)).toEqual({ min: 242, default: 242 })
+    expect(railLimitsFor(90)).toEqual({ min: 160, default: 256 })
+    expect(railLimitsFor(112)).toEqual({ min: 178, default: 256 })
+    expect(railLimitsFor(144)).toEqual({ min: 210, default: 256 })
+    expect(railLimitsFor(176)).toEqual({ min: 242, default: 256 })
+    expect(railLimitsFor(208)).toEqual({ min: 274, default: 274 })
   })
 
   it('rounds a fractional title up, so it always fits', () => {
-    expect(railLimitsFor(143.2)).toEqual({ min: 210, default: 210 })
+    expect(railLimitsFor(143.2)).toEqual({ min: 210, default: 256 })
   })
 
   it('is Quantum’s 160 and 200', () => {
     expect(QUANTUM_RAIL_LIMITS).toEqual({ min: 160, default: 200 })
+  })
+})
+
+describe('a rail nobody has resized (X-041)', () => {
+  it('is drawn at its theme’s starting width: 200 in Quantum, 256 in eX-Zed', () => {
+    const inside = { placement: 'inside' as const, windowWidth: 1440 }
+    expect(shownRailWidth(RAIL_WIDTH_UNSET, inside)).toBe(200)
+    expect(shownRailWidth(RAIL_WIDTH_UNSET, inside, undefined, railLimitsFor(112))).toBe(256)
+    // A width the reader set, 200 included, is theirs.
+    expect(shownRailWidth(200, inside, undefined, railLimitsFor(112))).toBe(200)
   })
 })
 
@@ -180,19 +191,18 @@ describe('the rail’s rules with eX-Zed’s limits (D76)', () => {
   const russian = railLimitsFor(144)
   const german = railLimitsFor(176)
 
-  it('English: out at 216px of margin, back in below 200, as design has it', () => {
-    expect(railPlacement(at(215), 'inside', geometry, english)).toBe('inside')
-    expect(railPlacement(at(216), 'inside', geometry, english)).toBe('outside')
-    expect(railPlacement(at(200), 'outside', geometry, english)).toBe('outside')
-    expect(railPlacement(at(199), 'outside', geometry, english)).toBe('inside')
+  it('English and Russian: out at 272px of margin, back in below 256, as design has it (X-041)', () => {
+    for (const limits of [english, russian]) {
+      expect(railPlacement(at(271), 'inside', geometry, limits)).toBe('inside')
+      expect(railPlacement(at(272), 'inside', geometry, limits)).toBe('outside')
+      expect(railPlacement(at(256), 'outside', geometry, limits)).toBe('outside')
+      expect(railPlacement(at(255), 'outside', geometry, limits)).toBe('inside')
+    }
   })
 
-  it('Russian and German: out at default + 16, and back in below min + 16, so an outside rail always holds its title', () => {
-    expect(railPlacement(at(225), 'inside', geometry, russian)).toBe('inside')
-    expect(railPlacement(at(226), 'inside', geometry, russian)).toBe('outside')
-    expect(railPlacement(at(226), 'outside', geometry, russian)).toBe('outside')
-    expect(railPlacement(at(225), 'outside', geometry, russian)).toBe('inside')
-    expect(railPlacement(at(258), 'inside', geometry, german)).toBe('outside')
+  it('German: back in below its minimum + 16, 2px over design’s 256, so an outside rail always holds its title', () => {
+    expect(railPlacement(at(272), 'inside', geometry, german)).toBe('outside')
+    expect(railPlacement(at(258), 'outside', geometry, german)).toBe('outside')
     expect(railPlacement(at(257), 'outside', geometry, german)).toBe('inside')
   })
 

@@ -16,7 +16,7 @@ import { useTheme } from '../DocumentTheme/ThemeContext.js'
 import { kindColumnChars } from '../Marks/kindColumn.js'
 import { buildRowModel, offsetOf, scrollAfterChange, shouldVirtualize, type VirtualizationMode } from '../../../screens/list/rowModel.js'
 import { loadPreviewRail, savePreviewRailHidden, savePreviewRailWidth } from '../../../screens/list/collapse.js'
-import { RAIL_WIDTH_DEFAULT } from '../../../screens/list/railLimits.js'
+import { RAIL_WIDTH_UNSET } from '../../../screens/list/railLimits.js'
 import { JumpRail, JumpRailStub, type RailEntry } from '../../../screens/list/JumpRail.js'
 import { useNarrowList, useNarrowRail } from '../../../screens/list/useNarrowList.js'
 import { useRailLayout } from '../../../screens/list/useRailLayout.js'
@@ -82,7 +82,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
   // The jump rail's fold and width are remembered once for every Preview (it has no list of its own).
-  const [rail, setRail] = useState({ hidden: false, width: RAIL_WIDTH_DEFAULT })
+  const [rail, setRail] = useState({ hidden: false, width: RAIL_WIDTH_UNSET })
   const [jumpTo, setJumpTo] = useState<{ id: string; n: number } | null>(null)
 
   useEffect(() => {

@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 /**
  * D76 (the eX-Zed canvas, 2026-12-02; the owner's Checkpoint H find 13: "ПЕРЕЙТИ К" broke onto two lines, and even "JUMP TO" breaks at the 160px minimum): under eX-Zed the jump rail is never
  * narrower than its title and its head, the title as drawn plus 66px (16px of left padding, 8px of gap, the 32px « button, 8px of right padding, the 2px rule), measured and never a table; its
- * default is 200px or that, if more. So the title is one line at the narrowest, the drag and the keys stop there, and a double-click puts it back to the default. Design's figures today: English
- * 178 / 200, Russian 210 / 210, German 242 / 242. Quantum's rail is as it was, 160px at the narrowest.
+ * default is 256px or that, if more (X-041, BL-225). So the title is one line at the narrowest, the drag and the keys stop there, and a double-click puts it back to the default. Design's figures today: English
+ * 178 / 256, Russian 210 / 256, German 242 / 256. Quantum's rail is as it was, 160px at the narrowest.
  */
 const base = { description: null, externalRef: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 const SUMMARY = { ...base, id: 'L1', title: 'Rail', mediaType: 'movie', source: 'manual', status: null, stats: { totalItems: 4, consumedItems: 0, newItems: 0, completionPercent: 0, timeRemainingMinutes: 400, lastConsumedAt: null } }
@@ -24,7 +24,7 @@ const ITEMS = [1, 2, 3, 4].map((n) => ({
   notes: null,
   isNew: false,
 }))
-const FIGURES = { en: { min: 178, default: 200 }, ru: { min: 210, default: 210 }, de: { min: 242, default: 242 } } as const
+const FIGURES = { en: { min: 178, default: 256 }, ru: { min: 210, default: 256 }, de: { min: 242, default: 256 } } as const
 
 async function open(page: Page, theme: string, language: string) {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -69,9 +69,9 @@ for (const language of ['en', 'ru', 'de'] as const) {
     await open(page, 'exzed', language)
     const first = await read(page)
     const min = Math.ceil(first.title) + 66
-    expect(first.width, 'it opens at its default').toBe(Math.max(200, min))
+    expect(first.width, 'it opens at its default').toBe(Math.max(256, min))
     expect(first.min, 'the grip says the minimum').toBe(min)
-    expect({ min, default: Math.max(200, min) }, 'design’s figures today').toEqual(FIGURES[language])
+    expect({ min, default: Math.max(256, min) }, 'design’s figures today').toEqual(FIGURES[language])
 
     await drag(page, -400)
     const narrowest = await read(page)
@@ -83,7 +83,7 @@ for (const language of ['en', 'ru', 'de'] as const) {
     expect((await read(page)).width, 'a key does not go under it either').toBe(min)
 
     await page.locator('.q-rail-grip').dblclick()
-    expect((await read(page)).width, 'the double-click puts it back to the default').toBe(Math.max(200, min))
+    expect((await read(page)).width, 'the double-click puts it back to the default').toBe(Math.max(256, min))
   })
 }
 

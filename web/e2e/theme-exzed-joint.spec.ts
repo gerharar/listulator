@@ -4,7 +4,7 @@ import { decodePng } from './pngPixels.js'
 /**
  * eX-Zed's Jump To outside the window (57.3, design's D51 and D54; the List-2560 board and the JumpRail card), on the real screen at 2560px, in both engines and all six skins. **The rail has its own
  * double frame on top, left and bottom: a 4px `frame-hi` border (and a 2px one on its right that lies over the window's own border, so no pixel snapping can open a seam), then the rings of 4px `paper`, `frame`, `paper`, clipped where the window's edge starts. It is 204px wide as drawn (its
- * 4px border and 200px inside), its top 4px above the list area and its bottom level with the window's bottom border; the window's own `frame-hi` border runs unbroken beside it. At the top
+ * 4px border and 256px inside), its top 4px above the list area and its bottom level with the window's bottom border; the window's own `frame-hi` border runs unbroken beside it. At the top
  * joint the window's `frame` ring turns out into the rail's (a 4px `frame` block above, a 4px `paper` block that keeps it out of the window's inner ring); at the bottom the two simply continue.**
  */
 const SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
@@ -75,7 +75,7 @@ async function cell(page: Page, x: number, y: number): Promise<Rgb> {
 
 for (const skin of SKINS) {
   test.describe(`with the theme exzed, skin ${skin}`, () => {
-    test('the rail is 204px with its 4px frame-hi border, its top 4px above the list and its bottom on the window’s bottom edge, with its own rings, its right 2px under the window’s border', async ({ page }) => {
+    test('the rail is 260px with its 4px frame-hi border, its top 4px above the list and its bottom on the window’s bottom edge, with its own rings, its right 2px under the window’s border', async ({ page }) => {
       await open(page, skin)
       const r = await roles(page)
       const rail = page.locator('.q-rail')
@@ -86,7 +86,7 @@ for (const skin of SKINS) {
       // --q-bw is the border's width plus a thousandth of a device pixel (so the browser's rounding down cannot take a pixel off), so the edges agree to within that.
       // The last 2px of the box lie under the window's own border (its right border, the same colour): 204px show, the box is 206px.
       expect(box.right, 'the rail ends 2px inside the window’s border box').toBeCloseTo(layer.left + 2, 1)
-      expect(box.width, '4px border, 200px inside, 2px under the window’s border').toBe(206)
+      expect(box.width, '4px border, 256px inside, 2px under the window’s border').toBe(262)
       expect(box.top, '4px above the list area').toBeCloseTo(cols.top - 4, 1)
       expect(box.bottom, 'level with the window’s bottom border').toBeCloseTo(layer.bottom, 1)
       expect(await style(rail, ['border-top-width', 'border-left-width', 'border-bottom-width', 'border-right-width', 'border-top-color', 'border-left-color', 'border-bottom-color'])).toEqual({
@@ -198,7 +198,7 @@ test('the Preview’s rail has the same frame and the same joint', async ({ page
   const layer = await rect(page.locator('.q-layer:not(.covered)'))
   const lower = await rect(page.locator('.q-preview-lower'))
   const box = await rect(page.locator('.q-rail'))
-  expect(box.width).toBe(206)
+  expect(box.width).toBe(262)
   expect(box.right).toBeCloseTo(layer.left + 2, 1)
   expect(box.top).toBeCloseTo(lower.top - 4, 1)
   expect(box.bottom).toBeCloseTo(layer.bottom, 1)
