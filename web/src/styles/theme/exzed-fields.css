@@ -110,12 +110,12 @@ html.theme-exzed .q-input[aria-invalid='true'] {
 html.theme-exzed .q-input.key[aria-invalid='true'] {
   padding-right: 72px;
 }
-/* The sentence under the field: the same icon before it in `ink2`, in place of the stock alert icon. A sentence of several lines keeps the icon on its first (57.12k, NL18: design's D65, answer 4): at the top of the row and 4px down, which centres 16px on a 24px line, so one line looks as it did. */
+/* The sentence under the field: `ink`, as the field's own border and icon (X-020, X-038 6; BL-217: it was `ink2`, D14), the same icon before it in place of the stock alert icon. A sentence of several lines keeps the icon on its first (57.12k, NL18: design's D65, answer 4): at the top of the row and 4px down, which centres 16px on a 24px line, so one line looks as it did. */
 html.theme-exzed .q-field-msg {
   align-items: flex-start;
   gap: 8px;
   margin-top: 0;
-  color: var(--zx-ink2);
+  color: var(--zx-ink);
 }
 html.theme-exzed .q-field-msg svg {
   display: none;
@@ -126,7 +126,7 @@ html.theme-exzed .q-field-msg::before {
   margin-top: 4px;
   width: 16px;
   height: 16px;
-  background: var(--zx-ink2);
+  background: var(--zx-ink);
   -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
   mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
 }

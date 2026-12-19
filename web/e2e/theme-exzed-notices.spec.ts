@@ -373,7 +373,7 @@ for (const skin of SKINS) {
       expect(m.y + m.height, 'the Import row is under the sentence').toBeLessThanOrEqual(row.y)
     })
 
-    test('the taken-name refusal under a group head is the same part: paper, a 2px frame border, the ! icon and the sentence in ink2', async ({ page }) => {
+    test('the taken-name refusal under a group head is the same part: paper, a 2px frame border, the ! icon and the sentence in ink', async ({ page }) => {
       await seed(page, skin)
       const title = `e2e notices group ${skin} ${test.info().project.name} ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
       const id = await makeList(page.request, title)
@@ -399,6 +399,8 @@ for (const skin of SKINS) {
           'padding-left': '8px',
         })
         expect(await message.locator('.q-field-msg').evaluate((el) => getComputedStyle(el, '::before').content), 'the ! icon is drawn').not.toBe('none')
+        // The sentence inside the box is a field's message: ink (X-038 6, BL-217).
+        expect(await message.locator('.q-field-msg').evaluate((el) => getComputedStyle(el).color), 'the sentence is ink').toBe(css(r.ink))
       } finally {
         await page.request.delete(`/api/lists/${id}`)
       }

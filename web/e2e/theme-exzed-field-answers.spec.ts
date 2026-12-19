@@ -182,10 +182,10 @@ for (const skin of SKINS) {
     expect(at(7, 13), 'its dot is ink').toEqual(rgbOf(ink!))
     expect(at(7, 11), 'the gap between them is the field').toEqual(rgbOf(paper!))
 
-    // The sentence: ink2, the same icon before it in place of the browser's alert glyph.
+    // The sentence and its (!): ink, as the field (X-020; X-038 6, BL-217: it was ink2, D14), in place of the browser's alert glyph.
     const msg = page.locator('.q-field-msg')
-    expect((await style(msg, ['color'])).color, 'the sentence is ink2').toBe(css(ink2!))
+    expect((await style(msg, ['color'])).color, 'the sentence is ink').toBe(css(ink!))
     expect(await style(msg.locator('svg'), ['display']), 'the stock icon is not drawn').toEqual({ display: 'none' })
-    expect(await pseudo(msg, '::before', ['width', 'height', 'background-color']), 'the refusal icon before it').toEqual({ width: '16px', height: '16px', 'background-color': css(ink2!) })
+    expect(await pseudo(msg, '::before', ['width', 'height', 'background-color']), 'the refusal icon before it').toEqual({ width: '16px', height: '16px', 'background-color': css(ink!) })
   })
 }
