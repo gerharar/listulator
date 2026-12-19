@@ -18,6 +18,7 @@ import { buildRowModel, offsetOf, scrollAfterChange, shouldVirtualize, type Virt
 import { loadPreviewRail, savePreviewRailHidden, savePreviewRailWidth } from '../../../screens/list/collapse.js'
 import { RAIL_WIDTH_DEFAULT } from '../../../screens/list/railLimits.js'
 import { JumpRail, JumpRailStub, type RailEntry } from '../../../screens/list/JumpRail.js'
+import { useNarrowList, useNarrowRail } from '../../../screens/list/useNarrowList.js'
 import { useRailLayout } from '../../../screens/list/useRailLayout.js'
 import { DEFAULT_VIEWPORT, WindowedRows } from '../../../screens/list/WindowedRows.js'
 import { Button, IconButton } from '../Button/Button.js'
@@ -174,10 +175,13 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
     windowSync.current?.()
   }, [model, windowed])
 
-  function setRailHidden(hidden: boolean) {
+  // As on the list (H-050): under 960px the rail starts folded, and what the reader does with it there is not saved.
+  const colsRef = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowList(colsRef)
+  const [railShut, setRailHidden] = useNarrowRail(narrow, rail.hidden, (hidden) => {
     setRail((current) => ({ ...current, hidden }))
     void savePreviewRailHidden(getPreferencesStore(), hidden)
-  }
+  })
 
   function jump(entry: RailEntry) {
     setCollapsed((current) => {
@@ -294,8 +298,8 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
       </div>
 
       <div className="q-preview-lower">
-        <div className="q-preview-cols">
-          {railLayout.show && !railLayout.outside && !rail.hidden && (
+        <div ref={colsRef} className="q-preview-cols">
+          {railLayout.show && !railLayout.outside && !railShut && (
             <JumpRail
               entries={railEntries}
               onJump={jump}
@@ -305,7 +309,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
               onResizeEnd={(width) => void savePreviewRailWidth(getPreferencesStore(), width)}
             />
           )}
-          {railLayout.show && !railLayout.outside && rail.hidden && <JumpRailStub onShow={() => setRailHidden(false)} />}
+          {railLayout.show && !railLayout.outside && railShut && <JumpRailStub onShow={() => setRailHidden(false)} />}
           <div className="q-preview-body" ref={body} tabIndex={-1} onKeyDown={onBodyKeyDown} style={kindChars === undefined ? undefined : ({ '--kind-ch': kindChars } as CSSProperties)}>
             {load.state === 'loading' && (
               <div className="q-preview-progress">
@@ -389,7 +393,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
             onResize={(width) => setRail((current) => ({ ...current, width }))}
             onResizeEnd={(width) => void savePreviewRailWidth(getPreferencesStore(), width)}
             placement="outside"
-            folded={rail.hidden}
+            folded={railShut}
             onShow={() => setRailHidden(false)}
           />
         )}

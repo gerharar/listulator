@@ -75,6 +75,7 @@ import { endForKey, endRow, endScrollTop, wholeListInView, type ListEnd } from '
 import { noteRoomFor } from './noteRoom.js'
 import { useScrollEnds } from './useScrollEnds.js'
 import { useRailLayout } from './useRailLayout.js'
+import { useNarrowList, useNarrowRail } from './useNarrowList.js'
 import { ListMorePopover, type MoreMode, type PreviewState } from './ListMorePopover.js'
 import { buildSpine, listTotals } from './spine.js'
 import { dropPinEdge, type PinEdge } from './dropPin.js'
@@ -651,10 +652,13 @@ function ListView({
 
   const railLayout = useRailLayout(railEntries.length, active)
 
-  function setRail(hidden: boolean) {
+  // H-050: under a 960px list the rail starts folded, and what the reader does with it there is not saved.
+  const colsRef = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowList(colsRef)
+  const [railShut, setRail] = useNarrowRail(narrow, railHidden, (hidden) => {
     setRailHidden(hidden)
     void saveRailHidden(getPreferencesStore(), listId, hidden)
-  }
+  })
 
   function jump(entry: RailEntry) {
     openGroup(entry.name)
@@ -1490,7 +1494,7 @@ function ListView({
   }
 
   return (
-    <div className="q-list">
+    <div className="q-list" data-narrow={narrow ? '' : undefined}>
       <div className="q-list-head">
         <HeaderPlate side="right" seed={1} marks />
         {/* X-006, eX-Zed only: the category's banner at the header's bottom right, behind the header's own content. */}
@@ -1600,12 +1604,12 @@ function ListView({
         </div>
       )}
 
-      <div className={busy ? 'q-list-cols q-hold is-busy' : 'q-list-cols q-hold'} inert={busy} aria-busy={busy || undefined}>
+      <div ref={colsRef} className={busy ? 'q-list-cols q-hold is-busy' : 'q-list-cols q-hold'} inert={busy} aria-busy={busy || undefined}>
         {railLayout.show && railLayout.outside && (
-          <JumpRail {...railProps} placement="outside" maxWidth={railLayout.maxWidth} folded={railHidden} onShow={() => setRail(false)} />
+          <JumpRail {...railProps} placement="outside" maxWidth={railLayout.maxWidth} folded={railShut} onShow={() => setRail(false)} />
         )}
-        {railLayout.show && !railLayout.outside && !railHidden && <JumpRail {...railProps} />}
-        {railLayout.show && !railLayout.outside && railHidden && <JumpRailStub onShow={() => setRail(false)} />}
+        {railLayout.show && !railLayout.outside && !railShut && <JumpRail {...railProps} />}
+        {railLayout.show && !railLayout.outside && railShut && <JumpRailStub onShow={() => setRail(false)} />}
         <div
           className="q-list-body"
           // The column widths the rows below read: the group heads' (BL-160) and, under eX-Zed, the kind tags' (`--kind-ch`, inherited by every tag, the add-tag button too).
