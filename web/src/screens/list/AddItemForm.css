@@ -18,6 +18,13 @@
   box-sizing: border-box;
   height: var(--toolbar-h);
 }
+/* Under a 960px list the title takes the whole first line and the other fields and Add go under it (H-050). eX-Zed steps by its own measure (exzed-fields.css). */
+html:not(.theme-exzed) .q-list[data-narrow] .q-add-item-row {
+  flex-wrap: wrap;
+}
+html:not(.theme-exzed) .q-list[data-narrow] .q-add-item-row > .q-field:first-child {
+  flex-basis: 100%;
+}
 .q-add-item-msgs {
   display: flex;
   flex-direction: column;
