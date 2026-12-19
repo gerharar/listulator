@@ -163,7 +163,7 @@ for (const skin of SKINS) {
       expect(help.x - (label.x + label.width), 'after the label').toBeGreaterThanOrEqual(0)
     })
 
-    test('an Import refusal starts with the pixel (!): 16px, ink2, 8px before the sentence, never red, and the stock line icon is not drawn (rule 6)', async ({ page }) => {
+    test('an Import refusal starts with the pixel (!): 16px, ink (X-038 6), 8px before the sentence, never red, and the stock line icon is not drawn (rule 6)', async ({ page }) => {
       await seed(page, skin)
       await page.goto('/')
       await page.getByRole('button', { name: q.home.newList }).click()
@@ -174,7 +174,7 @@ for (const skin of SKINS) {
 
       const line = page.getByRole('alert')
       await expect(line).toBeVisible()
-      const ink2 = rgb(await token(page, '--zx-ink2'))
+      const ink = rgb(await token(page, '--zx-ink'))
       expect(await lineIcons(page), 'no line icon').toEqual([])
       const mark = await line.evaluate((el) => {
         const before = getComputedStyle(el, '::before')
@@ -184,7 +184,7 @@ for (const skin of SKINS) {
 
         return { width: before.width, height: before.height, background: before.backgroundColor, mask: before.maskImage || before.webkitMaskImage, gap: getComputedStyle(el).columnGap, color: getComputedStyle(el).color, lineSvg: getComputedStyle(el.querySelector('svg')!).display }
       })
-      expect(mark).toMatchObject({ width: '16px', height: '16px', background: ink2, gap: '8px', color: ink2, lineSvg: 'none' })
+      expect(mark).toMatchObject({ width: '16px', height: '16px', background: ink, gap: '8px', color: ink, lineSvg: 'none' })
       expect(mark.mask, 'drawn from the 8x8 cells').toContain('M3 0h2v5H3zM3 6h2v2H3z')
     })
   })

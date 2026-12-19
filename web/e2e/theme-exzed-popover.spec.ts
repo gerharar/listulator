@@ -50,10 +50,10 @@ const cells = (path: string) => {
   return filled
 }
 const box = async (locator: Locator) => (await locator.boundingBox())!
-const LIST_MENU = { block: '4px', inline: '0px' }
 
-/** What a popover is, whichever opened it. The list ⋯ menu is the Menu card's: `4px 0`, its rows edge to edge (57.12e, LS2). */
-async function checkPopover(page: Page, opener: Locator, label: string, padding = { block: '16px', inline: '16px' }) {
+/** What a popover is, whichever opened it. The list ⋯ menu is one as the skin menu is: 16px inside, its rows boxed (X-038 8, BL-219; it was `4px 0` with rows edge to edge). */
+async function checkPopover(page: Page, opener: Locator, label: string) {
+  const padding = { block: '16px', inline: '16px' }
   const [frameHi, paper, acc] = (await Promise.all(['--zx-frame-hi', '--zx-paper', '--zx-acc'].map((n) => token(page, n)))).map((hex) => rgbOf(hex)) as [Rgb, Rgb, Rgb]
   const pop = page.locator('.q-pop')
   await expect(pop, label).toHaveCount(1)
@@ -110,7 +110,7 @@ for (const skin of SKINS) {
     await page.locator('.q-item').first().waitFor()
     const more = page.getByRole('button', { name: 'List Actions', exact: true })
     await more.click()
-    await checkPopover(page, more, 'the list menu', LIST_MENU)
+    await checkPopover(page, more, 'the list menu')
     expect(parseFloat((await style(page.locator('.q-pop'), ['width'])).width ?? '0'), 'the list menu is the card’s 240px, wider when a row needs it (51.13)').toBeGreaterThanOrEqual(240)
   })
 }
@@ -210,7 +210,7 @@ async function openGameList(page: Page, skin: string, height = 900) {
 for (const skin of SKINS) {
   test(`${skin}: the list menu's rows are 32px menu items that take the highlight and Delete is not red; the skin menu's current skin is the highlight`, async ({ page }) => {
     await open(page, skin)
-    const [ink, acc, accInk] = (await Promise.all(['--zx-ink', '--zx-acc', '--zx-acc-ink'].map((n) => token(page, n)))).map((hex) => rgbOf(hex)) as [Rgb, Rgb, Rgb]
+    const [ctl, acc, accInk] = (await Promise.all(['--zx-ctl', '--zx-acc', '--zx-acc-ink'].map((n) => token(page, n)))).map((hex) => rgbOf(hex)) as [Rgb, Rgb, Rgb]
 
     // The skin menu: the current skin is acc-filled, the others plain; every one is a full-width chip of its own.
     await page.locator('.q-skin-btn').click()
@@ -226,7 +226,7 @@ for (const skin of SKINS) {
     await page.getByRole('button', { name: 'List Actions', exact: true }).click()
     const rows = page.locator('.q-pop .q-pop-menu .q-btn')
     expect(await rows.count()).toBeGreaterThanOrEqual(4)
-    for (let n = 0; n < (await rows.count()); n++) expect((await style(rows.nth(n), ['height', 'color']))).toEqual({ height: '32px', color: css(ink) })
+    for (let n = 0; n < (await rows.count()); n++) expect((await style(rows.nth(n), ['height', 'color']))).toEqual({ height: '32px', color: css(ctl) })
     const last = rows.last()
     await last.hover()
     expect(await style(last, ['background-color', 'color'])).toEqual({ 'background-color': css(acc), color: css(accInk) })
@@ -268,7 +268,7 @@ for (const skin of SKINS) {
 
       const more = page.getByRole('button', { name: 'List Actions', exact: true })
       await more.click()
-      await checkPopover(page, more, 'the list menu, from the list’s header', LIST_MENU)
+      await checkPopover(page, more, 'the list menu, from the list’s header')
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }
