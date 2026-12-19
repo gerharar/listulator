@@ -155,3 +155,47 @@ test('the ⋮ is "List Actions" with the same tooltip, and the fold control is t
     await page.request.delete(`/api/lists/${id}`)
   }
 })
+
+test('More is one line of the description: folded it ends with the second line, open it stands on the last one (design, Checkpoint N; BL-212)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const title = `e2e description line ${Date.now()}`
+  const made = await page.request.post('/api/lists/from-file', {
+    data: { yaml: `title: ${title}\ncategory: movie\ndescription: ${FOLDS}\nitems:\n  - { title: "One", minutes: 30 }\n` },
+  })
+  expect(made.status()).toBe(201)
+  const id = (await made.json()).id as string
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.locator('.q-desc-toggle').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const read = () =>
+      page.evaluate(() => {
+        const words = document.querySelector('.q-list-description')!
+        const range = document.createRange()
+        range.selectNodeContents(words)
+        const lines = [...range.getClientRects()]
+        const last = lines[lines.length - 1]!
+        const control = document.querySelector('.q-desc-toggle')!.getBoundingClientRect()
+        const box = document.querySelector('.q-list-desc')!.getBoundingClientRect()
+
+        return { line: parseFloat(getComputedStyle(words).lineHeight), height: control.height, top: control.top, bottom: control.bottom, middle: control.top + control.height / 2, boxTop: box.top, boxBottom: box.bottom, lastMiddle: last.top + last.height / 2 }
+      })
+
+    const folded = await read()
+    expect(folded.height, 'one line tall').toBeCloseTo(folded.line, 0)
+    expect(folded.bottom, 'on the second line, not below it').toBeCloseTo(folded.boxBottom, 0)
+    expect(folded.top - folded.boxTop, 'and not reaching into the first').toBeGreaterThanOrEqual(folded.line - 0.5)
+
+    await page.locator('.q-desc-toggle').click()
+    await page.mouse.move(0, 0)
+    const open = await read()
+    expect(open.height).toBeCloseTo(open.line, 0)
+    expect(Math.abs(open.middle - open.lastMiddle), 'on the last word’s line').toBeLessThanOrEqual(1.5)
+    expect(open.boxBottom - open.bottom, 'and adding nothing under it').toBeLessThanOrEqual(1)
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})
