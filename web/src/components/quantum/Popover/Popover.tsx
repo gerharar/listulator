@@ -90,7 +90,9 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
                 ? ['top-start']
                 : ['left-start', 'right-end', 'left-end'],
       }),
-      shift({ padding: 8 }),
+      // Kept on the screen (H-050): where neither side of the opener has room, a card beside it moves sideways over it rather than run off the window. Sideways only for those: moving a card
+      // under or over its opener up and down would stand in for the height cap below.
+      shift(({ placement: at }) => ({ padding: 8, crossAxis: at.startsWith('left') || at.startsWith('right') })),
       // Taller than the room left (a short window, a long picker): stop at the screen's edge and
       // scroll the content inside, rather than run off the top or bottom (11.3). Only then: a card
       // that fits keeps visible overflow, so a dropdown inside it can reach past its edge.
