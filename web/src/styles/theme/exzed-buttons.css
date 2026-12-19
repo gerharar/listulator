@@ -150,11 +150,10 @@ html.theme-exzed .q-pop-note + .q-pop-menu .q-btn {
 }
 /*
  * The ⋯ menu's card is a popover's own (16px inside its frame, 16px between the kicker and the first row), as the skin menu's is: its rows are the Menu card's `.zx-menu-item` (X-038 8; the board
- * Menus-Boxed-X038). Until then they ran edge to edge (57.12e, LS2), which was wrong against Quantum.
+ * Menus-Boxed-X038). Until then they ran edge to edge (57.12e, LS2), which was wrong against Quantum. The height is exzed-owner-look.css's: at least 32px, more for a row that wraps.
  */
 html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker + .q-pop-menu .q-btn {
-  height: 32px;
-  padding: 0 12px;
+  padding-inline: 12px;
   border: 2px solid var(--zx-frame);
 }
 /* A row is an action: no picked state, and under the pointer the `acc` block, edge and fill. (The skin menu's rows are choices: theirs is `acc-dim`, exzed.css.) */

@@ -105,6 +105,19 @@ for (const skin of SKINS) {
       expect(skins.kickerAt, 'the kickers stand alike').toEqual(actions.kickerAt)
       for (const gap of skins.gaps) expect(gap).toBe(8)
       for (const height of skins.heights) expect(height).toBe(32)
+
+      // A row too long for the 400px cap wraps inside its box, which grows: nothing is cut (51.13; the height is exzed-owner-look.css's).
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
+      await page.locator('.q-pop .q-pop-menu button').first().waitFor()
+      const long = await rows.first().evaluate((el) => {
+        el.textContent = 'Sehr lange Aktion für diese Liste, die niemals in eine einzige Zeile passen wird'
+        const box = el as HTMLElement
+
+        return { height: box.getBoundingClientRect().height, cut: box.scrollHeight - box.clientHeight, sideways: box.scrollWidth - box.clientWidth }
+      })
+      expect(long.height, 'the box grows').toBeGreaterThan(32)
+      expect([long.cut, long.sideways], 'and holds all its words').toEqual([0, 0])
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }
