@@ -218,7 +218,7 @@ for (const skin of SKINS) {
   })
 
   for (const width of [1440, 1128]) {
-    test(`${skin}: the add form's Platform list does not scroll sideways and no platform name wraps, in a window ${width}px wide`, async ({ page }) => {
+    test(`${skin}: the add form's Platform picker is 560px with its tail at the field; its list does not scroll sideways and no platform name wraps, in a window ${width}px wide`, async ({ page }) => {
       await openGameList(page, skin, width)
       await page.locator('.q-add-item .q-add-plat').scrollIntoViewIfNeeded()
       await page.locator('.q-add-item .q-add-plat').click()
@@ -233,6 +233,12 @@ for (const skin of SKINS) {
       const pop = (await page.locator('.q-pop').boundingBox())!
       expect(pop.x, 'inside the window, left').toBeGreaterThanOrEqual(0)
       expect(pop.x + pop.width, 'inside the window, right').toBeLessThanOrEqual(width)
+      expect(pop.width, 'one width wherever the picker opens (X-040)').toBe(560)
+      const tail = (await page.locator('.q-pop > .q-pop-tail').boundingBox())!
+      const field = (await page.locator('.q-add-item .q-add-plat').boundingBox())!
+      const middle = tail.x + tail.width / 2
+      expect(middle, 'the tail is at the Platform field').toBeGreaterThanOrEqual(field.x)
+      expect(middle, 'the tail is at the Platform field').toBeLessThanOrEqual(field.x + field.width)
     })
   }
 

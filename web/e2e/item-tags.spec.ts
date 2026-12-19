@@ -177,6 +177,8 @@ test('the add row picks the next item’s platforms, keeps them for the next, an
     await picker.click()
     const panel = page.getByRole('dialog', { name: tags.panelLabel })
     await expect(panel.getByText(tags.nextItem, { exact: true })).toBeVisible()
+    // Quantum's picker is 320 (eX-Zed's is 560, X-040).
+    expect((await page.locator('.q-pop').boundingBox())!.width).toBe(320)
     await panel.getByPlaceholder(tags.search(186)).fill('ps2')
     await panel.getByRole('button', { name: /^PS2 / }).click()
     await page.screenshot({ path: test.info().outputPath('add-picker.png') })

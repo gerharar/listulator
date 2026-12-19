@@ -75,7 +75,8 @@ export function AddItemForm({
   const text = copy.quantum.list.addItem
   // D74.3: under eX-Zed the row is measured, and wraps Title onto a line of its own when one line would leave it under 240px.
   const rowRef = useRef<HTMLDivElement>(null)
-  const fit = useAddRowFit(rowRef, useTheme() === 'exzed')
+  const exzed = useTheme() === 'exzed'
+  const fit = useAddRowFit(rowRef, exzed)
   const tagText = copy.quantum.list.tags
   const [tags, setTags] = useState<string[]>(() =>
     tagField?.kind === 'platform'
@@ -261,7 +262,8 @@ export function AddItemForm({
           open={pickerAnchor !== null}
           anchorEl={pickerAnchor}
           onDismiss={() => setPickerAnchor(null)}
-          width={320}
+          // eX-Zed's Platform picker is 560 wherever it opens (X-040); its platform names wrap in Quantum's 320.
+          width={exzed ? 560 : 320}
           side="below"
           label={tagText.panelLabel}
         >
