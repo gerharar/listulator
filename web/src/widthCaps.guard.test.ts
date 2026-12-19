@@ -102,16 +102,16 @@ describe('the layer caps, as Quantum has them (H-021, and the tokens of Phase 48
   it.each([
     ['--layer-max', '1280px'],
     ['--layer-max-list', '1280px'],
-    ['--sheet-max', '640px'],
+    ['--sheet-max', '680px'],
   ])('%s is still %s', (name, value) => {
     expect(token(name)).toBe(value)
   })
 })
 
-// BL-213: design's Checkpoint N answer is 680 and its token is still 640, so Quantum's sheet says 680 over it. The `--sheet-max` line above goes red when the token catches up: delete the rule then.
-describe('a helper sheet is 680 wide in Quantum (design, Checkpoint N)', () => {
-  it('says so over the token, in Sheet.css', () => {
-    expect(declarationsOf(css('components/quantum/Sheet/Sheet.css'), 'html:not(.theme-exzed) .q-sheet').join(' ')).toMatch(/--sheet-max:\s*680px/)
+// BL-213: the 680 was said over the token in Sheet.css until design's token read 680 (2026-12-19). The token is the one place again.
+describe('a helper sheet’s width is design’s token alone (design, Checkpoint N)', () => {
+  it('has no value of its own in Sheet.css', () => {
+    expect(css('components/quantum/Sheet/Sheet.css')).not.toMatch(/--sheet-max\s*:/)
   })
 })
 

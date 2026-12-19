@@ -12,14 +12,6 @@
   box-shadow: var(--e-sheet);
 }
 
-/*
- * BL-213 (design's answer of Checkpoint N, 2026-12-18): a helper sheet is 680 wide. Design changed its component CSS and not its `sheet-max` token, which still says 640
- * (tokens.json `272abb86…`), so the value is said here, over the generated one. **Revisit at the next token snapshot refresh:** when `sheet-max` reads 680, delete this rule.
- */
-html:not(.theme-exzed) .q-sheet {
-  --sheet-max: 680px;
-}
-
 .q-sheet-head {
   position: relative;
   display: flex;
