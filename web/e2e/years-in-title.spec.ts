@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Years are part of the title (the owner, H-050 amended; X-045): a group head's years and an item's year are laid out in the title's box, after the name, and never over the pencil, the bar or any other part, at any
- * width. The name gives way first, with its "…". Each title box is squeezed here, past what a supported window does, so the layout is held on its own and not by what a narrow list takes away first. Mocked API.
+ * Years are part of the title (the owner, H-050 amended; X-045): a group head's years are laid out in the title's box, after the name, and never over the pencil, the bar or any other part, at any width. The name gives
+ * way first, with its "…". The title box is squeezed here, past what a supported window does, so the layout is held on its own and not by what a narrow list takes away first. An item row's and a Preview row's year
+ * drop instead (X-049, `item-row-years.spec.ts`). Mocked API.
  */
 const base = { description: null, externalRef: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 const ITEMS = ['First', 'Second'].map((title, n) => ({
@@ -89,30 +90,11 @@ async function expectYearsInTitle(page: Page, boxes: string, count: number) {
 }
 
 for (const theme of ['quantum', 'exzed'] as const) {
-  test(`${theme}: a group head’s years and an item’s year stay inside the title, at any width`, async ({ page }) => {
+  test(`${theme}: a group head’s years stay inside the title, at any width`, async ({ page }) => {
     await home(page, theme)
     await page.locator('.q-home-row').first().click()
     await expect(page.locator('.q-group .q-year')).toHaveCount(1)
 
     await expectYearsInTitle(page, '.q-group .name', 1)
-    await expectYearsInTitle(page, '.q-item .tt', 2)
-  })
-
-  test(`${theme}: a Preview row’s year stays inside its title, at any width`, async ({ page }) => {
-    const items = ITEMS.map((item, n) => ({ title: item.title, externalRef: `year:${n}`, timeToConsumeMinutes: 30, year: item.year }))
-    await page.route('**/api/media-types/music/search**', (route) => route.fulfill({ json: { sources: [{ externalRef: 'year-1', title: 'Year source', detail: 'Group · XX', itemCount: 2 }] } }))
-    await page.route('**/api/media-types/music/expansion**', (route) =>
-      route.fulfill({ json: route.request().url().includes('items=true') ? { itemCount: 2, status: 'complete', items } : { itemCount: 2 } }),
-    )
-    await home(page, theme)
-    await page.getByRole('button', { name: 'New List' }).click()
-    await page.locator('.q-tile', { hasText: 'Music' }).click()
-    await page.getByLabel('Search MusicBrainz or List Vault', { exact: true }).fill('year')
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
-    await page.locator('.q-result').first().click()
-    await page.getByRole('button', { name: 'Preview', exact: true }).first().click()
-    await expect(page.locator('.q-preview-row .q-year')).toHaveCount(2)
-
-    await expectYearsInTitle(page, '.q-preview-row .tt', 2)
   })
 }

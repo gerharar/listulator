@@ -92,3 +92,11 @@
   white-space: nowrap;
   color: var(--c-muted-ink);
 }
+/* A year with no room beside its title drops whole (X-049): out of the row's flow, so nothing keeps its place, and still there to be read out and measured. */
+.q-year.dropped {
+  position: absolute;
+  top: 0;
+  left: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}

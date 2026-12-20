@@ -19,6 +19,7 @@
   line-height: 1.2;
 }
 .q-preview-row .tt {
+  position: relative;
   flex: 1;
   min-width: 0;
   /* The year belongs to the title and never gets out of its box (X-045). */
