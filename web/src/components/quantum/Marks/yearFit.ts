@@ -23,8 +23,16 @@ export function useYearFit(row: RefObject<HTMLElement | null>): boolean {
     const box = row.current?.querySelector<HTMLElement>('.tt')
     const title = box?.querySelector<HTMLElement>(':scope > .title')
     const year = box?.querySelector<HTMLElement>(':scope > .q-year')
-    // A row with no year, or one not laid out, keeps what it had.
-    if (!box || !title || !year || box.clientWidth === 0) return
+    // A row not laid out keeps what it had. One whose year was taken away (edited out) has none to drop: back to shown, so its hover is the title's again.
+    if (!box || !title || box.clientWidth === 0) return
+    if (!year) {
+      if (!current.current) {
+        current.current = true
+        setShown(true)
+      }
+
+      return
+    }
 
     const spacer = row.current!.querySelector<HTMLElement>(':scope > .spacer')
     const free = spacer ? widthOf(spacer) - parseFloat(getComputedStyle(spacer).minWidth) : 0

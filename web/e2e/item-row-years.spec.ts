@@ -157,3 +157,34 @@ test('exzed in German at 1184 x 600: a long title has about 16 characters once i
   await expect(page.locator('.q-item .q-mins').last()).toHaveText('1 Std. 30 Min.')
   await expect.poll(() => title.evaluate((element) => Math.floor(element.clientWidth / 16))).toBeGreaterThanOrEqual(15)
 })
+
+for (const theme of ['quantum', 'exzed'] as const) {
+  // The row stays when its item is edited: a year cleared from a title whose year had dropped must not leave the hover saying "Title ()".
+  test(`${theme}: clearing the year of an item whose year had dropped leaves its title's hover as the title`, async ({ page }) => {
+    const long = 'word '.repeat(45).trim()
+    const list = await (await page.request.post('/api/lists', { data: { title: `e2e item-row-years ${theme} ${Math.random().toString(36).slice(2)}`, mediaType: 'movie' } })).json()
+    await page.request.post(`/api/lists/${list.id}/items/import`, { data: { source: 'manual', items: [{ title: long, timeToConsumeMinutes: 90, year: 2002 }] } })
+
+    try {
+      await page.setViewportSize(WINDOW)
+      await page.addInitScript((entries) => {
+        for (const [key, value] of entries as [string, string][]) localStorage.setItem(key, value)
+      }, Object.entries({ skin: 'dark-orange', reducedMotion: 'true', theme, exzedSkin: 'exzed-1d', language: 'en', 'updates:auto': 'false' }))
+      await page.goto('/')
+      await page.locator('.q-home-row', { hasText: list.title }).click()
+      const year = page.locator('.q-item .q-year')
+      await expect(year).toHaveCount(1)
+      await expect.poll(() => year.evaluate((element) => getComputedStyle(element).clipPath)).not.toBe('none')
+
+      await page.getByRole('button', { name: `Edit ${long}` }).click()
+      await page.locator('.q-pop').getByLabel('Year', { exact: true }).fill('')
+      await page.getByRole('button', { name: 'Save', exact: true }).click()
+      await expect(page.locator('.q-item .q-year')).toHaveCount(0)
+
+      await page.locator('.q-item .title').hover()
+      await expect(page.getByRole('tooltip')).toHaveText(long)
+    } finally {
+      await page.request.delete(`/api/lists/${list.id}`)
+    }
+  })
+}
