@@ -10,7 +10,7 @@ const LONG = 'A game with a title long enough to push its pencil well to the rig
  */
 const CASES = [
   { theme: 'exzed', view: { width: 1280, height: 720 }, gap: -2, item: 'Unity' },
-  { theme: 'exzed', view: { width: 1128, height: 800 }, gap: -2, item: LONG },
+  { theme: 'exzed', view: { width: 1184, height: 800 }, gap: -2, item: LONG },
   { theme: 'quantum', view: { width: 800, height: 600 }, gap: 8, item: 'Unity' },
 ]
 

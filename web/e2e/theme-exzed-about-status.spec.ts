@@ -93,7 +93,7 @@ const geometry = (page: Page) =>
 const close = (actual: number, expected: number, what: string) => expect(Math.abs(actual - expected), `${what}: ${actual} against ${expected}`).toBeLessThanOrEqual(0.75)
 
 for (const language of ['en', 'ru', 'de'] as const) {
-  for (const width of [1440, 1128] as const) {
+  for (const width of [1440, 1184] as const) {
     test(`${language} at ${width}: the status box spans the body, the lines on the left and the button on the right centred on them, or under them when both do not fit`, async ({ page }) => {
       await openAbout(page, 'exzed-1d', language, width)
       const at = await geometry(page)

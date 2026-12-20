@@ -217,7 +217,7 @@ for (const skin of SKINS) {
     expect(box.x + box.width, 'inside the window').toBeLessThanOrEqual(1440)
   })
 
-  for (const width of [1440, 1128]) {
+  for (const width of [1440, 1184]) {
     test(`${skin}: the add form's Platform picker is 560px with its tail at the field; its list does not scroll sideways and no platform name wraps, in a window ${width}px wide`, async ({ page }) => {
       await openGameList(page, skin, width)
       await page.locator('.q-add-item .q-add-plat').scrollIntoViewIfNeeded()

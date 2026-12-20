@@ -76,8 +76,8 @@ describe('eX-Zed’s sizes: rows and controls', () => {
 
 describe('size tokens: the width of a layer and the stage’s side gap', () => {
   const WIDTHS = { '--stage-gap': '20px', '--stage-gap-min': '20px', '--layer-min': '1080px', '--layer-max-list': '1280px' } as const
-  // Design, answers 3 and 7: every layer is elastic from 1080px to 1620px (a list and a Preview too); the gap shrinks from 96px to 24px first.
-  const EXZED_WIDTHS = { '--stage-gap': '96px', '--stage-gap-min': '24px', '--layer-min': '1080px', '--layer-max': '1620px', '--layer-max-list': '1620px' } as const
+  // Design, answers 3 and 7: every layer is elastic from 1136px (X-046) to 1620px (a list and a Preview too); the gap shrinks from 96px to 24px first.
+  const EXZED_WIDTHS = { '--stage-gap': '96px', '--stage-gap-min': '24px', '--layer-min': '1136px', '--layer-max': '1620px', '--layer-max-list': '1620px' } as const
   const px = (value: string) => Number.parseFloat(value)
   const quantum = (token: string) => definitions(token, ['styles/quantum/tokens.css', 'styles/theme/contract.css'])
   const exzed = read('styles/theme/exzed.css')
@@ -95,7 +95,7 @@ describe('size tokens: the width of a layer and the stage’s side gap', () => {
     expect(quantum(token).map(plain)).toEqual([literal])
   })
 
-  it.each(Object.entries(EXZED_WIDTHS))('eX-Zed sets %s to %s (elastic 1080 to 1620 for every layer; 96px of background each side, 24px at the least)', (token, size) => {
+  it.each(Object.entries(EXZED_WIDTHS))('eX-Zed sets %s to %s (elastic 1136 to 1620 for every layer; 96px of background each side, 24px at the least)', (token, size) => {
     expect(exzedValue(token), token).toBe(size)
   })
 

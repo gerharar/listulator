@@ -107,9 +107,9 @@ html.theme-exzed {
 }
 
 /*
- * Widths (48.4, design's answers 3 and 7): every layer, a list and a Preview too, is elastic between 1080px and 1620px (1620 shows 99% of the List Vault's
- * titles whole; wider only adds a gap), the window minus 2 x 96 between them; the gap shrinks from 96px to a 24px floor first, so a layer stays 1080px
- * down to a 1128px window and below that is the window minus 48 and shrinks with it, as in Quantum. `--layer-min` is the input that makes the gap
+ * Widths (48.4, design's answers 3 and 7; the minimum from X-046): every layer, a list and a Preview too, is elastic between 1136px and 1620px (1620 shows 99% of the List Vault's
+ * titles whole; wider only adds a gap), the window minus 2 x 96 between them; the gap shrinks from 96px to a 24px floor first (from a 1328px window), so a layer stays 1136px
+ * down to a 1184px window and below that is the window minus 48 and shrinks with it, as in Quantum. `--layer-min` is the input that makes the gap
  * shrink, not a width on the layer. `--stage-gap` is read by the stage's CSS and by the rail's rule alike, which stays as it is: with this card and gap it
  * puts the rail outside from 2356px (1620 + 2 x 96 + 2 x 272, the rail opening at 256: X-041) and back inside below 2324. (The `wide` layer and its `--layer-max-wide` token
  * are gone, BL-165, 2026-11-16: no layer asked for them.)
@@ -117,7 +117,7 @@ html.theme-exzed {
 html.theme-exzed {
   --stage-gap: 96px;
   --stage-gap-min: 24px;
-  --layer-min: 1080px;
+  --layer-min: 1136px;
   --layer-max: 1620px;
   --layer-max-list: 1620px;
   /* Quantum's layer is the screen less 360 between its minimum and its cap (H-043, 61.4); eX-Zed's is the screen less its two gaps, so nothing is taken off the screen first. */

@@ -87,7 +87,7 @@ for (const skin of SKINS) {
   })
 
   test(`${skin}: at the narrowest window the key popover still fits inside it (ST5)`, async ({ page }) => {
-    await openKeys(page, 'exzed', skin, 1128)
+    await openKeys(page, 'exzed', skin, 1184)
     const box = await page.locator('.q-pop').evaluate((node) => {
       const r = node.getBoundingClientRect()
 

@@ -105,9 +105,9 @@ test('with the theme exzed, a long list is drawn as a window of 32px rows that t
 })
 
 /**
- * Widths (48.4, as design settled them in answers 3 and 7). Every eX-Zed layer, a list and a Preview too, is elastic: 1080px at the least and 1620px
+ * Widths (48.4, as design settled them in answers 3 and 7; the minimum from X-046). Every eX-Zed layer, a list and a Preview too, is elastic: 1136px at the least and 1620px
  * at the most, the window minus 2 x 96 between (1440 -> 1248, 1920 and wider -> 1620), and as the window narrows the side gap shrinks from 96px to a
- * 24px floor first, so a layer stays 1080px down to a 1128px window and is the window minus 48 below that, as in Quantum. Quantum's list is 1080 like
+ * 24px floor first, so a layer stays 1136px down to a 1184px window and is the window minus 48 below that, as in Quantum. Quantum's list is 1080 like
  * the rest. The rail's rule reads the same card and gap, so it goes outside at 2356 (1620 + 2 x 96 + 2 x 272) and back inside below 2324; until
  * 48.5 caps the app at 2560 it also goes outside at 3440 and 3840.
  */
@@ -119,10 +119,12 @@ const WIDTHS: readonly { window: number; home: number; list: number; gap: number
   { window: 1440, home: 1248, list: 1248, gap: 96 },
   { window: 1920, home: 1620, list: 1620, gap: 150 },
   { window: 2560, home: 1620, list: 1620, gap: 470 },
-  { window: 1272, home: 1080, list: 1080, gap: 96 },
-  { window: 1200, home: 1080, list: 1080, gap: 60 },
+  { window: 1328, home: 1136, list: 1136, gap: 96 },
+  { window: 1272, home: 1136, list: 1136, gap: 68 },
+  { window: 1200, home: 1136, list: 1136, gap: 32 },
+  { window: 1184, home: 1136, list: 1136, gap: 24 },
+  { window: 1183, home: 1135, list: 1135, gap: 24 },
   { window: 1128, home: 1080, list: 1080, gap: 24 },
-  { window: 1127, home: 1079, list: 1079, gap: 24 },
   { window: 1000, home: 952, list: 952, gap: 24 },
   { window: 800, home: 752, list: 752, gap: 24 },
 ]
@@ -374,7 +376,7 @@ test('with the theme exzed, a window resized past the cap keeps the rail as it w
 /**
  * The header aligned to the window (48.5, design X-005). The bar spans the screen (the capped one: at 3440 and 3840 it is 2560 wide and centred) and its
  * content spans the window's width: the logo's left edge and the last button's right edge (Quit on the desktop, About in a browser, which has no Quit)
- * are the window's outer border edges, at every width: where the gap is 96px, where it shrinks, below 1128 and where the cap leaves more. Quantum's
+ * are the window's outer border edges, at every width: where the gap is 96px, where it shrinks, below 1184 and where the cap leaves more. Quantum's
  * header keeps its 26px.
  */
 const edges = (page: Page) =>
@@ -388,7 +390,7 @@ const edges = (page: Page) =>
     return { logo: rect('.q-wordmark').left, last: last.right, layerLeft: layer.left, layerRight: layer.right, bar: { left: bar.left, right: bar.right }, shell: { left: shell.left, right: shell.right } }
   })
 
-for (const width of [800, 1000, 1128, 1200, 1272, 1440, 1920, 2560, 3440, 3840]) {
+for (const width of [800, 1000, 1128, 1184, 1200, 1272, 1328, 1440, 1920, 2560, 3440, 3840]) {
   test(`with the theme exzed, at ${width}px the logo and the last button stand on the window's outer edges and the bar spans the screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await boot(page, 'exzed')

@@ -157,7 +157,7 @@ async function wrong(page: Page, scene: SceneName) {
 }
 
 for (const [scene, random] of [['desk', 0.1], ['landscape', 0.9]] as const) {
-  for (const [width, height] of [[1440, 1000], [1920, 1080], [1128, 1000], [1812, 1000]] as const) {
+  for (const [width, height] of [[1440, 1000], [1920, 1080], [1184, 1000], [1812, 1000]] as const) {
     test(`the ${scene} at ${width}x${height}: the picture, pixel for pixel, in the progress colour on the paper`, async ({ page }) => {
       await boot(page, random, width, height)
       await openPicker(page)
@@ -172,7 +172,7 @@ for (const [scene, random] of [['desk', 0.1], ['landscape', 0.9]] as const) {
 }
 
 test('the desk’s edge line runs the whole width of the scene box', async ({ page }) => {
-  await boot(page, 0.1, 1128, 1000)
+  await boot(page, 0.1, 1184, 1000)
   await openPicker(page)
   await scrollToEnd(page)
   const at = await geometry(page)
@@ -188,7 +188,7 @@ test('the desk’s edge line runs the whole width of the scene box', async ({ pa
 })
 
 test('it is cropped evenly at both ends in a window narrower than the picture (1080 and 1620)', async ({ page }) => {
-  for (const [width, height] of [[1128, 1000], [1812, 1000]] as const) {
+  for (const [width, height] of [[1184, 1000], [1812, 1000]] as const) {
     await boot(page, 0.9, width, height)
     await openPicker(page)
     await scrollToEnd(page)

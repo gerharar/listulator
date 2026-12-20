@@ -79,7 +79,7 @@ for (const skin of SKINS) {
 }
 
 test('at the narrowest window the fields take what the body has when it is less than 980px, and 980px when it has more', async ({ page }) => {
-  await openHands(page, 'exzed-1d', 1128)
+  await openHands(page, 'exzed-1d', 1184)
   const at = await measure(page)
   const expected = Math.min(980, at.room)
 

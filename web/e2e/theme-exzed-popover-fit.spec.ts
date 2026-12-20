@@ -123,7 +123,7 @@ for (const skin of SKINS) {
 test('at the narrowest window the wide popovers are still inside it, and the buttons inside them', async ({ page }) => {
   const list = await makeList(page)
   try {
-    await boot(page, 'exzed-1d', 1128)
+    await boot(page, 'exzed-1d', 1184)
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: list.title }).click()
     await page.locator('.q-group').first().waitFor()
@@ -133,7 +133,7 @@ test('at the narrowest window the wide popovers are still inside it, and the but
     await placed(page)
     const seen = await popovers(page)
     expect([seen[0]!.out, seen[0]!.viewport]).toEqual([[], true])
-    expect(seen[0]!.width).toBeLessThanOrEqual(1128 - 32)
+    expect(seen[0]!.width).toBeLessThanOrEqual(1184 - 32)
   } finally {
     await page.request.delete(`/api/lists/${list.id}`)
   }

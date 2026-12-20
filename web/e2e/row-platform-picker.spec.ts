@@ -26,8 +26,8 @@ const inside = async (page: Page, selector: string) => {
 }
 
 /** H-048 and X-039: the row's [+] opens the Platform picker alone, on screen wherever the row sits. In both engines. */
-// eX-Zed's smallest window is 1128 wide (below it, its narrow-window notice covers the app).
-for (const { theme, width, view } of [{ theme: 'quantum', width: 320, view: { width: 800, height: 600 } }, { theme: 'exzed', width: 560, view: { width: 1128, height: 600 } }]) {
+// eX-Zed's smallest window is 1184 wide (below it, its narrow-window notice covers the app).
+for (const { theme, width, view } of [{ theme: 'quantum', width: 320, view: { width: 800, height: 600 } }, { theme: 'exzed', width: 560, view: { width: 1184, height: 600 } }]) {
   test(`${theme}: the row's [+] opens the picker alone, whole on a ${view.width}x${view.height} window, only its list scrolling (H-048)`, async ({ page }) => {
     await page.setViewportSize(view)
     const list = await openGames(page, theme, theme)

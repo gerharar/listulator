@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 /**
  * Choose Your Fighter's tiles under eX-Zed (found by the owner at Checkpoint G1: "Documentaries" ran out of its card, the tiles being narrower than the label). Design's board is a
- * grid of fixed-height tiles, 4 to a row below 2000px at 160px high and more from 2000px at 184px; here a tile is at least 250px and as many fit as there is room for (4 at 1440,
- * 3 at the narrowest window, 5 on a wide screen), and **no label is cut off**: the name, with its count chip under it when they do not fit together, lies inside the tile.
+ * grid of fixed-height tiles, 4 to a row below 2000px at 160px high and more from 2000px at 184px; here a tile is at least 250px and as many fit as there is room for (4 at 1440 and at
+ * the 1184 minimum of X-046, 3 at 1128 under it, 5 on a wide screen), and **no label is cut off**: the name, with its count chip under it when they do not fit together, lies inside the tile.
  */
 async function open(page: Page, width: number, skin = 'exzed-1d') {
   await page.setViewportSize({ width, height: 900 })
@@ -49,7 +49,7 @@ const measure = (page: Page) =>
     return { columns: lefts.size, heights: [...new Set(tiles.map((tile) => Math.round(tile.getBoundingClientRect().height)))], out }
   })
 
-for (const [width, columns, height] of [[1440, 4, 160], [1128, 3, 160], [2560, 5, 184]] as const) {
+for (const [width, columns, height] of [[1440, 4, 160], [1184, 4, 160], [1128, 3, 160], [2560, 5, 184]] as const) {
   test(`a ${width}px screen: ${columns} columns of tiles ${height}px high, every label inside its card (a documentary list gives Documentaries its count chip)`, async ({ page }) => {
     const list = await (await page.request.post('/api/lists', { data: { title: `Tile ${Date.now()}`, mediaType: 'documentary' } })).json()
     try {

@@ -15,10 +15,11 @@ import { TOKENS_JSON_PATH } from './generateTokens.js'
  *
  * The Quantum file again on 2026-12-16, at version `1797425024-cc41` (design system v89, its answers to H-042 to H-045): `field` and `done` are gone from it. The eX-Zed file has not changed.
  * The Quantum file again on 2026-12-19, at version `1797703566-23fe`: `sheet-max` is 680 (it was 640), the one change. The eX-Zed file has not changed.
+ * The eX-Zed file on 2026-12-20 (64.1), at version `1797775099-7958`: `window-min` is 1136 (it was 1080, X-046), the one change.
  */
 const SNAPSHOTS = [
   { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 50_418, sha256: 'a008ac6e3b1a16358f7f1f2214f68ad5ea5b63b9beee02b94800badcf485f582' },
-  { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_293, sha256: 'f7d93507b3198f96d775440d73d3f8e8e4548876881793e4e26cf94f16b93196' },
+  { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_352, sha256: '1e7130f7bc7fa3b39969c18a809d82830229a0a4900fb1718748fe7218056a20' },
 ] as const
 
 describe('the token snapshots are design’s files, byte for byte (62.0)', () => {

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { narrowMode, narrowWindowMin } from './narrowWindow.js'
 
 /**
- * eX-Zed needs a window as wide as its layer’s minimum plus the two gaps the stage keeps (Phase 49.12: 1080 + 2 x 24 = 1128px), read from the theme’s own tokens so the
+ * eX-Zed needs a window as wide as its layer’s minimum plus the two gaps the stage keeps (Phase 49.12; X-046: 1136 + 2 x 24 = 1184px), read from the theme’s own tokens so the
  * number cannot drift from what the layers do. What the warning offers depends on where the app runs and what the screen can hold (design’s answers 7 and 8,
  * the owner’s decision on the button, 2026-11-08): on the desktop with a screen that holds the minimum, the button that maximises; on a screen that does not, the
  * line alone; in a browser, the line that asks the person to widen it.
@@ -16,11 +16,11 @@ afterEach(() => {
 })
 
 describe('narrowWindowMin', () => {
-  it('is the layer’s minimum plus the two gaps the stage keeps: 1128px for eX-Zed', () => {
-    html.style.setProperty('--layer-min', '1080px')
+  it('is the layer’s minimum plus the two gaps the stage keeps: 1184px for eX-Zed', () => {
+    html.style.setProperty('--layer-min', '1136px')
     html.style.setProperty('--stage-gap-min', '24px')
 
-    expect(narrowWindowMin()).toBe(1128)
+    expect(narrowWindowMin()).toBe(1184)
   })
 
   it('follows the tokens, so a theme that changes them changes the warning with it', () => {
@@ -32,15 +32,15 @@ describe('narrowWindowMin', () => {
 })
 
 describe('narrowMode', () => {
-  const min = 1128
+  const min = 1184
 
   it('on the desktop, with a screen that can hold the minimum: the button that maximises', () => {
     expect(narrowMode({ desktop: true, screenWidth: 1440, min, embiggened: false })).toBe('embiggen')
-    expect(narrowMode({ desktop: true, screenWidth: 1128, min, embiggened: false })).toBe('embiggen')
+    expect(narrowMode({ desktop: true, screenWidth: 1184, min, embiggened: false })).toBe('embiggen')
   })
 
   it('on the desktop, with a screen narrower than the minimum: the line alone, there is nothing to maximise to', () => {
-    expect(narrowMode({ desktop: true, screenWidth: 1127, min, embiggened: false })).toBe('screen')
+    expect(narrowMode({ desktop: true, screenWidth: 1183, min, embiggened: false })).toBe('screen')
     expect(narrowMode({ desktop: true, screenWidth: 1093, min, embiggened: false })).toBe('screen')
   })
 

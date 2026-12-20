@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
  * The API-keys rows in Settings under eX-Zed (found by the owner on the Mac, 2026-11-11: in Russian the status pill fell to a line of its own and "Comic Vine" broke in two,
  * with free space to the right). A row is the name and its info button, the key field (IGDB: two), How?, Test and the status pill, all on one line; the Spectrum font is about
  * 2.1 times as wide as Quantum’s, so the 112px name block and the 880px column Quantum measured were too small for it. Measured in the browser because jsdom lays nothing out:
- * at the narrowest window (1128, a 1080px layer), at a common one and at a wide one, in every language, in both engines.
+ * at the narrowest window (1184, a 1136px layer), at a common one and at a wide one, in every language, in both engines.
  */
 const SETTINGS: Record<string, string> = { en: 'Settings', ru: 'Настройки', de: 'Einstellungen' }
 
@@ -101,7 +101,7 @@ const measure = (page: Page): Promise<Measured[]> =>
  */
 {
   test('the keys’ marks are the pixel help icon in their own 32px blocks, 8px after the name, inside a 200px column, clear of the field', async ({ page }) => {
-    await openSettings(page, 'en', 1128)
+    await openSettings(page, 'en', 1184)
 
     const marks = page.getByRole('button', { name: 'What this key is used for' })
     await expect(marks).toHaveCount(4)
@@ -126,11 +126,11 @@ const measure = (page: Page): Promise<Measured[]> =>
 }
 
 // The key field is UP TO the longest key (the owner at Checkpoint H, 2026-12-02): Comic Vine's 40 characters, 692px, one width in every row, IGDB's two fields sharing it, and it shrinks so that [Test]
-// and the status chip stay on the row. Only when even its 320px leaves the chip no room (Russian and German at the narrowest window) does the chip wrap under [Test], right-aligned with it, and the row
+// and the status chip stay on the row. Only when even its 320px leaves the chip no room (Russian and German at 1128, under the minimum since X-046; at 1184 and wider nothing wraps) does the chip wrap under [Test], right-aligned with it, and the row
 // grow by the chip and its gap (design's D63). Nothing else wraps.
 const FIELD = { min: 320, max: 692 }
 for (const language of ['en', 'ru', 'de']) {
-  for (const width of [1128, 1440, 1920]) {
+  for (const width of [1128, 1184, 1440, 1920]) {
     const wraps = language !== 'en' && width === 1128
     test(`the key field is up to 692px and shrinks to keep [Test] and the chip on the row; the chip wraps only when even 320px does not leave it room (${language}, window ${width}: ${wraps ? 'wraps' : 'one line'})`, async ({ page }) => {
       await openSettings(page, language, width)

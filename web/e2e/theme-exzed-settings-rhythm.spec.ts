@@ -102,7 +102,7 @@ for (const skin of SKINS) {
     expect(wide.body, 'a body wider than the cap').toBeGreaterThan(1250)
     near(wide.column, 1200, 'the column at a wide window')
 
-    await page.setViewportSize({ width: 1128, height: 1000 })
+    await page.setViewportSize({ width: 1184, height: 1000 })
     await page.waitForTimeout(300)
     const narrow = await page.evaluate(() => {
       const body = document.querySelector('.q-settings-body')!

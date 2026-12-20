@@ -93,6 +93,14 @@ mod tests {
   }
 
   #[test]
+  fn shrinks_a_first_launch_window_to_a_screen_narrower_than_it() {
+    // The configured first size, 1184 x 600 (X-046), at 125% is 1480 x 750; a 1366 x 768 screen less its taskbar is narrower.
+    let fit = fit(rect(0, 0, 1480, 750), rect(0, 0, 1366, 720)).unwrap();
+
+    assert_eq!(fit, Fit { shrink_width: 114, shrink_height: 30, x: 0, y: 0 });
+  }
+
+  #[test]
   fn leaves_a_window_that_fits_alone() {
     assert_eq!(fit(rect(2200, 100, 1200, 800), ULTRAWIDE), None);
     assert_eq!(fit(rect(1920, 0, 3440, 1390), ULTRAWIDE), None);

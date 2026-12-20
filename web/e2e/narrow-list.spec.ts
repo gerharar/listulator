@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 /**
  * H-050 (Quantum) and X-041 (eX-Zed), design's answers to the 800 x 600 check (2026-12-19): what gives way in a narrow list, in order: the jump rail starts folded under a 960px list; a group head's bar gets
  * shorter (Quantum 178 down to 59 in whole cells, eX-Zed 160 then 80) before a name is cut, so a group name keeps 9 characters and an item title 12 wherever they fit; counts, times, chips and icons never
- * shrink, and nothing scrolls sideways. There is no CSS minimum on a name: where the floor cannot fit (eX-Zed at 1128 beside a 256 rail) a minimum would push the row sideways. Quantum's Add row wraps under 960.
- * eX-Zed is designed from 1128, so its narrow case is measured there. Mocked API, so no list is written.
+ * shrink, and nothing scrolls sideways. There is no CSS minimum on a name: where the floor cannot fit (eX-Zed at 1184 beside a 256 rail) a minimum would push the row sideways. Quantum's Add row wraps under 960.
+ * eX-Zed is designed from 1184, so its narrow case is measured there. Mocked API, so no list is written.
  */
 const base = { description: 'A list with long names', externalRef: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 const LIST = 'Watchmen comic book series: original and prequels (DC; release order)'
@@ -40,7 +40,7 @@ const SUMMARY = { ...base, id: 'L1', title: LIST, mediaType: 'game', source: 'ma
 const SHORT_WINDOW = { width: 800, height: 600 }
 const WIDE_WINDOW = { width: 1440, height: 900 }
 /** eX-Zed's own narrowest supported window. */
-const EXZED_WINDOW = { width: 1128, height: 600 }
+const EXZED_WINDOW = { width: 1184, height: 600 }
 /** A list under 960px in each theme. eX-Zed's window is taller: at 600 its narrow-window notice leaves the list no height until it is dismissed. */
 const NARROW_WINDOW = { quantum: SHORT_WINDOW, exzed: { width: 900, height: 900 } } as const
 
@@ -298,16 +298,16 @@ const expectSound = async (page: Page) => {
   return spectrumHeads(page)
 }
 
-test('exzed at 1128 x 600: a head short of room drops its years whole, then with an extreme time its bar, and paints over nothing', async ({ page }) => {
+test('exzed at 1184 x 600: a head short of room drops its years whole, then with an extreme time its bar, and paints over nothing', async ({ page }) => {
   await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
   await expect(railOpen(page)).toBeVisible()
   const drawn = await expectSound(page)
   await expectFloors(page)
   await expectNoSidewaysScroll(page, EXZED_WINDOW.width)
 
-  // "100h 30m left": not even "Part 1" keeps the bar; the percentage stays.
-  expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: null, years: false, cut: false, percent: '0%' })
-  expect(drawn[1]).toMatchObject({ bar: null, years: false, cut: true })
+  // "100h 30m left": "Part 1" still has room for the 80px bar at the minimum (1184 since X-046), the long name does not; its percentage stays.
+  expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: 84, years: false, cut: false, percent: '0%' })
+  expect(drawn[1]).toMatchObject({ bar: null, years: false, cut: true, percent: '0%' })
   await expect(page.locator('.q-group .q-year')).toHaveCount(0)
 
   // The name's hover says what was left out, whether the name is cut or not.
@@ -315,12 +315,12 @@ test('exzed at 1128 x 600: a head short of room drops its years whole, then with
   await expect(page.locator('.q-tooltip')).toHaveText('Part 1 (2002–2003)')
 })
 
-test('exzed at 1128 x 600: with "200h left" a short name keeps the 80px bar, a long one gives it up', async ({ page }) => {
+test('exzed at 1184 x 600: with "200h left" every head keeps the 80px bar, and a long name is cut', async ({ page }) => {
   await open(page, 'exzed', EXZED_WINDOW, {}, ranged(6000))
   const drawn = await expectSound(page)
 
   expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: 84, years: false, cut: false })
-  expect(drawn[1]).toMatchObject({ bar: null, years: false, cut: true })
+  expect(drawn[1]).toMatchObject({ bar: 84, years: false, cut: true })
 })
 
 test('exzed: widening takes a head’s steps back in reverse, each head by its own text', async ({ page }) => {
@@ -364,7 +364,7 @@ test('exzed: the jump rail opens at 256', async ({ page }) => {
   expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
 })
 
-test('exzed at 1128 x 600: the Edit window does not widen the page', async ({ page }) => {
+test('exzed at 1184 x 600: the Edit window does not widen the page', async ({ page }) => {
   await open(page, 'exzed', EXZED_WINDOW)
   const row = page.locator('.q-item').first()
   await row.hover()

@@ -1,12 +1,12 @@
 import { tokenPx } from './themeSizes.js'
 
 /**
- * eX-Zed’s minimum window (Phase 49.12, design’s answers 7 and 8): a layer’s minimum plus the two gaps the stage keeps beside it, 1080 + 2 x 24 = 1128px. Read from the
+ * eX-Zed’s minimum window (Phase 49.12, design’s answers 7 and 8; X-046): a layer’s minimum plus the two gaps the stage keeps beside it, 1136 + 2 x 24 = 1184px. Read from the
  * page’s tokens (`--layer-min`, `--stage-gap-min`, set under `html.theme-exzed`), so the number is the one the layers use and cannot drift from them. Meaningful only
  * while eX-Zed is the theme drawn.
  */
 export function narrowWindowMin(): number {
-  return tokenPx('--layer-min', 1080) + 2 * tokenPx('--stage-gap-min', 24)
+  return tokenPx('--layer-min', 1136) + 2 * tokenPx('--stage-gap-min', 24)
 }
 
 /** What the warning offers: the button that maximises, the line alone (nothing to maximise to), or the line that asks to widen the browser window. */

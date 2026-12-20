@@ -45,7 +45,7 @@ html.theme-exzed .q-item.is-done .title {
   text-decoration-thickness: 2px;
 }
 
-/* Settings' checkboxes. The label's type is the role t-body (59.1, exzed.css); its line height stays here: t-body's line is 24px for text that wraps and this label is one line in a 16px box. Design's X-028 allows that only for a box that never wraps: the longest label (Russian, 848px) fits the 976px section of the narrowest window (1080) in all three languages, held by theme-exzed-settings-check-line.spec.ts; a language or label that wraps takes 24px. */
+/* Settings' checkboxes. The label's type is the role t-body (59.1, exzed.css); its line height stays here: t-body's line is 24px for text that wraps and this label is one line in a 16px box. Design's X-028 allows that only for a box that never wraps: the longest label (Russian, 848px) fitted the 976px section of a 1080 layer, the narrowest until X-046 (1136 now), in all three languages, held by theme-exzed-settings-check-line.spec.ts; a language or label that wraps takes 24px. */
 html.theme-exzed .q-settings-check {
   margin: 0 0 0 -8px;
   padding: 8px;
