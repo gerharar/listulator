@@ -39,23 +39,30 @@ export function meterFit(width: number, scale: number): CellSizes {
 }
 
 /** eX-Zed's group bar, frame included: the 160px one and the 80px one (X-041). */
-const SPECTRUM_FULL = 164
-const SPECTRUM_SHORT = 84
+export const SPECTRUM_FULL = 164
+export const SPECTRUM_SHORT = 84
 
-/** The widths the group head's sentence gives its bar's column (ProgressSentence.css): the bar is whole while the head has room for it, and shrinks to the smallest before the name is cut. */
-export function useGroupBarWidths(): { full: number; least: number } {
+/** Which of them a head draws, or none: eX-Zed's head decides as a whole (X-042, `screens/list/groupHeadFit.ts`). */
+export type SpectrumBar = 'full' | 'short' | 'none'
+
+/** The widths the group head's sentence gives its bar's column (ProgressSentence.css): the bar is whole while the head has room for it, and shrinks to the smallest before the name is cut. eX-Zed's is one width, the one its head chose. */
+export function useGroupBarWidths(bar: SpectrumBar = 'full'): { full: number; least: number } {
   const exzed = useTheme() === 'exzed'
   const scale = useDevicePixelRatio()
-  if (exzed) return { full: SPECTRUM_FULL, least: SPECTRUM_SHORT }
+  if (exzed) {
+    const width = bar === 'short' ? SPECTRUM_SHORT : SPECTRUM_FULL
+
+    return { full: width, least: width }
+  }
 
   return { full: barWidth(meterCellSizes(7, scale)), least: barWidth(atPitch(Math.round(LEAST_PITCH * scale), scale)) }
 }
 
 /**
- * A group head's bar (H-050, X-041), drawn to the width its column has. Quantum shortens it in whole cells; eX-Zed has two sizes, 160 and 80, never one between. The column's width comes from the
- * head's other parts and never from the bar drawn in it, so the two cannot chase each other.
+ * A group head's bar (H-050). Quantum shortens it in whole cells to the width its column has, which comes from the head's other parts and never from the bar drawn in it, so the two cannot chase each other.
+ * eX-Zed has two sizes, 160 and 80, never one between, and its head says which (`short`, X-042).
  */
-export function GroupMeter({ done, total }: { done: number; total: number }) {
+export function GroupMeter({ done, total, short = false }: { done: number; total: number; short?: boolean }) {
   const exzed = useTheme() === 'exzed'
   const scale = useDevicePixelRatio()
   const slot = useRef<HTMLSpanElement>(null)
@@ -63,7 +70,7 @@ export function GroupMeter({ done, total }: { done: number; total: number }) {
 
   useLayoutEffect(() => {
     const node = slot.current
-    if (!node) return undefined
+    if (!node || exzed) return undefined
     const read = () => {
       // No width is a head that is not laid out: it keeps the bar it had.
       if (node.clientWidth > 0) setWidth(node.clientWidth)
@@ -73,11 +80,11 @@ export function GroupMeter({ done, total }: { done: number; total: number }) {
     observer?.observe(node)
 
     return () => observer?.disconnect()
-  }, [])
+  }, [exzed])
 
   return (
     <span className="q-meter-slot" ref={slot}>
-      <MeterBar done={done} total={total} short={exzed && width > 0 && width < SPECTRUM_FULL} sizes={!exzed && width > 0 ? meterFit(width, scale) : undefined} />
+      <MeterBar done={done} total={total} short={exzed && short} sizes={!exzed && width > 0 ? meterFit(width, scale) : undefined} />
     </span>
   )
 }

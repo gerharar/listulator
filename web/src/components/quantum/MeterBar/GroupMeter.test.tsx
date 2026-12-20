@@ -57,10 +57,10 @@ describe('meterFit (H-050): a group head’s bar, shortened in whole cells', () 
   })
 })
 
-const drawn = (theme: 'quantum' | 'exzed', done: number) => {
+const drawn = (theme: 'quantum' | 'exzed', done: number, short?: boolean) => {
   const view = render(
     <ThemeContext.Provider value={theme}>
-      <GroupMeter done={done} total={4} />
+      <GroupMeter done={done} total={4} short={short} />
     </ThemeContext.Provider>,
   )
 
@@ -76,18 +76,18 @@ describe('GroupMeter', () => {
     expect(bar().classList.contains('short')).toBe(false)
   })
 
-  it('is 160 or 80 under eX-Zed, never between: short as soon as the slot cannot hold the framed 160', () => {
-    const bar = drawn('exzed', 1)
-    resize(164)
-    expect(bar().classList.contains('short')).toBe(false)
-    resize(163)
-    expect(bar().classList.contains('short')).toBe(true)
-    expect(bar().querySelector('svg')).toBeNull()
+  it('is 160 or 80 under eX-Zed as its head says, whatever its slot measures (X-042)', () => {
+    const full = drawn('exzed', 1)
+    resize(100)
+    expect(full().classList.contains('short')).toBe(false)
+    expect(full().querySelector('svg')).toBeNull()
+
+    cleanup()
+    expect(drawn('exzed', 1, true)().classList.contains('short')).toBe(true)
   })
 
   it('draws a finished short bar as the four bands, to 80 by 16', () => {
-    const bar = drawn('exzed', 4)
-    resize(84)
+    const bar = drawn('exzed', 4, true)
     const svg = bar().querySelector('svg')!
     expect(svg.getAttribute('viewBox')).toBe('0 0 80 16')
     expect([...new Set([...svg.querySelectorAll('rect')].map((rect) => rect.getAttribute('fill')))]).toEqual(['#ff0000', '#ffff00', '#00ff00', '#00ffff'])

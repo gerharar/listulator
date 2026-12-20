@@ -16,6 +16,10 @@
   grid-auto-columns: max-content;
   flex: 0 100000 auto;
 }
+/* The head with no room for a bar at all (eX-Zed, X-042): the percentage takes no bar's column. */
+.q-progress.group.no-bar {
+  grid-template-columns: none;
+}
 .q-meter-slot {
   display: flex;
   justify-content: flex-end;

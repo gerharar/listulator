@@ -7,6 +7,7 @@ import { ApiError, type ListItem } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
 import { FieldMessage } from '../../components/quantum/Field/FieldMessage.js'
 import { ProgressSentence } from '../../components/quantum/ProgressSentence/ProgressSentence.js'
+import { useGroupHeadFit } from './groupHeadFit.js'
 import { yearSpanLabel, type GroupBlock } from './spine.js'
 import type { FlashStep } from './ItemRow.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
@@ -88,6 +89,10 @@ export function GroupRow({
   const progressId = useId()
   const saving = useRef(false)
   const editor = useRef<HTMLInputElement>(null)
+  // eX-Zed's head short of room (X-042): the years go whole, and the name's hover says them instead.
+  const head = useRef<HTMLDivElement>(null)
+  const fit = useGroupHeadFit(head)
+  const yearsShown = !span || (fit?.years ?? true)
 
   useEffect(() => {
     if (!editing) return
@@ -143,6 +148,9 @@ export function GroupRow({
 
   return (
     <div
+      ref={head}
+      // What the head measures the years by while they are not drawn.
+      data-years={span ?? undefined}
       className={['q-group', block.allDone && 'complete', dragging && 'dragging', pulse && 'pulse', target && 'is-target']
         .filter(Boolean)
         .join(' ')}
@@ -207,10 +215,10 @@ export function GroupRow({
           />
         ) : (
           <>
-            <Tip as="b" id={nameId} text={block.group.name} whenClipped>
+            <Tip as="b" id={nameId} text={yearsShown ? block.group.name : `${block.group.name} ${span}`} whenClipped={yearsShown}>
               {block.group.name}
             </Tip>
-            {span && (
+            {span && yearsShown && (
               <Tip className="q-year" text={copy.quantum.list.itemActions.groupYears}>
                 {span}
               </Tip>
@@ -241,6 +249,7 @@ export function GroupRow({
         minutesLeft={block.minutesLeft}
         status={null}
         size="group"
+        bar={fit?.bar}
       />
       {/* An empty group's trash is the full group's, in the same place (H-035): one click deletes it (toast and Undo, H-029); a group with items asks first. */}
       {block.items.length === 0 && onDelete && (

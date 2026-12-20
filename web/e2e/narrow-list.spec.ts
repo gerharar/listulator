@@ -203,6 +203,8 @@ test('quantum at 800 x 600: names keep their floors, a head short of room gives 
   await open(page, 'quantum', SHORT_WINDOW)
   await expectFloors(page)
   await expectNoSidewaysScroll(page, SHORT_WINDOW.width)
+  // eX-Zed's years and bar give way whole (X-042); Quantum's years stay, and every head keeps a bar.
+  await expect(page.locator('.q-group .q-year')).toHaveCount(3)
 
   const drawn = await heads(page, 178)
   // A name with room beside the whole bar keeps the whole bar.
@@ -241,23 +243,110 @@ test('quantum at 1440: the rail open, and a head with room keeps the whole bar',
   for (const head of drawn) if (head.bar < 177) expect(head.lost, head.name).toBeGreaterThan(0)
 })
 
-test('exzed at 1128 x 600: "Part 1" is whole, a head short of room steps its bar to 80, floors hold, nothing scrolls sideways', async ({ page }) => {
-  // Design's state has no years on the group heads; with them the floor cannot fit at 1128 (a question to design).
-  await open(page, 'exzed', EXZED_WINDOW, {}, ITEMS.map((item) => ({ ...item, year: null })))
+/** ITEMS with a year each, so that every head has years ("(2002–2003)", "(2004–2005)", "(2006)"), and the runtime given. 3015 each is "100h 30m left" on a head, 6000 "200h left". */
+const ranged = (minutes: number) => ITEMS.map((item, at) => ({ ...item, year: 2002 + at, timeToConsumeMinutes: minutes }))
+
+/**
+ * Per eX-Zed head, what it draws (X-042), and what is wrong with it: parts painted over one another or past the row, or a step taken that the room did not ask for. `room` is what the name, its years, the bar
+ * and the bar's gap share; the figures are design's (bars 164 and 84 with their frame, a gap of 8, nine 16px characters).
+ */
+const spectrumHeads = (page: Page) =>
+  page.locator('.q-group').evaluateAll((all) =>
+    all.map((head) => {
+      const box = (selector: string) => head.querySelector<HTMLElement>(selector)?.getBoundingClientRect() ?? null
+      const text = head.querySelector<HTMLElement>('.name b')!
+      const span = head.getAttribute('data-years')
+      const drawnYears = box('.q-year')
+      const meter = box('.q-meter')
+      const whole = text.scrollWidth
+      const wrong: string[] = []
+
+      const parts = ['.name b', '.q-year', '.q-group-rename', '.q-meter', '.q-pct', '.q-slot.count', '.q-slot.time'].flatMap((selector) => {
+        const found = box(selector)
+
+        return found ? [{ selector, left: found.left, right: found.right }] : []
+      })
+      parts.forEach((part, at) => {
+        const next = parts[at + 1]
+        if (next && part.right > next.left + 0.5) wrong.push(`${part.selector} is painted over ${next.selector}`)
+      })
+      if (parts.at(-1)!.right > head.getBoundingClientRect().right + 0.5) wrong.push('past the row')
+
+      const name = box('.name b')!.width
+      const bar = meter?.width ?? null
+      const room = box('.name')!.width + box('.q-group-fill')!.width + (bar === null ? 0 : bar + 8)
+      const years = span ? span.length * 16 : 0
+      const spanned = years ? whole + 8 + years : whole
+      if (name < Math.min(whole, 9 * 16) - 1) wrong.push(`the name is ${name}px of ${whole}`)
+      if (drawnYears && name < whole - 0.5) wrong.push('the name is cut beside the years')
+      if (drawnYears && Math.abs(drawnYears.width - years) > 0.5) wrong.push(`the years are ${drawnYears.width}px, measured as ${years}`)
+      if (bar === null && Math.min(whole, 9 * 16) + 84 + 8 <= room - 1) wrong.push('the bar is gone with room for it')
+      if (bar !== null && Math.abs(bar - 164) > 0.5 && Math.abs(bar - 84) > 0.5) wrong.push(`a ${bar}px bar`)
+      if (span && !drawnYears && spanned + 84 + 8 <= room - 1) wrong.push('the years are gone with room for them')
+      if (span && !drawnYears && bar !== null && bar > 100) wrong.push('the 160 bar beside no years')
+      if (bar !== null && bar < 100 && (!span || drawnYears) && spanned + 164 + 8 <= room - 1) wrong.push('the 80 bar with room for the 160')
+
+      const step = bar === null ? 0 : span && !drawnYears ? 1 : bar < 100 ? 2 : 3
+
+      return { name: text.textContent!, bar: bar === null ? null : Math.round(bar), years: drawnYears !== null, cut: name < whole - 0.5, step, percent: head.querySelector('.q-pct')!.textContent, wrong }
+    }),
+  )
+
+const expectSound = async (page: Page) => {
+  await expect.poll(async () => (await spectrumHeads(page)).flatMap((head) => head.wrong.map((what) => `${head.name}: ${what}`))).toEqual([])
+
+  return spectrumHeads(page)
+}
+
+test('exzed at 1128 x 600: a head short of room drops its years whole, then with an extreme time its bar, and paints over nothing', async ({ page }) => {
+  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
   await expect(railOpen(page)).toBeVisible()
-  await expectFloors(page, [['.q-item .title', 12]])
+  const drawn = await expectSound(page)
+  await expectFloors(page)
   await expectNoSidewaysScroll(page, EXZED_WINDOW.width)
 
-  const drawn = await heads(page, 164)
-  expect(drawn[0]!.short, 'Part 1 is whole').toBeLessThan(1)
-  for (const head of drawn) {
-    // 160 or 80 inside a 2px frame, never between; 80 only for a name the 160 bar would cut.
-    expect([84, 164], `${head.name}: ${head.bar}`).toContain(Math.round(head.bar))
-    if (head.bar < 100) expect(head.lost, head.name).toBeGreaterThan(0)
+  // "100h 30m left": not even "Part 1" keeps the bar; the percentage stays.
+  expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: null, years: false, cut: false, percent: '0%' })
+  expect(drawn[1]).toMatchObject({ bar: null, years: false, cut: true })
+  await expect(page.locator('.q-group .q-year')).toHaveCount(0)
+
+  // The name's hover says what was left out, whether the name is cut or not.
+  await page.locator('.q-group .name b', { hasText: 'Part 1' }).hover()
+  await expect(page.locator('.q-tooltip')).toHaveText('Part 1 (2002–2003)')
+})
+
+test('exzed at 1128 x 600: with "200h left" a short name keeps the 80px bar, a long one gives it up', async ({ page }) => {
+  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(6000))
+  const drawn = await expectSound(page)
+
+  expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: 84, years: false, cut: false })
+  expect(drawn[1]).toMatchObject({ bar: null, years: false, cut: true })
+})
+
+test('exzed: widening takes a head’s steps back in reverse, each head by its own text', async ({ page }) => {
+  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
+  const first = await expectSound(page)
+
+  let before = first
+  for (const width of [1280, 1440, 1600, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    const drawn = await expectSound(page)
+    drawn.forEach((head, at) => expect(head.step, `${head.name} at ${width}`).toBeGreaterThanOrEqual(before[at]!.step))
+    before = drawn
   }
-  expect(drawn[1]!.bar).toBeCloseTo(84, 0)
-  expect(drawn[2]!.bar).toBeCloseTo(84, 0)
-  // A finished short bar is the four bands, a quarter each, drawn by the bar's rule to 80 x 16.
+  // "Part 1" has its years and the 160 bar again.
+  expect(before[0]).toMatchObject({ bar: 164, years: true, cut: false })
+
+  await page.setViewportSize(EXZED_WINDOW)
+  await expect.poll(async () => (await spectrumHeads(page)).map((head) => head.step)).toEqual(first.map((head) => head.step))
+})
+
+test('exzed at 1440: a finished head’s 80px bar is the four bands, a quarter each', async ({ page }) => {
+  await open(page, 'exzed', WIDE_WINDOW)
+  const drawn = await expectSound(page)
+  expect(drawn[2]).toMatchObject({ bar: 84 })
+
+  // Drawn by the bar's rule to 80 x 16 (there is no art at that size).
   const fills = await page.locator('.q-group').nth(2).locator('.q-meter svg rect').evaluateAll((rects) => [...new Set(rects.map((rect) => rect.getAttribute('fill')))])
   expect(fills).toEqual(['#ff0000', '#ffff00', '#00ff00', '#00ffff'])
 })

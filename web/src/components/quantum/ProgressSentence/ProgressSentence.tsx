@@ -7,7 +7,7 @@ import { MeterBar, PercentLabel } from '../MeterBar/MeterBar.js'
 import type { PickedStatus } from '../StatusPicker/StatusPicker.js'
 import { LeftText } from './LeftText.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
-import { GroupMeter, useGroupBarWidths } from '../MeterBar/GroupMeter.js'
+import { GroupMeter, useGroupBarWidths, type SpectrumBar } from '../MeterBar/GroupMeter.js'
 import type { Theme } from '../../../lib/preferences/theme.js'
 
 const SENTENCE_SIZES = {
@@ -180,6 +180,8 @@ export interface ProgressSentenceProps {
   runtimesPending?: number
   /** For a group head, whose name is made of its name and this sentence (an `aria-labelledby`). */
   id?: string
+  /** eX-Zed's group head, short of room (X-042): which bar it draws, or none. Quantum's finds its own width. */
+  bar?: SpectrumBar
 }
 
 export function ProgressSentence({
@@ -190,6 +192,7 @@ export function ProgressSentence({
   size = 'group',
   runtimesPending = 0,
   id,
+  bar,
 }: ProgressSentenceProps) {
   const { count, allDone, left } = formatProgress(done, total, minutesLeft, status, runtimesPending)
   const exzed = useTheme() === 'exzed'
@@ -202,7 +205,7 @@ export function ProgressSentence({
       {count}
     </span>
   )
-  const barWidths = useGroupBarWidths()
+  const barWidths = useGroupBarWidths(bar)
   const leftText = left !== null && (
     <Tip
       className={allDone ? 'q-left all-done' : 'q-left'}
@@ -216,10 +219,14 @@ export function ProgressSentence({
   return (
     <div
       id={id}
-      className={size === 'header' ? 'q-progress header' : slotted ? 'q-progress group' : 'q-progress'}
+      className={size === 'header' ? 'q-progress header' : slotted ? (bar === 'none' ? 'q-progress group no-bar' : 'q-progress group') : 'q-progress'}
       style={slotted ? ({ '--bar-full': `${barWidths.full}px`, '--bar-least': `${barWidths.least}px` } as CSSProperties) : undefined}
     >
-      {slotted ? <GroupMeter done={done} total={total} /> : <MeterBar done={done} total={total} big={size === 'header'} />}
+      {!slotted ? (
+        <MeterBar done={done} total={total} big={size === 'header'} />
+      ) : (
+        bar !== 'none' && <GroupMeter done={done} total={total} short={bar === 'short'} />
+      )}
       <PercentLabel done={done} total={total} px={sizes.percent} />
       <span className="q-sep">·</span>
       {slotted ? (
