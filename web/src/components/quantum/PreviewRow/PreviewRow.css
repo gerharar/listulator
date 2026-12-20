@@ -21,6 +21,8 @@
 .q-preview-row .tt {
   flex: 1;
   min-width: 0;
+  /* The year belongs to the title and never gets out of its box (X-045). */
+  overflow: hidden;
   display: flex;
   align-items: baseline;
   gap: 7px;
