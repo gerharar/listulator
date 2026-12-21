@@ -76,8 +76,9 @@ import { noteRoomFor } from './noteRoom.js'
 import { useScrollEnds } from './useScrollEnds.js'
 import { useRailLayout } from './useRailLayout.js'
 import { useNarrowList, useNarrowRail } from './useNarrowList.js'
+import { useGroupBar } from './useGroupBar.js'
 import { ListMorePopover, type MoreMode, type PreviewState } from './ListMorePopover.js'
-import { buildSpine, listTotals } from './spine.js'
+import { buildSpine, listTotals, yearSpanLabel } from './spine.js'
 import { dropPinEdge, type PinEdge } from './dropPin.js'
 import { useListHeights } from './useListHeights.js'
 import { buildRowModel, centreOn, offsetOf, revealScrollTop, scrollAfterChange, scrollAfterDrop, scrollAfterResize, scrollKeepingUnit, shouldVirtualize, type VirtualizationMode } from './rowModel.js'
@@ -655,6 +656,9 @@ function ListView({
   // H-050: under a 960px list the rail starts folded, and what the reader does with it there is not saved.
   const colsRef = useRef<HTMLDivElement>(null)
   const narrow = useNarrowList(colsRef)
+  // eX-Zed's one bar width for every group head (X-048), from every group's name and years, shown or not.
+  const groupTexts = useMemo(() => units.flatMap((unit) => (unit.kind === 'group' ? [{ name: unit.group.name, years: yearSpanLabel(unit.yearSpan) }] : [])), [units])
+  const groupBar = useGroupBar(colsRef, spine, groupTexts)
   const [railShut, setRail] = useNarrowRail(narrow, railHidden, (hidden) => {
     setRailHidden(hidden)
     void saveRailHidden(getPreferencesStore(), listId, hidden)
@@ -1663,6 +1667,7 @@ function ListView({
                         ? moves.over.pos
                         : null
                     }
+                    bar={groupBar}
                     pulse={pulseIds.has(unit.group.id)}
                     flash={pulseIds.has(unit.group.id) ? (flashStep ?? undefined) : undefined}
                   />

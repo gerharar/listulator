@@ -2,32 +2,11 @@ import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from '
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { SPECTRUM_FULL, SPECTRUM_SHORT, type SpectrumBar } from '../../components/quantum/MeterBar/GroupMeter.js'
 
-export interface GroupHeadFit {
-  bar: SpectrumBar
-  /** False: the years are left out, whole, and the name's hover says them. */
-  years: boolean
-}
-
 /** eX-Zed's gap on a group head: between the name and its years, and between the bar and the percentage. */
-const GAP = 8
+export const HEAD_GAP = 8
 
 /** The characters a group name keeps (X-041). */
-const NAME_FLOOR = 9
-
-/**
- * What gives way on an eX-Zed group head short of room (X-042), in this order, each step all or nothing: the bar steps from 160 to 80px; the years go, whole; the name is cut, down to 9 characters; the bar goes
- * (the percentage stays). Taken from the head's own room and text alone, never from what is drawn now, so a head that gets wider takes the steps back in reverse.
- *
- * `room` is what the name, the years, the bar and the bar's gap share; `name` the whole name's width, `years` the years' (0: a head without), `cell` one character of the pixel face.
- */
-export function fitGroupHead({ room, name, years, cell }: { room: number; name: number; years: number; cell: number }): GroupHeadFit {
-  const fits = (text: number, bar: number) => text + bar + GAP <= room + 0.5
-  const spanned = years > 0 ? name + GAP + years : name
-  if (fits(spanned, SPECTRUM_FULL)) return { bar: 'full', years: true }
-  if (fits(spanned, SPECTRUM_SHORT)) return { bar: 'short', years: true }
-
-  return { bar: fits(Math.min(name, NAME_FLOOR * cell), SPECTRUM_SHORT) ? 'short' : 'none', years: years === 0 }
-}
+export const NAME_FLOOR = 9
 
 /**
  * Whether a head keeps its years (X-048): they are part of its title, so each head decides for itself, against the bar the list chose (`fitExzedBar`), never against what the others need. Where name and years do not
@@ -36,48 +15,61 @@ export function fitGroupHead({ room, name, years, cell }: { room: number; name: 
  */
 export function fitHeadYears({ room, name, years, bar }: { room: number; name: number; years: number; bar: SpectrumBar }): boolean {
   if (years === 0) return true
-  const beside = bar === 'full' ? SPECTRUM_FULL + GAP : bar === 'short' ? SPECTRUM_SHORT + GAP : 0
+  const beside = bar === 'full' ? SPECTRUM_FULL + HEAD_GAP : bar === 'short' ? SPECTRUM_SHORT + HEAD_GAP : 0
 
-  return name + GAP + years + beside <= room + 0.5
+  return name + HEAD_GAP + years + beside <= room + 0.5
 }
 
-const WHOLE: GroupHeadFit = { bar: 'full', years: true }
+/** What a drawn head's own parts say: the room its name, its years and the bar share, the width of its whole name, and one cell of the pixel face. */
+export interface HeadMeasure {
+  room: number
+  name: number
+  cell: number
+}
 
 /**
- * The fit of one group head, measured from it: undefined outside eX-Zed, where the bar finds its own width (H-050, `GroupMeter`). What it measures does not change with what it decides, so the two cannot chase each
- * other: the room is the head's width less everything that never gives way, and the years' width is their character count, one cell each in the pixel face, whether they are drawn or not.
+ * One drawn head, measured. What it measures does not change with what is decided about it, so the decisions cannot chase each other: `room` is the head's width less everything that never gives way (the bar's slot
+ * and its gap are added back), and the years' width is their character count, one cell each in the pixel face, whether they are drawn or not. A head not laid out, or one whose name is being typed, gives null.
  */
-export function useGroupHeadFit(row: RefObject<HTMLElement | null>): GroupHeadFit | undefined {
+export function measureHead(head: HTMLElement): HeadMeasure | null {
+  const name = head.querySelector<HTMLElement>(':scope > .name')
+  const text = name?.querySelector<HTMLElement>(':scope > b')
+  const fill = head.querySelector<HTMLElement>(':scope > .q-group-fill')
+  const progress = head.querySelector<HTMLElement>(':scope > .q-progress')
+  if (!name || !text || !fill || !progress || head.clientWidth === 0) return null
+
+  const style = getComputedStyle(head)
+  const contentRight = head.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight)
+  const last = head.querySelector<HTMLElement>(':scope > .q-group-remove') ?? progress
+  const lastRight = last.getBoundingClientRect().right + parseFloat(getComputedStyle(last).marginRight)
+  const slot = progress.querySelector<HTMLElement>(':scope > .q-meter-slot')
+  const bar = slot ? slot.getBoundingClientRect().width + HEAD_GAP : 0
+  const box = name.getBoundingClientRect()
+  const fixed = lastRight - box.left - box.width - fill.getBoundingClientRect().width - bar
+
+  return { room: contentRight - box.left - fixed, name: text.scrollWidth, cell: parseFloat(getComputedStyle(text).fontSize) }
+}
+
+/**
+ * Whether one eX-Zed group head keeps its years, against the bar the list chose (X-048): undefined outside eX-Zed, where the years are laid out inside the title and need no deciding. The head never decides the bar.
+ */
+export function useGroupHeadYears(row: RefObject<HTMLElement | null>, bar: SpectrumBar = 'full'): boolean | undefined {
   const exzed = useTheme() === 'exzed'
-  const [fit, setFit] = useState(WHOLE)
-  const current = useRef(WHOLE)
+  const [years, setYears] = useState(true)
+  const current = useRef(true)
 
   const measure = useCallback(() => {
     const head = row.current
-    const name = head?.querySelector<HTMLElement>(':scope > .name')
-    const text = name?.querySelector<HTMLElement>(':scope > b')
-    const fill = head?.querySelector<HTMLElement>(':scope > .q-group-fill')
-    const progress = head?.querySelector<HTMLElement>(':scope > .q-progress')
-    // A head not laid out, or one whose name is being typed, keeps what it had.
-    if (!head || !name || !text || !fill || !progress || head.clientWidth === 0) return
+    const measured = head ? measureHead(head) : null
+    if (!head || !measured) return
 
-    const style = getComputedStyle(head)
-    const contentRight = head.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight)
-    const last = head.querySelector<HTMLElement>(':scope > .q-group-remove') ?? progress
-    const lastRight = last.getBoundingClientRect().right + parseFloat(getComputedStyle(last).marginRight)
-    const slot = progress.querySelector<HTMLElement>(':scope > .q-meter-slot')
-    const bar = slot ? slot.getBoundingClientRect().width + GAP : 0
-    const box = name.getBoundingClientRect()
-    const fixed = lastRight - box.left - box.width - fill.getBoundingClientRect().width - bar
-
-    const cell = parseFloat(getComputedStyle(text).fontSize)
-    const next = fitGroupHead({ room: contentRight - box.left - fixed, name: text.scrollWidth, years: (head.dataset.years?.length ?? 0) * cell, cell })
-    if (next.bar === current.current.bar && next.years === current.current.years) return
+    const next = fitHeadYears({ room: measured.room, name: measured.name, years: (head.dataset.years?.length ?? 0) * measured.cell, bar })
+    if (next === current.current) return
     current.current = next
-    setFit(next)
-  }, [row])
+    setYears(next)
+  }, [row, bar])
 
-  // After every render: the name, the counts and the time are all in them.
+  // After every render: the name, the counts, the time and the list's bar are all in them.
   useLayoutEffect(() => {
     if (exzed) measure()
   })
@@ -99,5 +91,5 @@ export function useGroupHeadFit(row: RefObject<HTMLElement | null>): GroupHeadFi
     }
   }, [exzed, measure, row])
 
-  return exzed ? fit : undefined
+  return exzed ? years : undefined
 }

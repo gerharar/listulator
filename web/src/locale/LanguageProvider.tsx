@@ -53,6 +53,11 @@ export function useLanguage(): LanguageContextValue {
   return context
 }
 
+/** The running language where no provider is mounted (a screen rendered alone): English, which is what `copy` speaks until one is set. */
+export function useActiveLanguage(): Language {
+  return useContext(LanguageReactContext)?.language ?? 'en'
+}
+
 /**
  * For a component that only needs the words, not the switcher — reading
  * `copy` directly would work too, but wouldn't re-render on a language
