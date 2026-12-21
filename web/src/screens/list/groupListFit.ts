@@ -4,7 +4,7 @@ import { NARROW_LIST_WIDTH } from './useNarrowList.js'
 
 /**
  * What a narrow list does to its group heads, decided once for the whole list from every group's head (X-044, H-050 amended): rows never fall out of alignment, so only a name's own "…" is per head. Pure: it takes
- * each head's room and text widths, never what is drawn now, so a list that gets wider takes the steps back in reverse. Quantum's is not wired in yet (Phase 64.5).
+ * each head's room and text widths, never what is drawn now, so a list that gets wider takes the steps back in reverse. 
  */
 export interface HeadRoom {
   /** What the name, the years and the bar share: the head's room less its fixed parts and the gaps between those three. */
@@ -37,13 +37,12 @@ export function fitExzedBar(heads: readonly HeadRoom[], { listWidth, language }:
 }
 
 /**
- * Quantum (H-050 amended): every bar shortens to the width the head with the least room needs, down to `least`; then every head's years go, when one cannot show nine characters of its name with its own. `bar` is
- * the width the bar's column gets, which `meterFit` rounds to whole cells.
+ * Quantum (H-050 as restated): below a 960px list every bar shortens to one width, the one the head with the least room needs for its whole name and years beside it, never under `least`; at 960 and wider every bar is
+ * `full`. The list decides only this width; a head's years and name are its own (`fitHeadYears`). The width is a figure in pixels, which the caller rounds to whole cells (`groupBarFit`).
  */
-export function fitQuantumList(heads: readonly HeadRoom[], { listWidth, full, least }: { listWidth: number; full: number; least: number }): { bar: number; years: boolean } {
-  if (listWidth >= NARROW_LIST_WIDTH) return { bar: full, years: true }
+export function fitQuantumBar(heads: readonly HeadRoom[], { listWidth, full, least }: { listWidth: number; full: number; least: number }): number {
+  if (listWidth >= NARROW_LIST_WIDTH) return full
   const spare = heads.reduce((smallest, head) => Math.min(smallest, head.room - head.name - head.years), full)
-  const years = heads.every((head) => head.years === 0 || fits(head, Math.min(head.name, head.floor) + head.years + least))
 
-  return { bar: Math.max(least, spare), years }
+  return Math.max(least, spare)
 }

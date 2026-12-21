@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from '../../lib/preferences/language.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumList, type HeadRoom } from './groupListFit.js'
+import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
 
 /**
  * A head, in pixels: `room` is what its name, its years and its bar share (the gaps between them already taken off), `name` the whole name, `floor` its first nine characters, `years` the years with the gap before
@@ -59,48 +59,44 @@ describe('fitExzedBar (X-044, X-048): the list decides only the bar', () => {
   })
 })
 
-describe('fitQuantumList (H-050 amended): one bar width for the list, then the years', () => {
+describe('fitQuantumBar (H-050 as restated): the list decides only the bar, one width for every head', () => {
   const full = 180
   const least = 59
-  const fit = (heads: HeadRoom[], listWidth = 800) => fitQuantumList(heads, { listWidth, full, least })
+  const fit = (heads: HeadRoom[], listWidth = 800) => fitQuantumBar(heads, { listWidth, full, least })
   const roomy = head(2000)
-  /** A head with a 300px name, 100px of years, needs this for a bar of `bar` pixels. */
+  /** A head with a 300px name and 100px of years needs this for a bar of `bar` pixels. */
   const needs = (bar: number) => 300 + 100 + bar
 
   it('keeps full bars while every name shows whole with its years beside them', () => {
-    expect(fit([roomy, head(needs(full))])).toEqual({ bar: full, years: true })
-    expect(fit([])).toEqual({ bar: full, years: true })
+    expect(fit([roomy, head(needs(full))])).toBe(full)
+    expect(fit([])).toBe(full)
   })
 
   it('gives every head the width the one with the least room needs', () => {
-    expect(fit([roomy, head(needs(120)), head(needs(150))])).toEqual({ bar: 120, years: true })
-    expect(fit([roomy, head(needs(least))])).toEqual({ bar: least, years: true })
+    expect(fit([roomy, head(needs(120)), head(needs(150))])).toBe(120)
+    expect(fit([roomy, head(needs(least))])).toBe(least)
   })
 
-  it('never goes under the smallest bar: the name is cut there, the years still on while nine characters show', () => {
-    expect(fit([roomy, head(needs(least) - 1)])).toEqual({ bar: least, years: true })
-    expect(fit([roomy, head(150 + 100 + least)])).toEqual({ bar: least, years: true })
+  it('never goes under the smallest bar: a head with less room than that has its own years dropped and its name cut (`fitHeadYears`), the list’s bar stays', () => {
+    expect(fit([roomy, head(needs(least) - 1)])).toBe(least)
+    expect(fit([roomy, head(0)])).toBe(least)
   })
 
-  it('then drops the years from every head when one cannot show nine characters with its own, the bars staying smallest', () => {
-    expect(fit([roomy, head(150 + 100 + least - 1)])).toEqual({ bar: least, years: false })
-    expect(fit([roomy, head(0)])).toEqual({ bar: least, years: false })
+  it('never goes over the whole bar', () => {
+    expect(fit([roomy])).toBe(full)
   })
 
-  it('does not drop the years for a head that has none, however little room it has', () => {
-    expect(fit([roomy, head(10, { years: 0 })])).toEqual({ bar: least, years: true })
+  it('asks of a head without years only its name', () => {
+    expect(fit([head(300 + 120, { years: 0 }), roomy])).toBe(120)
   })
 
-  it('never asks a name shorter than nine characters for more than itself', () => {
-    expect(fit([head(80 + 100 + least, { name: 80 })])).toEqual({ bar: least, years: true })
-  })
-
-  it('takes a room short by the rounding of a fraction of a pixel as fitting', () => {
-    expect(fit([head(150 + 100 + least - 0.4)])).toEqual({ bar: least, years: true })
+  it('is not moved by the floor: years never decide the list, only the bar does', () => {
+    expect(fit([head(needs(100), { floor: 10 })])).toBe(100)
+    expect(fit([head(needs(100), { floor: 290 })])).toBe(100)
   })
 
   it('takes no step at 960 and wider, whatever a head needs', () => {
-    expect(fit([head(0)], 960)).toEqual({ bar: full, years: true })
-    expect(fit([head(0)], 959)).toEqual({ bar: least, years: false })
+    expect(fit([head(0)], 960)).toBe(full)
+    expect(fit([head(0)], 959)).toBe(least)
   })
 })

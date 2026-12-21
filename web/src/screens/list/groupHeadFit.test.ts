@@ -38,4 +38,21 @@ describe('fitHeadYears (X-048): a head keeps its years while they fit beside its
   it('does not ask for the name cut: a short room only drops the years, the name’s own "…" is the head’s', () => {
     expect(fit(9 * cell, 'short')).toBe(false)
   })
+
+  describe('under Quantum’s bar, a width in pixels (H-050)', () => {
+    /** The proportional face's gap between a name and its years is 7px, not eX-Zed's 8. */
+    const quantum = (room: number, bar: number, over: { name?: number; years?: number } = {}) => fitHeadYears({ room, name: 200, years: 60, gap: 7, bar, ...over })
+    const needs = (bar: number) => 200 + 7 + 60 + bar + 8
+
+    it('keeps the years at exactly the room the list’s bar leaves, and drops them a pixel short', () => {
+      expect(quantum(needs(180), 180)).toBe(true)
+      expect(quantum(needs(180) - 1, 180)).toBe(false)
+      expect(quantum(needs(59), 59)).toBe(true)
+      expect(quantum(needs(59) - 1, 59)).toBe(false)
+    })
+
+    it('keeps nothing to drop on a head without years', () => {
+      expect(quantum(0, 180, { years: 0 })).toBe(true)
+    })
+  })
 })

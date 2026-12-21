@@ -9,15 +9,22 @@ export const HEAD_GAP = 8
 export const NAME_FLOOR = 9
 
 /**
- * Whether a head keeps its years (X-048): they are part of its title, so each head decides for itself, against the bar the list chose (`fitExzedBar`), never against what the others need. Where name and years do not
- * fit together beside that bar they drop whole (the name's hover then says them) and only then does the name get its "…". `room` is what the name, its years and the bar share, `years` their width (0: a head
- * without, which has nothing to drop), and a head with no bar has no gap to keep before it either. Taken from the head's own room and text alone, never from what is drawn now, so it cannot chase itself.
+ * Whether a head keeps its years (X-048, H-050): they are part of its title, so each head decides for itself, against the bar the list chose (`fitExzedBar`, `fitQuantumBar`), never against what the others need. Where name and
+ * years do not fit together beside that bar they drop whole (the name's hover then says them) and only then does the name get its "…". `room` is what the name, its years and the bar share, `years` their width (0: a head
+ * without, which has nothing to drop), `gap` the space between name and years (eX-Zed's 8, Quantum's 7), and a head with no bar has no gap to keep before it either. `bar` is eX-Zed's one of three, or Quantum's width in
+ * pixels. Taken from the head's own room and text alone, never from what is drawn now, so it cannot chase itself.
  */
-export function fitHeadYears({ room, name, years, bar }: { room: number; name: number; years: number; bar: SpectrumBar }): boolean {
+export function fitHeadYears({ room, name, years, bar, gap = HEAD_GAP }: { room: number; name: number; years: number; bar: SpectrumBar | number; gap?: number }): boolean {
   if (years === 0) return true
-  const beside = bar === 'full' ? SPECTRUM_FULL + HEAD_GAP : bar === 'short' ? SPECTRUM_SHORT + HEAD_GAP : 0
 
-  return name + HEAD_GAP + years + beside <= room + 0.5
+  return name + gap + years + besideBar(bar) <= room + 0.5
+}
+
+/** The space a bar takes with the gap before it: eX-Zed's 160 or 80 framed, or Quantum's width; none for a head with no bar. */
+export function besideBar(bar: SpectrumBar | number): number {
+  if (typeof bar === 'number') return bar + HEAD_GAP
+
+  return bar === 'full' ? SPECTRUM_FULL + HEAD_GAP : bar === 'short' ? SPECTRUM_SHORT + HEAD_GAP : 0
 }
 
 /** What a drawn head's own parts say: the room its name, its years and the bar share, the width of its whole name, and one cell of the pixel face. */
