@@ -259,7 +259,7 @@ for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
         chip.evaluate((el) => { const range = document.createRange(); range.selectNodeContents(el.firstChild!); return range.getBoundingClientRect().left }),
         chip.evaluate((el) => { const range = document.createRange(); range.selectNodeContents(el.firstChild!); return range.getBoundingClientRect().right }),
       ])
-      expect(nameLeft - chipBox.left, 'the name starts 12px in').toBe(12)
+      expect(nameLeft - chipBox.left, 'the name starts 12px in (within a layout unit, 1/64px: WebKit on Linux reads 12.00002, BL-226)').toBeCloseTo(12, 1)
       expect([closeBox.width, closeBox.height], 'the close icon sits in a 24px block').toEqual([24, 24])
       expect(await style(close, ['padding-top', 'padding-left', 'color']), 'the 16px icon inside it, in ctl').toEqual({ 'padding-top': '4px', 'padding-left': '4px', color: ctl })
       expect(chipBox.right - closeBox.right, 'the block is 4px from the right edge').toBe(4)

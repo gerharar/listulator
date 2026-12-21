@@ -66,6 +66,8 @@ test('the "I’m tired of going through" picker ends in the 6 x 5 triangle, on t
 })
 
 test('the Edit window’s Platform field ends in the 6 x 5 triangle in the value’s colour, on the value’s cap middle, down shut and up open, in both placements of its panel', async ({ page }) => {
+  // Four rounds of reads at 4x on a CI runner's WebKit took over the 30s default (BL-226).
+  test.slow()
   const title = `e2e triangle-pickers edit ${Date.now()}`
   const id = await makeList(page.request, title, 'game', [
     { title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3'] },

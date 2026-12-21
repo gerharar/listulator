@@ -55,7 +55,10 @@ for (const skin of SKINS) {
       return { content: box.width - parseFloat(css.paddingRight), margin: css.paddingRight, gap: arrow.left - (box.left + 9 * 16), fontSize: css.fontSize, letterSpacing: css.letterSpacing, arrowWidth: arrow.width }
     })
 
-    expect(read).toEqual({ content: 164, margin: '2px', gap: 4, fontSize: '16px', letterSpacing: 'normal', arrowWidth: 16 })
+    // The gap within a layout unit (1/64px): WebKit on Linux reads 3.984375 (BL-226).
+    const { gap, ...rest } = read
+    expect(rest).toEqual({ content: 164, margin: '2px', fontSize: '16px', letterSpacing: 'normal', arrowWidth: 16 })
+    expect(gap, 'the arrow 4px after the "g"').toBeCloseTo(4, 1)
   })
 }
 

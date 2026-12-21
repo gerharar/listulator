@@ -59,7 +59,8 @@ test.describe('the kind tag in a list row', () => {
     expect(new Set(found.map((tag) => tag.width)).size, 'one width for every tag').toBe(1)
     // The longest label, Compilation, has the least room: the Tag card's 2px of padding and 2px border each side (51.6), and no tracking.
     const longest = found.find((tag) => tag.label === 'Compilation')!
-    expect(longest.left).toBeGreaterThanOrEqual(4)
+    // A layout unit is 1/64px: WebKit on Linux reads 3.984375 where the Mac reads 4 (BL-226).
+    expect(longest.left).toBeGreaterThanOrEqual(4 - 1 / 64)
     expect(longest.left).toBeLessThan(6)
   })
 
