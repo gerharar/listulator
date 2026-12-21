@@ -187,9 +187,22 @@ html.theme-exzed .q-layer.reach > .q-layer-tab {
 html.theme-exzed .q-layer-tab > span {
   line-height: 16px;
 }
-/* The label is a control at rest: `ctl`, not the secondary grey (design's D47); under the pointer Quantum's hover colour is left alone. */
-html.theme-exzed .q-layer-tab:not(:hover) {
+/* The label is a control at rest: `ctl`, not the secondary grey (design's D47). */
+html.theme-exzed .q-layer-tab {
   color: var(--zx-ctl);
+}
+/*
+ * Keyboard focus is the 2px `acc` ring every control has (X-035), not the block: the tab stays paper with `ctl` words. This undoes Quantum's wash and ink for focus (LayerCard.css) and leaves the ring.
+ * Under the pointer (X-045 item 2; the role `c-hover`, not `acc-dim`, which is a tab or chip not chosen) the fill and the 4px edge are `acc` and the words `acc-ink`: the tab is the Back target, a
+ * button. After the focus rule and as specific, so a tab both focused and under the pointer is the block with the ring.
+ */
+html.theme-exzed .q-layer-tab:focus-visible {
+  background: var(--c-tint-ground);
+}
+html.theme-exzed .q-layer-tab:hover {
+  background: var(--c-hover-ground);
+  border-color: var(--c-hover-line);
+  color: var(--c-hover-ink);
 }
 
 /*

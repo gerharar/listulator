@@ -23,7 +23,7 @@ describe('controls at rest are ctl', () => {
     ['styles/theme/exzed-rail.css', 'html.theme-exzed .q-rail-stub'],
     ['styles/theme/exzed-rows.css', 'html.theme-exzed .q-handle'],
     ['styles/theme/exzed-rows.css', 'html.theme-exzed .q-item .q-icon-btn.row'],
-    ['styles/theme/exzed.css', 'html.theme-exzed .q-layer-tab:not(:hover)'],
+    ['styles/theme/exzed.css', 'html.theme-exzed .q-layer-tab'],
   ]
 
   it.each(AT_REST)('%s: %s', (file, selector) => {

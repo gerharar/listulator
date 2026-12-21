@@ -88,8 +88,14 @@
   cursor: pointer;
   animation: q-tabIn 260ms ease-out;
 }
-.q-layer-tab:hover {
-  background: var(--c-hover-ground);
+/*
+ * Under the pointer and on keyboard focus (H-051): the hover wash over the tab's own fill, and the label ink2 to ink; no edge. The wash is a layer over the fill and not a replacement for it:
+ * `hover` equals `fill` on Jouhou and is a hair under it on the dark skins, so swapping one for the other showed nothing. eX-Zed draws it as its own block (`exzed.css`).
+ */
+.q-layer-tab:hover,
+.q-layer-tab:focus-visible {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-tint-ground);
+  color: var(--c-text-ink);
 }
 
 .q-veil {
