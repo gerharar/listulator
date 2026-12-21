@@ -246,18 +246,26 @@ test('quantum at 1440: the rail open, and a head with room keeps the whole bar',
 /** ITEMS with a year each, so that every head has years ("(2002–2003)", "(2004–2005)", "(2006)"), and the runtime given. 3015 each is "100h 30m left" on a head, 6000 "200h left". */
 const ranged = (minutes: number) => ITEMS.map((item, at) => ({ ...item, year: 2002 + at, timeToConsumeMinutes: minutes }))
 
+/** Items for a shape of groups, each with a year, the runtime given. */
+const itemsOf = (shape: { group: string; titles: string[] }[], minutes = 6000) =>
+  shape.flatMap(({ group, titles }, g) =>
+    titles.map((title, n) => ({ ...ITEMS[0]!, id: `s${g}-${n}`, title, orderIndex: g * 100 + n, timeToConsumeMinutes: minutes, consumedAt: null, year: 2002 + g, group })),
+  )
+
 /**
- * Per eX-Zed head, what it draws (X-042), and what is wrong with it: parts painted over one another or past the row, or a step taken that the room did not ask for. `room` is what the name, its years, the bar
- * and the bar's gap share; the figures are design's (bars 164 and 84 with their frame, a gap of 8, nine 16px characters).
+ * Per eX-Zed head, what it draws (X-048), and what is wrong with it on its own: parts painted over one another or past the row, years dropped with room for them, a name cut beside its years. `room` is what the
+ * name, its years and the bar with its gap share; the figures are design's (bars 164 and 84 with their frame, a gap of 8, nine 16px characters). What the list owes (one bar width, in one column) is `expectList`'s.
  */
 const spectrumHeads = (page: Page) =>
   page.locator('.q-group').evaluateAll((all) =>
-    all.map((head) => {
+    // A head whose name is being typed has no name to read.
+    all.filter((head) => head.querySelector('.name b')).map((head) => {
       const box = (selector: string) => head.querySelector<HTMLElement>(selector)?.getBoundingClientRect() ?? null
       const text = head.querySelector<HTMLElement>('.name b')!
       const span = head.getAttribute('data-years')
       const drawnYears = box('.q-year')
       const meter = box('.q-meter')
+      const slot = box('.q-meter-slot')
       const whole = text.scrollWidth
       const wrong: string[] = []
 
@@ -274,86 +282,243 @@ const spectrumHeads = (page: Page) =>
 
       const name = box('.name b')!.width
       const bar = meter?.width ?? null
-      const room = box('.name')!.width + box('.q-group-fill')!.width + (bar === null ? 0 : bar + 8)
+      const beside = bar === null ? 0 : bar + 8
+      const room = box('.name')!.width + box('.q-group-fill')!.width + beside
       const years = span ? span.length * 16 : 0
       const spanned = years ? whole + 8 + years : whole
       if (name < Math.min(whole, 9 * 16) - 1) wrong.push(`the name is ${name}px of ${whole}`)
       if (drawnYears && name < whole - 0.5) wrong.push('the name is cut beside the years')
       if (drawnYears && Math.abs(drawnYears.width - years) > 0.5) wrong.push(`the years are ${drawnYears.width}px, measured as ${years}`)
-      if (bar === null && Math.min(whole, 9 * 16) + 84 + 8 <= room - 1) wrong.push('the bar is gone with room for it')
       if (bar !== null && Math.abs(bar - 164) > 0.5 && Math.abs(bar - 84) > 0.5) wrong.push(`a ${bar}px bar`)
-      if (span && !drawnYears && spanned + 84 + 8 <= room - 1) wrong.push('the years are gone with room for them')
-      if (span && !drawnYears && bar !== null && bar > 100) wrong.push('the 160 bar beside no years')
-      if (bar !== null && bar < 100 && (!span || drawnYears) && spanned + 164 + 8 <= room - 1) wrong.push('the 80 bar with room for the 160')
+      if (span && !drawnYears && spanned + beside <= room + 0.5 - 1) wrong.push('the years are gone with room for them')
 
-      const step = bar === null ? 0 : span && !drawnYears ? 1 : bar < 100 ? 2 : 3
-
-      return { name: text.textContent!, bar: bar === null ? null : Math.round(bar), years: drawnYears !== null, cut: name < whole - 0.5, step, percent: head.querySelector('.q-pct')!.textContent, wrong }
+      return {
+        name: text.textContent!,
+        bar: bar === null ? null : Math.round(bar),
+        slot: slot ? [Math.round(slot.left), Math.round(slot.right)] : null,
+        years: drawnYears !== null,
+        room: Math.round(room),
+        whole: Math.round(whole),
+        span,
+        cut: name < whole - 0.5,
+        percent: head.querySelector('.q-pct')!.textContent,
+        // What the list's rule asks of this head, beside a 160 bar and beside an 80 one.
+        wholeBeside160: spanned + 164 + 8 <= room + 0.5,
+        floorBeside80: Math.min(whole, 9 * 16) + 84 + 8 <= room + 0.5,
+        wrong,
+      }
     }),
   )
 
-const expectSound = async (page: Page) => {
-  await expect.poll(async () => (await spectrumHeads(page)).flatMap((head) => head.wrong.map((what) => `${head.name}: ${what}`))).toEqual([])
+const listWidth = (page: Page) => page.evaluate(() => document.querySelector('.q-list-cols')!.clientWidth)
+const BAR_STEP = { none: 0, 84: 1, 164: 2 } as const
+const stepOf = (bar: number | null) => BAR_STEP[bar === null ? 'none' : (bar as 84 | 164)]
+/** design's cutoffs (X-048), measured in 64.4. */
+const EXZED_CUTOFF_EN = 1408
+const EXZED_CUTOFF_DE = 1536
+
+/** The list owes one bar width, in one column, and it is the one X-048 gives: 160 while every head fits whole, else 80 while every head keeps nine characters, else none; at the cutoff and above 160. */
+async function expectList(page: Page, cutoff = EXZED_CUTOFF_EN, checkRule = true) {
+  await expect
+    .poll(async () => {
+      const drawn = await spectrumHeads(page)
+      const problems = drawn.flatMap((head) => head.wrong.map((what) => `${head.name}: ${what}`))
+      if (new Set(drawn.map((head) => head.bar)).size > 1) problems.push(`bars of different widths: ${drawn.map((head) => head.bar)}`)
+      const slots = new Set(drawn.flatMap((head) => (head.slot ? [head.slot.join('-')] : [])))
+      if (slots.size > 1) problems.push(`bars not in one column: ${[...slots]}`)
+
+      if (!checkRule) return problems
+
+      const bar = drawn[0]!.bar
+      const wide = (await listWidth(page)) >= cutoff
+      const allWhole = drawn.every((head) => head.wholeBeside160)
+      const allFloor = drawn.every((head) => head.floorBeside80)
+      if (bar === 164 && !wide && !allWhole) problems.push('the 160 bar although a head cannot show its title whole beside it')
+      if (bar !== 164 && (wide || allWhole)) problems.push(`a ${bar} bar although every head fits beside 160`)
+      if (bar === 84 && !allFloor) problems.push('the 80 bar although a head cannot keep nine characters beside it')
+      if (bar === null && allFloor) problems.push('no bar although every head keeps nine characters beside 80')
+
+      return problems
+    })
+    .toEqual([])
 
   return spectrumHeads(page)
 }
 
-test('exzed at 1184 x 600: a head short of room drops its years whole, then with an extreme time its bar, and paints over nothing', async ({ page }) => {
+test('exzed at 1184 x 600: one bar width for the list, from the head with the least room; each head keeps its years if they fit, and nothing is painted over', async ({ page }) => {
   await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
   await expect(railOpen(page)).toBeVisible()
-  const drawn = await expectSound(page)
+  const drawn = await expectList(page)
   await expectFloors(page)
   await expectNoSidewaysScroll(page, EXZED_WINDOW.width)
 
-  // "100h 30m left": "Part 1" still has room for the 80px bar at the minimum (1184 since X-046), the long name does not; its percentage stays.
-  expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: 84, years: false, cut: false, percent: '0%' })
-  expect(drawn[1]).toMatchObject({ bar: null, years: false, cut: true, percent: '0%' })
-  await expect(page.locator('.q-group .q-year')).toHaveCount(0)
-
-  // The name's hover says what was left out, whether the name is cut or not.
-  await page.locator('.q-group .name b', { hasText: 'Part 1' }).hover()
-  await expect(page.locator('.q-tooltip')).toHaveText('Part 1 (2002–2003)')
+  // "100h 30m left": the long name cannot keep nine characters beside even the 80 bar, so no head has a bar; every percentage stays. "Part 1" decides its own years.
+  expect(drawn.map((head) => head.bar)).toEqual([null, null, null])
+  expect(drawn.map((head) => head.percent)).toEqual(['0%', '0%', '100%'])
+  expect(drawn[1]).toMatchObject({ years: false, cut: true })
 })
 
-test('exzed at 1184 x 600: with "200h left" every head keeps the 80px bar, and a long name is cut', async ({ page }) => {
-  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(6000))
-  const drawn = await expectSound(page)
-
-  expect(drawn[0]).toMatchObject({ name: 'Part 1', bar: 84, years: false, cut: false })
-  expect(drawn[1]).toMatchObject({ bar: 84, years: false, cut: true })
-})
-
-test('exzed: widening takes a head’s steps back in reverse, each head by its own text', async ({ page }) => {
+test('exzed at 1184 x 600: a head’s years follow its own room, not the others’: where they fit they stay', async ({ page }) => {
   await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
-  const first = await expectSound(page)
+  const drawn = await expectList(page)
+  const hover = async (name: string) => {
+    await page.locator('.q-group .name b', { hasText: name }).first().hover()
+
+    return page.locator('.q-tooltip').innerText()
+  }
+
+  // A head that keeps its years has the name's own hover only; one that dropped them says them there.
+  for (const head of drawn) {
+    const tip = await hover(head.name.slice(0, 12))
+    if (head.years) expect(tip).not.toMatch(/\(\d{4}/)
+    else expect(tip).toMatch(/\(\d{4}/)
+  }
+})
+
+test('exzed at 1184 x 600: with "200h left" every head shares one bar, and a long name is cut', async ({ page }) => {
+  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(6000))
+  const drawn = await expectList(page)
+
+  expect(drawn[1]).toMatchObject({ cut: true })
+  expect(new Set(drawn.map((head) => head.bar)).size).toBe(1)
+})
+
+test('exzed: widening takes the list’s steps back in reverse, never undoing one on the way', async ({ page }) => {
+  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
+  const first = await expectList(page)
 
   let before = first
   for (const width of [1280, 1440, 1600, 1920]) {
     await page.setViewportSize({ width, height: 900 })
-    const drawn = await expectSound(page)
-    drawn.forEach((head, at) => expect(head.step, `${head.name} at ${width}`).toBeGreaterThanOrEqual(before[at]!.step))
+    const drawn = await expectList(page)
+    expect(stepOf(drawn[0]!.bar), `the bar at ${width}`).toBeGreaterThanOrEqual(stepOf(before[0]!.bar))
+    drawn.forEach((head, at) => expect(Number(head.years), `${head.name}’s years at ${width}`).toBeGreaterThanOrEqual(Number(before[at]!.years)))
     before = drawn
   }
-  // "Part 1" has its years and the 160 bar again.
-  expect(before[0]).toMatchObject({ bar: 164, years: true, cut: false })
+  // From the cutoff up nothing is taken from the list: every bar 160. "Part 1" has its years; a long name that does not fit with them drops them itself.
+  expect(before.map((head) => head.bar)).toEqual([164, 164, 164])
+  expect(before[0]!.years).toBe(true)
 
   await page.setViewportSize(EXZED_WINDOW)
-  await expect.poll(async () => (await spectrumHeads(page)).map((head) => head.step)).toEqual(first.map((head) => head.step))
+  await expect.poll(async () => (await spectrumHeads(page)).map((head) => [head.bar, head.years])).toEqual(first.map((head) => [head.bar, head.years]))
 })
 
-test('exzed at 1440: a finished head’s 80px bar is the four bands, a quarter each', async ({ page }) => {
+test('exzed: one long name takes the bar of every head down, and a list of short names keeps 160 at the same width', async ({ page }) => {
   await open(page, 'exzed', WIDE_WINDOW)
-  const drawn = await expectSound(page)
-  expect(drawn[2]).toMatchObject({ bar: 84 })
+  const long = await expectList(page)
+  expect(await listWidth(page)).toBeLessThan(EXZED_CUTOFF_EN)
+  expect(new Set(long.map((head) => head.bar)).size).toBe(1)
+  expect(long[0]!.bar).not.toBe(164)
 
   // Drawn by the bar's rule to 80 x 16 (there is no art at that size).
-  const fills = await page.locator('.q-group').nth(2).locator('.q-meter svg rect').evaluateAll((rects) => [...new Set(rects.map((rect) => rect.getAttribute('fill')))])
-  expect(fills).toEqual(['#ff0000', '#ffff00', '#00ff00', '#00ffff'])
+  if (long[2]!.bar === 84) {
+    const fills = await page.locator('.q-group').nth(2).locator('.q-meter svg rect').evaluateAll((rects) => [...new Set(rects.map((rect) => rect.getAttribute('fill')))])
+    expect(fills).toEqual(['#ff0000', '#ffff00', '#00ff00', '#00ffff'])
+  }
+
+  await page.route('**/api/lists/L1', (route) =>
+    route.fulfill({ json: { ...SUMMARY, items: itemsOf([{ group: 'Part 1', titles: ['Unity'] }, { group: 'Part 2', titles: ['Saga Two'] }]), groups: [] } }),
+  )
+  await page.reload()
+  await page.locator('.q-home-row').first().click()
+  await expect(page.locator('.q-group')).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  expect((await expectList(page)).map((head) => head.bar)).toEqual([164, 164])
 })
 
-test('exzed at 1440: a short name keeps the 160 bar', async ({ page }) => {
-  await open(page, 'exzed', WIDE_WINDOW)
-  expect((await heads(page, 164))[0]!.bar).toBeCloseTo(164, 0)
+test('exzed at 1440: the bar is a function of the list’s data, not of the heads on screen', async ({ page }) => {
+  // 60 groups of 4 rows: a windowed list. The hardest head is the last, out of view at the top.
+  const shape = Array.from({ length: 60 }, (_, n) => ({ group: n === 59 ? LONG_GROUP : `G${n + 1}`, titles: ['A', 'B', 'C', 'D'] }))
+  await open(page, 'exzed', WIDE_WINDOW, {}, itemsOf(shape, 30)).catch(async () => {
+    await expect(page.locator('.q-group').first()).toBeVisible()
+  })
+  await expect(page.locator('.q-group').first()).toBeVisible()
+  expect(await page.locator('.q-group').count(), 'a windowed list draws only the heads in view').toBeLessThan(60)
+  await expect(page.locator('.q-group', { hasText: LONG_GROUP })).toHaveCount(0)
+  // Only the drawn heads are read: the bar is the list's, and the head that decided it is not among them.
+  const atTop = await expectList(page, EXZED_CUTOFF_EN, false)
+
+  await page.locator('.q-list-body').evaluate((body) => body.scrollTo(0, body.scrollHeight))
+  await expect(page.locator('.q-group', { hasText: LONG_GROUP })).toHaveCount(1)
+  const atBottom = await expectList(page)
+  expect(new Set([...atTop, ...atBottom].map((head) => head.bar)).size).toBe(1)
+
+  // And it is the long name that made it: the same list without it picks another bar.
+  await page.route('**/api/lists/L1', (route) => route.fulfill({ json: { ...SUMMARY, items: itemsOf(shape.slice(0, 58), 30), groups: [] } }))
+  await page.reload()
+  await page.locator('.q-home-row').first().click()
+  await page.locator('.q-group').first().waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  const without = await expectList(page)
+  expect(without.map((head) => head.bar)).toEqual(without.map(() => 164))
+  expect(atTop[0]!.bar).not.toBe(164)
+})
+
+test('exzed: a tick changes nothing the list or a head decided', async ({ page }) => {
+  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
+  await page.route('**/api/lists/L1/items/*/consumed', (route) => route.fulfill({ json: { ...ITEMS[0], id: 'i0-0', consumedAt: '2026-02-01T00:00:00Z' } }))
+  const before = await expectList(page)
+  const shape = (all: typeof before) => all.map((head) => [head.name, head.bar, head.slot, head.years, head.cut])
+
+  await page.locator('.q-item .q-done').first().click()
+  await expect(page.locator('.q-group').first().locator('.q-count')).not.toHaveText('0/2')
+  expect(shape(await expectList(page))).toEqual(shape(before))
+})
+
+test('exzed: the cutoff follows the language, and the list is counted as useNarrowList counts it', async ({ page }) => {
+  // English at a 1608 window: a list of 1408, so no step is taken whatever a head needs.
+  await open(page, 'exzed', { width: 1608, height: 900 })
+  expect(await listWidth(page)).toBe(1408)
+  expect((await expectList(page)).map((head) => head.bar)).toEqual([164, 164, 164])
+
+  // One pixel less and the long name takes the bars down.
+  await page.setViewportSize({ width: 1607, height: 900 })
+  await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
+  expect(await listWidth(page)).toBe(1407)
+})
+
+test('exzed in German: a list of 1408 is below its cutoff (1536), and a list of 1536 is not', async ({ page }) => {
+  await open(page, 'exzed', { width: 1608, height: 900 }, { language: 'de' })
+  expect(await listWidth(page)).toBe(1408)
+  await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
+  await expectList(page, EXZED_CUTOFF_DE)
+
+  await page.setViewportSize({ width: 1736, height: 900 })
+  expect(await listWidth(page)).toBe(1536)
+  await expect.poll(async () => (await spectrumHeads(page)).map((head) => head.bar)).toEqual([164, 164, 164])
+})
+
+test('exzed: the bar is worked out again when a group is renamed to a long name', async ({ page }) => {
+  const shape = [{ group: 'Part 1', titles: ['Unity'] }, { group: 'Part 2', titles: ['Saga Two'] }]
+  const groups = shape.map(({ group }, at) => ({ id: `G${at}`, listId: 'L1', name: group, orderIndex: at }))
+  await home(page, 'exzed', WIDE_WINDOW)
+  // The server's side of a rename: the group and its items carry the new name from then on.
+  let renamed = false
+  await page.route('**/api/lists/L1/groups/G0', (route) => {
+    renamed = true
+
+    return route.fulfill({ json: { ...groups[0], name: LONG_GROUP } })
+  })
+  await page.route('**/api/lists/L1', (route) =>
+    route.fulfill({
+      json: {
+        ...SUMMARY,
+        items: itemsOf(shape).map((item) => (renamed && item.group === 'Part 1' ? { ...item, group: LONG_GROUP } : item)),
+        groups: groups.map((group) => (renamed && group.id === 'G0' ? { ...group, name: LONG_GROUP } : group)),
+      },
+    }),
+  )
+  await page.locator('.q-home-row').first().click()
+  await expect(page.locator('.q-group')).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  expect((await expectList(page)).map((head) => head.bar)).toEqual([164, 164])
+
+  await page.getByRole('button', { name: /Rename/ }).first().click()
+  await page.locator('.q-group-input').fill(LONG_GROUP)
+  await page.locator('.q-group-input').press('Enter')
+  await expect(page.locator('.q-group .name b', { hasText: LONG_GROUP.slice(0, 20) })).toHaveCount(1)
+  await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
+  expect(new Set((await expectList(page)).map((head) => head.bar)).size).toBe(1)
 })
 
 test('exzed: the jump rail opens at 256', async ({ page }) => {
