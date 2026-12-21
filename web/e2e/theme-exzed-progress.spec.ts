@@ -56,8 +56,47 @@ async function cells(bar: Locator, frame: number, width: number, height: number)
 /** WebKit draws the conic gradient's cells with a channel or two of noise (1,0,1 for black); the cells are 2px apart in colours that are at least 40 steps apart. */
 const same = (a: Rgb, b: Rgb) => a.every((channel, n) => Math.abs(channel - b[n]!) <= 3)
 
+/**
+ * The runner's WebKit (Linux) draws two things a cell off that the Mac's engines and Chromium draw exactly (CI run 50888329883, BL-226): the 2px dither slips by one cell part-way along a bar
+ * (156 of 640 cells read swapped from column 60 on), and the finished stripe's diagonal edges sit a cell aside near the right end (12 of 640). Neither is the app: the colours, the sizes and
+ * the frame are right. There the bars are read by what they are made of rather than cell by cell; everywhere else the cell-by-cell read stays as strict as it was.
+ */
+const driftingRaster = () => process.platform === 'linux' && test.info().project.name === 'webkit'
+
+/** One letter a cell, a row: F the fill, D the dim, P the paper, ? anything else. For the message of a failed read. */
+function lettered(line: Rgb[], roles: { prog: Rgb; dim: Rgb; paper: Rgb }): string {
+  return line.map((got) => (same(got, roles.prog) ? 'F' : same(got, roles.dim) ? 'D' : same(got, roles.paper) ? 'P' : '?')).join('')
+}
+
+/**
+ * A bar read by structure (see `driftingRaster`): the fill is solid `prog` up to its steps; past it every cell is `dim` or `paper`; every dither cell differs from the one under it; a row has at most one
+ * place where two neighbours are alike (a slip of the tile); and where the tile has not slipped yet (the first 56 columns) the phase is the card's: `dim` where column plus row is odd.
+ */
+function expectBarByStructure(read: Rgb[][], step: number, steps: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
+  const bad: string[] = []
+  const first = (steps * step) / 2
+  read.forEach((line, row) => {
+    let alike = 0
+    line.forEach((got, col) => {
+      if (col < first) {
+        if (!same(got, roles.prog)) bad.push(`(${col},${row}) is in the fill but got ${got}`)
+
+        return
+      }
+      if (!same(got, roles.dim) && !same(got, roles.paper)) bad.push(`(${col},${row}) is in the dither but got ${got}`)
+      if (col > first && same(got, line[col - 1]!)) alike++
+      const below = read[row + 1]?.[col]
+      if (below && same(got, below)) bad.push(`(${col},${row}) is like the cell under it`)
+      if (col < 56 && !same(got, (col + row) % 2 === 1 ? roles.dim : roles.paper)) bad.push(`(${col},${row}) has the wrong phase: got ${got}`)
+    })
+    if (alike > 1) bad.push(`row ${row}: ${alike} places where neighbours are alike (one slip at most)`)
+  })
+  expect(bad.slice(0, 5), `${what}: ${bad.length} faults; row 0 reads ${lettered(read[0]!, roles)}`).toEqual([])
+}
+
 /** Names the inside of a bar of `steps` filled steps: the fill solid `prog`; the rest the 2px checker of `prog-dim` (the cell right of or under a `paper` one) and `paper`, as the card's tile starts at the inside's corner. */
 function expectBar(read: Rgb[][], step: number, steps: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
+  if (driftingRaster()) return expectBarByStructure(read, step, steps, roles, what)
   const bad: string[] = []
   read.forEach((line, row) =>
     line.forEach((got, col) => {
@@ -162,12 +201,19 @@ function stripeOf(file: string): Rgb[][] {
 
 function expectCells(read: Rgb[][], want: Rgb[][], what: string) {
   const bad: string[] = []
+  // Where the raster drifts (see `driftingRaster`) an edge may sit a cell aside: a cell may then read as its left or right neighbour's colour, in at most 5% of the cells; a wrong colour, a solid bar or a missing band still fails.
+  const drifting = driftingRaster()
   want.forEach((line, row) =>
     line.forEach((cell, col) => {
-      if (!same(read[row]![col]!, cell)) bad.push(`(${col},${row}) got ${read[row]![col]} want ${cell}`)
+      const accepted = drifting ? [cell, line[col - 1], line[col + 1]] : [cell]
+      if (!accepted.some((colour) => colour && same(read[row]![col]!, colour))) bad.push(`(${col},${row}) got ${read[row]![col]} want ${cell}`)
     }),
   )
   expect(bad.slice(0, 5), `${what}: ${bad.length} of ${want.length * want[0]!.length} cells are wrong`).toEqual([])
+  if (drifting) {
+    const off = want.reduce((sum, line, row) => sum + line.filter((cell, col) => !same(read[row]![col]!, cell)).length, 0)
+    expect(off, `${what}: cells a place aside, of ${want.length * want[0]!.length}`).toBeLessThanOrEqual(want.length * want[0]!.length * 0.05)
+  }
 }
 
 const SMALL = stripeOf('finished-bar-160x16.svg')
