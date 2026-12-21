@@ -121,9 +121,11 @@ jobs:
           cat "$RUNNER_TEMP/watch.log" || true
           sudo dmesg | grep -iE 'out of memory|oom|killed process' | tail -n 20 || true
 
+  # 90 minutes, the most the CI rules allow (BL-226): at 2,439 tests the job needs about 52 minutes at the rate of the last green run, before setup and retries, and the run of
+  # 2026-12-19 was cancelled at 60 with 14 tests not run, so the report that names every failure was never printed. Chromium ran the same 2,439 in 32 minutes.
   browser-webkit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
