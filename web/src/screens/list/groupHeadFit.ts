@@ -1,6 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
-import { SPECTRUM_FULL, SPECTRUM_SHORT, type SpectrumBar } from '../../components/quantum/MeterBar/GroupMeter.js'
+import { SPECTRUM_FULL, SPECTRUM_SHORT, type GroupBar, type SpectrumBar } from '../../components/quantum/MeterBar/GroupMeter.js'
 
 /** eX-Zed's gap on a group head: between the name and its years, and between the bar and the percentage. */
 export const HEAD_GAP = 8
@@ -57,20 +56,31 @@ export function measureHead(head: HTMLElement): HeadMeasure | null {
   return { room: contentRight - box.left - fixed, name: text.scrollWidth, cell: parseFloat(getComputedStyle(text).fontSize) }
 }
 
+/** How wide a head's years are, and the gap before them: the years drawn (or kept out of the flow) when there are any in it, else their characters' count at one cell each, eX-Zed's pixel face. */
+function measureYears(head: HTMLElement, cell: number): { width: number; gap: number } {
+  const name = head.querySelector<HTMLElement>(':scope > .name')
+  const year = name?.querySelector<HTMLElement>(':scope > .q-year')
+  const gap = name ? parseFloat(getComputedStyle(name).columnGap) : HEAD_GAP
+
+  return { width: year ? parseFloat(getComputedStyle(year).width) : (head.dataset.years?.length ?? 0) * cell, gap: Number.isNaN(gap) ? HEAD_GAP : gap }
+}
+
 /**
- * Whether one eX-Zed group head keeps its years, against the bar the list chose (X-048): undefined outside eX-Zed, where the years are laid out inside the title and need no deciding. The head never decides the bar.
+ * Whether one group head keeps its years, against the bar the list chose (X-048, H-050): undefined where the list gave none (a head drawn alone), where the years are laid out inside the title and need no deciding.
+ * The head never decides the bar.
  */
-export function useGroupHeadYears(row: RefObject<HTMLElement | null>, bar: SpectrumBar = 'full'): boolean | undefined {
-  const exzed = useTheme() === 'exzed'
+export function useGroupHeadYears(row: RefObject<HTMLElement | null>, bar?: GroupBar): boolean | undefined {
+  const active = bar !== undefined
   const [years, setYears] = useState(true)
   const current = useRef(true)
 
   const measure = useCallback(() => {
     const head = row.current
     const measured = head ? measureHead(head) : null
-    if (!head || !measured) return
+    if (!head || !measured || bar === undefined) return
 
-    const next = fitHeadYears({ room: measured.room, name: measured.name, years: (head.dataset.years?.length ?? 0) * measured.cell, bar })
+    const { width, gap } = measureYears(head, measured.cell)
+    const next = fitHeadYears({ room: measured.room, name: measured.name, years: width, gap, bar })
     if (next === current.current) return
     current.current = next
     setYears(next)
@@ -78,13 +88,13 @@ export function useGroupHeadYears(row: RefObject<HTMLElement | null>, bar: Spect
 
   // After every render: the name, the counts, the time and the list's bar are all in them.
   useLayoutEffect(() => {
-    if (exzed) measure()
+    if (active) measure()
   })
 
-  // And whatever changes without one: the list's width, the other heads' counts (their slots are one width for all), the pixel face arriving.
+  // And whatever changes without one: the list's width, the other heads' counts (their slots are one width for all), the face arriving.
   useLayoutEffect(() => {
     const head = row.current
-    if (!exzed || !head) return undefined
+    if (!active || !head) return undefined
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     for (const node of [head, head.querySelector(':scope > .name'), head.querySelector(':scope > .q-progress')]) {
       if (node) observer?.observe(node)
@@ -96,7 +106,7 @@ export function useGroupHeadYears(row: RefObject<HTMLElement | null>, bar: Spect
       observer?.disconnect()
       fonts?.removeEventListener('loadingdone', measure)
     }
-  }, [exzed, measure, row])
+  }, [active, measure, row])
 
-  return exzed ? years : undefined
+  return active ? years : undefined
 }

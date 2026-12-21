@@ -7,7 +7,8 @@ import { ApiError, type ListItem } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
 import { FieldMessage } from '../../components/quantum/Field/FieldMessage.js'
 import { ProgressSentence } from '../../components/quantum/ProgressSentence/ProgressSentence.js'
-import type { SpectrumBar } from '../../components/quantum/MeterBar/GroupMeter.js'
+import type { GroupBar } from '../../components/quantum/MeterBar/GroupMeter.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { useGroupHeadYears } from './groupHeadFit.js'
 import { yearSpanLabel, type GroupBlock } from './spine.js'
 import type { FlashStep } from './ItemRow.js'
@@ -38,8 +39,8 @@ export interface GroupRowProps {
   target?: boolean
   /** On a list drawn as a window: where this group is, as hidden text for a screen reader ("Group 3 of 50", Phase 25.6). Absent on a short list. */
   place?: string
-  /** eX-Zed: the bar width the list chose for every head (X-044 as restated by X-048), 160, 80 or none. Absent elsewhere, where each bar finds its own width. */
-  bar?: SpectrumBar
+  /** The bar the list chose for every head (X-048, H-050 as restated): eX-Zed's 160, 80 or none, Quantum's width in pixels. Absent (a head drawn alone): Quantum's finds its own width. */
+  bar?: GroupBar
   /** Just moved or restored. */
   pulse?: boolean
   /** eX-Zed's pulse (a stepped fade, design's D36): which step the head is at (see `FlashStep`). */
@@ -93,7 +94,8 @@ export function GroupRow({
   const progressId = useId()
   const saving = useRef(false)
   const editor = useRef<HTMLInputElement>(null)
-  // eX-Zed's head short of room (X-048): this head's years go whole where they do not fit with its name beside the list's bar, and the name's hover says them instead.
+  // This head's years go whole where they do not fit with its name beside the list's bar (X-048, H-050), and the name's hover says them instead.
+  const exzed = useTheme() === 'exzed'
   const head = useRef<HTMLDivElement>(null)
   const yearsFit = useGroupHeadYears(head, bar)
   const yearsShown = !span || (yearsFit ?? true)
@@ -222,8 +224,9 @@ export function GroupRow({
             <Tip as="b" id={nameId} text={yearsShown ? block.group.name : `${block.group.name} ${span}`} whenClipped={yearsShown}>
               {block.group.name}
             </Tip>
-            {span && yearsShown && (
-              <Tip className="q-year" text={copy.quantum.list.itemActions.groupYears}>
+            {/* eX-Zed takes dropped years out (their width is their characters'); Quantum keeps them, out of the flow, so the head can read their width (as an item row does, X-049). */}
+            {span && (yearsShown || !exzed) && (
+              <Tip className={yearsShown ? 'q-year' : 'q-year dropped'} text={yearsShown ? copy.quantum.list.itemActions.groupYears : undefined}>
                 {span}
               </Tip>
             )}

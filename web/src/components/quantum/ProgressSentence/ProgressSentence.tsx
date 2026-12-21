@@ -7,7 +7,7 @@ import { MeterBar, PercentLabel } from '../MeterBar/MeterBar.js'
 import type { PickedStatus } from '../StatusPicker/StatusPicker.js'
 import { LeftText } from './LeftText.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
-import { GroupMeter, useGroupBarWidths, type SpectrumBar } from '../MeterBar/GroupMeter.js'
+import { GroupMeter, useGroupBarWidths, type GroupBar } from '../MeterBar/GroupMeter.js'
 import type { Theme } from '../../../lib/preferences/theme.js'
 
 const SENTENCE_SIZES = {
@@ -180,8 +180,8 @@ export interface ProgressSentenceProps {
   runtimesPending?: number
   /** For a group head, whose name is made of its name and this sentence (an `aria-labelledby`). */
   id?: string
-  /** eX-Zed's group head, short of room (X-042): which bar it draws, or none. Quantum's finds its own width. */
-  bar?: SpectrumBar
+  /** A group head's bar, as the list chose it for every head (X-048, H-050): eX-Zed's one of three, Quantum's width in pixels. Absent (a head drawn alone): Quantum's finds its own width. */
+  bar?: GroupBar
 }
 
 export function ProgressSentence({

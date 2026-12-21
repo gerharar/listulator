@@ -42,20 +42,35 @@ export function meterFit(width: number, scale: number): CellSizes {
 export const SPECTRUM_FULL = 164
 export const SPECTRUM_SHORT = 84
 
-/** Which of them a head draws, or none: eX-Zed's head decides as a whole (X-042, `screens/list/groupHeadFit.ts`). */
+/** Which of them a head draws, or none: eX-Zed's list decides one for every head (X-044, X-048, `screens/list/useGroupBar.ts`). */
 export type SpectrumBar = 'full' | 'short' | 'none'
 
-/** The widths the group head's sentence gives its bar's column (ProgressSentence.css): the bar is whole while the head has room for it, and shrinks to the smallest before the name is cut. eX-Zed's is one width, the one its head chose. */
-export function useGroupBarWidths(bar: SpectrumBar = 'full'): { full: number; least: number } {
+/** The bar the list chose for every group head: eX-Zed's one of three, or Quantum's width in pixels, a whole number of cells (H-050 as restated). */
+export type GroupBar = SpectrumBar | number
+
+/** Quantum's whole bar and its smallest, in CSS pixels at this scale. */
+export function groupBarLimits(scale: number): { full: number; least: number } {
+  return { full: barWidth(meterCellSizes(7, scale)), least: barWidth(atPitch(Math.round(LEAST_PITCH * scale), scale)) }
+}
+
+/** The widest bar of whole cells that fits `width` pixels, as a width: what the list hands every head so that each draws the same bar (`meterFit`). */
+export const groupBarFit = (width: number, scale: number): number => barWidth(meterFit(width, scale))
+
+/**
+ * The widths the group head's sentence gives its bar's column (ProgressSentence.css). Both themes: one width, the one the list chose for every head (eX-Zed's `bar`, Quantum's pixels). Quantum with none
+ * given (a head drawn alone) finds its own, whole while the head has room and shrinking to the smallest before the name is cut.
+ */
+export function useGroupBarWidths(bar: GroupBar = 'full'): { full: number; least: number } {
   const exzed = useTheme() === 'exzed'
   const scale = useDevicePixelRatio()
+  if (typeof bar === 'number') return { full: bar, least: bar }
   if (exzed) {
     const width = bar === 'short' ? SPECTRUM_SHORT : SPECTRUM_FULL
 
     return { full: width, least: width }
   }
 
-  return { full: barWidth(meterCellSizes(7, scale)), least: barWidth(atPitch(Math.round(LEAST_PITCH * scale), scale)) }
+  return groupBarLimits(scale)
 }
 
 /**

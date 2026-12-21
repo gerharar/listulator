@@ -80,3 +80,37 @@ describe('GroupRow under eX-Zed (X-048): the list gives the bar, the head decide
     expect(screen.getByText('2/6')).toBeTruthy()
   })
 })
+
+const quantumHead = (bar?: SpectrumBar | number) =>
+  render(
+    <ThemeContext.Provider value="quantum">
+      <GroupRow block={BLOCK} collapsed={false} focusable={false} onToggle={vi.fn()} onFocus={vi.fn()} bar={bar} />
+    </ThemeContext.Provider>,
+  )
+
+describe('GroupRow under Quantum (H-050 as restated): the list gives the bar’s width, the head decides its own years', () => {
+  it('keeps the years where nothing is laid out to measure', () => {
+    quantumHead(120)
+
+    expect(document.querySelector('.q-year')!.classList.contains('dropped')).toBe(false)
+    expect(screen.getByText('(2021–2023)')).toBeTruthy()
+  })
+
+  it('gives its bar the one width the list chose, never a range', () => {
+    quantumHead(120)
+    const style = (document.querySelector('.q-progress.group') as HTMLElement).style
+
+    expect(style.getPropertyValue('--bar-full')).toBe('120px')
+    expect(style.getPropertyValue('--bar-least')).toBe('120px')
+  })
+
+  it('drops its own years out of the flow but keeps them in the markup, to be read and measured; the name’s hover says them', async () => {
+    yearsFit = false
+    quantumHead(120)
+
+    const year = document.querySelector('.q-year')!
+    expect(year.classList.contains('dropped')).toBe(true)
+    expect(year.textContent).toBe('(2021–2023)')
+    expect(await hoverTooltip(screen.getByText('Season 1'))).toBe('Season 1 (2021–2023)')
+  })
+})
