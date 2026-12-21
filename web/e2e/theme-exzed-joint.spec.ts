@@ -230,13 +230,23 @@ test.describe('the seam between the rail and the window’s border, on a screen 
       const to = Math.round((layer.left - clip.x) * scale) + 4
       for (let x = from; x <= to; x++) expect([pixels.data[x * 4], pixels.data[x * 4 + 1], pixels.data[x * 4 + 2]], `${name} joint, device pixel ${x - from - 4}`).toEqual(r.hi)
     }
-    // Above the rail's top, its two paper bands: the window's border is whole from its first device pixel (owner, 2026-12-02).
-    for (const y of [cols.top - 14, cols.top - 6]) {
-      const clip = { x: Math.floor(layer.left), y: Math.floor(y), width: 6, height: 1 }
+    // Above the rail's top, its two paper bands: the window's border is whole from its first device pixel (owner, 2026-12-02). Where that first pixel is, the browser decides: the layer's edge lies on a
+    // half CSS px here, and the paint snaps it (Chromium puts the border's first device pixel one past the one `getBoundingClientRect` names), so the border is read where nothing touches it, 50px under
+    // the window's top, and the rows above the rail must show the same run of `frame-hi`, the same pixel to the same pixel (BL-195).
+    const borderRun = async (y: number) => {
+      const clip = { x: Math.floor(layer.left) - 4, y: Math.floor(y), width: 12, height: 1 }
       const pixels = decodePng(await page.screenshot({ clip }))
-      const scale = pixels.width / clip.width
-      const from = Math.ceil((layer.left - clip.x) * scale)
-      for (let x = from; x < from + 4 * scale - 1; x++) expect([pixels.data[x * 4], pixels.data[x * 4 + 1], pixels.data[x * 4 + 2]], `${Math.round(cols.top - y)}px above the list, device pixel ${x - from} of the border`).toEqual(r.hi)
+      const isHi = (x: number) => pixels.data[x * 4] === r.hi[0] && pixels.data[x * 4 + 1] === r.hi[1] && pixels.data[x * 4 + 2] === r.hi[2]
+      const start = Array.from({ length: pixels.width }, (_, x) => x).find(isHi)
+      let length = 0
+      if (start !== undefined) while (start + length < pixels.width && isHi(start + length)) length++
+      return { start, length, scale: pixels.width / clip.width }
+    }
+    const away = await borderRun(layer.top + 50)
+    expect(away.start, 'the window’s border is painted away from the rail').toBeDefined()
+    expect(away.length, 'and it is 4 CSS px wide').toBe(4 * away.scale)
+    for (const y of [cols.top - 14, cols.top - 6]) {
+      expect(await borderRun(y), `${Math.round(cols.top - y)}px above the list, the border starts where it does away from the rail and is whole`).toEqual(away)
     }
   })
 })
