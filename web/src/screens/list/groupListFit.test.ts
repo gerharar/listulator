@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from '../../lib/preferences/language.js'
-import { EXZED_BAR_CUTOFF, fitExzedList, fitQuantumList, type HeadRoom } from './groupListFit.js'
+import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumList, type HeadRoom } from './groupListFit.js'
 
 /**
  * A head, in pixels: `room` is what its name, its years and its bar share (the gaps between them already taken off), `name` the whole name, `floor` its first nine characters, `years` the years with the gap before
@@ -8,62 +8,54 @@ import { EXZED_BAR_CUTOFF, fitExzedList, fitQuantumList, type HeadRoom } from '.
  */
 const head = (room: number, over: Partial<HeadRoom> = {}): HeadRoom => ({ room, name: 300, floor: 150, years: 100, ...over })
 
-describe('fitExzedList (X-044, X-047): the list takes the furthest step any head needs', () => {
-  /** The room a head with a 300px name and 100px of years needs for each step: the bars are framed, 164 and 84. */
+describe('fitExzedBar (X-044, X-048): the list decides only the bar', () => {
+  /** The room a head with a 300px name and 100px of years needs for each bar: the bars are framed, 164 and 84. */
   const FULL = 300 + 100 + 164
-  const SHORT = 300 + 100 + 84
-  const NAME_ONLY = 300 + 84
-  const FLOOR = 150 + 84
-  const fit = (heads: HeadRoom[], listWidth = 1184) => fitExzedList(heads, { listWidth, language: 'en' })
+  const SHORT_FLOOR = 150 + 84
+  const fit = (heads: HeadRoom[], listWidth = 1184) => fitExzedBar(heads, { listWidth, language: 'en' })
   const roomy = head(2000)
 
-  it('keeps full bars and the years while every name shows whole beside them', () => {
-    expect(fit([head(FULL), roomy])).toEqual({ bar: 'full', years: true })
-    expect(fit([])).toEqual({ bar: 'full', years: true })
+  it('keeps full bars while every head shows its name and years whole beside them', () => {
+    expect(fit([head(FULL), roomy])).toBe('full')
+    expect(fit([])).toBe('full')
   })
 
-  it('steps every bar to 80 when one head cannot, the years still there', () => {
-    expect(fit([roomy, head(FULL - 1)])).toEqual({ bar: 'short', years: true })
-    expect(fit([roomy, head(SHORT)])).toEqual({ bar: 'short', years: true })
+  it('steps every bar to 80 when one head cannot show name and years beside 160', () => {
+    expect(fit([roomy, head(FULL - 1)])).toBe('short')
   })
 
-  it('then drops the years from every head, and the bars stay 80 although 160 would fit without them', () => {
-    expect(fit([roomy, head(SHORT - 1)])).toEqual({ bar: 'short', years: false })
-    expect(300 + 164).toBeLessThan(SHORT - 1)
+  it('keeps the bars 80 however little room a head has for its years: they drop on that head, never on the list (X-048)', () => {
+    expect(fit([roomy, head(SHORT_FLOOR)])).toBe('short')
+    expect(fit([roomy, head(300 + 84 - 1)])).toBe('short')
   })
 
-  it('cuts names with the bars still 80, down to the floor', () => {
-    expect(fit([roomy, head(NAME_ONLY - 1)])).toEqual({ bar: 'short', years: false })
-    expect(fit([roomy, head(FLOOR)])).toEqual({ bar: 'short', years: false })
-  })
-
-  it('drops every bar when one head cannot keep the floor beside an 80 one', () => {
-    expect(fit([roomy, head(FLOOR - 1)])).toEqual({ bar: 'none', years: false })
+  it('drops every bar when one head cannot keep nine characters of name beside an 80 one', () => {
+    expect(fit([roomy, head(SHORT_FLOOR - 1)])).toBe('none')
+    expect(fit([head(0)])).toBe('none')
   })
 
   it('never asks a name shorter than the floor for more than itself', () => {
-    expect(fit([head(100 + 84, { name: 100, years: 0 })])).toEqual({ bar: 'short', years: true })
-    expect(fit([head(100 + 84 - 1, { name: 100, years: 0 })])).toEqual({ bar: 'none', years: false })
+    expect(fit([head(100 + 84, { name: 100, years: 0 })])).toBe('short')
+    expect(fit([head(100 + 84 - 1, { name: 100, years: 0 })])).toBe('none')
   })
 
-  it('takes the years off every head when a head without years has its name cut: it is past that step (X-047 item 3)', () => {
-    const noYears = { years: 0 }
-    expect(fit([head(FULL), head(300 + 84, noYears)])).toEqual({ bar: 'short', years: true })
-    expect(fit([head(FULL), head(300 + 84 - 1, noYears)])).toEqual({ bar: 'short', years: false })
+  it('is not moved by a head without years: it asks for nothing but its name', () => {
+    expect(fit([head(300 + 164, { years: 0 }), roomy])).toBe('full')
+    expect(fit([head(300 + 164 - 1, { years: 0 }), roomy])).toBe('short')
   })
 
   it('takes a room short by the rounding of a fraction of a pixel as fitting', () => {
-    expect(fit([head(FULL - 0.4)])).toEqual({ bar: 'full', years: true })
+    expect(fit([head(FULL - 0.4)])).toBe('full')
   })
 
   it.each(LANGUAGES)('takes no step at or above the cutoff in %s, whatever a head needs', (language) => {
     const cutoff = EXZED_BAR_CUTOFF[language]
-    expect(fitExzedList([head(0)], { listWidth: cutoff, language })).toEqual({ bar: 'full', years: true })
-    expect(fitExzedList([head(0)], { listWidth: cutoff - 1, language })).toEqual({ bar: 'none', years: false })
+    expect(fitExzedBar([head(0)], { listWidth: cutoff, language })).toBe('full')
+    expect(fitExzedBar([head(0)], { listWidth: cutoff - 1, language })).toBe('none')
   })
 
-  it('has design’s cutoffs: 1416 in English, about 1544 in German and Russian (to be measured in 64.4)', () => {
-    expect(EXZED_BAR_CUTOFF).toEqual({ en: 1416, de: 1544, ru: 1544 })
+  it('has design’s cutoffs: 1408 in English, about 1536 in German and Russian (X-048; to be measured in 64.4)', () => {
+    expect(EXZED_BAR_CUTOFF).toEqual({ en: 1408, de: 1536, ru: 1536 })
   })
 })
 

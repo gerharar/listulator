@@ -4,7 +4,7 @@ import { NARROW_LIST_WIDTH } from './useNarrowList.js'
 
 /**
  * What a narrow list does to its group heads, decided once for the whole list from every group's head (X-044, H-050 amended): rows never fall out of alignment, so only a name's own "…" is per head. Pure: it takes
- * each head's room and text widths, never what is drawn now, so a list that gets wider takes the steps back in reverse. Not wired in yet (Phase 64.4 eX-Zed, 64.5 Quantum).
+ * each head's room and text widths, never what is drawn now, so a list that gets wider takes the steps back in reverse. Quantum's is not wired in yet (Phase 64.5).
  */
 export interface HeadRoom {
   /** What the name, the years and the bar share: the head's room less its fixed parts and the gaps between those three. */
@@ -18,38 +18,22 @@ export interface HeadRoom {
 }
 
 /**
- * eX-Zed's group bars shorten only in a list narrower than this, one figure a language (X-047: the longest time text is longer in German and Russian). English is design's; the other two are the dev's calculation,
- * to be replaced by what 64.4 measures. A language without a figure does not type-check.
+ * eX-Zed's group bars shorten only in a list narrower than this, one figure a language (X-047, X-048): the narrowest list where, the rail open and every bar 160, a head has room for about 20 characters of name beside
+ * the language's longest time text. Design's figures; 64.4 measures them and the measured numbers win. A language without a figure does not type-check.
  */
-export const EXZED_BAR_CUTOFF = { en: 1416, de: 1544, ru: 1544 } satisfies Record<Language, number>
+export const EXZED_BAR_CUTOFF = { en: 1408, de: 1536, ru: 1536 } satisfies Record<Language, number>
 
 const fits = (head: HeadRoom, width: number) => width <= head.room + 0.5
 
-/** How far one head alone would have to go (X-047 item 3). The list takes the furthest. */
-const WHOLE = 0
-const SHORT_BAR = 1
-const NO_YEARS = 2
-const CUT_NAME = 3
-const NO_BAR = 4
-
-function exzedStep(head: HeadRoom): number {
-  if (fits(head, head.name + head.years + SPECTRUM_FULL)) return WHOLE
-  if (fits(head, head.name + head.years + SPECTRUM_SHORT)) return SHORT_BAR
-  if (fits(head, head.name + SPECTRUM_SHORT)) return NO_YEARS
-  if (fits(head, Math.min(head.name, head.floor) + SPECTRUM_SHORT)) return CUT_NAME
-
-  return NO_BAR
-}
-
 /**
- * eX-Zed (X-044): every bar 160 to 80, then every head's years off, then names cut down to nine characters, then every bar gone. A head past a step takes the whole list past it: one long name without years
- * still drops the years of the others.
+ * eX-Zed (X-044 as restated by X-048): the list decides only the bar, from every head. Every bar 160 while each head shows its name and years whole beside it; else every bar 80 while each head keeps nine characters of
+ * name beside it; else every bar gone (the % stays). A head's years never decide it: they drop on that head alone (`fitHeadYears`), as its name's "…" is its own. At and above the cutoff nothing is taken.
  */
-export function fitExzedList(heads: readonly HeadRoom[], { listWidth, language }: { listWidth: number; language: Language }): { bar: SpectrumBar; years: boolean } {
-  if (listWidth >= EXZED_BAR_CUTOFF[language]) return { bar: 'full', years: true }
-  const step = heads.reduce((furthest, head) => Math.max(furthest, exzedStep(head)), WHOLE)
+export function fitExzedBar(heads: readonly HeadRoom[], { listWidth, language }: { listWidth: number; language: Language }): SpectrumBar {
+  if (listWidth >= EXZED_BAR_CUTOFF[language]) return 'full'
+  if (heads.every((head) => fits(head, head.name + head.years + SPECTRUM_FULL))) return 'full'
 
-  return { bar: step === WHOLE ? 'full' : step === NO_BAR ? 'none' : 'short', years: step < NO_YEARS }
+  return heads.every((head) => fits(head, Math.min(head.name, head.floor) + SPECTRUM_SHORT)) ? 'short' : 'none'
 }
 
 /**

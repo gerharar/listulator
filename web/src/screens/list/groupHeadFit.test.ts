@@ -1,59 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { fitGroupHead } from './groupHeadFit.js'
+import { fitHeadYears } from './groupHeadFit.js'
 
 /** eX-Zed's cell: the pixel face is 16px wide per character. The bars are framed: 164 and 84. A gap is 8. */
 const cell = 16
 /** "Dungeon Siege III" and "(2002–2011)". */
 const name = 17 * cell
 const years = 11 * cell
-const fit = (room: number, over: { name?: number; years?: number } = {}) => fitGroupHead({ room, name, years, cell, ...over })
+const fit = (room: number, bar: 'full' | 'short' | 'none', over: { name?: number; years?: number } = {}) => fitHeadYears({ room, name, years, bar, ...over })
 
-/** The room each step needs: name, its gap and years, the bar, the bar's gap. */
-const FULL = name + 8 + years + 164 + 8
-const SHORT = name + 8 + years + 84 + 8
-/** Without the years: the name's 9 characters and the 80px bar. */
-const FLOOR = 9 * cell + 84 + 8
+/** The room name, its gap, the years, the bar and the bar's gap need. With no bar there is no gap either. */
+const BESIDE = { full: name + 8 + years + 164 + 8, short: name + 8 + years + 84 + 8, none: name + 8 + years }
 
-describe('fitGroupHead (X-042): what gives way on an eX-Zed group head short of room', () => {
-  it('keeps the 160 bar and the years while both fit beside the whole name', () => {
-    expect(fit(FULL)).toEqual({ bar: 'full', years: true })
-    expect(fit(2000)).toEqual({ bar: 'full', years: true })
+describe('fitHeadYears (X-048): a head keeps its years while they fit beside its name and the list’s bar', () => {
+  it.each(['full', 'short', 'none'] as const)('keeps the years at exactly the room the %s bar leaves, and drops them a pixel short', (bar) => {
+    expect(fit(BESIDE[bar], bar)).toBe(true)
+    expect(fit(BESIDE[bar] - 1, bar)).toBe(false)
   })
 
-  it('steps the bar to 80 first, the years still there', () => {
-    expect(fit(FULL - 1)).toEqual({ bar: 'short', years: true })
-    expect(fit(SHORT)).toEqual({ bar: 'short', years: true })
+  it('decides by the list’s bar, not by what would fit: the 80 bar leaves room 160 would not', () => {
+    expect(fit(BESIDE.short, 'full')).toBe(false)
+    expect(fit(BESIDE.short, 'short')).toBe(true)
   })
 
-  it('then drops the years whole, and the bar stays 80 although the 160 one would fit without them', () => {
-    expect(fit(SHORT - 1)).toEqual({ bar: 'short', years: false })
-    expect(name + 164 + 8).toBeLessThan(SHORT - 1)
+  it('has no gap to keep when the bars are gone', () => {
+    expect(fit(BESIDE.none, 'none')).toBe(true)
+    expect(BESIDE.none).toBeLessThan(BESIDE.short)
   })
 
-  it('then cuts the name, the bar still 80, down to 9 characters', () => {
-    expect(fit(name + 84 + 8 - 1)).toEqual({ bar: 'short', years: false })
-    expect(fit(FLOOR)).toEqual({ bar: 'short', years: false })
-  })
-
-  it('last drops the bar', () => {
-    expect(fit(FLOOR - 1)).toEqual({ bar: 'none', years: false })
-    expect(fit(0)).toEqual({ bar: 'none', years: false })
-  })
-
-  it('never asks a name shorter than 9 characters for more than itself', () => {
-    const short = 6 * cell
-    expect(fit(short + 84 + 8, { name: short })).toEqual({ bar: 'short', years: false })
-    expect(fit(short + 84 + 8 - 1, { name: short })).toEqual({ bar: 'none', years: false })
-  })
-
-  it('steps a head without years straight from the bar to the name', () => {
-    expect(fit(name + 164 + 8, { years: 0 })).toEqual({ bar: 'full', years: true })
-    expect(fit(name + 164 + 8 - 1, { years: 0 })).toEqual({ bar: 'short', years: true })
-    expect(fit(FLOOR, { years: 0 })).toEqual({ bar: 'short', years: true })
-    expect(fit(FLOOR - 1, { years: 0 })).toEqual({ bar: 'none', years: true })
+  it('keeps nothing to drop on a head without years', () => {
+    expect(fit(0, 'full', { years: 0 })).toBe(true)
   })
 
   it('takes a room short by the rounding of a fraction of a pixel as fitting', () => {
-    expect(fit(FULL - 0.4)).toEqual({ bar: 'full', years: true })
+    expect(fit(BESIDE.full - 0.4, 'full')).toBe(true)
+  })
+
+  it('does not ask for the name cut: a short room only drops the years, the name’s own "…" is the head’s', () => {
+    expect(fit(9 * cell, 'short')).toBe(false)
   })
 })

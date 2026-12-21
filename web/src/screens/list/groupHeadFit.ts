@@ -29,6 +29,18 @@ export function fitGroupHead({ room, name, years, cell }: { room: number; name: 
   return { bar: fits(Math.min(name, NAME_FLOOR * cell), SPECTRUM_SHORT) ? 'short' : 'none', years: years === 0 }
 }
 
+/**
+ * Whether a head keeps its years (X-048): they are part of its title, so each head decides for itself, against the bar the list chose (`fitExzedBar`), never against what the others need. Where name and years do not
+ * fit together beside that bar they drop whole (the name's hover then says them) and only then does the name get its "…". `room` is what the name, its years and the bar share, `years` their width (0: a head
+ * without, which has nothing to drop), and a head with no bar has no gap to keep before it either. Taken from the head's own room and text alone, never from what is drawn now, so it cannot chase itself.
+ */
+export function fitHeadYears({ room, name, years, bar }: { room: number; name: number; years: number; bar: SpectrumBar }): boolean {
+  if (years === 0) return true
+  const beside = bar === 'full' ? SPECTRUM_FULL + GAP : bar === 'short' ? SPECTRUM_SHORT + GAP : 0
+
+  return name + GAP + years + beside <= room + 0.5
+}
+
 const WHOLE: GroupHeadFit = { bar: 'full', years: true }
 
 /**
