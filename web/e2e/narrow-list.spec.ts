@@ -343,7 +343,11 @@ test('quantum: widening takes the bar back, never undoing a step on the way', as
     // BL-232: on the runner's WebKit this once read the whole bar (178) five seconds after the window shrank, and never again. Not reproduced in 61 loaded runs nor in twelve staged resizes.
     // If it comes back, this says whether the list was still wide (the resize unseen) or narrow (the bar's decision stuck), and what every head looked like.
     const inner = await page.evaluate(() => [window.innerWidth, window.innerHeight])
-    throw new Error(`${error instanceof Error ? error.message : String(error)}\nthe window is ${inner.join(' x ')}, the list ${await listWidth(page)}px wide; heads: ${JSON.stringify(await quantumHeads(page))}`, { cause: error })
+    const stale = JSON.stringify((await quantumHeads(page)).map((head) => head.bar))
+    // Two frames drawn, then read again: a bar that corrects itself here was waiting for a frame (an observer is delivered when the page draws, and a page at rest may not), one that does not is stuck in the app.
+    await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+    const kicked = JSON.stringify((await quantumHeads(page)).map((head) => head.bar))
+    throw new Error(`${error instanceof Error ? error.message : String(error)}\nthe window is ${inner.join(' x ')}, the list ${await listWidth(page)}px wide; bars ${stale}, after two frames ${kicked}; heads: ${JSON.stringify(await quantumHeads(page))}`, { cause: error })
   }
 })
 

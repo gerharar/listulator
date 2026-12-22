@@ -105,10 +105,14 @@ for (const [language, kind] of [['en', 'one'], ['en', 'two'], ['ru', 'two'], ['d
             return Math.abs(now.bar.height - now.oneRow) < 1 || now.hide.width < 50
           }, { message: `settled at ${width}` })
           .toBe(true)
+        // What the bar shows before the page has drawn a frame since the resize, against what it shows after three (BL-233: an observer is delivered when the page draws, and a page at rest may not draw).
+        await page.waitForFunction((wanted) => window.innerWidth === wanted, width)
+        const early = await look(page)
         await settled(page, width)
         const at = await look(page)
         const icons = at.hide.width < 50
-        trail.push(`${width}: ${icons ? 'icons' : at.field.width < 249.5 ? 'field' : 'words'} (field ${at.field.width}, bar ${at.bar.width})`)
+        const step = (now: typeof at) => (now.hide.width < 50 ? 'icons' : now.field.width < 249.5 ? 'field' : 'words')
+        trail.push(`${width}: ${step(at)}${step(early) === step(at) ? '' : ` (before a frame: ${step(early)})`}`)
         const oneLine = Math.abs(at.bar.height - at.oneRow) < 1
 
         expect(at.field.width, `the field is 160 to 250 at ${width}`).toBeGreaterThanOrEqual(159.5)
@@ -134,10 +138,10 @@ for (const [language, kind] of [['en', 'one'], ['en', 'two'], ['ru', 'two'], ['d
       }
 
       if (kind === 'one' && language === 'en') {
-        expect(seen.has('words'), 'wide windows keep every word and the 250px field').toBe(true)
+        expect(seen.has('words'), `wide windows keep every word and the 250px field; seen: ${trail.join('; ')}`).toBe(true)
         expect(seen.has('field'), `en with one facet needs only the field to shrink in a stretch of widths; seen: ${trail.join('; ')}`).toBe(true)
       }
-      expect(seen.has('icons'), `${language} with ${kind} needs the icons at 1080`).toBe(true)
+      expect(seen.has('icons'), `${language} with ${kind} needs the icons at 1080; seen: ${trail.join('; ')}`).toBe(true)
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }
