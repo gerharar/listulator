@@ -337,7 +337,14 @@ test('quantum: widening takes the bar back, never undoing a step on the way', as
   expect(before[0]!.bar).toBeCloseTo(QUANTUM_FULL, 0)
 
   await page.setViewportSize(SHORT_WINDOW)
-  await expect.poll(async () => (await quantumHeads(page)).map((head) => [head.bar, head.years])).toEqual(first.map((head) => [head.bar, head.years]))
+  try {
+    await expect.poll(async () => (await quantumHeads(page)).map((head) => [head.bar, head.years])).toEqual(first.map((head) => [head.bar, head.years]))
+  } catch (error) {
+    // BL-232: on the runner's WebKit this once read the whole bar (178) five seconds after the window shrank, and never again. Not reproduced in 61 loaded runs nor in twelve staged resizes.
+    // If it comes back, this says whether the list was still wide (the resize unseen) or narrow (the bar's decision stuck), and what every head looked like.
+    const inner = await page.evaluate(() => [window.innerWidth, window.innerHeight])
+    throw new Error(`${error instanceof Error ? error.message : String(error)}\nthe window is ${inner.join(' x ')}, the list ${await listWidth(page)}px wide; heads: ${JSON.stringify(await quantumHeads(page))}`, { cause: error })
+  }
 })
 
 test('quantum at 800 x 600: the bar is a function of the list’s data, not of the heads on screen', async ({ page }) => {

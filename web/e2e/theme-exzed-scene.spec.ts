@@ -234,6 +234,8 @@ test('a first-run picker has it too', async ({ page }) => {
   await page.route('**/api/lists', (route) => route.fulfill({ json: [] }))
   await page.goto('/')
   await page.locator('.q-picker').waitFor({ timeout: 15_000 })
+  // As in `openPicker`: the shelf's entries and the picture's file are in before the page scrolls, or what arrives after moves the scene off the bottom edge.
+  await settle(page)
   await scrollToEnd(page)
 
   const at = await geometry(page)

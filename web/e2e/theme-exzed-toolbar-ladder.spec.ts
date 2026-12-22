@@ -54,7 +54,34 @@ const look = (page: Page) =>
     return { bar: box('.q-filterbar'), field: box('.q-filter-field'), hide: box('.q-hide-done'), fold: box('.q-fold'), group: box('.q-filter-right'), oneRow }
   })
 
-const WIDTHS = [1080, 1140, 1200, 1272, 1340, 1420, 1500, 1620]
+// The `field` step (words kept, the field at its least) lasts only about 80px of window width (1,350 to 1,430 in en with one facet), so that stretch is sampled every 20px: with one sample
+// in it, a few pixels of different text on the runner's WebKit could leave it between two (BL-233).
+const WIDTHS = [1080, 1140, 1200, 1272, 1340, 1360, 1380, 1400, 1420, 1440, 1460, 1480, 1500, 1620]
+
+/** The window is this wide and the toolbar has looked the same for three frames running: the resize has been seen and measured, not only asked for. */
+const settled = (page: Page, width: number) =>
+  page
+    .waitForFunction((wanted) => window.innerWidth === wanted, width)
+    .then(() =>
+      page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            let last = ''
+            let still = 0
+            const look = () => {
+              const bar = document.querySelector('.q-filterbar')!.getBoundingClientRect()
+              const field = document.querySelector('.q-filter-field')!.getBoundingClientRect()
+              const hide = document.querySelector('.q-hide-done')!.getBoundingClientRect()
+              const now = `${bar.width},${bar.height},${field.width},${hide.width}`
+              still = now === last ? still + 1 : 0
+              last = now
+              if (still >= 3) resolve()
+              else requestAnimationFrame(look)
+            }
+            look()
+          }),
+      ),
+    )
 
 /** Where a case may not fit even with icons (measured, 2026-11-30): with two facets the field, the facets and the right-hand group need about 1,000 to 1,100px at their least, against the 972px of the 1080 window's content, so they go to the backstop. */
 const MAY_WRAP = new Set(['en two', 'ru two', 'de two'])
@@ -65,6 +92,7 @@ for (const [language, kind] of [['en', 'one'], ['en', 'two'], ['ru', 'two'], ['d
     try {
       const words = LANGUAGES[language].quantum.list.filter
       const seen = new Set<string>()
+      const trail: string[] = []
 
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 })
@@ -77,9 +105,10 @@ for (const [language, kind] of [['en', 'one'], ['en', 'two'], ['ru', 'two'], ['d
             return Math.abs(now.bar.height - now.oneRow) < 1 || now.hide.width < 50
           }, { message: `settled at ${width}` })
           .toBe(true)
-        await page.waitForTimeout(100)
+        await settled(page, width)
         const at = await look(page)
         const icons = at.hide.width < 50
+        trail.push(`${width}: ${icons ? 'icons' : at.field.width < 249.5 ? 'field' : 'words'} (field ${at.field.width}, bar ${at.bar.width})`)
         const oneLine = Math.abs(at.bar.height - at.oneRow) < 1
 
         expect(at.field.width, `the field is 160 to 250 at ${width}`).toBeGreaterThanOrEqual(159.5)
@@ -106,7 +135,7 @@ for (const [language, kind] of [['en', 'one'], ['en', 'two'], ['ru', 'two'], ['d
 
       if (kind === 'one' && language === 'en') {
         expect(seen.has('words'), 'wide windows keep every word and the 250px field').toBe(true)
-        expect(seen.has('field'), 'en with one facet needs only the field to shrink at 1080').toBe(true)
+        expect(seen.has('field'), `en with one facet needs only the field to shrink in a stretch of widths; seen: ${trail.join('; ')}`).toBe(true)
       }
       expect(seen.has('icons'), `${language} with ${kind} needs the icons at 1080`).toBe(true)
     } finally {
