@@ -366,12 +366,24 @@ describe('what fails, and that it still cleans up', () => {
     expect(calls).not.toContain('start')
   })
 
-  it('fails when no window opens that answers in 60 looks, and says how long the 60 looks took (BL-128: a look is not a second)', async () => {
+  it('gives up when no window answers within 600 s of the start, and says how long it waited and how many looks that was (BL-143: the wait is a clock, not a count of looks)', async () => {
     const { result, pauses } = await canary(world({ samples: [[]], lookMs: 4000 }))
 
-    // 60 looks of 4 s with 59 pauses of 1 s between them.
-    expect(result.failures).toEqual(['The app did not open a responding window in 60 looks (299 s)'])
-    expect(pauses.length).toBeGreaterThanOrEqual(59)
+    // A look of 4 s and a pause of 1 s: the 121st look ends at 604 s, the first past the 600.
+    expect(result.failures).toEqual(['The app did not open a responding window in 604 s (121 looks)'])
+    expect(pauses.length).toBe(120)
+  })
+
+  it('keeps looking past 60 looks while the wait is within its 600 s: a slow runner is a pass, not a failed Release run (BL-143)', async () => {
+    const lines: string[] = []
+    const failures: string[] = []
+    const slow = [...Array.from({ length: 89 }, () => []), [OPEN]]
+    const f = fake(world({ samples: slow, lookMs: 4000 }))
+    await installAndWatch(f.host, 'C:\\tmp\\Listulator_1.0.1_x64-setup.exe', PREVIOUS_VERSION, (line) => lines.push(line), (line) => failures.push(line))
+
+    expect(failures).toEqual([])
+    // 90 looks of 4 s and 89 pauses of 1 s: seen 449 s after the start.
+    expect(lines).toContain("The app's window answered at look 90, 449 s after the start (it waits up to 600 s)")
   })
 
   it('says at which look the window answered and how long after the start, so a slow wait can be told from a near miss of the limit (BL-128)', async () => {
@@ -380,7 +392,7 @@ describe('what fails, and that it still cleans up', () => {
     await installAndWatch(f.host, 'C:\\tmp\\Listulator_1.0.1_x64-setup.exe', PREVIOUS_VERSION, (line) => lines.push(line), () => undefined)
 
     // Three looks of 4 s and two pauses of 1 s: the window was seen 14 s after the start.
-    expect(lines).toContain('The app\'s window answered at look 3 of at most 60, 14 s after the start')
+    expect(lines).toContain("The app's window answered at look 3, 14 s after the start (it waits up to 600 s)")
   })
 
   it('fails when the window opens but does not answer', async () => {
