@@ -1,0 +1,21 @@
+title: God Of War franchise games
+description: All games in the God Of War franchise, including spin-offs and remastered versions; excludes compilations and crossover appearances
+category: game
+status: ongoing
+items:
+- { title: "God Of War", year: 2005, minutes: 540, tags: [PS2] }
+- { title: "God Of War II", year: 2007, minutes: 720, tags: [PS2] }
+- { title: "God Of War: Betrayal", year: 2007, minutes: 120, tags: [CELL] }
+- { title: "God Of War: Chains of Olympus", year: 2008, minutes: 330, tags: [PSP] }
+- { title: "God Of War (HD Remaster)", year: 2009, minutes: 540, tags: [PS3, VITA], notes: "Originally released as part of God Of War Collection; later ported to PS Vita." }
+- { title: "God Of War II (HD Remaster)", year: 2009, minutes: 720, tags: [PS3, VITA], notes: "Originally released as part of God Of War Collection; later ported to PS Vita." }
+- { title: "God Of War III", year: 2010, minutes: 600, tags: [PS3] }
+- { title: "God Of War: Ghost of Sparta", year: 2010, minutes: 360, tags: [PSP] }
+- { title: "God Of War: Chains of Olympus (HD Remaster)", year: 2011, minutes: 330, tags: [PS3], notes: "Released as part of God Of War: Origins Collection." }
+- { title: "God Of War: Ghost of Sparta (HD Remaster)", year: 2011, minutes: 360, tags: [PS3], notes: "Released as part of God Of War: Origins Collection." }
+- { title: "God Of War: Ascension", year: 2013, minutes: 510, tags: [PS3] }
+- { title: "God Of War III Remastered", year: 2015, minutes: 600, tags: [PS4] }
+- { title: "God Of War", year: 2018, minutes: 1230, tags: [PS4, WIN] }
+- { title: "God Of War Ragnarök", year: 2022, minutes: 1590, tags: [PS4, PS5, WIN] }
+- { title: "God Of War Ragnarök: Valhalla", year: 2023, minutes: 480, tags: [PS4, PS5, WIN], notes: "Free expansion/DLC for God Of War Ragnarök." }
+- { title: "God Of War Sons of Sparta", year: 2026, minutes: 1230, tags: [PS4, PS5] }

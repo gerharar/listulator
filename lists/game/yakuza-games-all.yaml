@@ -1,0 +1,37 @@
+title: "Yakuza / Like a Dragon franchise games (release order)"
+description: "All games in the Yakuza / Like a Dragon franchise, including remakes, remasters, expanded editions, historical spin-offs, and connected-universe games, in the release order"
+category: game
+status: ongoing
+items:
+- { title: "Yakuza", year: 2005, tags: [PS2] }
+- { title: "Yakuza 2", year: 2006, tags: [PS2] }
+- { title: "Ryu ga Gotoku Kenzan!", year: 2008, tags: [PS3], notes: "Japan-exclusive; no official English localization." }
+- { title: "Yakuza 3", year: 2009, tags: [PS3] }
+- { title: "Yakuza 4", year: 2010, tags: [PS3] }
+- { title: "Kurohyo: Ryu ga Gotoku Shinsho", year: 2010, tags: [PSP], notes: "Japan-exclusive; no official English localization." }
+- { title: "Yakuza: Dead Souls", year: 2011, tags: [PS3] }
+- { title: "Yakuza 1&2 HD Edition", year: 2012, tags: [PS3, WIIU], notes: "Compilation of HD versions of Yakuza and Yakuza 2." }
+- { title: "Kurohyo 2: Ryu ga Gotoku Ashura Hen", year: 2012, tags: [PSP], notes: "Japan-exclusive; no official English localization." }
+- { title: "Yakuza 5", year: 2012, tags: [PS3] }
+- { title: "Ryu ga Gotoku Ishin!", year: 2014, tags: [PS3, PS4], notes: "Original Japanese release; remade as Like a Dragon: Ishin! in 2023." }
+- { title: "Yakuza 0", year: 2015, tags: [PS3, PS4, WIN, XONE] }
+- { title: "Yakuza Kiwami", year: 2016, tags: [PS3, PS4, WIN, XONE, NSW, NSW2, PS5, XSX] }
+- { title: "Yakuza 6: The Song of Life", year: 2016, tags: [PS4, WIN, XONE] }
+- { title: "Yakuza Kiwami 2", year: 2017, tags: [PS4, WIN, XONE, NSW2, PS5, XSX] }
+- { title: "Judgment", year: 2018, tags: [PS4] }
+- { title: "Yakuza Online", year: 2018, tags: [IOS, AND, WIN], notes: "Japan-exclusive online RPG; service availability should be checked before attempting completion." }
+- { title: "Yakuza 3 Remastered", year: 2018, tags: [PS4, WIN, XONE] }
+- { title: "Yakuza 4 Remastered", year: 2019, tags: [PS4, WIN, XONE] }
+- { title: "Yakuza 5 Remastered", year: 2019, tags: [PS4, WIN, XONE] }
+- { title: "Streets of Kamurocho", year: 2020, tags: [WIN], notes: "Limited-time free Steam release; delisted but playable by users who claimed it." }
+- { title: "Yakuza: Like a Dragon", year: 2020, tags: [PS4, PS5, WIN, XONE, XSX] }
+- { title: "Judgment Remastered", year: 2021, tags: [PS5, XSX, STADIA, WIN], notes: "Enhanced edition; Stadia version is no longer playable." }
+- { title: "Lost Judgment", year: 2021, tags: [PS4, PS5, XONE, XSX, WIN] }
+- { title: "Like a Dragon: The Kaito Files", year: 2022, tags: [PS4, PS5, XONE, XSX, WIN], notes: "Story expansion DLC for Lost Judgment." }
+- { title: "Like a Dragon: Ishin!", year: 2023, tags: [PS4, PS5, XONE, XSX, WIN], notes: "Remake of Ryu ga Gotoku Ishin! (2014)." }
+- { title: "Like a Dragon Gaiden: The Man Who Erased His Name", year: 2023, tags: [PS4, PS5, XONE, XSX, WIN] }
+- { title: "Like a Dragon: Infinite Wealth", year: 2024, tags: [PS4, PS5, XONE, XSX, WIN] }
+- { title: "Like a Dragon: Pirate Yakuza in Hawaii", year: 2025, tags: [PS4, PS5, XONE, XSX, WIN] }
+- { title: "Yakuza 0 Director's Cut", year: 2025, tags: [NSW2, PS5, XSX, WIN], notes: "Expanded edition with additional cutscenes, voiceovers, and online multiplayer." }
+- { title: "Yakuza Kiwami 3", year: 2026, tags: [PS4, PS5, NSW2, XSX, WIN], notes: "Remake of Yakuza 3; released alongside Dark Ties." }
+- { title: "Dark Ties", year: 2026, tags: [PS4, PS5, NSW2, XSX, WIN], notes: "Separate campaign starring Yoshitaka Mine, included with Yakuza Kiwami 3." }

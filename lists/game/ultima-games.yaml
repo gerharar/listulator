@@ -1,0 +1,40 @@
+title: Ultima franchise games (grouped by type)
+description: All games in the Ultima franchise, including spin-offs, handheld games, and console remakes, grouped by type; exludes compilations and unplayable games
+category: game
+status: ongoing
+items:
+- { title: "Akalabeth: World of Doom", year: 1979, group: "Main Series", tags: [AP2, DOS, WIN, MAC], notes: "Often called Ultima 0; precursor to the main series." }
+- { title: "Ultima I: The First Age of Darkness", year: 1981, group: "Main Series", tags: [AP2, A8, C64, DOS, GS, MSX, PC-88, PC-98, X1, WIN, MAC] }
+- { title: "Ultima II: The Revenge of the Enchantress", year: 1982, group: "Main Series", tags: [AP2, A8, C64, DOS, ST, MAC, FM7, PC-88, PC-98, X1, MSX, FM-T, WIN] }
+- { title: "Ultima III: Exodus", year: 1983, group: "Main Series", tags: [AP2, A8, C64, DOS, MAC, PC-88, PC-98, FM7, AMI, ST, NES, MSX, FM-T, WIN], notes: "NES version includes gameplay and quest modifications." }
+- { title: "Ultima IV: Quest of the Avatar", year: 1985, group: "Main Series", tags: [AP2, C64, A8, DOS, ST, MSX, X1, PC-88, FM7, PC-98, AMI, X68K, FM-T, SMS, WIN, MAC, IOS], notes: "Master System version was released exclusively in Europe and South America." }
+- { title: "Ultima V: Warriors of Destiny", year: 1988, group: "Main Series", tags: [AP2, DOS, C64, A8, ST, AMI, PC-88, PC-98, X68K, FM-T, NES, WIN], notes: "NES version is a substantially simplified adaptation." }
+- { title: "Ultima VI: The False Prophet", year: 1990, group: "Main Series", tags: [DOS, C64, PC-98, FM-T, AMI, ST, SNES, X68K, MAC, WIN] }
+- { title: "Ultima VII: The Black Gate", year: 1992, group: "Main Series", tags: [DOS, WIN, MAC] }
+- { title: "Ultima VII: Forge of Virtue", year: 1992, group: "Main Series", tags: [DOS], notes: "Expansion for Ultima VII: The Black Gate." }
+- { title: "Ultima VII: Part Two - Serpent Isle", year: 1993, group: "Main Series", tags: [DOS, WIN, MAC] }
+- { title: "Ultima VII: Part Two - The Silver Seed", year: 1993, group: "Main Series", tags: [DOS], notes: "Expansion for Ultima VII: Part Two - Serpent Isle." }
+- { title: "Ultima VIII: Pagan", year: 1994, group: "Main Series", tags: [DOS, PC-98, WIN] }
+- { title: "Ultima IX: Ascension", year: 1999, group: "Main Series", tags: [WIN] }
+- { title: "Ultima Underworld: The Stygian Abyss", year: 1992, group: "Ultima Underworld", tags: [DOS, FM-T, PC-98, PS1, WINM, WIN, MAC], notes: "PlayStation version released exclusively in Japan." }
+- { title: "Ultima Underworld II: Labyrinth of Worlds", year: 1993, group: "Ultima Underworld", tags: [DOS, FM-T, PC-98, WIN, MAC] }
+- { title: "Worlds of Ultima: The Savage Empire", year: 1990, group: "Worlds of Ultima", tags: [DOS, PC-98, X68K, MAC, WIN] }
+- { title: "Ultima: Worlds of Adventure 2: Martian Dreams", year: 1991, group: "Worlds of Ultima", tags: [DOS, MAC, WIN] }
+- { title: "Ultima Online", year: 1997, group: "Ultima Online", tags: [WIN], notes: "Continuously operating MMORPG with numerous expansions." }
+- { title: "Ultima Online: The Second Age", year: 1998, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: Renaissance", year: 2000, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: Third Dawn", year: 2001, group: "Ultima Online Expansions", tags: [WIN], notes: "Introduced the 3D client and the Ilshenar region." }
+- { title: "Ultima Online: Lord Blackthorn's Revenge", year: 2002, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: Age of Shadows", year: 2003, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: Samurai Empire", year: 2004, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: Mondain's Legacy", year: 2005, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: Kingdom Reborn", year: 2007, group: "Ultima Online Expansions", tags: [WIN], notes: "Major graphics and interface overhaul." }
+- { title: "Ultima Online: Stygian Abyss", year: 2009, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima Online: High Seas", year: 2010, group: "Ultima Online Boosters", tags: [WIN], notes: "Booster pack focused on sailing, ships, fishing, and piracy." }
+- { title: "Ultima Online: Time of Legends", year: 2015, group: "Ultima Online Expansions", tags: [WIN] }
+- { title: "Ultima: Runes of Virtue", year: 1991, group: "Handheld Spin-Offs", tags: [GB] }
+- { title: "Ultima: Runes of Virtue II", year: 1993, group: "Handheld Spin-Offs", tags: [GB, SNES] }
+- { title: "Ultima: Quest of the Avatar", year: 1989, group: "Console Remakes", tags: [NES], notes: "Substantially reworked NES remake of Ultima IV." }
+- { title: "Ultima: The Black Gate", year: 1994, group: "Console Remakes", tags: [SNES], notes: "Action-adventure adaptation of Ultima VII; substantially different from the original." }
+- { title: "Ultima: The Savage Empire", year: 1995, group: "Console Remakes", tags: [SNES], notes: "Japanese-exclusive Super Famicom adaptation; planned Western release was cancelled." }
+- { title: "Ultima: Escape from Mt. Drash", year: 1983, tags: [VIC], notes: "Extremely rare VIC-20 maze game; its connection to the main Ultima series is disputed." }

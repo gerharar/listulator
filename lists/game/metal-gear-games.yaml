@@ -1,0 +1,36 @@
+title: Metal Gear franchise games (grouped by type)
+description: All games in the Metal Gear franchise, including standalone spin-offs, mobile games, remakes, and expanded editions, grouped by type; excludes compilations and non-game interactive media
+category: game
+status: ongoing
+items:
+- { title: "Metal Gear", year: 1987, group: "Main Series", tags: [MSX2, DOS, C64, CELL, PS2, PS3, X360, VITA, WII, VC, PS4, PS5, NSW, XSX, WIN] }
+- { title: "Metal Gear 2: Solid Snake", year: 1990, group: "Main Series", tags: [MSX2, CELL, PS2, PS3, X360, VITA, WII, VC, PS4, PS5, NSW, XSX, WIN] }
+- { title: "Metal Gear Solid", year: 1998, group: "Main Series", tags: [PS1, PS3, PSP, VITA, PS4, PS5, NSW, XSX] }
+- { title: "Metal Gear Solid 2: Sons of Liberty", year: 2001, group: "Main Series", tags: [PS2] }
+- { title: "Metal Gear Solid 3: Snake Eater", year: 2004, group: "Main Series", tags: [PS2] }
+- { title: "Metal Gear Solid 4: Guns of the Patriots", year: 2008, group: "Main Series", tags: [PS3, PS5, NSW, NSW2, XSX, WIN] }
+- { title: "Metal Gear Solid: Peace Walker", year: 2010, group: "Main Series", tags: [PSP] }
+- { title: "Metal Gear Solid V: Ground Zeroes", year: 2014, group: "Main Series", tags: [PS3, PS4, X360, XONE, WIN] }
+- { title: "Metal Gear Solid V: The Phantom Pain", year: 2015, group: "Main Series", tags: [PS3, PS4, X360, XONE, WIN] }
+- { title: "Metal Gear", year: 1987, group: "Spin-Offs", tags: [NES, GCN, PS4, PS5, NSW, XSX, WIN], notes: "Heavily modified Famicom/NES version of the original; non-canon to the main continuity." }
+- { title: "Snake's Revenge", year: 1990, group: "Spin-Offs", tags: [NES, HAND, PS4, PS5, NSW, XSX, WIN], notes: "Non-canon sequel to the NES version; also adapted as a Tiger Electronics LCD handheld game." }
+- { title: "Metal Gear: Ghost Babel", year: 2000, group: "Spin-Offs", tags: [GBC, PS5, NSW, NSW2, XSX, WIN], notes: "Alternate-continuity sequel; released in Western regions under the title Metal Gear Solid. Included as bonus content in Master Collection Vol. 2." }
+- { title: "Metal Gear AC!D", year: 2004, group: "Spin-Offs", tags: [PSP, CELL], notes: "Turn-based tactical card-game spin-off; mobile version released as Metal Gear Acid Mobile." }
+- { title: "Metal Gear AC!D 2", year: 2005, group: "Spin-Offs", tags: [PSP, CELL], notes: "Sequel to Metal Gear AC!D; mobile version released as Metal Gear Acid 2 Mobile." }
+- { title: "Metal Gear Solid: Portable Ops", year: 2006, group: "Spin-Offs", tags: [PSP, VITA], notes: "Portable tactical action spin-off; its story takes place after Snake Eater." }
+- { title: "Metal Gear Solid: Portable Ops Plus", year: 2007, group: "Spin-Offs", tags: [PSP, VITA], notes: "Standalone expansion focused primarily on additional missions and multiplayer-oriented gameplay." }
+- { title: "Metal Gear Rising: Revengeance", year: 2013, group: "Spin-Offs", tags: [PS3, X360, WIN, MAC, AND], notes: "Action-focused spin-off; Android release was exclusive to NVIDIA SHIELD TV." }
+- { title: "Metal Gear Survive", year: 2018, group: "Spin-Offs", tags: [PS4, XONE, WIN] }
+- { title: "Metal Gear Solid: Integral", year: 1999, group: "Remakes & Expanded Editions", tags: [PS1, WIN, PS4, PS5, NSW, XSX], notes: "Expanded edition of Metal Gear Solid with additional features and a separate VR training disc; included in Master Collection Vol. 1." }
+- { title: "Metal Gear Solid: VR Missions", year: 1999, group: "Remakes & Expanded Editions", tags: [PS1, PS4, PS5, NSW, XSX, WIN], notes: "Standalone VR mission release derived from Integral; released in Europe as Metal Gear Solid: Special Missions, requiring the original PAL game." }
+- { title: "Metal Gear Solid: The Twin Snakes", year: 2004, group: "Remakes & Expanded Editions", tags: [GCN], notes: "Full remake of the original Metal Gear Solid; Japanese premium package included the emulated NES version of Metal Gear." }
+- { title: "Metal Gear Solid 2: Substance", year: 2002, group: "Remakes & Expanded Editions", tags: [PS2, XBOX, WIN], notes: "Expanded edition of Sons of Liberty, adding extra missions and game modes." }
+- { title: "Metal Gear Solid 2: Sons of Liberty (HD Edition)", year: 2011, group: "Remakes & Expanded Editions", tags: [PS3, X360, VITA, PS4, PS5, NSW, XSX, WIN], notes: "HD re-release included in the HD Collection and Master Collection Vol. 1." }
+- { title: "Metal Gear Solid 3: Subsistence", year: 2005, group: "Remakes & Expanded Editions", tags: [PS2], notes: "Expanded edition of Snake Eater featuring an adjustable camera, additional content, and the original Metal Gear and Metal Gear 2 games." }
+- { title: "Metal Gear Solid 3: Snake Eater (HD Edition)", year: 2011, group: "Remakes & Expanded Editions", tags: [PS3, X360, VITA, PS4, PS5, NSW, XSX, WIN], notes: "HD re-release based on Subsistence; included in the HD Collection and Master Collection Vol. 1." }
+- { title: "Metal Gear Solid: Snake Eater 3D", year: 2012, group: "Remakes & Expanded Editions", tags: [3DS], notes: "Remake of Snake Eater adapted for Nintendo 3DS." }
+- { title: "Metal Gear Solid Δ: Snake Eater", year: 2025, group: "Remakes & Expanded Editions", tags: [PS5, XSX, WIN], notes: "Modern remake of Metal Gear Solid 3: Snake Eater." }
+- { title: "Metal Gear Solid: Peace Walker (HD Edition)", year: 2011, group: "Remakes & Expanded Editions", tags: [PS3, X360, PS5, NSW, NSW2, XSX, WIN], notes: "HD re-release of the PSP game; included in the HD Collection and Master Collection Vol. 2." }
+- { title: "Metal Gear Solid Mobile", year: 2008, group: "Mobile & Arcade", tags: [CELL, NGAGE], notes: "Original mobile spin-off; released on feature phones and Nokia N-Gage." }
+- { title: "Metal Gear Solid Touch", year: 2009, group: "Mobile & Arcade", tags: [IOS], notes: "Touchscreen shooter retelling events from Metal Gear Solid 4; delisted from the App Store in 2015." }
+- { title: "Metal Gear Arcade", year: 2010, group: "Mobile & Arcade", tags: [COIN], notes: "Japan-exclusive arcade adaptation of Metal Gear Online featuring stereoscopic 3D; e-AMUSEMENT network support has ended." }

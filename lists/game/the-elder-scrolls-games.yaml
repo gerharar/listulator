@@ -1,0 +1,38 @@
+title: The Elder Scrolls franchise games (grouped by type)
+description: All games in The Elder Scrolls franchise, including spin-offs, mobile releases, and distinct remasters, grouped by type; excludes unplayable games
+category: game
+status: ongoing
+items:
+- { title: "The Elder Scrolls: Arena", year: 1994, minutes: 1590, group: "Main Series", tags: [DOS] }
+- { title: "The Elder Scrolls II: Daggerfall", year: 1996, minutes: 1794, group: "Main Series", tags: [DOS] }
+- { title: "The Elder Scrolls III: Morrowind", year: 2002, minutes: 2604, group: "Main Series", tags: [WIN, XBOX] }
+- { title: "The Elder Scrolls III: Tribunal", year: 2002, group: "Main Series", tags: [WIN, XBOX] }
+- { title: "The Elder Scrolls III: Bloodmoon", year: 2003, group: "Main Series", tags: [WIN, XBOX] }
+- { title: "The Elder Scrolls IV: Oblivion", year: 2006, minutes: 990, group: "Main Series", tags: [WIN, X360, PS3] }
+- { title: "The Elder Scrolls IV: Knights of the Nine", year: 2006, group: "Main Series", tags: [WIN, X360, PS3] }
+- { title: "The Elder Scrolls IV: Shivering Isles", year: 2007, group: "Main Series", tags: [WIN, X360, PS3] }
+- { title: "The Elder Scrolls V: Skyrim", year: 2011, minutes: 2130, group: "Main Series", tags: [WIN, PS3, X360, NSW] }
+- { title: "The Elder Scrolls V: Dawnguard", year: 2012, group: "Main Series", tags: [WIN, X360, PS3] }
+- { title: "The Elder Scrolls V: Hearthfire", year: 2012, group: "Main Series", tags: [WIN, X360, PS3] }
+- { title: "The Elder Scrolls V: Dragonborn", year: 2012, group: "Main Series", tags: [WIN, X360, PS3] }
+- { title: "The Elder Scrolls V: Skyrim Special Edition", year: 2016, minutes: 1530, group: "Main Series", tags: [WIN, PS4, XONE, PS5, XSX], notes: "Remastered release; includes Dawnguard, Hearthfire and Dragonborn." }
+- { title: "The Elder Scrolls V: Skyrim VR", year: 2017, group: "Main Series", tags: [WIN, PS4, VR] }
+- { title: "The Elder Scrolls IV: Oblivion Remastered", year: 2025, group: "Main Series", tags: [WIN, PS5, XSX] }
+- { title: "The Elder Scrolls Online", year: 2014, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX, STADIA], notes: "Requires a persistent internet connection." }
+- { title: "The Elder Scrolls Online: Morrowind", year: 2017, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX], notes: "Originally a separate purchase; subsequently included in the base game." }
+- { title: "The Elder Scrolls Online: Summerset", year: 2018, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Elsweyr", year: 2019, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Greymoor", year: 2020, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Blackwood", year: 2021, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: High Isle", year: 2022, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Necrom", year: 2023, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Gold Road", year: 2024, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Seasons of the Worm Cult – Part 1", year: 2025, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "The Elder Scrolls Online: Seasons of the Worm Cult – Part 2", year: 2025, group: "The Elder Scrolls Online", tags: [WIN, MAC, PS4, XONE, PS5, XSX] }
+- { title: "An Elder Scrolls Legend: Battlespire", year: 1997, minutes: 960, group: "Spin-Offs", tags: [DOS] }
+- { title: "The Elder Scrolls Adventures: Redguard", year: 1998, minutes: 1020, group: "Spin-Offs", tags: [DOS] }
+- { title: "The Elder Scrolls Travels: Stormhold", year: 2003, group: "Handheld & Mobile", tags: [CELL, NGAGE] }
+- { title: "The Elder Scrolls Travels: Dawnstar", year: 2004, group: "Handheld & Mobile", tags: [CELL] }
+- { title: "The Elder Scrolls Travels: Shadowkey", year: 2004, group: "Handheld & Mobile", tags: [NGAGE] }
+- { title: "The Elder Scrolls Travels: Oblivion", year: 2006, group: "Handheld & Mobile", tags: [CELL], notes: "Separate mobile game for Java and BREW phones, not a port of the PC and console version." }
+- { title: "The Elder Scrolls: Castles", year: 2024, group: "Handheld & Mobile", tags: [IOS, AND] }

@@ -10,6 +10,16 @@
     "status": "complete"
   },
   {
+    "path": "lists/animation/futurama-tv.yaml",
+    "title": "Futurama animated TV series (production order)",
+    "category": "animation",
+    "itemCount": 168,
+    "totalMinutes": 3962,
+    "minutesEstimated": false,
+    "description": "All episodes of Futurama animated TV series, in production order",
+    "status": "ongoing"
+  },
+  {
     "path": "lists/animation/gravity-falls-tv.yaml",
     "title": "Gravity Falls animated TV series (release order)",
     "category": "animation",
@@ -268,6 +278,16 @@
     "status": "complete"
   },
   {
+    "path": "lists/documentary/bbc-planet-documentaries.yaml",
+    "title": "BBC Planet documentaries franchise",
+    "category": "documentary",
+    "itemCount": 128,
+    "totalMinutes": 7210,
+    "minutesEstimated": false,
+    "description": "All episodes of BBC Natural History Unit's modern landmark natural-history documentary series, in release order",
+    "status": "ongoing"
+  },
+  {
     "path": "lists/documentary/dsotc-tv.yaml",
     "title": "Dark Side Of The Cage documentary series",
     "category": "documentary",
@@ -299,12 +319,232 @@
   },
   {
     "path": "lists/game/assassins-creed-games.yaml",
-    "title": "Assassin's Creed franchise games (grouped)",
+    "title": "Assassin's Creed franchise games (grouped by type)",
     "category": "game",
     "itemCount": 29,
     "totalMinutes": 25800,
     "minutesEstimated": true,
     "description": "All games in the Assassin's Creed franchise, grouped by type; excludes fully unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/bioware_games.yaml",
+    "title": "BioWare games (grouped by franchise)",
+    "category": "game",
+    "itemCount": 78,
+    "totalMinutes": 46800,
+    "minutesEstimated": true,
+    "description": "All games (co-)developed by BioWare, including remasters, mobile games, browser-based spin-offs, and expansions to BioWare games made by other developers, grouped by franchise; excludes compilations and completely unplayable games",
+    "status": "complete"
+  },
+  {
+    "path": "lists/game/call-of-duty-games.yaml",
+    "title": "Call Of Duty franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 51,
+    "totalMinutes": 30600,
+    "minutesEstimated": true,
+    "description": "All games in the Call of Duty franchise, including standalone expansions, console and handheld spin-offs, mobile games, VR experiences and remasters, grouped by type; excludes unplayable titles",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/castlevania-games.yaml",
+    "title": "Castlevania franchise games",
+    "category": "game",
+    "itemCount": 44,
+    "totalMinutes": 26400,
+    "minutesEstimated": true,
+    "description": "All games in the Castlevania franchise, including handheld adaptations, mobile spin-offs and remakes; excludes compilations, unplayable games, and pachislot/medal games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/contra-games.yaml",
+    "title": "Contra franchise games",
+    "category": "game",
+    "itemCount": 23,
+    "totalMinutes": 13800,
+    "minutesEstimated": true,
+    "description": "All games in the Contra franchise, including console, handheld and mobile adaptations, remakes and arcade spin-offs; excludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/dmc-games.yaml",
+    "title": "Devil May Cry franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 24,
+    "totalMinutes": 13320,
+    "minutesEstimated": true,
+    "description": "All games in the Devil May Cry franchise, including mobile spin-offs, grouped by type; excludes compilations, gambling-machine adaptations and crossovers",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/dragon-quest-games.yaml",
+    "title": "Dragon Quest franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 72,
+    "totalMinutes": 43200,
+    "minutesEstimated": true,
+    "description": "All games in the Dragon Quest franchise, including remakes, mobile and arcade releases, grouped by type; excludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/far-cry-games.yaml",
+    "title": "Far Cry franchise games",
+    "category": "game",
+    "itemCount": 31,
+    "totalMinutes": 18600,
+    "minutesEstimated": true,
+    "description": "All games in the Far Cry franchise, including console adaptations, arcade releases, mobile games, expansions, and remasters; excludes companion applications, promotional experiences, and crossover titles",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/fromsoftware-games.yaml",
+    "title": "FromSoftware games (grouped by franchise)",
+    "category": "game",
+    "itemCount": 105,
+    "totalMinutes": 63000,
+    "minutesEstimated": true,
+    "description": "All games (co-)developed by FromSoftware, including handheld and mobile releases, enhanced ports, and remasters, grouped by franchise; excludes compilations, FromCapsule mobile games, and publisher-only titles",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/gears-of-war-games.yaml",
+    "title": "Gears Of War franchise games",
+    "category": "game",
+    "itemCount": 13,
+    "totalMinutes": 7612,
+    "minutesEstimated": false,
+    "description": "All games in the Gears Of War franchise, including spin-offs, campaign DLCs, and distinct remasters; excludes cancelled and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/god-of-war-games.yaml",
+    "title": "God Of War franchise games",
+    "category": "game",
+    "itemCount": 16,
+    "totalMinutes": 10260,
+    "minutesEstimated": false,
+    "description": "All games in the God Of War franchise, including spin-offs and remastered versions; excludes compilations and crossover appearances",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/gta-games.yaml",
+    "title": "Grand Theft Auto franchise games",
+    "category": "game",
+    "itemCount": 19,
+    "totalMinutes": 11400,
+    "minutesEstimated": true,
+    "description": "All games in the Grand Theft Auto franchise, including expansions, handheld spin-offs and remakes; excludes compilation collections and discontinued companion apps",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/halo-games.yaml",
+    "title": "Halo franchise games",
+    "category": "game",
+    "itemCount": 21,
+    "totalMinutes": 11190,
+    "minutesEstimated": true,
+    "description": "All games in the Halo franchise, including spin-offs, remasters, remakes, and campaign expansions; excludes unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/lego-tt-games.yaml",
+    "title": "LEGO TT Games",
+    "category": "game",
+    "itemCount": 32,
+    "totalMinutes": 19200,
+    "minutesEstimated": true,
+    "description": "All LEGO video games (co-)developed by Traveller's Tales, TT Games and TT Fusion; excludes handheld titles, games published by TT but developed by other studios, and compilation-only releases",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/mario-games.yaml",
+    "title": "Mario franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 223,
+    "totalMinutes": 134400,
+    "minutesEstimated": true,
+    "description": "All games in the Mario franchise, including major spin-off series and non-platformer games, grouped by type; excludes unrelated franchise spin-offs, non-remaster compilations, and cameo appearances",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/metal-gear-games.yaml",
+    "title": "Metal Gear franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 31,
+    "totalMinutes": 18600,
+    "minutesEstimated": true,
+    "description": "All games in the Metal Gear franchise, including standalone spin-offs, mobile games, remakes, and expanded editions, grouped by type; excludes compilations and non-game interactive media",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/metroid-games.yaml",
+    "title": "Metroid franchise games",
+    "category": "game",
+    "itemCount": 18,
+    "totalMinutes": 10800,
+    "minutesEstimated": true,
+    "description": "All games in the Metroid franchise, including Metroid Prime spin-offs, remakes and standalone adaptations; excludes compilations, demos, crossover appearances and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/monster-hunter-games.yaml",
+    "title": "Monster Hunter franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 41,
+    "totalMinutes": 24600,
+    "minutesEstimated": true,
+    "description": "All games in the Monster Hunter franchise, including expansions, remasters, Stories, Felyne spin-offs, mobile games, and arcade releases, grouped by type; excludes unplayable titles",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/mortal-kombat-games.yaml",
+    "title": "Mortal Kombat franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 26,
+    "totalMinutes": 15600,
+    "minutesEstimated": true,
+    "description": "All games in the Mortal Kombat franchise, including enhanced versions, handheld adaptations, mobile games and spin-offs, grouped by type; excludes compilation-only releases, bundled editions and non-standalone expansions",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/prince-of-persia-games.yaml",
+    "title": "Prince Of Persia franchise games (grouped by series and type)",
+    "category": "game",
+    "itemCount": 36,
+    "totalMinutes": 21600,
+    "minutesEstimated": true,
+    "description": "All games in the Prince Of Persia franchise, including spin-offs, remakes, remasters, mobile adaptations and platform-specific versions, grouped by series and type; excludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/ratchet&clank-games.yaml",
+    "title": "Ratchet & Clank franchise games",
+    "category": "game",
+    "itemCount": 19,
+    "totalMinutes": 12744,
+    "minutesEstimated": true,
+    "description": "All games in the Ratchet & Clank franchise, including handheld spin-offs, mobile games, remakes and distinct gameplay spin-offs",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/resident-evil-games.yaml",
+    "title": "Resident Evil franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 56,
+    "totalMinutes": 33462,
+    "minutesEstimated": true,
+    "description": "All games in the Resident Evil franchise, including remakes, remasters, spin-offs, handheld and mobile games, grouped by type; excludes pachinko/pachislot games and unplayable titles",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/serious-sam-games.yaml",
+    "title": "Serious Sam franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 25,
+    "totalMinutes": 15000,
+    "minutesEstimated": true,
+    "description": "All games in the Serious Sam franchise, including remakes, handheld adaptations, VR releases and standalone spin-offs, grouped by type; excludes compilations and unplayable games",
     "status": "ongoing"
   },
   {
@@ -314,7 +554,97 @@
     "itemCount": 10,
     "totalMinutes": 1980,
     "minutesEstimated": false,
-    "description": "All games in the Spy Hunter franchise; excludes compilation appearances"
+    "description": "All games in the Spy Hunter franchise; excluding compilation appearances"
+  },
+  {
+    "path": "lists/game/super-mario-platformers.yaml",
+    "title": "Super Mario main games (platformers)",
+    "category": "game",
+    "itemCount": 42,
+    "totalMinutes": 25080,
+    "minutesEstimated": true,
+    "description": "All main games (platformers) in the Super Mario franchise; excludes non-platformers, unrelated franchise spin-offs, non-remaster compilations, and cameo appearances",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/the-elder-scrolls-games.yaml",
+    "title": "The Elder Scrolls franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 33,
+    "totalMinutes": 27618,
+    "minutesEstimated": true,
+    "description": "All games in The Elder Scrolls franchise, including spin-offs, mobile releases, and distinct remasters, grouped by type; excludes unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/the-legend-of-zelda-games.yaml",
+    "title": "The Legend of Zelda franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 52,
+    "totalMinutes": 31200,
+    "minutesEstimated": true,
+    "description": "All games in The Legend of Zelda franchise, including remakes, handheld games, LCD games and standalone spin-offs, grouped by type; excludes compilations, unplayable games and crossover appearances",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/tmnt-games.yaml",
+    "title": "Teenage Mutant Ninja Turtles franchise games",
+    "category": "game",
+    "itemCount": 79,
+    "totalMinutes": 47400,
+    "minutesEstimated": true,
+    "description": "All games in the Teenage Mutant Ninja Turtles franchise, including console adaptations, handheld and feature-phone games, arcade and dedicated electronic releases, mobile titles and browser games; excludes compilations, crossover appearances and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/tomb-raider-games.yaml",
+    "title": "Tomb Raider franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 62,
+    "totalMinutes": 37200,
+    "minutesEstimated": true,
+    "description": "All video games in the Tomb Raider franchise, including handheld & mobile titles, expansions/DLCs, and remasters, grouped by type; excludes compilations, slot and casino games, promotional browser mini-games, interactive-TV episodes, and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/ultima-games.yaml",
+    "title": "Ultima franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 35,
+    "totalMinutes": 21000,
+    "minutesEstimated": true,
+    "description": "All games in the Ultima franchise, including spin-offs, handheld games, and console remakes, grouped by type; exludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/wizardry-games.yaml",
+    "title": "Wizardry franchise games (grouped by type)",
+    "category": "game",
+    "itemCount": 49,
+    "totalMinutes": 29400,
+    "minutesEstimated": true,
+    "description": "All games in the Wizardry franchise, including spin-offs, handheld releases, and remakes, grouped by type; excludes compilations and unplayable games",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/yakuza-games-all.yaml",
+    "title": "Yakuza / Like a Dragon franchise games (release order)",
+    "category": "game",
+    "itemCount": 32,
+    "totalMinutes": 19200,
+    "minutesEstimated": true,
+    "description": "All games in the Yakuza / Like a Dragon franchise, including remakes, remasters, expanded editions, historical spin-offs, and connected-universe games, in the release order",
+    "status": "ongoing"
+  },
+  {
+    "path": "lists/game/yakuza-games-recommended.yaml",
+    "title": "Yakuza / Like a Dragon franchise games (recommended order)",
+    "category": "game",
+    "itemCount": 17,
+    "totalMinutes": 10200,
+    "minutesEstimated": true,
+    "description": "All key games in the Yakuza / Like a Dragon franchise, in the recommended playing order",
+    "status": "ongoing"
   },
   {
     "path": "lists/mega/black-mirror-all.yaml",
@@ -690,6 +1020,16 @@
     "status": "complete"
   },
   {
+    "path": "lists/tv/legion-tv.yaml",
+    "title": "Legion TV series",
+    "category": "tv",
+    "itemCount": 27,
+    "totalMinutes": 1260,
+    "minutesEstimated": false,
+    "description": "All episodes of the Legion TV series",
+    "status": "complete"
+  },
+  {
     "path": "lists/tv/mad-men-tv.yaml",
     "title": "Mad Men TV series",
     "category": "tv",
@@ -893,8 +1233,8 @@
     "path": "lists/tv/yellowstone-franchise-tv.yaml",
     "title": "Yellowstone franchise (series appearance order)",
     "category": "tv",
-    "itemCount": 105,
-    "totalMinutes": 5358,
+    "itemCount": 109,
+    "totalMinutes": 5534,
     "minutesEstimated": false,
     "description": "All episodes of TV series from the Yellowstone franchise, in series appearance order",
     "status": "ongoing"
@@ -943,8 +1283,8 @@
     "path": "lists/wrestling/wwe-all-ppv.yaml",
     "title": "WWE (ex-WWF) PPVs",
     "category": "wrestling",
-    "itemCount": 483,
-    "totalMinutes": 79470,
+    "itemCount": 489,
+    "totalMinutes": 80520,
     "minutesEstimated": false,
     "description": "All WWE (ex-WWF) Pay-Per-Views, PLEs, and specials; NXT & AAA events are excluded",
     "status": "ongoing"

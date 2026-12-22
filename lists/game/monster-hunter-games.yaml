@@ -1,0 +1,46 @@
+title: Monster Hunter franchise games (grouped by type)
+description: All games in the Monster Hunter franchise, including expansions, remasters, Stories, Felyne spin-offs, mobile games, and arcade releases, grouped by type; excludes unplayable titles
+category: game
+status: ongoing
+items:
+- { title: "Monster Hunter", year: 2004, group: "Main Series", tags: [PS2] }
+- { title: "Monster Hunter G", year: 2005, group: "Main Series", tags: [PS2, WII], notes: "Japan-only; includes the later Wii version." }
+- { title: "Monster Hunter Freedom", year: 2005, group: "Main Series", tags: [PSP], notes: "Released in Japan as Monster Hunter Portable." }
+- { title: "Monster Hunter 2", year: 2006, group: "Main Series", tags: [PS2], notes: "Also known as Monster Hunter Dos; Japan-only." }
+- { title: "Monster Hunter Freedom 2", year: 2007, group: "Main Series", tags: [PSP] }
+- { title: "Monster Hunter Freedom Unite", year: 2008, group: "Main Series", tags: [PSP, IOS], notes: "The iOS version is delisted." }
+- { title: "Monster Hunter Tri", year: 2009, group: "Main Series", tags: [WII] }
+- { title: "Monster Hunter Portable 3rd", year: 2010, group: "Main Series", tags: [PSP, PS3], notes: "Includes the Japan-only Portable 3rd HD Ver. for PS3." }
+- { title: "Monster Hunter 3 Ultimate", year: 2011, group: "Main Series", tags: [3DS, WIIU] }
+- { title: "Monster Hunter 4", year: 2013, group: "Main Series", tags: [3DS], notes: "Japan-only." }
+- { title: "Monster Hunter 4 Ultimate", year: 2014, group: "Main Series", tags: [3DS], notes: "Released in Japan as Monster Hunter 4G." }
+- { title: "Monster Hunter Generations", year: 2015, group: "Main Series", tags: [3DS], notes: "Released in Japan as Monster Hunter X." }
+- { title: "Monster Hunter Generations Ultimate", year: 2017, group: "Main Series", tags: [3DS, NSW], notes: "Released in Japan as Monster Hunter XX; the international release followed in 2018." }
+- { title: "Monster Hunter: World", year: 2018, group: "Main Series", tags: [PS4, XONE, WIN] }
+- { title: "Monster Hunter World: Iceborne", year: 2019, group: "Main Series", tags: [PS4, XONE, WIN], notes: "Large paid expansion; also released in a standalone Master Edition." }
+- { title: "Monster Hunter Rise", year: 2021, group: "Main Series", tags: [NSW, WIN, PS4, PS5, XONE, XSX] }
+- { title: "Monster Hunter Rise: Sunbreak", year: 2022, group: "Main Series", tags: [NSW, WIN, PS4, PS5, XONE, XSX], notes: "Large paid expansion." }
+- { title: "Monster Hunter Wilds", year: 2025, group: "Main Series", tags: [PS5, XSX, WIN] }
+- { title: "Monster Hunter Stories", year: 2016, group: "Stories Series", tags: [3DS, IOS, AND] }
+- { title: "Monster Hunter Stories 2: Wings of Ruin", year: 2021, group: "Stories Series", tags: [NSW, WIN, PS4] }
+- { title: "Monster Hunter Stories (Remaster)", year: 2024, group: "Stories Series", tags: [PS4, NSW, WIN], notes: "Enhanced remaster with additional content and full voice acting; separate from the original release." }
+- { title: "Monster Hunter Stories 3: Twisted Reflection", year: 2026, group: "Stories Series", tags: [NSW2, PS5, XSX, WIN] }
+- { title: "Monster Hunter Diary: Poka Poka Airou Village", year: 2010, group: "Felyne Spin-Offs", tags: [PSP], notes: "Japan-only." }
+- { title: "Monster Hunter Diary: Poka Poka Airou Village G", year: 2011, group: "Felyne Spin-Offs", tags: [PSP], notes: "Japan-only expanded edition of Poka Poka Airou Village." }
+- { title: "Pazuru in Airou", year: 2012, group: "Felyne Spin-Offs", tags: [PSP], notes: "Japan-only puzzle game; also known as Airou de Puzzle." }
+- { title: "Monster Hunter Diary: Puri Puri Poogie Race", year: 2013, group: "Felyne Spin-Offs", tags: [COIN], notes: "Japan-only arcade racing game." }
+- { title: "Monster Hunter Diary: Poka Poka Airou Village DX", year: 2015, group: "Felyne Spin-Offs", tags: [3DS], notes: "Japan-only enhanced remake of the original Diary game, incorporating G content." }
+- { title: "Monster Hunter i", year: 2006, group: "Mobile & Mini-Games", tags: [CELL], notes: "Japan-only feature-phone hunting game." }
+- { title: "Monster Hunter Poka Poka Zazami Tataki!", year: 2010, group: "Mobile & Mini-Games", tags: [CELL], notes: "Japan-only feature-phone mini-game." }
+- { title: "Poka Poka Airou Reversi", year: 2010, group: "Mobile & Mini-Games", tags: [CELL], notes: "Japan-only feature-phone puzzle game." }
+- { title: "Airou no Tsuru Tsuru Saishu Puzzle", year: 2011, group: "Mobile & Mini-Games", tags: [CELL], notes: "Japan-only feature-phone puzzle game." }
+- { title: "Monster Hunter: Dynamic Hunting", year: 2011, group: "Mobile & Mini-Games", tags: [IOS, AND], notes: "Standalone touchscreen hunting game; discontinued and delisted." }
+- { title: "Airou no Hirameki Dasshutsu Game", year: 2011, group: "Mobile & Mini-Games", tags: [CELL], notes: "Japan-only feature-phone escape game." }
+- { title: "Monster Hunter Uchiage! Mushitori Hammer", year: 2011, group: "Mobile & Mini-Games", tags: [CELL], notes: "Japan-only feature-phone mini-game." }
+- { title: "Monster Hunter Frontier: Egg Run", year: 2011, group: "Mobile & Mini-Games", tags: [IOS, AND], notes: "Standalone mobile mini-game associated with Frontier; Frontier-linked reward functionality is no longer available." }
+- { title: "Monster Hunter Now", year: 2023, group: "Mobile & Mini-Games", tags: [IOS, AND] }
+- { title: "Monster Hunter Puzzles: Felyne Isles", year: 2024, group: "Mobile & Mini-Games", tags: [IOS, AND], notes: "Online service scheduled to end in January 2027; offline puzzle content remains playable." }
+- { title: "Monster Hunter Puzzles: Felyne Isles Furever", year: 2026, group: "Mobile & Mini-Games", tags: [IOS, AND], notes: "Paid offline edition; announced Nintendo Switch and Steam ports have not yet been released." }
+- { title: "Monster Hunter Outlanders", year: 2026, group: "Mobile & Mini-Games", tags: [IOS, AND] }
+- { title: "Monster Hunter Spirits", year: 2015, group: "Arcade Spin-Offs", tags: [COIN], notes: "Japan-only arcade card game; arcade service ended in 2017." }
+- { title: "Monster Hunter Spirits 2: Triple Soul", year: 2016, group: "Arcade Spin-Offs", tags: [COIN], notes: "Japan-only arcade sequel." }

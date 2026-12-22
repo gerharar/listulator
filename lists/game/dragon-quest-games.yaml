@@ -1,0 +1,77 @@
+title: Dragon Quest franchise games (grouped by type)
+description: All games in the Dragon Quest franchise, including remakes, mobile and arcade releases, grouped by type; excludes compilations and unplayable games
+category: game
+status: ongoing
+items:
+- { title: "Dragon Quest", year: 1986, group: "Main Series", tags: [NES, MSX, MSX2, PC-98, CELL, AND, IOS, PS4, 3DS, NSW] }
+- { title: "Dragon Quest II: Luminaries of the Legendary Line", year: 1987, group: "Main Series", tags: [NES, MSX, MSX2, CELL, AND, IOS, PS4, 3DS, NSW] }
+- { title: "Dragon Quest III: The Seeds of Salvation", year: 1988, group: "Main Series", tags: [NES, CELL, AND, IOS, PS4, 3DS, NSW] }
+- { title: "Dragon Quest IV: Chapters of the Chosen", year: 1990, group: "Main Series", tags: [NES] }
+- { title: "Dragon Quest V: Hand of the Heavenly Bride", year: 1992, group: "Main Series", tags: [SNES] }
+- { title: "Dragon Quest VI: Realms of Revelation", year: 1995, group: "Main Series", tags: [SNES] }
+- { title: "Dragon Quest VII: Fragments of the Forgotten Past", year: 2000, group: "Main Series", tags: [PS1] }
+- { title: "Dragon Quest VIII: Journey of the Cursed King", year: 2004, group: "Main Series", tags: [PS2, AND, IOS] }
+- { title: "Dragon Quest IX: Sentinels of the Starry Skies", year: 2009, group: "Main Series", tags: [DS], notes: "Most downloadable quests are no longer officially distributed." }
+- { title: "Dragon Quest X Online", year: 2012, group: "Main Series", tags: [WII, WIIU, WIN, 3DS, AND, NSW, PS4, WEB], notes: "Japan-only MMO; major version expansions are not listed separately." }
+- { title: "Dragon Quest XI: Echoes of an Elusive Age", year: 2017, group: "Main Series", tags: [PS4, 3DS, WIN] }
+- { title: "Dragon Quest I (Super Famicom Remake)", year: 1993, group: "Remakes & Enhanced Editions", tags: [SNES], notes: "Originally packaged together with Dragon Quest II." }
+- { title: "Dragon Quest II (Super Famicom Remake)", year: 1993, group: "Remakes & Enhanced Editions", tags: [SNES], notes: "Originally packaged together with Dragon Quest I." }
+- { title: "Dragon Quest III (Super Famicom Remake)", year: 1996, group: "Remakes & Enhanced Editions", tags: [SNES] }
+- { title: "Dragon Quest I (Game Boy Color Remake)", year: 1999, group: "Remakes & Enhanced Editions", tags: [GBC], notes: "Originally packaged together with Dragon Quest II." }
+- { title: "Dragon Quest II (Game Boy Color Remake)", year: 1999, group: "Remakes & Enhanced Editions", tags: [GBC], notes: "Originally packaged together with Dragon Quest I." }
+- { title: "Dragon Quest III (Game Boy Color Remake)", year: 2000, group: "Remakes & Enhanced Editions", tags: [GBC] }
+- { title: "Dragon Quest IV: Chapters of the Chosen (PlayStation Remake)", year: 2001, group: "Remakes & Enhanced Editions", tags: [PS1] }
+- { title: "Dragon Quest V: Hand of the Heavenly Bride (PlayStation 2 Remake)", year: 2004, group: "Remakes & Enhanced Editions", tags: [PS2] }
+- { title: "Dragon Quest IV: Chapters of the Chosen (Nintendo DS Remake)", year: 2007, group: "Remakes & Enhanced Editions", tags: [DS, AND, IOS] }
+- { title: "Dragon Quest V: Hand of the Heavenly Bride (Nintendo DS Remake)", year: 2008, group: "Remakes & Enhanced Editions", tags: [DS, AND, IOS] }
+- { title: "Dragon Quest VI: Realms of Revelation (Nintendo DS Remake)", year: 2010, group: "Remakes & Enhanced Editions", tags: [DS, AND, IOS] }
+- { title: "Dragon Quest VII: Fragments of the Forgotten Past (Nintendo 3DS Remake)", year: 2013, group: "Remakes & Enhanced Editions", tags: [3DS, AND, IOS] }
+- { title: "Dragon Quest VIII: Journey of the Cursed King (Nintendo 3DS Remake)", year: 2015, group: "Remakes & Enhanced Editions", tags: [3DS] }
+- { title: "Dragon Quest XI S: Echoes of an Elusive Age – Definitive Edition", year: 2019, group: "Remakes & Enhanced Editions", tags: [NSW, PS4, XONE, WIN, STADIA] }
+- { title: "Dragon Quest X Offline", year: 2022, group: "Remakes & Enhanced Editions", tags: [PS4, PS5, NSW, WIN], notes: "Single-player remake of Dragon Quest X Online; Japan-only." }
+- { title: "Dragon Quest I & II HD-2D Remake", year: 2025, group: "Remakes & Enhanced Editions", tags: [PS5, NSW, NSW2, XSX, WIN] }
+- { title: "Dragon Quest III HD-2D Remake", year: 2024, group: "Remakes & Enhanced Editions", tags: [PS5, NSW, XSX, WIN] }
+- { title: "Dragon Quest VII Reimagined", year: 2026, group: "Remakes & Enhanced Editions", tags: [PS5, NSW, NSW2, XSX, WIN] }
+- { title: "Torneko's Great Adventure: Mystery Dungeon", year: 1993, group: "Mystery Dungeon", tags: [SNES], notes: "Japan-exclusive original release." }
+- { title: "Torneko: The Last Hope", year: 1999, group: "Mystery Dungeon", tags: [PS1, GBA] }
+- { title: "Dragon Quest Characters: Torneko's Great Adventure 3", year: 2002, group: "Mystery Dungeon", tags: [PS2, GBA], notes: "Also released as Torneko's Great Adventure 3 Advance." }
+- { title: "Dragon Quest: Young Yangus and the Mystery Dungeon", year: 2006, group: "Mystery Dungeon", tags: [PS2], notes: "Japan-exclusive." }
+- { title: "Dragon Quest Heroes: Torneko's Mystery Dungeon -Classic HD-", year: 2026, group: "Mystery Dungeon", tags: [NSW, NSW2, PS5, XSX, WIN], notes: "HD remaster of Torneko's Great Adventure; first international release." }
+- { title: "Dragon Quest Monsters", year: 1998, group: "Dragon Quest Monsters", tags: [GBC, CELL] }
+- { title: "Dragon Quest Monsters: Terry's Wonderland 3D", year: 2012, group: "Dragon Quest Monsters", tags: [3DS], notes: "Japan-exclusive remake of Dragon Quest Monsters." }
+- { title: "Dragon Quest Monsters: Terry's Wonderland SP", year: 2018, group: "Dragon Quest Monsters", tags: [AND, IOS], notes: "Japan-exclusive smartphone edition of Terry's Wonderland 3D." }
+- { title: "Dragon Quest Monsters: Terry's Wonderland RETRO", year: 2019, group: "Dragon Quest Monsters", tags: [NSW, AND, IOS], notes: "Enhanced port of the original Dragon Quest Monsters." }
+- { title: "Dragon Quest Monsters 2: Cobi's Journey / Tara's Adventure", year: 2001, group: "Dragon Quest Monsters", tags: [GBC], notes: "Two cartridge versions with different protagonists and exclusive monsters." }
+- { title: "Dragon Quest Monsters 2: Iru and Luca's Marvelous Mysterious Key", year: 2014, group: "Dragon Quest Monsters", tags: [3DS], notes: "Japan-exclusive remake of Dragon Quest Monsters 2." }
+- { title: "Dragon Quest Monsters 2 SP", year: 2020, group: "Dragon Quest Monsters", tags: [AND, IOS], notes: "Japan-exclusive smartphone edition of Dragon Quest Monsters 2." }
+- { title: "Dragon Quest Monsters: Caravan Heart", year: 2003, group: "Dragon Quest Monsters", tags: [GBA], notes: "Japan-exclusive." }
+- { title: "Dragon Quest Monsters: Joker", year: 2006, group: "Dragon Quest Monsters", tags: [DS] }
+- { title: "Dragon Quest Monsters: Joker 2", year: 2010, group: "Dragon Quest Monsters", tags: [DS] }
+- { title: "Dragon Quest Monsters: Joker 2 Professional", year: 2011, group: "Dragon Quest Monsters", tags: [DS], notes: "Expanded edition; Japan-exclusive." }
+- { title: "Dragon Quest Monsters: Joker 3", year: 2016, group: "Dragon Quest Monsters", tags: [3DS], notes: "Japan-exclusive." }
+- { title: "Dragon Quest Monsters: Joker 3 Professional", year: 2017, group: "Dragon Quest Monsters", tags: [3DS], notes: "Expanded edition; Japan-exclusive." }
+- { title: "Dragon Quest Monsters: The Dark Prince", year: 2023, group: "Dragon Quest Monsters", tags: [NSW, WIN, AND, IOS] }
+- { title: "Dragon Quest Monsters: The Withered World", year: 2026, group: "Dragon Quest Monsters", tags: [NSW, NSW2, PS5, XSX, WIN] }
+- { title: "Slime MoriMori Dragon Quest", year: 2003, group: "Slime Series", tags: [GBA], notes: "Japan-exclusive." }
+- { title: "Dragon Quest Heroes: Rocket Slime", year: 2005, group: "Slime Series", tags: [DS] }
+- { title: "Slime MoriMori Dragon Quest 3: Daikaizoku to Shippo Dan", year: 2011, group: "Slime Series", tags: [3DS], notes: "Japan-exclusive." }
+- { title: "Kenshin Dragon Quest: Yomigaerishi Densetsu no Ken", year: 2003, group: "Swords Series", tags: [STD], notes: "Plug-and-play television game with a sword-shaped controller; Japan-exclusive." }
+- { title: "Dragon Quest Swords: The Masked Queen and the Tower of Mirrors", year: 2007, group: "Swords Series", tags: [WII] }
+- { title: "Dragon Quest: Monster Battle Road", year: 2007, group: "Monster Battle Road Series", tags: [COIN], notes: "Japan-exclusive arcade card-battling game." }
+- { title: "Dragon Quest: Monster Battle Road II", year: 2008, group: "Monster Battle Road Series", tags: [COIN], notes: "Japan-exclusive arcade game." }
+- { title: "Dragon Quest: Monster Battle Road II Legends", year: 2010, group: "Monster Battle Road Series", tags: [COIN], notes: "Japan-exclusive expanded arcade version." }
+- { title: "Dragon Quest: Monster Battle Road Victory", year: 2010, group: "Monster Battle Road Series", tags: [WII], notes: "Home-console adaptation of the arcade series; Japan-exclusive." }
+- { title: "Dragon Quest: Monster Battle Scanner", year: 2016, group: "Monster Battle Road Series", tags: [COIN], notes: "Japan-exclusive arcade game." }
+- { title: "Dragon Quest: Scan Battlers", year: 2017, group: "Monster Battle Road Series", tags: [COIN], notes: "Japan-exclusive arcade game." }
+- { title: "Dragon Quest Heroes: The World Tree's Woe and the Blight Below", year: 2015, group: "Heroes Series", tags: [PS3, PS4, WIN] }
+- { title: "Dragon Quest Heroes II", year: 2016, group: "Heroes Series", tags: [PS3, PS4, VITA, WIN] }
+- { title: "Dragon Quest Builders", year: 2016, group: "Builders Series", tags: [PS3, PS4, VITA, NSW, AND, IOS] }
+- { title: "Dragon Quest Builders 2", year: 2018, group: "Builders Series", tags: [PS4, NSW, WIN, XONE] }
+- { title: "Dragon Quest: The Adventure of Dai – Cross Blade", year: 2020, group: "The Adventure of Dai Series", tags: [COIN], notes: "Japan-exclusive arcade card-battling game." }
+- { title: "Infinity Strash: Dragon Quest The Adventure of Dai", year: 2023, group: "The Adventure of Dai Series", tags: [PS4, PS5, NSW, XSX, WIN] }
+- { title: "Dragon Quest Wars", year: 2009, group: "Other Spin-Offs", tags: [DS] }
+- { title: "Theatrhythm Dragon Quest", year: 2015, group: "Other Spin-Offs", tags: [3DS], notes: "Japan-exclusive rhythm game." }
+- { title: "Dragon Quest Treasures", year: 2022, group: "Other Spin-Offs", tags: [NSW, WIN] }
+- { title: "Dragon Quest Walk", year: 2019, group: "Mobile & Live-Service", tags: [AND, IOS], notes: "Japan-exclusive GPS-based live-service RPG." }
+- { title: "Dragon Quest Tact", year: 2020, group: "Mobile & Live-Service", tags: [AND, IOS], notes: "Japanese service remains active; global service ended in 2024." }
+- { title: "Dragon Quest Smash/Grow", year: 2026, group: "Mobile & Live-Service", tags: [AND, IOS], notes: "Roguelite RPG for smartphones." }
