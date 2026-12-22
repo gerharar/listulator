@@ -91,6 +91,11 @@
   color: var(--c-toggle-choice-ink);
   border-color: var(--c-toggle-line);
 }
+/* The `transparent` above out-ranks the base `.q-chip:hover`, so an unpicked skin chip needs the same wash said again (BL-201, H-045). */
+.q-chip.choice.skin:not([aria-pressed='true']):where(:not(:disabled)):hover {
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
+}
 .q-chip.choice.skin[aria-pressed='true'] {
   background: var(--c-selected-ground);
   color: var(--c-selected-ink);
