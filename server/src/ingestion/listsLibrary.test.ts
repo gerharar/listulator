@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { platformCategoriesOf } from '../tools/curatedListProblems.js'
 import { defaultMinutesByCategory, generateListsIndex } from '../tools/generateListsIndex.js'
 import { createMediaTypeRegistry } from './mediaTypes.js'
 
@@ -18,7 +19,9 @@ import { createMediaTypeRegistry } from './mediaTypes.js'
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const LISTS_DIR = `${REPO_ROOT}lists`
-const DEFAULT_MINUTES = defaultMinutesByCategory(createMediaTypeRegistry())
+const REGISTRY = createMediaTypeRegistry()
+const DEFAULT_MINUTES = defaultMinutesByCategory(REGISTRY)
+const PLATFORM_CATEGORIES = platformCategoriesOf(REGISTRY)
 
 /**
  * Copies every git-tracked `lists/**\/*.yaml` file into a clean temp
@@ -56,14 +59,14 @@ describe('the committed lists/ library', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('every tracked file parses cleanly through the real parser', () => {
-    // generateListsIndex re-parses every file and throws, naming the
-    // offending one, on the first that doesn't validate.
-    expect(() => generateListsIndex(dir, DEFAULT_MINUTES)).not.toThrow()
+  it('every tracked file passes the checks the pre-commit hook makes: the real parser, at least one item, platform codes from config/platforms.csv', () => {
+    // generateListsIndex runs the same checks as validateLists.ts and throws one message naming every file that fails
+    // (BL-035, BL-036). CI runs this test with the server suite, on every push to main.
+    expect(() => generateListsIndex(dir, DEFAULT_MINUTES, PLATFORM_CATEGORIES)).not.toThrow()
   })
 
   it('lists/index.json matches what the tracked files produce — no drift', () => {
-    const generated = generateListsIndex(dir, DEFAULT_MINUTES)
+    const generated = generateListsIndex(dir, DEFAULT_MINUTES, PLATFORM_CATEGORIES)
     const committed = JSON.parse(readFileSync(`${LISTS_DIR}/index.json`, 'utf8')) as unknown
 
     expect(generated).toEqual(committed)

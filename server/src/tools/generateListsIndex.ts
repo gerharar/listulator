@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { parseCustomList, type CanonicalListEntry } from '../ingestion/customLists.js'
+import type { CanonicalListEntry } from '../ingestion/customLists.js'
 import { validMinutes } from '../catalog/limits.js'
 import { createMediaTypeRegistry, type MediaTypeRegistry } from '../ingestion/mediaTypes.js'
+import { curatedListProblems, platformCategoriesOf } from './curatedListProblems.js'
 import { isRunDirectly } from './runDirectly.js'
 
 /**
@@ -12,9 +13,9 @@ import { isRunDirectly } from './runDirectly.js'
  * grow continuously (see the franchise-library thread) — hand-editing a
  * manifest does not scale the way a generated one does.
  *
- * Reuses `parseCustomList` unchanged, so a file that would be rejected by the
- * app at sync time is rejected here too, before it ever reaches
- * `lists/index.json` — the same validation, run earlier.
+ * Runs the same checks as the pre-commit validator (`curatedListProblems`: the app's parser, a list needs items, a Games list uses
+ * the codes in `config/platforms.csv`), so a file the app would reject, or the commit would refuse, never reaches `lists/index.json`.
+ * It reports every bad file in one message, not only the first.
  */
 
 const LISTS_DIR = fileURLToPath(new URL('../../../lists', import.meta.url))
@@ -58,36 +59,40 @@ export function listTime(
   return { totalMinutes, minutesEstimated }
 }
 
-export function generateListsIndex(listsDir: string, defaultMinutes: ReadonlyMap<string, number>): CanonicalListEntry[] {
+export function generateListsIndex(
+  listsDir: string,
+  defaultMinutes: ReadonlyMap<string, number>,
+  /** Categories whose tags are platform codes, from the registry's facets. */
+  platformCategories: ReadonlySet<string> = new Set(),
+): CanonicalListEntry[] {
   const validCategories: ReadonlySet<string> = new Set(defaultMinutes.keys())
-  const entries = findYamlFiles(listsDir)
-    .sort()
-    .map((relativePath): CanonicalListEntry => {
-      const text = readFileSync(`${listsDir}/${relativePath}`, 'utf8')
-      let parsed
-      try {
-        parsed = parseCustomList(text, validCategories)
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error)
-        throw new Error(`lists/${relativePath} failed to parse: ${reason}`, { cause: error })
-      }
-      return {
-        path: `lists/${relativePath}`,
-        title: parsed.title,
-        category: parsed.category,
-        itemCount: parsed.items.length,
-        // The parser accepted the category, so the map has it.
-        ...listTime(parsed.items, defaultMinutes.get(parsed.category) as number),
-        ...(parsed.description !== undefined ? { description: parsed.description } : {}),
-        ...(parsed.status !== undefined ? { status: parsed.status } : {}),
-      }
-    })
+  const problems: string[] = []
+  const entries: CanonicalListEntry[] = []
 
+  for (const relativePath of findYamlFiles(listsDir).sort()) {
+    const checked = curatedListProblems(readFileSync(`${listsDir}/${relativePath}`, 'utf8'), validCategories, platformCategories)
+    for (const problem of checked.problems) problems.push(`lists/${relativePath}: ${problem}`)
+    const parsed = checked.list
+    if (parsed === undefined || checked.problems.length > 0) continue
+    entries.push({
+      path: `lists/${relativePath}`,
+      title: parsed.title,
+      category: parsed.category,
+      itemCount: parsed.items.length,
+      // The parser accepted the category, so the map has it.
+      ...listTime(parsed.items, defaultMinutes.get(parsed.category) as number),
+      ...(parsed.description !== undefined ? { description: parsed.description } : {}),
+      ...(parsed.status !== undefined ? { status: parsed.status } : {}),
+    })
+  }
+
+  if (problems.length > 0) throw new Error(problems.join('\n'))
   return entries
 }
 
 function main(): void {
-  const entries = generateListsIndex(LISTS_DIR, defaultMinutesByCategory(createMediaTypeRegistry()))
+  const registry = createMediaTypeRegistry()
+  const entries = generateListsIndex(LISTS_DIR, defaultMinutesByCategory(registry), platformCategoriesOf(registry))
   writeFileSync(INDEX_PATH, `${JSON.stringify(entries, null, 2)}\n`)
   console.log(`Wrote ${entries.length} entries to lists/index.json`)
 }
