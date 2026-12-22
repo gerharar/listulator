@@ -99,3 +99,6 @@ body.q-dragging * { cursor: grabbing !important; }
    (the drop target is read from the row under the pointer, `useRowDrag`), and so does the carried row's handle, which a finger's drag started on. */
 body.q-dragging :is(.q-item, .q-group) :not(.q-handle),
 body.q-dragging :is(.q-item, .q-group):not(.dragging) .q-handle { pointer-events: none; }
+/* Nor does the chrome around the rows (BL-209): the header, the filter bar (Collapse, Hide Done) and the jump rail lit the same way. The drop target comes from the row under the pointer alone,
+   so a carry passing over them drops nowhere, as before. */
+body.q-dragging :is(.q-list-head, .q-filterbar, .q-rail, .q-rail-stub) { pointer-events: none; }
