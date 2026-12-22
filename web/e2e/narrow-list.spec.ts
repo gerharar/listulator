@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { HINTED_COLUMN_SLACK, hintedByRunner } from './runnerHinting.js'
 
 /**
  * H-050 (Quantum) and X-041 (eX-Zed), design's answers to the 800 x 600 check (2026-12-19): what gives way in a narrow list, in order: the jump rail starts folded under a 960px list; a group head's bar gets
@@ -259,7 +260,10 @@ async function expectQuantumList(page: Page) {
       const drawn = await quantumHeads(page)
       const problems = drawn.flatMap((head) => head.wrong.map((what) => `${head.name}: ${what}`))
       if (new Set(drawn.map((head) => head.bar)).size > 1) problems.push(`bars of different widths: ${drawn.map((head) => head.bar)}`)
-      if (new Set(drawn.map((head) => head.slot.join('-'))).size > 1) problems.push(`bars not in one column: ${drawn.map((head) => head.slot.join('-'))}`)
+      // One column: the runner's Chromium hints the finished label to whole pixels, so an edge may sit a few px aside there (BL-226).
+      const slack = hintedByRunner() ? HINTED_COLUMN_SLACK : 0
+      const edges = [0, 1].map((side) => drawn.map((head) => head.slot[side]!))
+      if (edges.some((edge) => Math.max(...edge) - Math.min(...edge) > slack)) problems.push(`bars not in one column: ${drawn.map((head) => head.slot.join('-'))}`)
 
       const bar = drawn[0]!.bar
       if ((await listWidth(page)) >= 960) {
