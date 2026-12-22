@@ -263,7 +263,7 @@ for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
       expect([closeBox.width, closeBox.height], 'the close icon sits in a 24px block').toEqual([24, 24])
       expect(await style(close, ['padding-top', 'padding-left', 'color']), 'the 16px icon inside it, in ctl').toEqual({ 'padding-top': '4px', 'padding-left': '4px', color: ctl })
       expect(chipBox.right - closeBox.right, 'the block is 4px from the right edge').toBe(4)
-      expect(closeBox.left - nameRight, 'and 8px after the name').toBe(8)
+      expect(closeBox.left - nameRight, 'and 8px after the name (within a layout unit, 1/64px: WebKit on Linux reads 8.00003, BL-226)').toBeCloseTo(8, 1)
       expect(closeBox.top - chipBox.top, 'centred in the 32px chip').toBe((chipBox.height - closeBox.height) / 2)
 
       // Hover lights the block alone.

@@ -266,8 +266,10 @@ test('Surprise Me: the sheet keeps its height while the dials spin, whatever the
   const heights = new Set<number>()
   const started = Date.now()
   while (Date.now() - started < 1800) {
-    if ((await page.locator('.q-digit.ticking').count()) === 0) break
-    heights.add(Math.round((await page.locator('.q-reel-result').boundingBox())!.height))
+    // One read for both: the dials stop ticking and the result grows its meta line in the same frame, and a runner's WebKit can be a whole step late between two calls (BL-226: it read 56, the settled sheet).
+    const height = await page.evaluate(() => (document.querySelector('.q-digit.ticking') ? Math.round(document.querySelector('.q-reel-result')!.getBoundingClientRect().height) : null))
+    if (height === null) break
+    heights.add(height)
     await page.waitForTimeout(40)
   }
   expect(heights.size, `the result's height while spinning: ${[...heights].join(', ')}`).toBe(1)

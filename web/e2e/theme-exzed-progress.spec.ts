@@ -60,8 +60,12 @@ const same = (a: Rgb, b: Rgb) => a.every((channel, n) => Math.abs(channel - b[n]
  * The runner's WebKit (Linux) draws two things a cell off that the Mac's engines and Chromium draw exactly (CI run 50888329883, BL-226): the 2px dither slips by one cell part-way along a bar
  * (156 of 640 cells read swapped from column 60 on), and the finished stripe's diagonal edges sit a cell aside near the right end (12 of 640). Neither is the app: the colours, the sizes and
  * the frame are right. There the bars are read by what they are made of rather than cell by cell; everywhere else the cell-by-cell read stays as strict as it was.
+ * Run 50910873300 added a third: the last cell column (79 of 80) reads the frame's ink there, a cell's width of the frame painted over the bar's end, in every bar and every skin; the read leaves that column out.
  */
 const driftingRaster = () => process.platform === 'linux' && test.info().project.name === 'webkit'
+
+/** A read without its last cell column, where the raster paints the frame's ink over it (see `driftingRaster`). */
+const withoutLastColumn = <T>(rows: T[][]): T[][] => rows.map((row) => row.slice(0, -1))
 
 /** One letter a cell, a row: F the fill, D the dim, P the paper, ? anything else. For the message of a failed read. */
 function lettered(line: Rgb[], roles: { prog: Rgb; dim: Rgb; paper: Rgb }): string {
@@ -96,7 +100,7 @@ function expectBarByStructure(read: Rgb[][], step: number, steps: number, roles:
 
 /** Names the inside of a bar of `steps` filled steps: the fill solid `prog`; the rest the 2px checker of `prog-dim` (the cell right of or under a `paper` one) and `paper`, as the card's tile starts at the inside's corner. */
 function expectBar(read: Rgb[][], step: number, steps: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
-  if (driftingRaster()) return expectBarByStructure(read, step, steps, roles, what)
+  if (driftingRaster()) return expectBarByStructure(withoutLastColumn(read), step, steps, roles, what)
   const bad: string[] = []
   read.forEach((line, row) =>
     line.forEach((got, col) => {
@@ -199,8 +203,11 @@ function stripeOf(file: string): Rgb[][] {
   return Array.from({ length: height / 2 }, (_, row) => Array.from({ length: width / 2 }, (_, col) => rects.find((rect) => rect.y === row * 2 && col * 2 >= rect.x && col * 2 < rect.x + rect.width)!.fill))
 }
 
-function expectCells(read: Rgb[][], want: Rgb[][], what: string) {
+function expectCells(readAll: Rgb[][], wantAll: Rgb[][], what: string) {
   const bad: string[] = []
+  const drawn = driftingRaster()
+  const read = drawn ? withoutLastColumn(readAll) : readAll
+  const want = drawn ? withoutLastColumn(wantAll) : wantAll
   // Where the raster drifts (see `driftingRaster`) an edge may sit a cell aside: a cell may then read as its left or right neighbour's colour, in at most 5% of the cells; a wrong colour, a solid bar or a missing band still fails.
   const drifting = driftingRaster()
   want.forEach((line, row) =>
