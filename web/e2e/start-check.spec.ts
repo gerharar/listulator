@@ -101,7 +101,8 @@ for (const theme of ['quantum', 'exzed'] as const) {
     test('a second start within the day asks nothing again (at most once a day, 58.7)', async ({ page }) => {
       const asked = await open(page, theme, { a: 'new', b: 'new' })
       await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toBeVisible()
-      expect(asked).toHaveLength(2)
+      // Both lists are asked, one after the other: the first banner can show while the second is on its way (BL-210).
+      await expect.poll(() => asked.length).toBe(2)
 
       await page.reload()
       await page.locator('.q-home-row').first().waitFor()

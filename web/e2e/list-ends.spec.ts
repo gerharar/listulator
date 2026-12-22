@@ -132,7 +132,8 @@ test('nothing in the toolbar moves when Hide Completed or a filter changes the l
         expect(Math.abs((width as number) - (before[at]![2] as number)), `${selector} width`).toBeLessThanOrEqual(0.11)
       })
     }
-    await page.getByRole('button', { name: q.list.filter.hideDone }).click()
+    // Exact: another spec's list called "… hide done …" is a Home row and a button of that name in a whole parallel run (BL-202).
+    await page.getByRole('button', { name: q.list.filter.hideDone, exact: true }).click()
     await expect(page.locator('.q-filter-note')).toContainText('shown')
     await still()
 
