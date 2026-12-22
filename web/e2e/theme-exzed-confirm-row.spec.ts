@@ -5,6 +5,28 @@ import { expect, test, type Page } from '@playwright/test'
  * actions row wraps rather than leave the card (51.2c), and in these two languages the two bracketed buttons were wider than the card's inside. Its two buttons are one row: Cancel, then
  * Delete, level, inside the card, in every language.
  */
+/**
+ * The card's box once the popover has placed itself: the same box for three frames running. It is already opaque while it is unplaced (right edge 1690, then 1432 within 80ms in WebKit),
+ * so opacity is no sign of it (BL-198, BL-206).
+ */
+const placed = (page: Page) =>
+  page.locator('.q-pop').first().evaluate(
+    (card) =>
+      new Promise<void>((resolve) => {
+        let last = ''
+        let still = 0
+        const look = () => {
+          const box = card.getBoundingClientRect()
+          const now = `${box.left},${box.top},${box.width},${box.height}`
+          still = now === last ? still + 1 : 0
+          last = now
+          if (still >= 3) resolve()
+          else requestAnimationFrame(look)
+        }
+        look()
+      }),
+  )
+
 async function openDelete(page: Page, language: string) {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript((entries) => {
@@ -21,6 +43,7 @@ async function openDelete(page: Page, language: string) {
   // Delete List is the menu's last row, in every language.
   await page.locator('.q-pop .q-pop-menu .q-btn').last().click()
   await page.locator('.q-pop .q-pop-actions').waitFor()
+  await placed(page)
 
   return list.id as string
 }
@@ -69,6 +92,7 @@ for (const language of ['ru', 'de']) {
       await page.locator('.q-group-remove').first().click()
       const buttons = page.locator('.q-pop .q-pop-actions button')
       await expect(buttons).toHaveCount(2)
+      await placed(page)
       const [keep, remove] = [(await buttons.nth(0).boundingBox())!, (await buttons.nth(1).boundingBox())!]
       expect(Math.round(remove.y), 'level').toBe(Math.round(keep.y))
       expect(keep.x + keep.width, 'Keep comes first').toBeLessThan(remove.x)
