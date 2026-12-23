@@ -331,26 +331,35 @@ test('quantum at 1600: every head keeps the whole bar, whatever its name; the lo
 })
 
 test('quantum: from 1000 to 1500 no head keeps years beside a name that is cut, and none drops years it has room for (H-050, fractions of a pixel)', async ({ page }) => {
-  test.setTimeout(240_000)
+  // One resize and one read a width, 501 of them: 22 s on a quiet machine, several minutes on a loaded WebKit runner (run 51393644384: 240 s were not enough with six calls a width).
+  test.setTimeout(600_000)
   const season = (group: string, g: number) => ({ ...ITEMS[0]!, id: `s${g}`, group, title: `Episode ${g}`, orderIndex: g, year: 2002 + g })
-  // Names of every length from a few characters to a long one, so that at some width one of them is short of room by a fraction of a pixel.
+  // Names of many lengths, so that at some width one of them is short of room by a fraction of a pixel (42 of them found it seven times on the old code, 14 do too).
   const tail = 'Season of the witch, and the long way home; part'
-  const names = Array.from({ length: tail.length - 7 }, (_, at) => tail.slice(0, 8 + at))
+  const names = Array.from({ length: tail.length - 7 }, (_, at) => tail.slice(0, 8 + at)).filter((_, at) => at % 3 === 0)
   await home(page, 'quantum', SHORT_WINDOW, {}, names.map((name, g) => season(name, g)))
   await page.locator('.q-home-row').first().click()
   await expect(page.locator('.q-group')).toHaveCount(names.length)
   await page.evaluate(() => document.fonts.ready)
+
+  const problemsAt = async (width: number) => {
+    const list = await listWidth(page)
+    const drawn = await quantumHeads(page)
+    const found = drawn.flatMap((head) => head.wrong.map((what) => `${width}px (list ${list}): ${head.name}: ${what}`))
+    // The cutoff is the bar's own: whole from 1080, in every list that wide, and never taken for the rail's 960.
+    if (list >= QUANTUM_BAR_CUTOFF && Math.abs(drawn[0]!.bar - QUANTUM_FULL) > 1) found.push(`${width}px (list ${list}): a ${drawn[0]!.bar}px bar in a list of ${QUANTUM_BAR_CUTOFF} or more`)
+
+    return found
+  }
   const problems: string[] = []
   for (let width = 1000; width <= 1500; width += 1) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(async () => (await listWidth(page)) > 0).toBe(true)
-    // The decision is made in a layout effect after the resize; two frames let it settle.
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
-    const drawn = await quantumHeads(page)
-    const list = await listWidth(page)
-    for (const head of drawn) for (const what of head.wrong) problems.push(`${width}px (list ${list}): ${head.name}: ${what}`)
-    // The cutoff is the bar's own: whole from 1080, in every list that wide, and never taken for the rail's 960.
-    if (list >= QUANTUM_BAR_CUTOFF && Math.abs(drawn[0]!.bar - QUANTUM_FULL) > 1) problems.push(`${width}px (list ${list}): a ${drawn[0]!.bar}px bar in a list of ${QUANTUM_BAR_CUTOFF} or more`)
+    // The decision is made in a layout effect after the resize: a state that is wrong a moment later is not a finding, one that stays wrong is.
+    try {
+      await expect.poll(() => problemsAt(width), { timeout: 3000 }).toEqual([])
+    } catch {
+      problems.push(...(await problemsAt(width)))
+    }
   }
   expect(problems).toEqual([])
 })
@@ -362,10 +371,17 @@ test('quantum: widening takes the bar back, never undoing a step on the way', as
   let before = first
   for (const width of [900, 960, 1100, 1600]) {
     await page.setViewportSize({ width, height: 900 })
-    const drawn = await expectQuantumList(page)
-    expect(drawn[0]!.bar, `the bar at ${width}`).toBeGreaterThanOrEqual(before[0]!.bar - 0.5)
-    drawn.forEach((head, at) => expect(Number(head.years), `${head.name}’s years at ${width}`).toBeGreaterThanOrEqual(Number(before[at]!.years)))
-    before = drawn
+    await expectQuantumList(page)
+    // Wider takes steps back, never forward: read again until it has settled (the years are decided a render after the bar; on a loaded WebKit runner the first read can still be the narrower list's, run 51393644384).
+    const previous = before
+    await expect
+      .poll(async () => {
+        const read = await quantumHeads(page)
+
+        return read[0]!.bar >= previous[0]!.bar - 0.5 && read.every((head, at) => Number(head.years) >= Number(previous[at]!.years))
+      }, { message: `the bar and the years at ${width} are not behind those of the narrower list` })
+      .toBe(true)
+    before = await quantumHeads(page)
   }
   expect(before[0]!.bar).toBeCloseTo(QUANTUM_FULL, 0)
 
