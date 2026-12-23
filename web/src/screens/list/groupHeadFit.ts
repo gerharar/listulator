@@ -16,7 +16,11 @@ export const NAME_FLOOR = 9
 export function fitHeadYears({ room, name, years, bar, gap = HEAD_GAP }: { room: number; name: number; years: number; bar: SpectrumBar | number; gap?: number }): boolean {
   if (years === 0) return true
 
-  return name + gap + years + besideBar(bar) <= room + 0.5
+  // Quantum's proportional face lands on fractions, and a name is cut by a fraction as much as by a whole pixel (H-050, 2026-12-23: "Seaso…" beside its years, 0.15px short), so its years get no allowance. eX-Zed's pixel face is
+  // whole pixels, and keeps the half pixel a measured room may be off by.
+  const spare = typeof bar === 'number' ? 0 : 0.5
+
+  return name + gap + years + besideBar(bar) <= room + spare
 }
 
 /** The space a bar takes with the gap before it: eX-Zed's 160 or 80 framed, or Quantum's width; none for a head with no bar. */
@@ -24,6 +28,17 @@ export function besideBar(bar: SpectrumBar | number): number {
   if (typeof bar === 'number') return bar + HEAD_GAP
 
   return bar === 'full' ? SPECTRUM_FULL + HEAD_GAP : bar === 'short' ? SPECTRUM_SHORT + HEAD_GAP : 0
+}
+
+/**
+ * The width of a name's whole text, to the fraction. `scrollWidth` rounds to whole pixels, and a name is cut by a fraction of one; where a range cannot be measured (a test's DOM) it is all there is.
+ */
+function textWidth(text: HTMLElement): number {
+  const range = document.createRange()
+  range.selectNodeContents(text)
+  const width = typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect().width : 0
+
+  return width > 0 ? width : text.scrollWidth
 }
 
 /** What a drawn head's own parts say: the room its name, its years and the bar share, the width of its whole name, and one cell of the pixel face. */
@@ -53,7 +68,7 @@ export function measureHead(head: HTMLElement): HeadMeasure | null {
   const box = name.getBoundingClientRect()
   const fixed = lastRight - box.left - box.width - fill.getBoundingClientRect().width - bar
 
-  return { room: contentRight - box.left - fixed, name: text.scrollWidth, cell: parseFloat(getComputedStyle(text).fontSize) }
+  return { room: contentRight - box.left - fixed, name: textWidth(text), cell: parseFloat(getComputedStyle(text).fontSize) }
 }
 
 /** How wide a head's years are, and the gap before them: the years drawn (or kept out of the flow) when there are any in it, else their characters' count at one cell each, eX-Zed's pixel face. */

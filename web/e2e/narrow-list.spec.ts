@@ -40,6 +40,8 @@ const SUMMARY = { ...base, id: 'L1', title: LIST, mediaType: 'game', source: 'ma
 
 const SHORT_WINDOW = { width: 800, height: 600 }
 const WIDE_WINDOW = { width: 1440, height: 900 }
+/** Quantum's list is 1076px wide in a 1440 window with the rail open, 4px under the bar's cutoff (1080), so its whole-bar tests open this one. */
+const QUANTUM_BAR_WINDOW = { width: 1600, height: 900 }
 /** eX-Zed's own narrowest supported window. */
 const EXZED_WINDOW = { width: 1184, height: 600 }
 /** A list under 960px in each theme. eX-Zed's window is taller: at 600 its narrow-window notice leaves the list no height until it is dismissed. */
@@ -214,7 +216,10 @@ const quantumHeads = (page: Page) =>
       const drawnYears = year && !dropped ? year.getBoundingClientRect() : null
       const meter = box('.q-meter')
       const slot = box('.q-meter-slot')!
-      const whole = text.scrollWidth
+      // To the fraction: `scrollWidth` rounds, and a name is cut by a fraction as much as by a pixel.
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      const whole = range.getBoundingClientRect().width
       const gap = parseFloat(getComputedStyle(head.querySelector('.name')!).columnGap)
       const wrong: string[] = []
 
@@ -234,7 +239,7 @@ const quantumHeads = (page: Page) =>
       const room = box('.name')!.width + box('.q-group-fill')!.width + bar + 8
       const yearsWidth = year ? parseFloat(getComputedStyle(year).width) : 0
       const spanned = year ? whole + gap + yearsWidth : whole
-      if (drawnYears && name < whole - 0.5) wrong.push('the name is cut beside the years')
+      if (drawnYears && name < whole - 0.02) wrong.push('the name is cut beside the years')
       if (year && dropped && spanned + bar + 8 <= room + 0.5 - 1) wrong.push('the years are gone with room for them')
 
       return {
@@ -243,7 +248,7 @@ const quantumHeads = (page: Page) =>
         drawn: Math.round((meter?.width ?? 0) * 10) / 10,
         slot: [Math.round(slot.left), Math.round(slot.right)],
         years: year ? !dropped : null,
-        cut: name < whole - 0.5,
+        cut: name < whole - 0.02,
         spare: room - 8 - spanned,
         wrong,
       }
@@ -253,7 +258,10 @@ const quantumHeads = (page: Page) =>
 const QUANTUM_FULL = 178
 const QUANTUM_LEAST = 59
 
-/** The list owes one bar width, in one column; below 960 it is the width the head with the least room needs, in whole cells (a step is 20px), and at 960 and wider the whole bar. */
+/** Quantum's group bars shorten only in a list narrower than this (H-050, 2026-12-23): the bar's own cutoff, not the rail's 960. */
+const QUANTUM_BAR_CUTOFF = 1080
+
+/** The list owes one bar width, in one column; below the cutoff it is the width the head with the least room needs, in whole cells (a step is 20px), and at the cutoff and wider the whole bar. */
 async function expectQuantumList(page: Page) {
   await expect
     .poll(async () => {
@@ -266,8 +274,8 @@ async function expectQuantumList(page: Page) {
       if (edges.some((edge) => Math.max(...edge) - Math.min(...edge) > slack)) problems.push(`bars not in one column: ${drawn.map((head) => head.slot.join('-'))}`)
 
       const bar = drawn[0]!.bar
-      if ((await listWidth(page)) >= 960) {
-        if (Math.abs(bar - QUANTUM_FULL) > 1) problems.push(`a ${bar}px bar in a list of 960 or more`)
+      if ((await listWidth(page)) >= QUANTUM_BAR_CUTOFF) {
+        if (Math.abs(bar - QUANTUM_FULL) > 1) problems.push(`a ${bar}px bar in a list of ${QUANTUM_BAR_CUTOFF} or more`)
       } else {
         const least = Math.min(...drawn.map((head) => head.spare))
         if (bar > Math.max(QUANTUM_LEAST, least) + 0.5) problems.push(`a ${bar}px bar, but the head with the least room leaves ${least}`)
@@ -310,9 +318,9 @@ test('quantum at 800 x 600: a head that dropped its years says them in the name�
   }
 })
 
-test('quantum at 1440: every head keeps the whole bar, whatever its name; the long name drops its years first, then ends in "…"', async ({ page }) => {
-  await open(page, 'quantum', WIDE_WINDOW)
-  expect(await listWidth(page)).toBeGreaterThanOrEqual(960)
+test('quantum at 1600: every head keeps the whole bar, whatever its name; the long name drops its years first, then ends in "…"', async ({ page }) => {
+  await open(page, 'quantum', QUANTUM_BAR_WINDOW)
+  expect(await listWidth(page)).toBeGreaterThanOrEqual(QUANTUM_BAR_CUTOFF)
   const drawn = await expectQuantumList(page)
 
   expect(drawn.map((head) => head.bar)).toEqual([drawn[0]!.bar, drawn[0]!.bar, drawn[0]!.bar])
@@ -322,12 +330,37 @@ test('quantum at 1440: every head keeps the whole bar, whatever its name; the lo
   expect(drawn[1]!.years).toBe(false)
 })
 
+test('quantum: from 1000 to 1500 no head keeps years beside a name that is cut, and none drops years it has room for (H-050, fractions of a pixel)', async ({ page }) => {
+  test.setTimeout(240_000)
+  const season = (group: string, g: number) => ({ ...ITEMS[0]!, id: `s${g}`, group, title: `Episode ${g}`, orderIndex: g, year: 2002 + g })
+  // Names of every length from a few characters to a long one, so that at some width one of them is short of room by a fraction of a pixel.
+  const tail = 'Season of the witch, and the long way home; part'
+  const names = Array.from({ length: tail.length - 7 }, (_, at) => tail.slice(0, 8 + at))
+  await home(page, 'quantum', SHORT_WINDOW, {}, names.map((name, g) => season(name, g)))
+  await page.locator('.q-home-row').first().click()
+  await expect(page.locator('.q-group')).toHaveCount(names.length)
+  await page.evaluate(() => document.fonts.ready)
+  const problems: string[] = []
+  for (let width = 1000; width <= 1500; width += 1) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect.poll(async () => (await listWidth(page)) > 0).toBe(true)
+    // The decision is made in a layout effect after the resize; two frames let it settle.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    const drawn = await quantumHeads(page)
+    const list = await listWidth(page)
+    for (const head of drawn) for (const what of head.wrong) problems.push(`${width}px (list ${list}): ${head.name}: ${what}`)
+    // The cutoff is the bar's own: whole from 1080, in every list that wide, and never taken for the rail's 960.
+    if (list >= QUANTUM_BAR_CUTOFF && Math.abs(drawn[0]!.bar - QUANTUM_FULL) > 1) problems.push(`${width}px (list ${list}): a ${drawn[0]!.bar}px bar in a list of ${QUANTUM_BAR_CUTOFF} or more`)
+  }
+  expect(problems).toEqual([])
+})
+
 test('quantum: widening takes the bar back, never undoing a step on the way', async ({ page }) => {
   await open(page, 'quantum', SHORT_WINDOW)
   const first = await expectQuantumList(page)
 
   let before = first
-  for (const width of [900, 960, 1100, 1440]) {
+  for (const width of [900, 960, 1100, 1600]) {
     await page.setViewportSize({ width, height: 900 })
     const drawn = await expectQuantumList(page)
     expect(drawn[0]!.bar, `the bar at ${width}`).toBeGreaterThanOrEqual(before[0]!.bar - 0.5)
@@ -432,8 +465,8 @@ test('quantum: the add row is two lines under a 960px list and one line above it
   await expect.poll(async () => new Set((await boxes()).map((box) => Math.round(box.bottom))).size).toBe(1)
 })
 
-test('quantum at 1440: the rail open, and a head with room keeps the whole bar', async ({ page }) => {
-  await open(page, 'quantum', WIDE_WINDOW)
+test('quantum at 1600: the rail open, and a head with room keeps the whole bar', async ({ page }) => {
+  await open(page, 'quantum', QUANTUM_BAR_WINDOW)
   await expect(railOpen(page)).toBeVisible()
   expect((await railOpen(page).boundingBox())!.width).toBeCloseTo(200, 0)
   const drawn = await heads(page, 178)

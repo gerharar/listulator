@@ -3,9 +3,8 @@ import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js
 import { groupBarFit, groupBarLimits, type GroupBar } from '../../components/quantum/MeterBar/GroupMeter.js'
 import { useDevicePixelRatio } from '../../lib/useDevicePixelRatio.js'
 import { useActiveLanguage } from '../../locale/LanguageProvider.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
+import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, QUANTUM_BAR_CUTOFF, type HeadRoom } from './groupListFit.js'
 import { HEAD_GAP, measureHead, NAME_FLOOR } from './groupHeadFit.js'
-import { NARROW_LIST_WIDTH } from './useNarrowList.js'
 
 /** What the list needs of a group to decide the bar: its name, and its years as they read (null: none). Every group, shown, folded or filtered away. */
 export interface GroupText {
@@ -60,8 +59,8 @@ function createProbe() {
 
 /**
  * The one bar width the list gives every group head (X-044 as restated by X-048; Quantum's H-050 as restated), decided from every group's data and never from the heads drawn, so that a long list picks the same bar
- * with its hardest head out of view. eX-Zed: 160, 80 or none, in a list narrower than its language's cutoff. Quantum: below a 960px list one width in whole cells, from the whole bar down to the smallest, the one the head
- * with the least room needs; at 960 and wider the whole bar, with nothing measured. The room is the least any drawn head has; the widths are the probe's (and, in eX-Zed, the years' character count). Worked out again
+ * with its hardest head out of view. eX-Zed: 160, 80 or none, in a list narrower than its language's cutoff. Quantum: below a 1080px list one width in whole cells, from the whole bar down to the smallest, the one the head
+ * with the least room needs; at 1080 and wider the whole bar, with nothing measured. The room is the least any drawn head has; the widths are the probe's (and, in eX-Zed, the years' character count). Worked out again
  * when the width, the groups, their names or years, or the language change, never on a tick: the time column's reservation (BL-160) does not move with one.
  *
  * `cols` is the element `useNarrowList` measures, the list as the cutoffs count it; `body` holds the drawn heads.
@@ -85,7 +84,7 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
     const { full, least } = groupBarLimits(scale)
     let next: GroupBar = exzed ? 'full' : full
     // Nothing is taken at the cutoff and above, so nothing is measured there.
-    if (width < (exzed ? EXZED_BAR_CUTOFF[language] : NARROW_LIST_WIDTH)) {
+    if (width < (exzed ? EXZED_BAR_CUTOFF[language] : QUANTUM_BAR_CUTOFF)) {
       probe.current ??= createProbe()
       const { cell } = drawn[0]!
       // The gap before the bar is not the head's to spend on text.

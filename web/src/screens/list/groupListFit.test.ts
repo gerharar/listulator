@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from '../../lib/preferences/language.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
+import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, QUANTUM_BAR_CUTOFF, type HeadRoom } from './groupListFit.js'
 
 /**
  * A head, in pixels: `room` is what its name, its years and its bar share (the gaps between them already taken off), `name` the whole name, `floor` its first nine characters, `years` the years with the gap before
@@ -95,8 +95,10 @@ describe('fitQuantumBar (H-050 as restated): the list decides only the bar, one 
     expect(fit([head(needs(100), { floor: 290 })])).toBe(100)
   })
 
-  it('takes no step at 960 and wider, whatever a head needs', () => {
-    expect(fit([head(0)], 960)).toBe(full)
-    expect(fit([head(0)], 959)).toBe(least)
+  it('takes no step at 1080 and wider, whatever a head needs; the rail’s 960 is not the bar’s', () => {
+    expect(QUANTUM_BAR_CUTOFF).toBe(1080)
+    expect(fit([head(0)], 1080)).toBe(full)
+    expect(fit([head(0)], 1079)).toBe(least)
+    expect(fit([head(0)], 960)).toBe(least)
   })
 })

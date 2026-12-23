@@ -54,5 +54,11 @@ describe('fitHeadYears (X-048): a head keeps its years while they fit beside its
     it('keeps nothing to drop on a head without years', () => {
       expect(quantum(0, 180, { years: 0 })).toBe(true)
     })
+
+    it('allows no half pixel: a room 0.15px short drops the years, so the name is not cut beside them (H-050)', () => {
+      expect(quantum(needs(178) - 0.15, 178)).toBe(false)
+      expect(quantum(needs(178) - 0.01, 178)).toBe(false)
+      expect(quantum(needs(178), 178)).toBe(true)
+    })
   })
 })
