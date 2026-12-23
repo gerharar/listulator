@@ -26,7 +26,7 @@ export function collectColour() {
   return { data, map, tokens, quantum, exzed }
 }
 
-const cell = (text) => String(text ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
+const cell = (text) => String(text ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const row = (cells) => `| ${cells.join(' | ')} |`
 const short = (file) => file.replace(/^components\/quantum\//, '').replace(/^screens\//, '').replace(/^styles\/theme\//, '').replace(/\.css$/, '')
 const where = (r) => `\`${short(r.file)}:${r.line}\`${r.context ? ` (${cell(r.context)})` : ''}`

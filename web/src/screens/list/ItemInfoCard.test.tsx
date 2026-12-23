@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ListItem } from '../../lib/api.js'
+import { escapeRegExp } from '../../styles/theme/cssGuard.js'
 import { ItemInfoCard } from './ItemInfoCard.js'
 
 afterEach(cleanup)
@@ -88,7 +89,7 @@ describe('ItemInfoCard (H-003): the notes of an item, and whose they are', () =>
   it('the pencil is an in-line control (H-047): 28 × 28, no edge at rest or on hover, ink3 and then ink over the row icons’ 26px wash, under the pointer and on keyboard focus (H-045)', () => {
     // jsdom does not apply the stylesheet, so the rules are read from it.
     const css = readFileSync(join(import.meta.dirname, 'ItemInfoCard.css'), 'utf8')
-    const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.()]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+    const rule = (selector: string) => css.match(new RegExp(`${escapeRegExp(selector)}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
     const rest = rule('.q-info-head .q-icon-btn')
     const hover = rule('.q-info-head .q-icon-btn:focus-visible')
 

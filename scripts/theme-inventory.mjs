@@ -599,7 +599,7 @@ export function typeRolesReport(table = JSON.parse(readFileSync(join(ROOT, 'scri
   const typeOnly = (list) => list.filter((d) => TYPE_PROPERTIES.has(d.property))
   const exzedType = typeOnly(classify(exzedRules, quantum))
 
-  const cell = (text) => String(text ?? '').replace(/\|/g, '\\|')
+  const cell = (text) => String(text ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')
   const where = (r) => `\`${r.file.replace(/^components\/quantum\//, '').replace(/^screens\//, '')}:${r.line}\`${r.context ? ` (${r.context})` : ''}`
   const setText = (r) => r.set.map(([p, v]) => `${p}: ${v}`).join('; ')
   const byKind = (kind) => rows.filter((r) => r.kind === kind)

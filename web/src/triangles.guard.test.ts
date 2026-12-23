@@ -84,7 +84,7 @@ describe('eX-Zed draws one triangle (57.12h, X1, H-027)', () => {
     expect(declared(theme, rule, 'height')).toBe('16px')
     expect(declared(theme, rule, 'background')).toBe('currentColor')
     expect(declared(theme, rule, 'transition')).toBe('none')
-    expect(plain(declared(theme, rule, 'mask') ?? '')).toContain(encodeURIComponent(CHEVRON).replace(/%20/g, ' ').replace(/'/g, "'"))
+    expect(plain(declared(theme, rule, 'mask') ?? '')).toContain(encodeURIComponent(CHEVRON).replace(/%20/g, ' '))
     expect(/html\.theme-exzed \.q-triangle > \* {\s*display:\s*none;\s*}/.test(theme)).toBe(true)
   })
 

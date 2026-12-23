@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { read } from './cssGuard.js'
+import { escapeRegExp, read } from './cssGuard.js'
 
 /**
  * eX-Zed's buttons (51.2a, X-007), `styles/theme/exzed-buttons.css`: the roles (primary, the bracketed secondary, danger), disabled, busy, lit and the icon buttons, on Quantum's own
@@ -50,7 +50,7 @@ describe('eX-Zed’s buttons', () => {
   })
 
   it('gives the popovers the Popover card’s widths: 400 for Quit, 480 for notes, 560 for edit, delete, reorder, export and reset, by what each holds', () => {
-    const width = (selector: string) => new RegExp(`${selector.replace(/[.()[\]:~+]/g, '\\$&')}\\s*{\\s*width:\\s*(\\d+)px;`).exec(css)?.[1]
+    const width = (selector: string) => new RegExp(`${escapeRegExp(selector)}\\s*{\\s*width:\\s*(\\d+)px;`).exec(css)?.[1]
     expect(css).toMatch(/\.q-pop\s*{\s*max-width:\s*calc\(100vw - 32px\);/)
     expect(css).toMatch(/\.q-pop\.w300:has\(\.q-pop-actions\)\s*{\s*width:\s*400px;/)
     expect(css).toMatch(/\.q-pop\.w320:has\(\.q-pop-actions\),[\s\S]*?\.q-pop\.w360:has\(\.q-edit-actions\)\s*{\s*width:\s*560px;/)

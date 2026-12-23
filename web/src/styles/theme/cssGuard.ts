@@ -21,9 +21,12 @@ export const plain = (value: string): string =>
     .replace(/(\.\d*[1-9])0+\b/g, '$1')
     .trim()
 
+/** `text` as a pattern that matches only itself: every character a regular expression gives a meaning, the backslash too, is escaped. */
+export const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+
 /** The `property` declared by the rule whose selector is exactly `selector`, as written. */
 export function declared(css: string, selector: string, property: string): string | undefined {
-  const escaped = selector.replace(/[.[\]()]/g, '\\$&')
+  const escaped = escapeRegExp(selector)
   const rule = new RegExp(`(?:^|})\\s*${escaped}\\s*{([^}]*)}`).exec(css)
   return new RegExp(`(?:^|[;\\s])${property}\\s*:\\s*([^;]+);`).exec(rule?.[1] ?? '')?.[1]?.trim()
 }

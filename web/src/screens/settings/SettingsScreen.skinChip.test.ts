@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { escapeRegExp } from '../../styles/theme/cssGuard.js'
 
 /**
  * Found by the owner at X-003 (owner-checks T, step 1): under eX-Zed the current skin chip did not stand out, because its accent border and the others'
@@ -11,7 +12,7 @@ const css = readFileSync(join(import.meta.dirname, 'SettingsScreen.css'), 'utf8'
 const chipCss = readFileSync(join(import.meta.dirname, '..', '..', 'components', 'quantum', 'ToggleChip', 'ToggleChip.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
 const rule = (source: string, selector: string): string =>
-  new RegExp(`${selector.replace(/[.[\]()]/g, '\\$&')}\\s*{([^}]*)}`).exec(source)?.[1] ?? ''
+  new RegExp(`${escapeRegExp(selector)}\\s*{([^}]*)}`).exec(source)?.[1] ?? ''
 
 describe('the current skin chip', () => {
   it('under eX-Zed is an accent block with the accent’s ink, as the THEME and language chips are', () => {
