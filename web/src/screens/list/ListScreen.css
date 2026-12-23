@@ -275,8 +275,11 @@ html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
 }
 .q-list-linkback a {
   color: var(--c-link-quiet-ink);
-  text-decoration: none;
+  /* Underlined at rest, as the About credits' links (H-052); only the underline changes on hover. */
+  text-decoration: underline;
+  text-decoration-color: var(--c-link-underline);
+  text-underline-offset: 3px;
 }
 .q-list-linkback a:hover {
-  text-decoration: underline;
+  text-decoration-color: var(--c-link-hover);
 }

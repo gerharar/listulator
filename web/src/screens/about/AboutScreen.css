@@ -200,11 +200,14 @@
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
   color: var(--c-link-ink);
-  text-decoration: none;
   white-space: nowrap;
+  /* Underlined at rest, as the credits' links (H-052); only the underline changes on hover. */
+  text-decoration: underline;
+  text-decoration-color: var(--c-link-underline);
+  text-underline-offset: 3px;
 }
 .q-about-link:hover {
-  text-decoration: underline;
+  text-decoration-color: var(--c-link-hover);
 }
 .q-about-link > span {
   color: var(--c-muted-ink);

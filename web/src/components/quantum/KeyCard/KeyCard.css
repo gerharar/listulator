@@ -39,10 +39,12 @@
   font: var(--type-body) var(--font-sans);
   line-height: 1.2;
   color: var(--c-link-quiet-ink);
+  /* H-052: the underline is --c-link-underline at rest and --c-link-hover on hover; the words stay ink2. */
   text-decoration: underline;
+  text-decoration-color: var(--c-link-underline);
   text-underline-offset: 3px;
 }
-.q-keycard-link:hover { color: var(--c-link-hover); }
+.q-keycard-link:hover { text-decoration-color: var(--c-link-hover); }
 .q-keycard-link span { color: var(--c-muted-ink); text-decoration: none; }
 .q-keycard-failed {
   margin: 0;
