@@ -1,6 +1,58 @@
 # Changelog
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/).
+Version numbers follow [Semantic Versioning](https://semver.org/).
+
+## [2.0.0] - 24 December 2026
+
+### New Stuff
+
+- Listulator now has a second theme: **eX-Zed**, inspired by the legendary ZX Spectrum. It can be selected in **Settings** under **Theme**
+	- **eX-Zed** heavily borrows the look of the ZX Spectrum, but it's not a fully faithful recreation:
+		- The palette and the font come from the real machine. The rest is adapted, because a 1982 home computer was never meant to show this much data at once
+		- The font was expanded with Cyrillic and Latin letters with diacritics for obvious practical reasons
+		- It needs an app window at least 1200px wide (the wider the better)
+		- Expect it to be less convenient than **Quantum**: the letters are bigger, so less fits on screen
+		- Attribute clash isn't emulated, since the only moving part in the app is the cursor
+    - Six **eX-Zed** skins are available: five dark and one light
+	- A new **eX-Zed**-specific option, **Show Spectrum border**, toggles the classic ZX Spectrum "loading" border around the window on ultrawide screens
+		- Your screen must be wider than 2560px for the border to appear
+		- The border isn't shown in the **Lotus** skin
+	- **eX-Zed** adds new art elements not present in **Quantum**, such as random custom art at the bottom of the **Choose Your Fighter** screen, skin-specific background art, and category-specific art in the list window headers
+- The **Quantum** theme was fully revised and standardized in terms of icon, button, field, font and color uniformity. The little discrepancies that were putting a hidden cognitive strain on your brain should no longer exist
+- Listulator now checks your lists for new items when it starts
+	- The check runs in the background at most once a day, and only for lists that have a source and aren't *Complete*
+	- If you dismiss an update, it is remembered, so the same update doesn't come back during the next automatic check
+	- This option is called **Check my lists for new items at start**, and it can be toggled in **Settings** under **Updates**
+- The **List Vault** section on **Choose Your Fighter** and on the first-run screen was redesigned to give it a proper place under the proverbial sun
+- A **Changelog** link was added to the **List Vault** category column, allowing users to see which canonical lists were added or updated lately
+- A long list description is now folded to two lines with a **More** / **Less** button, so it doesn't push the list down
+- Helper windows now dim the page behind them when you open them
+
+### Improvements
+
+- Small marks now have consistent meanings everywhere: (i) is information about an item, (?) is an explanation of the app or an option, (!) is a refusal
+	- Options in Settings now have a clickable (?) instead of a hover tooltip
+- Lists are now saved in one piece: **Reset**, **Update**, **Reorder** and other big changes either complete or don't happen, so closing the app halfway through can't leave a half-rewritten list
+- Narrow windows are handled better:
+	- Listulator can't be made smaller than 800x600 (a smaller saved size is enlarged to 800x600 at start)
+	- When the list is under 960px wide, the jump rail starts folded, the **Add** row takes two lines, and the progress bar of a group shortens before its name is cut
+	- On **My Lists**, a list name that was cut is shown in full when you hover over it
+- The color red is now used only on the final confirmation of a deletion (the **Delete List** button itself is no longer red, and neither is **Quit Anyway**)
+- A group with no items now has its trash button in the same place as the other groups
+- Filter helpers now say *All*, the name of your only pick, or *2 of 5*, instead of a long list of names
+- The **[+]** button on a game item now opens the platform picker by itself, without opening the *Edit* window
+- **Add By Hand** no longer shows the *items per group* line while there are no items
+- Group headers now line up better: every group in a list uses the same progress bar width, and years stay inside the title. In item rows, the year is hidden before the title gets cut
+- A number of texts were reworded (simplified)
+
+### Fixes
+
+- In **Settings**, pointing at an unselected skin now highlights it properly
+- The tab of a window behind another one now lights up properly when you point at it
+- Dragging an item no longer makes the controls outside the list light up
+- Minor cosmetic fixes
+- Security fixes
+
 
 ## [1.4.1] - 16 November 2026
 
@@ -182,7 +234,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 	- Add your own list items and assign them to new or existing groups, if needed
 	- Tick items as done. You don't have to click the checkbox -- click anywhere on the item's row, just make sure you don't hit another control
 	- Edit item's name, duration, group, plus category-specific data like platform for games
-	- Reorder items by drag'n'dropping them by their "handle" or by clicking on them and using **Shift+Up** & **Shift+Down**
+	- Reorder items by drag'n'dropping them by their "handle" or by clicking on them and using *Shift+Up* & *Shift+Down*
 	- Group and ungroup items. Grouped items can only be reordered within a group (change the group in item properties to move items between groups)
 	- When reordering a group, all other expanded groups automatically collapse. Once you finish the reordering, groups that were previously expanded will re-expand automatically
 	- Delete items
