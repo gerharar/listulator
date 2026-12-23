@@ -59,7 +59,7 @@ export function Sheet({ open, onClose, title, explain, plateSeed = 0, bar, child
           <div className="q-sheet-title">{title}</div>
           <div className="q-sheet-explain">{explain}</div>
         </div>
-        <IconButton size="sq" label={copy.quantum.common.close} onClick={onClose}>
+        <IconButton label={copy.quantum.common.close} onClick={onClose}>
           ✕
         </IconButton>
       </div>

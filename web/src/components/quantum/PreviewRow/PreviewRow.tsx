@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Tip } from '../Tooltip/Tip.js'
 import './PreviewRow.css'
 import { formatDuration } from '../../../formatDuration.js'
@@ -7,6 +8,7 @@ import { tagChip, type FacetConvention } from '../../../../../server/src/catalog
 import { formatYear } from '../../../../../server/src/catalog/years.js'
 import { KindTag } from '../Marks/Marks.js'
 import { PlatformChip } from '../PlatformChip/PlatformChip.js'
+import { useYearFit } from '../Marks/yearFit.js'
 
 export interface PreviewRowProps {
   item: PreviewItem
@@ -29,19 +31,23 @@ export interface PreviewRowProps {
 export function PreviewRow({ item, grouped, facets, platformWidthCh, place }: PreviewRowProps) {
   const chip = tagChip(item.tags, facets)
   const kind = chip?.label ?? item.tags?.[0]
+  const row = useRef<HTMLDivElement>(null)
+  const yearShown = useYearFit(row)
+  const year = item.year ? formatYear({ year: item.year, yearUnk: item.yearUnk ?? 0 }) : null
+  const titleHover = (element: HTMLElement) => (!yearShown ? `${item.title} (${year})` : element.scrollWidth > element.clientWidth ? item.title : undefined)
 
   return (
-    <div className={['q-preview-row', grouped && 'in-group'].filter(Boolean).join(' ')}>
+    <div ref={row} className={['q-preview-row', grouped && 'in-group'].filter(Boolean).join(' ')}>
       {platformWidthCh !== undefined ? (
         <PlatformChip tags={item.tags ?? []} widthCh={platformWidthCh} itemTitle={item.title} />
       ) : (
-        kind && <KindTag label={kind} kind flags={chip?.flags} />
+        kind && <KindTag label={kind} flags={chip?.flags} />
       )}
       <span className="tt">
-        <Tip className="title" text={item.title} whenClipped>
+        <Tip className="title" text={titleHover}>
           {item.title}
         </Tip>
-        {item.year ? <span className="q-year">({formatYear({ year: item.year, yearUnk: item.yearUnk ?? 0 })})</span> : null}
+        {year && <span className={yearShown ? 'q-year' : 'q-year dropped'}>({year})</span>}
       </span>
       {item.timeToConsumeMinutes === undefined ? (
         <span className="mins none">{copy.quantum.preview.noRuntime}</span>

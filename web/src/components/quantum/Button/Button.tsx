@@ -47,6 +47,8 @@ export function Button({
         type="button"
         className={classes}
         disabled={disabled || busy}
+        // A busy control says so (the Button card); the attribute is only there while it is busy, and theme.css reads it to keep the primary's fill.
+        {...(busy ? { 'aria-busy': true } : {})}
         {...(title ? { 'aria-description': title } : {})}
         {...tip.props(rest)}
       >
@@ -58,7 +60,7 @@ export function Button({
 }
 
 /** design-system/components/Button's `.q-icon-btn` — glyph-only, always with `aria-label` and a `title`. */
-export type IconButtonSize = 'header' | 'sq' | 'list' | 'rail' | 'row'
+export type IconButtonSize = 'header' | 'lg' | 'list' | 'rail' | 'row'
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: IconButtonSize
@@ -70,7 +72,8 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 
 const ICON_SIZE_CLASS: Record<IconButtonSize, string> = {
   header: '',
-  sq: 'sq',
+  // In a group with a 40px control (Home's refresh beside New List, Preview's ✕ beside its primary): the control's own square (H-047).
+  lg: 'lg',
   list: 'list',
   rail: 'rail',
   row: 'row',

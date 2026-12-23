@@ -29,11 +29,11 @@ async function openList(page: Page, title: string) {
 const groupBox = (page: Page, name: string) => page.locator('.q-group', { hasText: name }).getByRole('checkbox')
 const itemBox = (page: Page, title: string) => page.locator('.q-item', { hasText: title }).getByRole('checkbox')
 
-/** The drawn 19px square of a box (the button around it is the larger hit area). */
+/** The drawn 20px square of a box (the button around it is the larger hit area; 19px until design's tokens of 2026-12-10, H-042). */
 const square = async (box: ReturnType<typeof groupBox>) => (await box.locator('> span').boundingBox())!
 
 for (const skin of ['dark-orange', 'light-bone']) {
-  test(`${skin}: the group box is the item box's size, on its left edge, and its dash is a 9 x 3px bar at 4px and 7px`, async ({ page }) => {
+  test(`${skin}: the group box is the item box's size, on its left edge, and its dash is a 10 x 2px bar at 4px and 8px`, async ({ page }) => {
     const title = `e2e group-done geometry ${skin} ${Date.now()}`
     const id = await makeList(page.request, title)
 
@@ -44,14 +44,14 @@ for (const skin of ['dark-orange', 'light-bone']) {
 
       const group = await square(groupBox(page, 'Season 1'))
       const item = await square(itemBox(page, 'Alpha'))
-      expect(group.width).toBe(19)
-      expect(group.height).toBe(19)
+      expect(group.width).toBe(20)
+      expect(group.height).toBe(20)
       expect(Math.abs(group.x - item.x)).toBeLessThanOrEqual(0.5)
 
       // The hit area is 28 x 26, the box centred in it.
       const hit = (await groupBox(page, 'Season 1').boundingBox())!
       expect([hit.width, hit.height]).toEqual([28, 26])
-      expect(Math.abs(hit.x + (hit.width - 19) / 2 - group.x)).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(hit.x + (hit.width - 20) / 2 - group.x)).toBeLessThanOrEqual(0.5)
 
       // A dash: tick one episode of Season 1.
       await itemBox(page, 'Alpha').click()
@@ -62,7 +62,8 @@ for (const skin of ['dark-orange', 'light-bone']) {
           const style = getComputedStyle(node, '::after')
           return [style.left, style.top, style.width, style.height, style.position]
         })
-      expect(dash).toEqual(['4px', '7px', '9px', '3px', 'absolute'])
+      // 61.5 (H-043): the 20px box has an 18px interior, so the dash is even too: 10 x 2, 4px either side and 8px above and below (it was 9 x 3 at 4px and 7px, half a pixel off the middle).
+      expect(dash).toEqual(['4px', '8px', '10px', '2px', 'absolute'])
       expect(await groupBox(page, 'Season 1').textContent()).toBe('')
     } finally {
       await page.request.delete(`/api/lists/${id}`)

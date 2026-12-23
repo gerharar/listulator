@@ -2,6 +2,7 @@ import './MeterBar.css'
 import type { CSSProperties } from 'react'
 import { copy } from '../../../locale/index.js'
 import { useDevicePixelRatio } from '../../../lib/useDevicePixelRatio.js'
+import { finishedBands } from '../art/finishedBanner.js'
 
 /**
  * Every bar is 20 cells, each 5% of the list, whatever the list's size (H-024, owner 2026-10-31). Before, a short
@@ -62,6 +63,10 @@ export interface MeterBarProps {
   total: number
   /** The 14×19 header size, vs. the 7×13 row size. */
   big?: boolean
+  /** eX-Zed's 80px group-head bar (X-041), 4px a step in place of 8px. */
+  short?: boolean
+  /** The cells and gaps to draw in place of the size's own (Quantum's shortened group bar, H-050). */
+  sizes?: { cell: number; gap: number }
 }
 
 /**
@@ -69,10 +74,11 @@ export interface MeterBarProps {
  * gradient cut into segments by a repeating mask, so cells can't drift out
  * of alignment with each other the way separately-boxed cells did.
  */
-export function MeterBar({ done, total, big = false }: MeterBarProps) {
+export function MeterBar({ done, total, big = false, short = false, sizes }: MeterBarProps) {
   const { n, f, full } = meterState(done, total)
-  const { cell, gap } = meterCellSizes(big ? 14 : 7, useDevicePixelRatio())
-  const className = ['q-meter', big && 'lg', full && 'full'].filter(Boolean).join(' ')
+  const own = meterCellSizes(big ? 14 : 7, useDevicePixelRatio())
+  const { cell, gap } = sizes ?? own
+  const className = ['q-meter', big && 'lg', short && 'short', full && 'full'].filter(Boolean).join(' ')
 
   return (
     <span
@@ -80,7 +86,14 @@ export function MeterBar({ done, total, big = false }: MeterBarProps) {
       style={{ '--n': n, '--f': f, '--w': `${cell}px`, '--pitch': `${cell + gap}px` } as CSSProperties}
       role="img"
       aria-label={copy.quantum.meter.label(done, total)}
-    />
+    >
+      {short && full && (
+        // The finished bar has design's art at 160 and 320 only; the 80px one is drawn by the same rule (the ProgressBar card).
+        <svg width={80} height={16} viewBox="0 0 80 16" shapeRendering="crispEdges" aria-hidden="true">
+          {finishedBands(80, 16).flatMap((row) => row.bands.map((band, at) => <rect key={`${row.y}-${at}`} x={band.x} y={row.y} width={band.width} height={2} fill={band.fill} />))}
+        </svg>
+      )}
+    </span>
   )
 }
 

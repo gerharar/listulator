@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { itemLinkFor } from '../../../server/src/ingestion/itemLink.js'
 import { createMediaTypeRegistry } from '../../../server/src/ingestion/mediaTypes.js'
-import { AUTHOR, LICENSING_URL } from './dataSources.js'
+import { AUTHOR, LICENSING_URL, LIST_VAULT_CHANGELOG_URL } from './dataSources.js'
 
 /**
  * The desktop app may only open the addresses its capability lists: an external link the screens
@@ -36,6 +36,11 @@ describe('the desktop opener scope', () => {
 
   it('lets the About screen open the licensing and notices page', () => {
     expect(allowed(LICENSING_URL)).toBe(true)
+  })
+
+  it('lets List Vault open its changelog (H-036)', () => {
+    expect(LIST_VAULT_CHANGELOG_URL).toBe('https://github.com/gerharar/listulator/blob/main/CHANGELOG-LIST-VAULT.md')
+    expect(allowed(LIST_VAULT_CHANGELOG_URL)).toBe(true)
   })
 
   it('does not open other people’s repositories on the same host', () => {
@@ -89,6 +94,9 @@ describe('the desktop capability, as the security review left it', () => {
       'core:event:allow-unlisten',
       'core:window:allow-set-fullscreen',
       'core:window:allow-is-fullscreen',
+      // Maximise, for the narrow-window warning's button (Phase 49.11, owner's confirmation 2026-11-08): the one thing it can do to the window. No size, no
+      // position, no centre, no un-maximise: a page that is injected cannot move or resize the window beyond filling the screen.
+      'core:window:allow-maximize',
       'core:window:allow-close',
       'sql:allow-load',
       'sql:allow-execute',
@@ -199,7 +207,9 @@ describe('the isolation hook is switched on, as the security review left it (SR-
     expect(config.app.security.csp).not.toHaveProperty('child-src')
 
     const lib = read('src/lib.rs').replace(/^\s*\/\/.*$/gm, '')
-    expect(lib).toMatch(/let mut context = tauri::generate_context!\(\);/)
+    // The compiled-in context comes from one helper (`generate_context!` may be used once per crate; the tests of `sql_batch.rs` take it from there too).
+    expect(lib).toMatch(/fn app_context<R: tauri::Runtime>\(\) -> tauri::Context<R> \{\s*tauri::generate_context!\(\)\s*\}/)
+    expect(lib).toMatch(/let mut context = app_context::<tauri::Wry>\(\);/)
     expect(lib).toMatch(/isolation_csp::allow_isolation_frame\(&mut context\)/)
     expect(lib).toMatch(/\.build\(context\)/)
     expect(lib.indexOf('allow_isolation_frame')).toBeLessThan(lib.indexOf('.build(context)'))
@@ -300,11 +310,11 @@ describe('the updater, as the design left it (task 20.10a; docs/security-review.
     expect(cargo).not.toMatch(/tauri-plugin-process/)
   })
 
-  it('registers the plugin and the app\u2019s own commands (relaunch, hold_close, backups_info)', () => {
+  it('registers the plugin and the app\u2019s own commands (relaunch, hold_close, backups_info, sql_batch)', () => {
     const lib = code('lib.rs')
 
     expect(lib).toMatch(/\.plugin\(tauri_plugin_updater::Builder::new\(\)\.build\(\)\)/)
-    expect(lib).toMatch(/\.invoke_handler\(tauri::generate_handler!\[relaunch, hold_close, backups_info\]\)/)
+    expect(lib).toMatch(/\.invoke_handler\(tauri::generate_handler!\[relaunch, hold_close, backups_info, sql_batch::sql_batch\]\)/)
   })
 
   it('relaunches through the exit events, so the window and full-screen state are saved first (`restart()` skips them on the main thread)', () => {
@@ -328,14 +338,25 @@ describe('the updater, as the design left it (task 20.10a; docs/security-review.
     expect(code('backup.rs')).toMatch(/pub struct Info \{\s*pub folder: String,\s*pub count: usize,\s*\}/)
   })
 
+  it('runs a list of statements in one transaction from a command that takes only the database, the statements and one option, and nothing of the window or the app (53.1, 53.2)', () => {
+    const rust = code('sql_batch.rs')
+    const parameters = /pub async fn sql_batch\(([\s\S]*?)\)\s*->/.exec(rust)?.[1]?.replace(/\s+/g, ' ').trim()
+
+    // `State` is what Tauri supplies; the page sends `db`, `statements` and `foreignKeysOff`, and the hook admits exactly those keys.
+    expect(parameters).toBe("instances: State<'_, DbInstances>, db: String, statements: Vec<Statement>, foreign_keys_off: Option<bool>,")
+    expect(rust).toMatch(/run\(&pool, &statements, foreign_keys_off\.unwrap_or\(false\), &Limits::DEFAULT\)/)
+    // A statement is its text and its values, nothing else (a field added here would reach the SQL without the hook having looked at it).
+    expect(/pub struct Statement \{([\s\S]*?)\n\}/.exec(rust)?.[1]?.replace(/#\[serde\(default\)\]/g, '').replace(/\s+/g, ' ').trim()).toBe('pub query: String, pub values: Vec<Value>,')
+  })
+
   it('saves the window state a moment after every move and resize, with no command of the page’s own (BL-088: the Windows updater ends the app without the exit events that save it)', () => {
     const lib = code('lib.rs')
 
     expect(lib).toMatch(/^mod window_save;$/m)
     expect(/tauri::WindowEvent::Resized\(_\) => \{([\s\S]*?)\n {4}\}/.exec(lib)?.[1]).toContain('save_window_state_soon(')
     expect(/tauri::WindowEvent::Moved\(_\) => \{([\s\S]*?)\n {4}\}/.exec(lib)?.[1]).toContain('save_window_state_soon(')
-    // The page cannot ask for it: the commands are `relaunch`, `hold_close` (H-015) and `backups_info` (52.3), and the save is not one.
-    expect(lib).toMatch(/generate_handler!\[relaunch, hold_close, backups_info\]/)
+    // The page cannot ask for it: the commands are `relaunch`, `hold_close` (H-015), `backups_info` (52.3) and `sql_batch` (53.2), and the save is not one.
+    expect(lib).toMatch(/generate_handler!\[relaunch, hold_close, backups_info, sql_batch::sql_batch\]/)
     expect(/fn save_window_state_soon\(([^)]*)\)/.exec(lib)?.[1]?.trim()).toBe('app: &tauri::AppHandle')
     expect(lib).not.toMatch(/#\[tauri::command\]\s*(?:async\s+)?fn save_window_state/)
   })
@@ -401,10 +422,11 @@ describe('the updater, as the design left it (task 20.10a; docs/security-review.
 
     it('has a hook entry for every command the app registers itself, and a registered command for every such entry', () => {
       const own = [...table.matchAll(/^ {4}([a-z_]+): /gm)].map((match) => match[1])
-      const registered = (/generate_handler!\[([^\]]*)\]/.exec(code('lib.rs'))?.[1] ?? '').split(',').map((name) => name.trim()).filter(Boolean)
+// A command that lives in a module is registered by its path (`sql_batch::sql_batch`); the hook knows it by its name.
+      const registered = (/generate_handler!\[([^\]]*)\]/.exec(code('lib.rs'))?.[1] ?? '').split(',').map((name) => name.trim().split('::').pop() ?? '').filter(Boolean)
 
       expect(own.sort()).toEqual(registered.sort())
-      expect(registered).toEqual(['backups_info', 'hold_close', 'relaunch'])
+      expect(registered).toEqual(['backups_info', 'hold_close', 'relaunch', 'sql_batch'])
     })
   })
 

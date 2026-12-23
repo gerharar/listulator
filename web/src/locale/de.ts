@@ -260,7 +260,6 @@ export const de: Locale = {
       keep: 'Behalten',
       toggleDone: 'Als erledigt markieren',
       backToLayer: 'Zurück zu diesem Fenster',
-      clickToEdit: 'Zum Bearbeiten klicken',
       showKey: 'Schlüssel anzeigen',
       hideKey: 'Schlüssel verbergen',
     },
@@ -280,7 +279,7 @@ export const de: Locale = {
         cancel: 'Abbrechen',
         running: {
           question: { mac: (name: string) => `Beenden, während „${name}“ umgeschrieben wird?`, other: (name: string) => `Beenden, während „${name}“ umgeschrieben wird?` },
-          note: 'Beendest du jetzt, bleibt sie halb fertig. Es dauert nur noch ein paar Sekunden.',
+          note: 'Beendest du jetzt, wird das abgebrochen, und die Liste bleibt, wie sie war. Es dauert nur noch ein paar Sekunden.',
           keep: 'Weiter warten',
           confirm: { mac: 'Trotzdem beenden', other: 'Trotzdem beenden' },
         },
@@ -296,7 +295,6 @@ export const de: Locale = {
       closeLabel: 'Schließen',
       version: 'Version',
       checkForUpdates: 'Nach Updates suchen',
-      updatesLater: 'Die Update-Suche kommt in einer späteren Version.',
       upToDate: 'Listulator ist auf dem neuesten Stand.',
       checking: 'Suche läuft…',
       available: 'Ein Update ist verfügbar.',
@@ -334,6 +332,8 @@ export const de: Locale = {
       closeLabel: 'Schließen',
       theme: 'Design',
       themeQuantum: 'Quantum',
+      themeExzed: 'eX-Zed',
+      themeChanged: (label: string): string => `Thema gewechselt: ${label}.`,
       skin: 'Farbschema',
       screen: 'Bildschirm',
       fullscreen: 'Vollbild',
@@ -341,9 +341,19 @@ export const de: Locale = {
       /** Follows the owner's English (2026-10-28, "Enhance group arrows"); a draft for him to check (H-022). */
       markOpenGroups: 'Gruppenpfeile hervorheben',
       markOpenGroupsTip: 'Fügt neben dem Pfeil jeder Gruppe eine visuelle Hilfe hinzu, damit du schneller erkennst, ob eine Gruppe ein- oder ausgeklappt ist',
+      /** A draft (H-031): the pattern is "About <label>"; de has no native review. */
+      aboutLabel: (label: string): string => `Über ${label}`,
       /** A draft after the canvas wording (H-024); de has no native review. */
       showTimeLeft: 'Verbleibende Zeit in „Meine Listen“ anzeigen',
       showTimeLeftTip: 'Die verbleibende Zeit ist oft geschätzt oder wird noch ermittelt; ausgeschaltet erscheint sie, wenn du auf den Fortschritt einer Liste zeigst',
+      /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
+      updates: 'Updates',
+      autoCheck: 'Meine Listen beim Start auf neue Einträge prüfen',
+      autoCheckTip: 'Beim Start prüft Listulator einmal am Tag die Listen, die aus einer Quelle stammen, und zeigt dir, in welchen etwas Neues ist. Eine Liste ändert es nie von selbst: Du entscheidest mit „Liste aktualisieren“',
+      /** A draft after the owner's English and design's tooltip (X-006); de has no native review. */
+      spectrumBorder: 'Spectrum-Rand anzeigen',
+      spectrumBorderTip: 'Über 2560 Pixel wächst die App nicht weiter; um sie herum erscheinen gedimmte Ladestreifen wie beim Laden vom Band. Ausgeschaltet: einfach schwarz',
+      spectrumBorderLotusTip: 'Lotus hat keinen Rand: das Papier reicht bis zum Bildschirmrand.',
       language: 'Sprache der Oberfläche',
       languages: {
         en: 'English',
@@ -431,6 +441,14 @@ export const de: Locale = {
         },
       },
     },
+    narrow: {
+      embiggen: 'Embiggen',
+      keep: 'Quantum behalten',
+      dismiss: 'Schließen',
+      embiggenLine: (min: number): string => `eX-Zed braucht ein Fenster, das mindestens ${min} Pixel breit ist.`,
+      screenLine: 'Dein Bildschirm ist nicht groß genug, um eX-Zed in seiner ganzen Pracht zu zeigen. Bleib bei Quantum, da passt alles besser.',
+      browserLine: (min: number): string => `Mach das Browserfenster mindestens ${min} Pixel breit oder wechsle zurück zu Quantum.`,
+    },
     skin: {
       button: 'Farbschema',
       kicker: 'Farbschema',
@@ -456,6 +474,7 @@ export const de: Locale = {
       browseTip: 'Alle Listen des List Vault durchstöbern, nach Kategorie sortiert',
       trySample: 'Beispielliste ausprobieren',
       sampleFailed: 'Die Beispielliste konnte nicht hinzugefügt werden. Versuche es noch einmal',
+      samplesCaption: 'Zufälliger Mist, los geht’s! Schau dir diese zufälligen Listen aus dem List Vault an',
     },
     vaultBrowser: {
       tab: 'List Vault',
@@ -464,6 +483,8 @@ export const de: Locale = {
       closeLabel: 'List Vault schließen',
       categoriesLabel: 'Kategorien',
       noListsTip: 'In dieser Kategorie gibt es im List Vault noch keine Listen',
+      changelog: 'Änderungen',
+      changelogTip: 'Was sich im List Vault geändert hat, auf GitHub',
       chooseTitle: 'Die Kategorien sind links, Bro',
       chooseLine: (listCount: number, categories: number): string =>
         `${lists(listCount)} in ${categories} ${selectPlural(categories, 'de', { one: 'Kategorie', other: 'Kategorien' })}`,
@@ -586,7 +607,6 @@ export const de: Locale = {
 
         return `${itemText} in ${g} ${selectPlural(g, 'de', { one: 'Gruppe', other: 'Gruppen' })}`
       },
-      noItems: 'Keine Einträge (kannst du später hinzufügen)',
       assumedDuration: (duration: string): string => `Jeder Eintrag bekommt standardmäßig eine Dauer von ${duration}`,
       createFailed: 'Die Liste konnte aus irgendeinem Grund nicht erstellt werden',
     },
@@ -714,7 +734,6 @@ export const de: Locale = {
         dragOnList: 'Ziehen, um durch die Liste zu verschieben',
         dragWithin: (group: string): string => `Ziehen, um innerhalb von „${group}“ umzusortieren`,
         dragGroup: 'Ziehen, um die ganze Gruppe durch die Liste zu verschieben',
-        deleteGroupLabel: 'leer',
         deleteGroupAria: 'Diese leere Gruppe löschen',
         deleteGroupTip: 'Diese leere Gruppe löschen — sie enthält keine Einträge',
         groupRemoved: (name: string): string => `Gruppe ${name} entfernt`,
@@ -852,6 +871,8 @@ export const de: Locale = {
         reset: 'Liste zurücksetzen',
         delete: 'Liste löschen',
         exportKicker: 'Liste exportieren',
+        /** A draft (H-032): as "Diese Liste in ihren … zurücksetzen?" is asked; de has no native review. */
+        exportTitle: 'Diese Liste exportieren?',
         exportNote:
           'Speichere diese Liste im YAML-Format. Der Fortschritt ist nicht enthalten. Nützlich für Vorschläge kanonischer Listen und zum Teilen von Listen.',
         download: 'Datei herunterladen',
@@ -860,8 +881,6 @@ export const de: Locale = {
         reorderQuestion: 'Liste neu ordnen?',
         reorderHint:
           'Gruppen werden als Blöcke nach ihrem frühesten Eintrag verschoben. Auch innerhalb jeder Gruppe wird neu geordnet',
-        reorderNote:
-          'Diese einmalige Aktion verhindert späteres manuelles Umsortieren nicht.',
         cancel: 'Abbrechen',
         sortNow: 'Nach Erscheinungsdatum sortieren',
         restoreSourceOrder: 'Reihenfolge der Quelle wiederherstellen',
@@ -989,7 +1008,8 @@ export const de: Locale = {
       sourceCopyNotice: (p: { days: number; source: string }): string => `Die Kopie aus der Quelle wird alle ${p.days} Tage aktualisiert, wie ${p.source} es verlangt.`,
       checkForUpdates: 'Nach Updates suchen',
       order: 'Reihenfolge',
-      more: 'Mehr',
+      descMore: 'Mehr',
+      descLess: 'Weniger',
       close: 'Schließen',
       updates: {
         checkFailed: 'Die Suche nach Updates ist fehlgeschlagen',

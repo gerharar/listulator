@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "tokens:generate": "tsx scripts/generateTokens.ts",
+    "tokens:generate": "tsx scripts/generateTokens.ts && tsx scripts/generateExzedTokens.ts",
     "predev": "npm run tokens:generate",
     "prebuild": "npm run tokens:generate",
     "dev": "vite",
@@ -12,8 +12,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "identity": "playwright test -c e2e-tools/playwright.identity.config.ts",
     "playwright:install": "playwright install --with-deps chromium webkit",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:pwa": "playwright test -c playwright.pwa.config.ts"
   },
   "dependencies": {
     "@floating-ui/react": "0.27.20",
@@ -40,7 +42,7 @@
     "@vitejs/plugin-react": "6.1.1",
     "jsdom": "30.1.1",
     "tsx": "4.23.13",
-    "vite": "8.2.4",
+    "vite": "8.2.6",
     "vite-plugin-pwa": "1.3.0"
   }
 }

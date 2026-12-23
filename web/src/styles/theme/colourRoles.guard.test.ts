@@ -1,0 +1,288 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { customProperties, declarations, read, stylesheets } from './cssGuard.js'
+
+/**
+ * Task 60.1 (Phase 60, design's H-040 and H-041, X-020 and X-021): the 45 colour roles are tokens. A component says what an element is (a hairline, a title,
+ * a pressed chip) and the theme gives the colour, so a third theme fills the same names.
+ *
+ * The naming: one token a role and slot, `--<role>-<slot>` with the slot's spaces as dashes (`--c-surface-ground`, `--c-control-quiet-ink`). Quantum's value is a
+ * palette token of `quantum/tokens.css` (so it follows the skin); eX-Zed's is one of `exzed-tokens.css` (`--zx-*`), set under `html.theme-exzed`. A slot design
+ * describes in words and no value (`(unchanged)`, `(none)`, a pattern, a sequence) is `initial` in that theme (no value: the element keeps what it has, or the theme draws it).
+ *
+ * **Today's value, not design's (the owner, option (a), 2026-12-13).** Design's file already holds H-042, H-044 and H-045, which are Phases 61 and 62; Quantum's identity
+ * stays zero in 60.2 only if each token holds what the code draws today. `PENDING` is the list of slots where the two differ: the phase that changes the value deletes
+ * its line, so this list is the record of what Phases 61 and 62 still have to change. `TEMPORARY` is the second kind of difference: a later role merges two things the code
+ * draws differently (an input's `field` against a layer's `card` in `c-surface`), so a temporary token holds the second value until the phase that changes it deletes it.
+ *
+ * The data is `scripts/colour-roles.json`, written by `node scripts/colour-roles.mjs --refresh` from design's two `tokens.json` (the app repo is public and cannot read `docs/`).
+ */
+interface Roles {
+  source: { tokens: string[] }
+  roles: Record<string, { quantum: Record<string, string>; exzed: Record<string, string> }>
+}
+const data = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'scripts', 'colour-roles.json'), 'utf8')) as Roles
+const contractCss = read('styles/theme/contract.css')
+const exzedCss = read('styles/theme/exzed.css')
+const contract = customProperties(contractCss)
+const exzedThemed = customProperties(
+  `html.theme-exzed{${declarations(exzedCss)
+    .filter((d) => d.selector.replace(/\s+/g, ' ').trim() === 'html.theme-exzed')
+    .map((d) => `${d.property}:${d.value};`)
+    .join('')}}`,
+)
+
+/** The palette Quantum's roles name (design's `color.tokens`, and `veil`, which the app adds in contract.css). */
+const PALETTE = new Set([...data.source.tokens, 'veil'])
+
+const tokenName = (role: string, slot: string, suffix = '') => `--${role}-${slot.replace(/ /g, '-')}${suffix}`
+
+/** A slot design writes in words that still names one value Quantum draws: the token it is, as Quantum writes it today. `''` is the slot's own token; another suffix is a second token. */
+const SPECIAL_QUANTUM: Record<string, Record<string, string>> = {
+  'c-scrim.busy': { '': 'var(--o-busy)' },
+  'c-veil.ground': { '': 'var(--veil)' },
+  'c-field.invalid': { '': 'var(--ink)' },
+  'c-link.hover': { '': 'var(--ink)' },
+  'c-icon.hover': { '': 'var(--ink)' },
+  'c-disabled.look': { '': 'var(--o-disabled)' },
+  'c-drag.look': { '': 'var(--o-dragging)' },
+  'c-primary.hover': { '': 'var(--hover-filter)' },
+  'c-danger.hover': { '': 'var(--hover-filter)' },
+  'c-mark-bad.mark': { '': 'var(--card)' },
+  'c-meter.complete': { '': 'linear-gradient(90deg, var(--goldDeep), var(--gold) 28%, var(--goldLite) 50%, var(--gold) 72%, var(--goldDeep))' },
+  'c-meter.spinner': { '': 'var(--line)', '-head': 'var(--ink)' },
+}
+
+/** Slots design describes in words and no value: no token (a theme draws them). */
+const WORDS_ONLY_QUANTUM = new Set(['c-tool.pressed', 'c-selected.hover', 'c-hover.ink', 'c-hover-quiet.line', 'c-pick.ground', 'c-pick.ink', 'c-current.ink', 'c-pulse.ink', 'c-attribute.ground', 'c-meter.frame'])
+
+/** A slot that is one word, or one word and a remark in parentheses (`accent (3px inset, left)`): that word. */
+const leadingWord = (text: string) => /^([A-Za-z0-9-]+)(?: \(.*\))?$/.exec(text)?.[1]
+
+function quantumValues(role: string, slot: string, text: string): Record<string, string> {
+  const special = SPECIAL_QUANTUM[`${role}.${slot}`]
+  if (special) return special
+  if (WORDS_ONLY_QUANTUM.has(`${role}.${slot}`)) return { '': 'initial' }
+  const word = leadingWord(text)
+  if (word && PALETTE.has(word)) return { '': `var(--${word})` }
+  throw new Error(`${role}.${slot} = "${text}": design wrote a slot this guard does not know. Add it to SPECIAL_QUANTUM (a value) or WORDS_ONLY_QUANTUM (words only).`)
+}
+
+/** Where today's value is not design's slot: the token holds today's. The line says which entry brings design's value, and the phase that deletes this line. */
+const PENDING: Record<string, { today: string; by: string }> = {
+}
+
+/**
+ * The second value a merged role holds today (design's DECISIONS 2026-12-13, 60.1), deleted by the phase that changes it. Two are design's own; `--c-surface-done` is the third
+ * of the same kind (`c-done-row` merged into `c-surface` in H-042, and the done row draws `done` today), added by the same rule.
+ */
+const TEMPORARY: Record<string, { value: string; deletedBy: string }> = {
+  '--c-meter-frame-rule': { value: 'var(--rule)', deletedBy: "a question for design: the import bar's track is framed in `rule`; design's meter has no frame" },
+}
+
+/** What each of Quantum's palette tokens is under eX-Zed (`exzed-colours.css`: `--line: var(--zx-frame)`), so a role token can hold what its Quantum rule drew there before the rules read roles. */
+const EXZED_OF: Record<string, string> = {}
+for (const m of read('styles/theme/exzed-colours.css').matchAll(/--([A-Za-z0-9]+):\s*var\(--zx-([a-z0-9-]+)\);/g)) EXZED_OF[m[1]!] = m[2]!
+/** Quantum's value of a role token, as eX-Zed has it: a palette token through the table, anything else (`initial`, `--o-busy`, a filter, a gradient) as it is. */
+function exzedToday(quantumValue: string): string {
+  const single = /^var\(--([A-Za-z0-9]+)\)$/.exec(quantumValue)?.[1]
+  if (single !== undefined && single in EXZED_OF) return `var(--zx-${EXZED_OF[single]})`
+  return quantumValue.replace(/var\(--([A-Za-z0-9]+)\)/g, (whole, word: string) => (word in EXZED_OF ? `var(--zx-${EXZED_OF[word]})` : whole))
+}
+
+/** The names of the five Quantum skins and the six eX-Zed skins. */
+/**
+ * eX-Zed slots whose token still holds today's value, not design's (X-020, X-021). Empty since design's answers of 2026-12-13 (X-031, X-032): the eight that were here took design's
+ * value (the owner accepted the four visible changes on board Roles-603-X031), or their elements moved to the role design named (a category tile's words are text, an informing icon is
+ * `c-muted`) so the slot changed nothing there. A slot only goes in here with a reason and a question to design.
+ */
+const BEHIND: Record<string, string> = {}
+
+const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
+
+/** The slots where eX-Zed's words name more than one value: the spinner's cells are `frame` and its head `ink` (the Spinner card). */
+const SPECIAL_EXZED: Record<string, Record<string, string>> = {
+  'c-meter.spinner': { '': 'var(--zx-frame)', '-head': 'var(--zx-ink)' },
+  // "paper: an opaque cell over the art" (X-031 item 3, design system v85): a screen head's band, a covered layer's tab, the used tile.
+  'c-tint.ground': { '': 'var(--zx-paper)' },
+}
+
+/** eX-Zed's slot: one token word (or one with a remark in parentheses), `transparent`, or words only (a pattern, a sequence): no token. */
+function exzedValue(text: string): string | null {
+  const word = leadingWord(text)
+  if (word === 'transparent') return 'transparent'
+  if (word && /^[a-z]/.test(word) && !['unchanged', 'none'].includes(word)) return `var(--zx-${word})`
+  return null
+}
+
+const roleSlots = Object.entries(data.roles).flatMap(([role, spec]) => Object.entries(spec.quantum).map(([slot, text]) => ({ role, slot, text })))
+
+describe('the 45 colour roles as tokens (60.1)', () => {
+  it('are design’s 45 roles', () => {
+    expect(Object.keys(data.roles)).toHaveLength(45)
+  })
+
+  it('give every slot that has a value a Quantum token in the contract: design’s palette token, or today’s where PENDING says they differ', () => {
+    const wrong: string[] = []
+    for (const { role, slot, text } of roleSlots) {
+      for (const [suffix, value] of Object.entries(quantumValues(role, slot, text))) {
+        const expected = suffix === '' && PENDING[`${role}.${slot}`] ? PENDING[`${role}.${slot}`]!.today : value
+        const name = tokenName(role, slot, suffix)
+        const found = contract.get(name)
+        if (found?.length !== 1 || found[0] !== expected) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${expected}`)
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+  it('keep PENDING honest: each entry is a slot design gives another value for, and no slot differs without one', () => {
+    for (const [key, { today, by }] of Object.entries(PENDING)) {
+      const [role, ...slot] = key.split('.')
+      const design = quantumValues(role!, slot.join('.'), data.roles[role!]!.quantum[slot.join('.')]!)['']
+      expect(design, key).toBeDefined()
+      expect(design, `${key}: today's value is design's, so it is not pending (${by})`).not.toBe(today)
+    }
+  })
+
+  it('hold the three temporary tokens, and nothing else of the role names is in the contract that design’s file does not give', () => {
+    for (const [name, { value }] of Object.entries(TEMPORARY)) expect(contract.get(name), name).toEqual([value])
+    const derived = new Set(roleSlots.flatMap(({ role, slot, text }) => Object.keys(quantumValues(role, slot, text)).map((suffix) => tokenName(role, slot, suffix))))
+    const stray = [...contract.keys()].filter((name) => name.startsWith('--c-') && !derived.has(name) && !(name in TEMPORARY))
+    expect(stray).toEqual([])
+  })
+
+  it('give eX-Zed a token for every Quantum slot with design’s own eX-Zed value (X-020, X-021), except the BEHIND ones, which hold what Quantum’s palette token resolves to there today', () => {
+    const wrong: string[] = []
+    for (const { role, slot, text } of roleSlots) {
+      for (const [suffix, value] of Object.entries(quantumValues(role, slot, text))) {
+        const quantumValue = suffix === '' && PENDING[`${role}.${slot}`] ? PENDING[`${role}.${slot}`]!.today : value
+        const name = tokenName(role, slot, suffix)
+        const design = SPECIAL_EXZED[`${role}.${slot}`]?.[suffix] ?? (suffix === '' ? exzedValue(data.roles[role]!.exzed[slot] ?? '') : null)
+        const expected = design === null || name in BEHIND ? exzedToday(quantumValue) : design
+        const found = exzedThemed.get(name)
+        if (found?.length !== 1 || found[0] !== expected) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${expected}`)
+      }
+    }
+    for (const [name, { value }] of Object.entries(TEMPORARY)) {
+      const found = exzedThemed.get(name)
+      if (found?.length !== 1 || found[0] !== exzedToday(value)) wrong.push(`${name}: ${found?.join(' | ') ?? 'missing'}, expected ${exzedToday(value)}`)
+    }
+    expect(wrong).toEqual([])
+  })
+
+  it('keep BEHIND exact: a slot is behind when the eX-Zed token is not design’s eX-Zed value, and each such slot is listed with its reason', () => {
+    const behind = roleSlots.flatMap(({ role, slot }) => {
+      const name = tokenName(role, slot)
+      const design = SPECIAL_EXZED[`${role}.${slot}`]?.[''] ?? exzedValue(data.roles[role]!.exzed[slot] ?? '')
+      const found = exzedThemed.get(name)?.[0]
+      return design !== null && design !== undefined && found !== design ? [name] : []
+    })
+    expect(behind).toEqual(Object.keys(BEHIND))
+  })
+
+  it('have a value in all eleven skins: each palette token a role names is defined in every Quantum skin, each `--zx-` token in every eX-Zed skin', () => {
+    const quantumCss = read('styles/quantum/tokens.css')
+    const skinDeclares = (css: string, skin: string, name: string) =>
+      declarations(css).some((d) => d.property === name && d.selector.includes(`data-theme="${skin}"`))
+    const palette = new Set<string>()
+    for (const value of Object.values(Object.fromEntries([...contract].filter(([n]) => n.startsWith('--c-')).map(([n, v]) => [n, v[0]!])))) {
+      for (const m of value.matchAll(/var\(--([A-Za-z0-9]+)\)/g)) palette.add(m[1]!)
+    }
+    const missing: string[] = []
+    for (const word of palette) {
+      // `veil` and the opacity and filter tokens are in the contract (not per skin); everything else is a palette token.
+      if (['veil', 'hover-filter'].includes(word) || contract.has(`--${word}`)) continue
+      for (const skin of QUANTUM_SKINS) if (!skinDeclares(quantumCss, skin, `--${word}`)) missing.push(`--${word} in ${skin}`)
+    }
+    const exzedTokensCss = read('styles/theme/exzed-tokens.css')
+    const zx = new Set<string>()
+    for (const values of exzedThemed.values()) for (const v of values) for (const m of v.matchAll(/var\(--zx-([a-z0-9-]+)\)/g)) zx.add(m[1]!)
+    for (const word of zx) for (const skin of EXZED_SKINS) if (!skinDeclares(exzedTokensCss, skin, `--zx-${word}`)) missing.push(`--zx-${word} in ${skin}`)
+    expect(missing).toEqual([])
+    expect(palette.size).toBeGreaterThan(20)
+    expect(zx.size).toBeGreaterThan(10)
+  })
+})
+
+/**
+ * 60.2: Quantum reads the roles. A colour or look declaration of a Quantum rule names a role token (`var(--c-divider-line)`), never a palette token (`var(--line)`), so a
+ * theme changes a role's value and no rule. Every place that still reads a palette token is listed in `KEPT`, each with its reason; nothing else may. A rule that names the theme
+ * (`.theme-exzed`) is eX-Zed's, read in 60.3.
+ */
+const COLOUR_PROPERTY = /^(color|background|background-color|background-image|border(-top|-right|-bottom|-left)?(-color)?|outline(-color)?|box-shadow|fill|stroke|text-decoration(-color)?|opacity|filter)$/
+const PALETTE_READ = new RegExp(`var\\(--(${[...data.source.tokens, 'veil', 'o-disabled', 'o-dragging', 'o-busy', 'hover-filter', 'hover-filter-tab'].join('|')})[,)]`, 'g')
+const TOKEN_FILES = new Set(['styles/quantum/tokens.css', 'styles/theme/contract.css'])
+const isTheme = (path: string) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
+
+/** Where a Quantum rule still reads a palette token, and why. Keyed `path | selector | property`. */
+const KEPT: Record<string, string> = {
+  'components/quantum/FacetToggle/FacetToggle.css | .q-facet-seg | border-left': 'no slot on purpose: a joined run\'s edges are `ruleSolid`, `rule` laid on `card`, an opaque palette token (design, H-045: c-toggle\'s joined runs), so a shared edge drawn once cannot darken off 100% zoom',
+  'components/quantum/FacetToggle/FacetToggle.css | .q-facet-seg button | border': 'no slot on purpose: a joined run\'s edges are `ruleSolid` (see the run\'s own left edge)',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .wash | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .fine | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .coarse | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .hatch | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .ring1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .ring2 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Atmosphere/Atmosphere.css | .q-atmo .ruler | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | .q-plate > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | .q-plate > .a2 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-violet\'] .q-plate | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-violet\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-violet\'] .q-plate > .a1 | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-violet\'] .q-plate > .a2 | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-green\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-blue\'] .q-plate | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-blue\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'dark-blue\'] .q-plate > .a1 | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate[data-side] > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex::after | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/VaultBrowser/VaultBrowser.css | .q-vb-art | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Wordmark/Wordmark.css | .q-wordmark > b | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/Wordmark/Wordmark.css | .q-wordmark > b | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+}
+
+function paletteReads(): string[] {
+  const reads: string[] = []
+  for (const path of stylesheets()) {
+    if (TOKEN_FILES.has(path)) continue
+    for (const d of declarations(read(path))) {
+      if (d.keyframes || !COLOUR_PROPERTY.test(d.property)) continue
+      const selectors = d.selector.split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => !s.replace(/:not\([^)]*\)/g, '').includes('.theme-exzed'))
+      if (selectors.length === 0 || (isTheme(path) && selectors.every((s) => !s.startsWith('html:not(.theme-exzed)')))) continue
+      if ([...d.value.matchAll(PALETTE_READ)].length === 0) continue
+      for (const selector of selectors) reads.push(`${path} | ${selector} | ${d.property}`)
+    }
+  }
+  return reads
+}
+
+describe('Quantum reads the roles (60.2)', () => {
+  it('names a role token in every colour and look declaration, except the ones KEPT lists', () => {
+    const unlisted = paletteReads().filter((key) => !(key in KEPT))
+    expect(unlisted).toEqual([])
+  })
+
+  it('keeps KEPT exact: every entry is still a palette read', () => {
+    const reads = new Set(paletteReads())
+    expect(Object.keys(KEPT).filter((key) => !reads.has(key))).toEqual([])
+  })
+})
+
+describe('titles read c-title (60.2)', () => {
+  it('give every t-title and t-subtitle element of H-038 a colour declaration that reads the role (they inherited the page’s ink before)', () => {
+    const table = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'scripts', 'type-roles.json'), 'utf8')) as { mapped: { role: string; selectors: string[] }[] }
+    const titles = table.mapped.filter((e) => ['t-title', 't-subtitle'].includes(e.role)).flatMap((e) => e.selectors)
+    const rules = stylesheets()
+      .filter((path) => !TOKEN_FILES.has(path) && !isTheme(path))
+      .flatMap((path) => declarations(read(path)).filter((d) => d.property === 'color' && d.value === 'var(--c-title-ink)'))
+      .flatMap((d) => d.selector.split(',').map((x) => x.trim()))
+    expect(titles.filter((selector) => !rules.includes(selector))).toEqual([])
+  })
+})

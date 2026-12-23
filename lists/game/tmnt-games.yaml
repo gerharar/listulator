@@ -32,19 +32,19 @@ items:
 - { title: "Teenage Mutant Ninja Turtles 2: Battle Nexus", year: 2004, tags: [GCN, XBOX, PS2, WIN] }
 - { title: "Teenage Mutant Ninja Turtles 2: Battle Nexus", year: 2004, tags: [GBA], notes: "Distinct side-scrolling Game Boy Advance adaptation." }
 - { title: "TMNT: Mutant Melee", year: 2005, tags: [GCN, PS2, XBOX, WIN], notes: "PlayStation 2 version was not released in North America." }
-- { title: "Teenage Mutant Ninja Turtles: Fast Forward - Ninja Training NYC", year: 2005, tags: [J2ME], notes: "Feature-phone game based on the Fast Forward season of the 2003 animated series." }
+- { title: "Teenage Mutant Ninja Turtles: Fast Forward - Ninja Training NYC", year: 2005, tags: [CELL], notes: "Feature-phone game based on the Fast Forward season of the 2003 animated series." }
 - { title: "Teenage Mutant Ninja Turtles 3: Mutant Nightmare", year: 2005, tags: [GCN, PS2, XBOX] }
 - { title: "Teenage Mutant Ninja Turtles 3: Mutant Nightmare", year: 2005, tags: [DS], notes: "Distinct side-scrolling Nintendo DS adaptation." }
 - { title: "Teenage Mutant Ninja Turtles: Battle for the City", year: 2006, tags: [STD], notes: "WayForward plug-and-play game; a dedicated TV gamepad with an original side-scrolling adventure." }
 - { title: "Teenage Mutant Ninja Turtles: Mutants & Monsters Mayhem", year: 2006, tags: [STD], notes: "WayForward plug-and-play light-gun game; the light gun relies on screen reflection and is unsuitable for modern HDTVs." }
 - { title: "Teenage Mutant Ninja Turtles: Way of the Warrior", year: 2006, tags: [STD], notes: "WayForward plug-and-play motion-training game using a camera to track physical movement." }
-- { title: "TMNT: The Power of 4", year: 2007, tags: [J2ME], notes: "Feature-phone game based on the 2007 CGI film." }
+- { title: "TMNT: The Power of 4", year: 2007, tags: [CELL], notes: "Feature-phone game based on the 2007 CGI film." }
 - { title: "TMNT", year: 2007, tags: [X360, WII, PS2, PSP, DS, GCN, WIN], notes: "Main console and PC adaptation of the 2007 CGI film." }
 - { title: "TMNT", year: 2007, tags: [GBA], notes: "Distinct side-scrolling Game Boy Advance adaptation of the 2007 film." }
 - { title: "TMNT: Ninja Adventures", year: 2007, tags: [WIN], notes: "Windows mini-game and activity collection; sold separately in the UK and bundled with action figures in the US." }
 - { title: "Teenage Mutant Ninja Turtles: Turtles in Time Re-Shelled", year: 2009, tags: [X360, PS3], notes: "3D remake of the 1991 arcade game; delisted from digital storefronts in 2011." }
-- { title: "Teenage Mutant Ninja Turtles: The Ninja Tribunal", year: 2009, tags: [J2ME], notes: "Feature-phone turn-based RPG based on the Ninja Tribunal story arc of the 2003 animated series." }
-- { title: "Teenage Mutant Ninja Turtles: The Shredder Reborn", year: 2009, tags: [J2ME, AND], notes: "Mobile RPG sequel to The Ninja Tribunal; released for Java-based phones and later Android-compatible handsets." }
+- { title: "Teenage Mutant Ninja Turtles: The Ninja Tribunal", year: 2009, tags: [CELL], notes: "Feature-phone turn-based RPG based on the Ninja Tribunal story arc of the 2003 animated series." }
+- { title: "Teenage Mutant Ninja Turtles: The Shredder Reborn", year: 2009, tags: [CELL, AND], notes: "Mobile RPG sequel to The Ninja Tribunal; released for Java-based phones and later Android-compatible handsets." }
 - { title: "Teenage Mutant Ninja Turtles: Smash-Up", year: 2009, tags: [WII, PS2] }
 - { title: "Teenage Mutant Ninja Turtles: Arcade Attack", year: 2009, tags: [DS] }
 - { title: "Teenage Mutant Ninja Turtles: Double Damage", year: 2009, tags: [WEB], notes: "Single-player Flash beat-'em-up/platform game developed by Urban Squall as a promotion for Smash-Up. Preservation status unknown." }

@@ -4,11 +4,11 @@
   align-items: center;
   gap: 12px;
   padding: 11px 4px 11px 6px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
   cursor: pointer;
 }
 .q-result:hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 /* The row-fold triangle (Triangle.tsx, canvas H-027) centred in the 12px column the glyph had, so the title stays at 30px. The column and the text block are
    on the baseline together (the count column stays centred), the column's bottom on it, and lifted by 0.5cap - 4.5px in BOTH states so the box does not move
@@ -23,15 +23,15 @@
   position: relative;
   top: calc(4.5px - 0.36375em);
   font-size: 15px;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-result[aria-expanded='true'] {
   /* Open, the row and its details are one tinted block (prototype, F8). */
   border-bottom: 0;
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 .q-result[aria-expanded='true'] .chev {
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }
 .q-result .main {
   flex: 1;
@@ -50,13 +50,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 15px/1.25 var(--font-sans);
+  font: var(--type-name) var(--font-sans);
 }
 .q-result .meta {
   display: block;
   margin-top: 4px;
-  font-size: 13px;
-  color: var(--ink2);
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: inherit;
+  color: var(--c-text-2-ink);
 }
 .q-result .n {
   flex: none;
@@ -65,8 +67,9 @@
   gap: 5px;
   min-width: 24px;
   justify-content: flex-end;
-  font: 500 14px/1 var(--font-mono);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 .q-result .n .q-spinner {
   align-self: center;
@@ -79,20 +82,20 @@
   gap: 9px;
   /* Left edge = the row's text: 6px padding + 12px chevron + 12px gap (SearchResultRow.layout.test.ts). */
   padding: 0 16px 14px 30px;
-  background: var(--hover);
-  border-bottom: 1px solid var(--line);
+  background: var(--c-hover-ground);
+  border-bottom: 1px solid var(--c-divider-line);
 }
 .q-result-more .desc {
-  font: 400 13.5px/1.5 var(--font-sans);
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  color: var(--c-text-2-ink);
 }
 .q-result-more .prov {
-  font: 400 13px/1.4 var(--font-sans);
-  color: var(--ink2);
+  font: var(--type-small) var(--font-sans);
+  color: var(--c-text-2-ink);
 }
 .q-result-more .unavailable {
-  font: 400 12.5px/1.4 var(--font-sans);
-  color: var(--ink3);
+  font: var(--type-small) var(--font-sans);
+  color: var(--c-muted-ink);
 }
 .q-result-more .actions {
   display: flex;

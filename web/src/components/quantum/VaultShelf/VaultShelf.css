@@ -1,55 +1,52 @@
-/* The List Vault shelf (H-018): label, one line, up to three cards. */
+/* The List Vault section (H-018, H-033): a 2px rule under the tiles, a heading, the description, the buttons on a lane of their own, a caption, up to three cards. */
 .q-vault {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 22px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 2px solid var(--c-rule-line);
 }
-.q-vault-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
+.q-vault-label {
+  margin: 0;
+  /* The subtitle role (H-038, 59.5): 700 19px/1.2, -0.012em; it was 700 20px/1.1, -0.015em (design's list: 20px to 19px, line 1.1 to 1.2). */
+  font: var(--type-subtitle) var(--font-sans);
+  letter-spacing: var(--type-subtitle-tracking);
+  color: var(--c-title-ink);
 }
-.q-vault-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+.q-vault-line {
+  margin: 8px 0 0;
+  font: var(--type-body) var(--font-sans);
+  color: var(--c-text-2-ink);
+  /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap (H-021). */
+  text-wrap: var(--q-text-wrap, pretty);
+  overflow-wrap: anywhere;
 }
+/* The lane: nothing else on the line, wrapping when the window is narrow. */
 .q-vault-actions {
-  flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  margin-top: 14px;
 }
 .q-vault-sample { flex: none; }
 .q-vault-failed {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--ink);
+  margin: 8px 0 0;
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-ink);
 }
-.q-vault-label {
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink3);
-}
-.q-vault-line {
-  margin: 0;
-  font: 400 13.5px/1.45 var(--font-sans);
-  color: var(--ink2);
-  /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
-  text-wrap: var(--q-text-wrap, pretty);
-  overflow-wrap: anywhere;
+.q-vault-caption {
+  margin: 22px 0 0;
+  font: var(--type-small) var(--font-sans);
+  color: var(--c-label-ink);
 }
 .q-vault-cards {
   display: grid;
   /* Three cards in one row on the full-size card (1080px); in narrower windows they wrap to two columns, then one. */
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 12px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 .q-vault-card {
   display: flex;
@@ -57,25 +54,25 @@
   align-items: flex-start;
   gap: 6px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
+  border: 1px solid var(--c-line-line);
+  background: var(--c-surface-ground);
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
 }
 .q-vault-card:hover {
-  border-color: var(--rule);
-  background: var(--hover);
+  border-color: var(--c-hover-line);
+  background: var(--c-hover-ground);
 }
 .q-vault-card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--c-accent-ink);
   outline-offset: 2px;
 }
 .q-vault-title {
-  font: 600 15px/1.3 var(--font-sans);
+  font: var(--type-heading) var(--font-sans);
 }
 .q-vault-meta {
-  font: 500 12px/1 var(--font-mono);
-  color: var(--ink3);
+  font: var(--type-meta) var(--font-mono);
+  color: var(--c-muted-ink);
 }

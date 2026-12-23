@@ -42,11 +42,11 @@ describe('generateListsIndex', () => {
 
   it('records how many items each list has, so the app can show it without fetching the file', () => {
     write('book/lotr.yaml', 'title: LOTR\ncategory: book\nitems:\n  - { title: A }\n  - { title: B }\n  - { title: C }\n')
-    write('book/empty.yaml', 'title: Empty\ncategory: book\nitems: []\n')
+    write('book/short.yaml', 'title: Short\ncategory: book\nitems:\n  - { title: A }\n')
 
     expect(generateListsIndex(dir, DEFAULTS).map((entry) => [entry.title, entry.itemCount])).toEqual([
-      ['Empty', 0],
       ['LOTR', 3],
+      ['Short', 1],
     ])
   })
 
@@ -92,8 +92,45 @@ describe('generateListsIndex', () => {
     write('mega/bad.yaml', 'title: X\ncategory: mega\nitems:\n  - { title: Mastermind, note: hi }\n')
 
     expect(() => generateListsIndex(dir, DEFAULTS)).toThrow(
-      'lists/mega/bad.yaml failed to parse: list.fileInvalid: item 1 ("Mastermind"): unknown field "note" (allowed: title, year, minutes, group, tags, notes); did you mean "notes"?',
+      'lists/mega/bad.yaml: failed to parse: list.fileInvalid: item 1 ("Mastermind"): unknown field "note" (allowed: title, year, minutes, group, tags, notes); did you mean "notes"?',
     )
+  })
+
+  describe('the same checks as the pre-commit validator (BL-035, BL-036)', () => {
+    it('refuses a list with no items, as the app’s own import does, and names the file', () => {
+      write('movie/empty.yaml', 'title: Empty\ncategory: movie\nitems: []\n')
+
+      expect(() => generateListsIndex(dir, DEFAULTS)).toThrow(/lists\/movie\/empty\.yaml: .*no "items"/s)
+    })
+
+    it('refuses a platform code outside config/platforms.csv in a Games list, naming today’s code', () => {
+      write('game/old.yaml', 'title: Old\ncategory: game\nitems:\n  - { title: Doom, tags: [PC] }\n')
+
+      expect(() => generateListsIndex(dir, new Map([['game', 120]]), new Set(['game']))).toThrow(/lists\/game\/old\.yaml: .*Doom.*PC \(now WIN\)/s)
+    })
+
+    it('leaves a category that is not a platform category alone', () => {
+      write('mega/a.yaml', 'title: A\ncategory: mega\nitems:\n  - { title: A, tags: [game, PC] }\n')
+
+      expect(generateListsIndex(dir, DEFAULTS, new Set(['game']))).toHaveLength(1)
+    })
+
+    it('reports every bad file in one message, not only the first', () => {
+      write('movie/a-empty.yaml', 'title: A\ncategory: movie\nitems: []\n')
+      write('movie/b-unknown.yaml', 'title: B\ncategory: not-a-real-category\nitems:\n  - { title: A }\n')
+      write('movie/c-good.yaml', 'title: C\ncategory: movie\nitems:\n  - { title: A }\n')
+
+      let message = ''
+      try {
+        generateListsIndex(dir, DEFAULTS)
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error)
+      }
+
+      expect(message).toContain('a-empty.yaml')
+      expect(message).toContain('b-unknown.yaml')
+      expect(message).not.toContain('c-good.yaml')
+    })
   })
 
   describe('time', () => {
@@ -129,10 +166,8 @@ describe('generateListsIndex', () => {
       })
     })
 
-    it('is zero and not flagged for a list with no items', () => {
-      write('movie/a.yaml', 'title: A\ncategory: movie\nitems: []\n')
-
-      expect(timeOf()).toMatchObject({ totalMinutes: 0, minutesEstimated: false })
+    it('is zero and not flagged for no items (the generator itself refuses such a list, BL-035)', () => {
+      expect(listTime([], 10)).toEqual({ totalMinutes: 0, minutesEstimated: false })
     })
   })
 })

@@ -3,61 +3,69 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 15px;
-  border: 1px solid var(--rule);
+  padding: 0 15px;
+  /* 40px since design's tokens of 2026-12-10 (`auto` before: the height the padding and the text made); a theme sets its own --control-h. */
+  height: var(--control-h);
+  border: 1px solid var(--c-control-line);
   background: transparent;
-  color: var(--ink);
-  font: 600 13px/1 var(--font-sans);
+  color: var(--c-control-ink);
+  /* The type is the role t-button (59.1): the weight, size and line height come from the theme; the family stays here. */
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
   border-radius: 0;
 }
-.q-btn:where(:not(:disabled)):hover {
-  background: var(--hover);
+/* An open opener keeps its hover look (H-045's addendum, 62.4). A primary or danger button keeps its own; a ghost button's `aria-expanded` is a fold, not a popover. */
+.q-btn:where(:not(:disabled)):hover,
+.q-btn:where(:not(.primary):not(.danger):not(.ghost))[aria-expanded='true'] {
+  background: var(--c-hover-ground);
 }
 .q-btn.primary {
-  padding: 11px 19px;
-  background: var(--accent);
-  color: var(--accentInk);
-  font-size: 14px;
+  padding: 0 19px;
+  background: var(--c-primary-ground);
+  color: var(--c-primary-ink);
+  /* No size of its own: every button is t-button, 13px; the primary is told apart by its fill (H-038, 14px before). */
 }
 .q-btn.primary:where(:not(:disabled)):hover {
-  filter: brightness(1.12);
-  background: var(--accent);
+  filter: var(--c-primary-hover);
+  background: var(--c-primary-ground);
+}
+/* A small button is 32px (`control-sm`, H-042, 61.1). */
+.q-btn.sm {
+  height: var(--control-sm);
 }
 .q-btn.primary.sm {
-  padding: 9px 14px;
-  font-size: 13px;
+  padding: 0 14px;
 }
 .q-btn.quiet {
-  border-color: var(--line);
-  color: var(--ink2);
+  color: var(--c-control-quiet-ink);
 }
-.q-btn.quiet:where(:not(:disabled)):hover {
-  border-color: var(--rule);
-  color: var(--ink);
+.q-btn.quiet:where(:not(:disabled)):hover,
+.q-btn.quiet[aria-expanded='true'] {
+  color: var(--c-hover-quiet-ink);
 }
 .q-btn.ghost {
   border-color: transparent;
-  padding: 7px 4px;
-  color: var(--ink2);
+  height: var(--control-sm);
+  padding: 0 4px;
+  color: var(--c-control-quiet-ink);
 }
 .q-btn.ghost:where(:not(:disabled)):hover {
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--c-hover-ground);
+  color: var(--c-hover-quiet-ink);
 }
 .q-btn.danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--accentInk);
-  padding: 9px 14px;
+  background: var(--c-danger-ground);
+  border-color: var(--c-danger-ground);
+  color: var(--c-danger-ink);
+  padding: 0 14px;
 }
 .q-btn.danger:where(:not(:disabled)):hover {
-  filter: brightness(1.12);
+  filter: var(--c-danger-hover);
 }
 .q-btn:disabled {
-  opacity: 0.45;
+  opacity: var(--c-disabled-look);
   cursor: default;
   filter: none;
 }
@@ -67,47 +75,53 @@
   place-items: center;
   /* A fixed-size control: long text beside it in a header must not squeeze it (H-021). */
   flex: none;
-  width: 40px;
-  height: 36px;
+  /* Square at its tier (H-047): 36 × 36 in Quantum; eX-Zed's own rules draw its 40 × 40. */
+  width: var(--control-h-icon);
+  height: var(--control-h-icon);
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
   background: transparent;
-  color: var(--ink);
+  color: var(--c-header-ink);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
-.q-icon-btn:where(:not(:disabled)):hover {
-  border-color: var(--rule);
-  background: var(--hover);
+/* A row icon's open look is its own: the wash square below. */
+.q-icon-btn:where(:not(:disabled)):hover,
+.q-icon-btn:where(:not(.row))[aria-expanded='true'] {
+  background: var(--c-hover-ground);
 }
-.q-icon-btn.sq {
-  width: 36px;
-  height: 36px;
+.q-icon-btn.lg {
+  width: var(--control-h);
+  height: var(--control-h);
 }
 .q-icon-btn.list {
   width: 36px;
-  height: 34px;
+  height: var(--control-h-list);
 }
 .q-icon-btn.rail {
   width: 28px;
   height: 26px;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
   font-weight: 600;
   font-size: 15px;
 }
 .q-icon-btn.row {
   width: 28px;
-  height: 46px;
+  height: var(--row-h);
   border: 0;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
-.q-icon-btn.row:where(:not(:disabled)):hover {
-  background: transparent;
-  color: var(--ink);
+/* A row icon (ⓘ, ✎, ↗, the trash, a group's rename and trash) lights as `ink` over the `hover` wash in a 26px square behind it: under the pointer, while its popover is open and on keyboard focus
+   (H-045's addendum, board Row-icons). The lit ⓘ keeps the accent (`Spine.css` out-ranks this colour). Quantum only: eX-Zed draws its row controls its own way. */
+html:not(.theme-exzed) .q-icon-btn.row:where(:not(:disabled)):hover,
+html:not(.theme-exzed) .q-icon-btn.row[aria-expanded='true'],
+html:not(.theme-exzed) .q-icon-btn.row:focus-visible {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)) center / 26px 26px no-repeat;
+  color: var(--c-icon-hover);
 }
 .q-icon-btn:disabled {
-  opacity: 0.45;
+  opacity: var(--c-disabled-look);
   cursor: default;
 }
 .q-icon-btn svg {

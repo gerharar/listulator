@@ -8,46 +8,30 @@ import { APP_VERSION } from '../../lib/appVersion.js'
 import { useUpdateCheck } from '../../lib/useUpdateCheck.js'
 import { IconButton } from '../../components/quantum/Button/Button.js'
 import { ExternalLink } from '../../components/quantum/ExternalLink/ExternalLink.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { HeaderPlate } from '../../components/quantum/HeaderPlate/HeaderPlate.js'
 import { useLayerStack } from '../../components/quantum/layerStack/LayerStackContext.js'
 import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
+import { Wordmark } from '../../components/quantum/Wordmark/Wordmark.js'
 import { ABOUT_SOURCES, AUTHOR, LICENSING_URL, TMDB_NOTICE, type AboutSource } from '../../lib/dataSources.js'
 import tmdbLogo from './tmdb-long.svg'
 import { Triangle } from '../../components/quantum/Triangle/Triangle.js'
 import { UpdateBlock, updateNoticeText, updateStatusText, updateVersionText } from './UpdateBlock.js'
+import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
 
 /**
  * The About layer (task 11.21; design handoff `docs/design/about-screen/`,
  * plate right seed 6). The same shell as Settings: a header bar and a
  * scrolling body. Where there is no updater (the browser build, a self-hosted
- * server) Check for updates is disabled and says so; the desktop app has one.
+ * server) the update block is the version line alone; the desktop app has one.
  */
-export function AboutScreen({ checker }: { checker?: AppUpdateChecker }) {
+export function AboutScreen({ checker }: { checker?: AppUpdateChecker | null }) {
   const layerStack = useLayerStack()
-  const { announce } = useLiveRegion()
+  const theme = useTheme()
   const text = copy.quantum.about
-  // Made once per opening: a new checker on every render would start a new check on every render.
-  const [used] = useState(() => checker ?? appUpdateChecker())
-  const update = useUpdateCheck(used)
-  // Taken once too: the sentence read out and the row on screen must be one, whatever the window reports later.
-  const [platform] = useState(() => quitPlatform(navigator.userAgent))
-
-  // Each answer is spoken once, with the version; "Checking…" and "no updater yet" are not answers. A phase of the
-  // update itself is spoken as the status line alone; a failed install says which version it was. (The block's
-  // `role="status"` is also a live region: if a screen reader then says it twice, drop the role.)
-  useEffect(() => {
-    if (update.state === 'latest' || update.state === 'available' || update.state === 'error') {
-      announce(`${updateStatusText(update.state)} ${updateVersionText(APP_VERSION, update.state === 'available' ? update.next : undefined)}`)
-    } else if (update.state === 'installError' || update.state === 'installStuck') {
-      announce(`${updateStatusText(update.state)} ${updateVersionText(APP_VERSION, update.next)}`)
-    } else if (update.state === 'downloading') {
-      // The notice (canvas H-017) is said once, here, after the first phase: the window is about to go, and the later phases repeat nothing.
-      announce(`${updateStatusText(update.state)} ${updateNoticeText(platform)}`)
-    } else if (update.state === 'installing' || update.state === 'restarting') {
-      announce(updateStatusText(update.state))
-    }
-  }, [update.state, update.next, announce, platform])
+  // Made once per opening: a new checker on every render would start a new check on every render. None where the app has no updater.
+  const [used] = useState(() => (checker === undefined ? appUpdateChecker() : checker))
 
   return (
     <div className="q-about">
@@ -55,7 +39,7 @@ export function AboutScreen({ checker }: { checker?: AppUpdateChecker }) {
         <HeaderPlate side="right" seed={6} />
         <h1 className="q-about-title">{text.title}</h1>
         <IconButton label={text.closeLabel} onClick={() => layerStack.pop()}>
-          <X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+          <ThemedIcon name="close" fallback={<X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
         </IconButton>
       </div>
 
@@ -63,16 +47,10 @@ export function AboutScreen({ checker }: { checker?: AppUpdateChecker }) {
         <div className="q-about-column">
           <section className="q-about-identity">
             <div className="q-about-nameline">
-              <span className="q-about-name">Listulator</span>
+              {/* eX-Zed: the name is the LIST|ULATOR lockup at 32px, as the board draws it (51.1b); Quantum keeps its plain name. */}
+              {theme === 'exzed' ? <Wordmark size="lg" /> : <span className="q-about-name">Listulator</span>}
             </div>
-            <UpdateBlock
-              state={update.state}
-              current={APP_VERSION}
-              {...(update.next === undefined ? {} : { next: update.next })}
-              onCheck={() => void update.check()}
-              onDownload={update.download}
-              platform={platform}
-            />
+            {used ? <CheckedUpdateBlock checker={used} /> : <UpdateBlock current={APP_VERSION} />}
             <p className="q-about-credits">
               <span>{AUTHOR.copyright}</span>
               <span className="q-about-sep" aria-hidden="true">
@@ -161,5 +139,42 @@ function TmdbRow({ source }: { source: AboutSource }) {
         </div>
       )}
     </li>
+  )
+}
+
+/**
+ * The update block of an app that has an updater: it checks when About opens, and speaks each answer. Its own component, so the check (a hook) runs
+ * only where there is something to ask.
+ */
+function CheckedUpdateBlock({ checker }: { checker: AppUpdateChecker }) {
+  const { announce } = useLiveRegion()
+  const update = useUpdateCheck(checker)
+  // Taken once: the sentence read out and the row on screen must be one, whatever the window reports later.
+  const [platform] = useState(() => quitPlatform(navigator.userAgent))
+
+  // Each answer is spoken once, with the version; "Checking…" is not an answer. A phase of the update itself is spoken as the status line alone; a
+  // failed install says which version it was. (The block's `role="status"` is also a live region: if a screen reader then says it twice, drop the role.)
+  useEffect(() => {
+    if (update.state === 'latest' || update.state === 'available' || update.state === 'error') {
+      announce(`${updateStatusText(update.state)} ${updateVersionText(APP_VERSION, update.state === 'available' ? update.next : undefined)}`)
+    } else if (update.state === 'installError' || update.state === 'installStuck') {
+      announce(`${updateStatusText(update.state)} ${updateVersionText(APP_VERSION, update.next)}`)
+    } else if (update.state === 'downloading') {
+      // The notice (canvas H-017) is said once, here, after the first phase: the window is about to go, and the later phases repeat nothing.
+      announce(`${updateStatusText(update.state)} ${updateNoticeText(platform)}`)
+    } else if (update.state === 'installing' || update.state === 'restarting') {
+      announce(updateStatusText(update.state))
+    }
+  }, [update.state, update.next, announce, platform])
+
+  return (
+    <UpdateBlock
+      state={update.state}
+      current={APP_VERSION}
+      {...(update.next === undefined ? {} : { next: update.next })}
+      onCheck={() => void update.check()}
+      onDownload={update.download}
+      platform={platform}
+    />
   )
 }

@@ -50,7 +50,7 @@ describe('expanded search result', () => {
   it('lifts the arrow by 0.5cap - 4.5px in both states (the box does not move when it turns), in em of the title’s 15px', () => {
     expect(rule('.q-result .chev')).toMatch(/font-size:\s*15px/)
     expect(rule('.q-result .chev')).toMatch(/top:\s*calc\(4\.5px - 0\.36375em\)/)
-    expect(rule(".q-result[aria-expanded='true'] .chev")).toMatch(/color:\s*var\(--ink\)/)
+    expect(rule(".q-result[aria-expanded='true'] .chev")).toMatch(/color:\s*var\(--c-icon-hover\)/)
     expect(rule(".q-result[aria-expanded='true'] .chev")).not.toMatch(/top:/)
     expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/\b\d*\.?\d+cap\b/)
   })
@@ -59,9 +59,9 @@ describe('expanded search result', () => {
     expect(rule('.q-result-more')).toMatch(/cursor:\s*pointer/)
   })
 
-  it('the provenance line is UI-font text at 13px in ink2, like the description', () => {
+  it('the provenance line is UI-font text in the small role (H-038: it was 13px) in ink2, like the description', () => {
     const prov = rule('.q-result-more .prov')
-    expect(prov).toMatch(/font:\s*400 13px\/1\.4 var\(--font-sans\)/)
-    expect(prov).toMatch(/color:\s*var\(--ink2\)/)
+    expect(prov).toMatch(/font:\s*var\(--type-small\) var\(--font-sans\)/)
+    expect(prov).toMatch(/color:\s*var\(--c-text-2-ink\)/)
   })
 })

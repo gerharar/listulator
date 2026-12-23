@@ -1,11 +1,14 @@
 import { Tip } from '../Tooltip/Tip.js'
 import './PlatformPanel.css'
-import { useState } from 'react'
-import { FloatingPortal, autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react'
+import { useEffect, useState } from 'react'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { FloatingPortal, autoUpdate, flip, offset, shift, size, useFloating, type Middleware } from '@floating-ui/react'
+import { pairShift } from './pairShift.js'
 import { platformName } from '../../../../../server/src/catalog/platforms.js'
 import type { ItemSourceTags } from '../../../lib/api.js'
 import { copy } from '../../../locale/index.js'
 import { Button } from '../Button/Button.js'
+import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 import {
   MATCH_CAP,
   PLATFORM_COUNT,
@@ -35,6 +38,55 @@ export interface PlatformPanelProps extends PlatformPickerProps {
 
 const joined = (codes: readonly string[]) => codes.join(' · ')
 
+/** Moves the Edit window sideways from where its popover put it; `data-slid` is how far, and takes its tail off (Popover.css). */
+function slide(card: HTMLElement, by: number) {
+  card.style.translate = by === 0 ? '' : `${by}px 0`
+  if (by === 0) delete card.dataset['slid']
+  else card.dataset['slid'] = String(by)
+}
+
+/** The Edit window and its panel slide together where they do not fit side by side (H-048, X-039): the panel is placed against the moved window. */
+function slideTogether(gap: number): Middleware {
+  return {
+    name: 'slideTogether',
+    fn({ elements, rects }) {
+      const card = elements.reference as HTMLElement
+      const applied = Number(card.dataset['slid'] ?? 0)
+      const box = card.getBoundingClientRect()
+      const by = pairShift({ left: box.left - applied, card: box.width, panel: rects.floating.width, gap, view: document.documentElement.clientWidth })
+      if (by === applied) return {}
+      slide(card, by)
+
+      return { reset: { rects: true } }
+    },
+  }
+}
+
+/**
+ * The window goes back when its panel closes, but not while a press is held: a press inside the Edit window is what closes the panel, and a window that moved
+ * under the pointer would take the pressed button away before its click.
+ */
+function useSlidBack(card: HTMLElement) {
+  useEffect(() => {
+    let down = false
+    const press = () => (down = true)
+    const lift = () => (down = false)
+    window.addEventListener('pointerdown', press, true)
+    window.addEventListener('pointerup', lift, true)
+    window.addEventListener('pointercancel', lift, true)
+
+    return () => {
+      window.removeEventListener('pointerdown', press, true)
+      window.removeEventListener('pointerup', lift, true)
+      window.removeEventListener('pointercancel', lift, true)
+      const back = () => slide(card, 0)
+      // After the click, which follows the lift in the same task.
+      if (down) window.addEventListener('pointerup', () => setTimeout(back), { once: true })
+      else back()
+    }
+  }, [card])
+}
+
 /**
  * The Platform panel beside the Edit window (U5, design: docs/chips §3), the way
  * the design places its side panels, flipping to the other side when there is no
@@ -47,17 +99,27 @@ export function PlatformPanel({ reference, ...picker }: PlatformPanelProps) {
 }
 
 function PositionedPanel({ reference, ...picker }: PlatformPanelProps & { reference: HTMLElement }) {
-  const { refs, floatingStyles, isPositioned } = useFloating({
+  // Under eX-Zed the panel is joined to the Edit window (the Popover card: one shared frame, one 2px divider): it overlaps the popover's 2px border instead of standing 8px off.
+  const joined = useTheme() === 'exzed'
+  const gap = joined ? -2 : 8
+  useSlidBack(reference)
+  const { refs, floatingStyles, isPositioned, placement } = useFloating({
     open: true,
     placement: 'right-start',
     elements: { reference },
     middleware: [
-      offset(8),
+      slideTogether(gap),
+      offset(gap),
       flip({ fallbackPlacements: ['left-start', 'right-end', 'left-end'] }),
       shift({ padding: 8 }),
       size({
         padding: 12,
-        apply({ availableHeight, elements }) {
+        apply({ availableHeight, elements, rects }) {
+          // Joined, the two are one window (X-038 9, BL-220): the panel is as tall as the Edit window, whatever it holds, and its list scrolls.
+          if (joined) {
+            elements.floating.style.height = `${rects.reference.height}px`
+            return
+          }
           elements.floating.style.maxHeight = `${Math.min(460, Math.max(availableHeight, 200))}px`
         },
       }),
@@ -71,6 +133,8 @@ function PositionedPanel({ reference, ...picker }: PlatformPanelProps & { refere
         ref={refs.setFloating}
         style={{ ...floatingStyles, opacity: isPositioned ? 1 : 0 }}
         className="q-platpanel"
+        // The side of the Edit window it landed on: a theme that joins the two needs to know which edge is shared.
+        data-side={placement.split('-')[0]}
         role="dialog"
         aria-label={copy.quantum.list.tags.panelLabel}
       >
@@ -138,7 +202,7 @@ export function PlatformPicker({ subject, note, selected, onChange, inList, sour
                 onClick={() => onChange(selected.filter((entry) => entry !== code))}
               >
                 {code}
-                <span aria-hidden="true">×</span>
+                <ThemedIcon name="close" fallback={<span aria-hidden="true">×</span>} />
               </Tip>
             ))}
           </div>

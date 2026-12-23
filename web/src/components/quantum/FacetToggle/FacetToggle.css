@@ -7,50 +7,68 @@
   flex-wrap: wrap;
 }
 /* Wraps (the prototype's run assumed a handful): a real Games list has twenty-odd platforms.
-   Every button draws its own full border, overlapping its neighbours by 1px, so the lines
-   follow the buttons: a wrapped run's top line stops at its last button, not at the row's end. */
+   Joined buttons draw each shared edge once (H-045, 62.2): a button has no left edge and the run draws the first, so two 1px edges are never laid on one pixel (off 100% zoom, Windows
+   display scaling at 125% or 150%, the overlapped line was painted twice and came out up to 1.5x as dark). Rows still overlap by 1px (`margin-bottom: -1px`), so a wrapped run keeps its
+   seams, and every edge is `ruleSolid`, `rule` laid on `card`, so that one overlap cannot darken either. A wrapped run's top line still stops at its last button, not at the row's end. */
 .q-facet-seg {
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
-  padding: 0 1px 1px 0;
+  padding: 0 0 1px 0;
+  border-left: 1px solid var(--ruleSolid);
 }
 .q-facet button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 11px;
+  /* 32px (`control-sm`, H-042, 61.1). */
+  height: var(--control-sm);
+  padding: 0 11px;
   border: 0;
   background: transparent;
-  color: var(--ink2);
-  font: 600 12px/1 var(--font-sans);
+  color: var(--c-toggle-ink);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 .q-facet > button {
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
 }
 .q-facet-seg button {
-  border: 1px solid var(--line);
-  margin: 0 -1px -1px 0;
+  border: 1px solid var(--ruleSolid);
+  border-left: 0;
+  margin: 0 0 -1px 0;
 }
 .q-facet button:hover {
-  filter: brightness(1.12);
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
 }
 .q-facet button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--accentInk);
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
+/* In a joined run the pressed one draws its own left edge over its neighbour's, 1px to the left, so its accent edge is whole and nothing moves. */
+.q-facet-seg button[aria-pressed='true'] {
+  position: relative;
+  z-index: 1;
+  margin-left: -1px;
+  border-left: 1px solid var(--c-selected-line);
+}
+.q-facet button[aria-pressed='true']:hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 
 /* A flag's option (Live): the row chip's dot (Marks.css .q-tag-mark), to the left of the name, as a hint (owner).
-   On a pressed option the accent is the background, so the dot takes the text's colour. */
+   On a pressed option the dot takes the words' colour. */
 .q-facet-mark {
   flex: none;
   width: 5px;
   height: 5px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--c-accent-ink);
 }
 .q-facet button[aria-pressed='true'] .q-facet-mark {
   background: currentColor;
@@ -69,12 +87,23 @@
 }
 .q-facet-summary svg {
   flex: none;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-facet .q-facet-summary[data-on='true'] svg {
   color: inherit;
 }
+/* The open dropdown keeps the hover look (H-045's addendum). */
+.q-facet .q-facet-summary[aria-expanded='true'] {
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
+}
 .q-facet .q-facet-summary[data-on='true'] {
-  background: var(--accent);
-  color: var(--accentInk);
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
+.q-facet .q-facet-summary[data-on='true']:hover,
+.q-facet .q-facet-summary[data-on='true'][aria-expanded='true'] {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }

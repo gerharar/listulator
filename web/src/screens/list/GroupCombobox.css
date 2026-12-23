@@ -7,16 +7,16 @@
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 130;
+  z-index: var(--z-combobox);
   margin: 2px 0 0;
   padding: 4px 0;
   max-height: 220px;
   overflow-y: auto;
   list-style: none;
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  background: var(--c-surface-ground);
+  color: var(--c-text-ink);
+  border: 1px solid var(--c-edge-line);
+  box-shadow: var(--e-pop);
 }
 .q-combo-list.up {
   /* Opened above the field (dropDirection): its 2px gap is in the offset. */
@@ -24,14 +24,21 @@
 }
 .q-combo-list li {
   padding: 8px 12px;
-  font-size: 13.5px;
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
   cursor: pointer;
   /* A long group name wraps inside the list instead of running out of it (11.18). */
   overflow-wrap: anywhere;
 }
 .q-combo-list li:hover,
 .q-combo-list li.active {
-  background: var(--hover);
+  background: var(--c-hover-ground);
+}
+
+/* "No group" is the empty choice and not a group's name (BL-215; design's answer of Checkpoint N, and its Field card for any choice list): the placeholder's look. */
+.q-combo-list li.none .q-combo-text {
+  font-style: italic;
+  color: var(--c-muted-ink);
 }
 
 .q-combo-label {

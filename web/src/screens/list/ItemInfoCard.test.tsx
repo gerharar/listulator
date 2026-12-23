@@ -85,10 +85,27 @@ describe('ItemInfoCard (H-003): the notes of an item, and whose they are', () =>
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
+  it('the pencil is an in-line control (H-047): 28 × 28, no edge at rest or on hover, ink3 and then ink over the row icons’ 26px wash, under the pointer and on keyboard focus (H-045)', () => {
+    // jsdom does not apply the stylesheet, so the rules are read from it.
+    const css = readFileSync(join(import.meta.dirname, 'ItemInfoCard.css'), 'utf8')
+    const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.()]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+    const rest = rule('.q-info-head .q-icon-btn')
+    const hover = rule('.q-info-head .q-icon-btn:focus-visible')
+
+    expect(rest).toMatch(/width:\s*28px/)
+    expect(rest).toMatch(/height:\s*28px/)
+    expect(rest).toMatch(/border:\s*0\s*;/)
+    expect(rest).toMatch(/color:\s*var\(--c-icon-ink\)/)
+    expect(hover).toMatch(/color:\s*var\(--c-icon-hover\)/)
+    expect(hover).toMatch(/background:\s*linear-gradient\(var\(--c-hover-ground\), var\(--c-hover-ground\)\) center \/ 26px 26px no-repeat/)
+    expect(css).toMatch(/html:not\(\.theme-exzed\) \.q-info-head \.q-icon-btn:not\(:disabled\):hover,/)
+  })
+
   it('has the title bold, in the sans family the prototype names (the app’s --font does not exist)', () => {
     const css = readFileSync(join(import.meta.dirname, 'ItemInfoCard.css'), 'utf8')
 
-    expect(css).toMatch(/\.q-info-title\s*\{[^}]*font:\s*600 15px\/1\.25 var\(--font-sans\)/)
+    // `t-heading` since 59.2 (600 15px/1.3); design's list changes this title's size and weight but not its line, so the one-line box keeps 1.25.
+    expect(css).toMatch(/\.q-info-title\s*\{[^}]*font:\s*var\(--type-heading\) var\(--font-sans\);[^}]*line-height:\s*1\.25;/)
   })
 
   it('shows no cover, year or length any more: the row has those', () => {

@@ -109,7 +109,7 @@ test('a music item’s Type is one pick from its short list, Live ticked on top;
   }
 })
 
-test('once a list has tags, an untagged item shows a centred + that opens its Edit window; the card has Edit', async ({ page }) => {
+test('once a list has tags, an untagged item shows a centred + that opens the platform picker alone, as the card’s Edit does (H-048)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const title = `e2e item-tags plus ${Date.now()}`
   const id = await makeList(page.request, title, 'game', [
@@ -140,14 +140,14 @@ test('once a list has tags, an untagged item shows a centred + that opens its Ed
 
     await plus.click()
     await expect(page.getByRole('dialog', { name: tags.panelLabel })).toBeVisible()
-    await page.keyboard.press('Escape')
+    await expect(page.locator('.q-edit')).toHaveCount(0)
     await page.keyboard.press('Escape')
 
     await page.locator('.q-item', { hasText: 'Assassin’s Creed' }).locator('.q-plat').click()
     await page.screenshot({ path: test.info().outputPath('card-edit.png') })
     await page.getByRole('button', { name: 'Edit platforms for Assassin’s Creed' }).click()
     await expect(page.getByRole('dialog', { name: tags.panelLabel })).toBeVisible()
-    await page.keyboard.press('Escape')
+    await expect(page.locator('.q-edit')).toHaveCount(0)
     await page.keyboard.press('Escape')
 
     await page.goto('/')
@@ -177,6 +177,8 @@ test('the add row picks the next item’s platforms, keeps them for the next, an
     await picker.click()
     const panel = page.getByRole('dialog', { name: tags.panelLabel })
     await expect(panel.getByText(tags.nextItem, { exact: true })).toBeVisible()
+    // Quantum's picker is 320 (eX-Zed's is 560, X-040).
+    expect((await page.locator('.q-pop').boundingBox())!.width).toBe(320)
     await panel.getByPlaceholder(tags.search(186)).fill('ps2')
     await panel.getByRole('button', { name: /^PS2 / }).click()
     await page.screenshot({ path: test.info().outputPath('add-picker.png') })
@@ -198,5 +200,33 @@ test('the add row picks the next item’s platforms, keeps them for the next, an
     await expect(page.getByRole('button', { name: nextPicker })).toContainText('PS2')
   } finally {
     await page.request.delete(`/api/lists/${list.id}`)
+  }
+})
+
+test('the platform search stays 36 high however long the list is: only the list scrolls (design, Checkpoint N; BL-214)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const title = `e2e item-tags search height ${Date.now()}`
+  const id = await makeList(page.request, title, 'game', [
+    { title: 'Assassin’s Creed', timeToConsumeMinutes: 900, tags: ['PS3', 'WIN', 'X360'] },
+    { title: 'Unity', timeToConsumeMinutes: 900 },
+  ])
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.getByRole('button', { name: 'Edit Unity' }).click()
+    await page.getByRole('button', { name: tags.fieldLabel(tags.platform, tags.notSet) }).click()
+    const panel = page.getByRole('dialog', { name: tags.panelLabel })
+    const search = panel.getByPlaceholder(tags.search(186))
+    await search.waitFor()
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const height = async () => (await search.boundingBox())!.height
+    expect(await height(), 'at rest').toBe(36)
+
+    await search.fill('p')
+    expect(await panel.locator('.q-platpanel-list').evaluate((list) => list.scrollHeight > list.clientHeight), 'the list has to scroll, or this proves nothing').toBe(true)
+    expect(await height(), 'with many matches').toBe(36)
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
   }
 })

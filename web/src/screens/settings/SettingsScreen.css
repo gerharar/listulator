@@ -17,26 +17,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 24px;
-  border-bottom: 2px solid var(--rule);
+  padding: 18px var(--gutter);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-settings-head > :not(.q-plate) {
   position: relative;
 }
 
 .q-settings-title {
+  color: var(--c-title-ink);
   margin: 0;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 
 .q-settings-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 22px 24px 26px;
+  padding: 22px var(--gutter) 26px;
 }
 
 .q-settings-sections {
@@ -58,6 +58,18 @@
   gap: 6px;
 }
 
+/* A setting with an explanation (H-031): its box and words, then its (?) 4px after them. The margin is the line's, so the boxes keep one rhythm. */
+.q-settings-line {
+  margin-top: 11px;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+}
+.q-settings-line > .q-settings-check {
+  margin-top: 0;
+}
+
 .q-settings-check {
   margin-top: 11px;
   display: flex;
@@ -65,8 +77,9 @@
   width: fit-content;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
 }
 
 .q-chip.choice.skin {
@@ -75,12 +88,26 @@
   gap: 8px;
   padding: 7px 11px 7px 8px;
   background: transparent;
-  color: var(--ink);
-  border-color: var(--line);
+  color: var(--c-toggle-choice-ink);
+  border-color: var(--c-toggle-line);
+}
+/* The `transparent` above out-ranks the base `.q-chip:hover`, so an unpicked skin chip needs the same wash said again (BL-201, H-045). */
+.q-chip.choice.skin:not([aria-pressed='true']):where(:not(:disabled)):hover {
+  background: var(--c-hover-quiet-ground);
+  color: var(--c-hover-quiet-ink);
 }
 .q-chip.choice.skin[aria-pressed='true'] {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--accent);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+  border-color: var(--c-selected-line);
+}
+.q-chip.choice.skin[aria-pressed='true']:where(:not(:disabled)):hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+}
+/* eX-Zed has no outline-only "current": its frame and accent are two yellows (Lode), two whites (Glemt) or one black (Lotus). The current skin is lit the way
+ * the THEME and language chips are (design's ToggleChip: an `acc` block with `acc-ink` text), the swatch's rim following the text colour. */
+html.theme-exzed .q-chip.choice.skin[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accentInk);
 }
 

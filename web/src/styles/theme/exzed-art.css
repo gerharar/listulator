@@ -1,0 +1,583 @@
+/*
+ * eX-Zed's skin art (Phase 50, X-006). The pictures are the art slots of ThemeBackdrop (`.q-backdrop`, fixed under the shell, click-through), drawn as CSS
+ * backgrounds so the browser asks only for the files of the skin in force: a skin's rules are under its own `data-theme`, and the other skins' `url()`s never match.
+ * They cover the app's screen, which stops growing at `--app-max` (2560px) and is centred, so on a wider screen the art starts where the app does (the Spectrum
+ * border is what shows beyond it, 50.6). Every picture is drawn at its own pixel size, `pixelated` (docs/design/exzed-art-geometry.md, sections 1, 2 and 9).
+ * exzedArt.guard.test.ts pins which skins are built and the checksum of every file.
+ */
+html.theme-exzed .q-backdrop > [data-slot] {
+  left: calc((100% - min(100%, var(--app-max))) / 2);
+  width: min(100%, var(--app-max));
+  image-rendering: pixelated;
+}
+
+/*
+ * The Spectrum border (X-006): where the app stops growing (`--app-max`, 2560px) and is centred, the screen around it shows static tape-loading stripes: an 8x1440 tile of normal
+ * yellow and normal blue bars, repeated from the screen's top left at its own size, in the five dark skins, and none in Lotus (below). The ground is the backdrop
+ * itself, which fills the screen under the shell; the app's box is drawn over it (the ground slot is opaque), so nothing of the border shows over the app and there is no line
+ * between them, and on a screen no wider than the app there is nothing to see, so the picture is not even asked for. With the setting off (`data-border="off"` on `<html>`,
+ * 50.7) the stripes go and the ground is the stage's colour, plain black in the dark skins; Lotus has no border, the paper runs on.
+ */
+html.theme-exzed .q-backdrop {
+  background-color: var(--zx-stage);
+  image-rendering: pixelated;
+}
+@media (min-width: 2561px) {
+  html.theme-exzed .q-backdrop {
+    background-image: url('./art/border-stripes.png');
+    background-size: 8px 1440px;
+    background-repeat: repeat;
+  }
+}
+html.theme-exzed[data-border='off'] .q-backdrop {
+  background-image: none;
+}
+
+/* The ground behind the window runs the screen's full height, under the header. */
+html.theme-exzed .q-backdrop > [data-slot='window'] {
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+}
+
+/* From the bottom up, as design's boards stand: the ground, the strip along the bottom, the side art (over the ground, under the window and its rings), the strip under
+   the header over all of them. */
+html.theme-exzed .q-backdrop > [data-slot='bottom'] {
+  z-index: 1;
+}
+html.theme-exzed .q-backdrop > [data-slot='sides'] {
+  z-index: 2;
+}
+
+/* The strip under the header (the separator, the "ledge"): it starts where the header ends, and each skin that has one gives it its height. */
+html.theme-exzed .q-backdrop > [data-slot='header'] {
+  top: var(--header-h);
+  z-index: 3;
+}
+
+/* 1d Lode: red bricks, and the cornice under the header. */
+html[data-theme='exzed-1d'] .q-backdrop > [data-slot='window'] {
+  background: url('./art/red-bricks-wall.png') 0 0 / 240px 84px repeat;
+}
+html[data-theme='exzed-1d'] .q-backdrop > [data-slot='header'] {
+  height: 16px;
+  background: url('./art/red-bricks-cornice.png') 0 0 / 64px 16px repeat-x;
+}
+
+/* 1a Focal: blue stones (2-colour), the dither fade under the header, and the side stripes. Its wall is its own drawing since D72 and D73 (the owner, 2026-12-02): smaller stones at Glemt's
+   scale, laid out afresh with no mirror axes, 1448x1086; Glemt's wall is the old drawing, 2004x1542. */
+html[data-theme='exzed-1a'] .q-backdrop > [data-slot='window'] {
+  background: url('./art/blue-stones-wall.png') 0 0 / 1448px 1086px repeat;
+}
+html[data-theme='exzed-1a'] .q-backdrop > [data-slot='header'] {
+  height: 16px;
+  background: url('./art/blue-stones-separator.png') 0 0 / 8px 16px repeat-x;
+}
+
+/* 1b Glemt: grey stones (2-colour) and the dither fade under the header (its rail and cornice are spare: design's answer of 2026-11-11), and the side stripes. */
+html[data-theme='exzed-1b'] .q-backdrop > [data-slot='window'] {
+  background: url('./art/grey-stones-wall.png') 0 0 / 2004px 1542px repeat;
+}
+html[data-theme='exzed-1b'] .q-backdrop > [data-slot='header'] {
+  height: 16px;
+  background: url('./art/grey-stones-separator.png') 0 0 / 8px 16px repeat-x;
+}
+
+/*
+ * The side stripes of Focal and Glemt (X-006, design's answer of 2026-11-11): one long 45 degree four-band line on a 2304px transparent square, shown at 1:1, the same file on
+ * both sides, and tied to the window's border box, which is the header's own gutter from the app's edge (`--header-gutter`, the window's left; its right is the same from the
+ * far edge). The left one comes out 128px inside the window's left edge, its bottom 1824px under the screen's bottom, and runs down and left; the right one 200px inside the
+ * window's right edge, its top 1860px above the screen's top, and runs up and right. The slot is the app's box and clips both (`overflow: hidden`). They are the slot's own
+ * pseudo-elements, so the slot holds no DOM.
+ */
+html[data-theme='exzed-1a'] .q-backdrop > [data-slot='sides'],
+html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides'] {
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+html[data-theme='exzed-1a'] .q-backdrop > [data-slot='sides']::before,
+html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--header-gutter) + 128px - 2304px);
+  bottom: -1824px;
+  width: 2304px;
+  height: 2304px;
+  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
+}
+html[data-theme='exzed-1a'] .q-backdrop > [data-slot='sides']::after,
+html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::after {
+  content: '';
+  position: absolute;
+  left: calc(100% - var(--header-gutter) - 200px);
+  top: -1860px;
+  width: 2304px;
+  height: 2304px;
+  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
+}
+
+/*
+ * 1c Xen: the star field behind the window, the ground strip along the bottom of the screen (28px, the `bottom` slot) and the outpost columns standing on it, one each side of
+ * the window, 28px up, at 1:1 (the files are already scaled; design's answer of 2026-11-11), their inner edges 16px clear of the window's border box (a 12px ring and 4px
+ * more): the left one ends at the window's left edge less 16px, the right one starts at its right edge plus 16px. They are 1400px high and bottom-anchored, so a taller screen
+ * shows more sky above them and never more column; the slot is the app's box and clips what runs past its sides. No strip under the header in this skin. The columns are the
+ * slot's own pseudo-elements, as the stripes of 1a and 1b are (the window's left edge is `--header-gutter`, its right edge `100% - --header-gutter`).
+ */
+html[data-theme='exzed-1c'] .q-backdrop > [data-slot='window'] {
+  background: url('./art/star-tile.png') 0 0 / 510px 510px repeat;
+}
+html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom'] {
+  bottom: 0;
+  height: 28px;
+  background: url('./art/space-parapet.png') 0 0 / 48px 28px repeat-x;
+}
+html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides'] {
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--header-gutter) - 16px - 320px);
+  bottom: 28px;
+  width: 320px;
+  height: 1400px;
+  background: url('./art/space-left.png') 0 0 / 320px 1400px no-repeat;
+}
+html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
+  content: '';
+  position: absolute;
+  left: calc(100% - var(--header-gutter) + 16px);
+  bottom: 28px;
+  width: 320px;
+  height: 1400px;
+  background: url('./art/space-right.png') 0 0 / 320px 1400px no-repeat;
+}
+
+/*
+ * The bridge tiles (50.14, design's answer 11 of 2026-11-12): the window is 1620px, not the boards' 1872px, so the side art, which hugs the window, stops short of the app's box
+ * edge on a wide screen and left bare sky at ground level. Each tile (the outer columns of the art plus their mirror, so every join is seamless) repeats along the ground from
+ * the side art's outer edge out to the box edge, 28px up like the art: the rubble ground for Xen, `space-ground-left` / `-right`, 80x30. They are the `bottom` slot's own
+ * pseudo-elements (under the side art, which is a slot above it; over the star field; the slot holds no DOM). The left one is anchored on its right edge and the right one on
+ * its left, so the tile next to the art is whole and its edge column is the art's own; the tile at the box edge is cut. Asked for only on a screen wide enough to have a gap
+ * (the window's gutter is more than the art and its 16px clearance: 2 x (320 + 16) + 1620 = 2292px).
+ */
+@media (min-width: 2293px) {
+  html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 28px;
+    width: max(0px, calc(var(--header-gutter) - 16px - 320px));
+    height: 30px;
+    background: url('./art/space-ground-left.png') right bottom / 80px 30px repeat-x;
+  }
+  html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    width: max(0px, calc(var(--header-gutter) - 16px - 320px));
+    height: 30px;
+    background: url('./art/space-ground-right.png') left bottom / 80px 30px repeat-x;
+  }
+}
+
+/*
+ * 1e Ikigai: the star field, the 40px hills-and-clouds under the header, the waves along the bottom (28px) and, standing on them, the castle ruin and the columns (1:1, 1400px
+ * high, 28px up, 16px clear of the window's border box, as Xen's outposts are). This is the one skin whose separator is taller than 16px (D34, 57.5): it stands at 40 to 80,
+ * its top 24px behind the header (over the bar's black, under the wordmark and the buttons: a hovered button's block is its own solid fill), so the bar stays 64px, the strip
+ * ends where every skin's does (80) and `--ledge-shift` is 0 here as everywhere (everything under the header starts where it does in the other skins). The strip's slot paints the
+ * bar's black under the hills itself (the layer under the picture), and the bar paints its own black only above the strip, its top 40px, so nothing is drawn twice.
+ */
+html[data-theme='exzed-1e'] .q-backdrop > [data-slot='window'] {
+  background: url('./art/star-tile.png') 0 0 / 510px 510px repeat;
+}
+html[data-theme='exzed-1e'] .q-backdrop > [data-slot='header'] {
+  top: calc(var(--header-h) - 24px);
+  height: 40px;
+  background: url('./art/island-cornice.png') 0 0 / 380px 40px repeat-x, linear-gradient(var(--zx-hdr), var(--zx-hdr)) 0 0 / 100% 24px no-repeat;
+}
+html[data-theme='exzed-1e'] .q-appheader {
+  background: linear-gradient(var(--zx-hdr), var(--zx-hdr)) 0 0 / 100% 40px no-repeat;
+}
+html[data-theme='exzed-1e'] .q-backdrop > [data-slot='bottom'] {
+  bottom: 0;
+  height: 28px;
+  background: url('./art/island-waves.png') 0 0 / 444px 28px repeat-x;
+}
+html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides'] {
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides']::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--header-gutter) - 16px - 332px);
+  bottom: 28px;
+  width: 332px;
+  height: 1400px;
+  background: url('./art/island-shore-left.png') 0 0 / 332px 1400px no-repeat;
+}
+html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides']::after {
+  content: '';
+  position: absolute;
+  left: calc(100% - var(--header-gutter) + 16px);
+  bottom: 28px;
+  width: 352px;
+  height: 1400px;
+  background: url('./art/island-shore-right.png') 0 0 / 352px 1400px no-repeat;
+}
+
+/* The bridge tiles for Ikigai (50.14, as Xen's above): the shores' sea, `island-sea-left` and the sea and sand of `island-sea-right`, 96x132, from each shore's outer edge (332 and
+   352 wide) out to the box edge. A gap exists from 2 x (332 + 16) + 1620 = 2316px (left); the right one's from 2356px, and its box is empty until then. */
+@media (min-width: 2317px) {
+  html[data-theme='exzed-1e'] .q-backdrop > [data-slot='bottom']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 28px;
+    width: max(0px, calc(var(--header-gutter) - 16px - 332px));
+    height: 132px;
+    background: url('./art/island-sea-left.png') right bottom / 96px 132px repeat-x;
+  }
+  html[data-theme='exzed-1e'] .q-backdrop > [data-slot='bottom']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    width: max(0px, calc(var(--header-gutter) - 16px - 352px));
+    height: 132px;
+    background: url('./art/island-sea-right.png') left bottom / 96px 132px repeat-x;
+  }
+}
+
+/*
+ * 1L Lotus (X-006, X-011): no art. The stage is plain paper (normal white, the role `--zx-stage`, mapped in 49.3) and nothing is drawn on it but the Spectrum's own report line, on the
+ * bottom of the screen: `0 OK, 0:1`, then a 16px gap and a `K` in inverse video (the ink as the cell, the paper as the letter), the report line a Spectrum showed with a program
+ * loaded, 12px up from the bottom and starting at the window's left edge. Its text is the Spectrum's and not copy, so nothing here is translated. The window ends 44px above
+ * the bottom of the screen (`--stage-bottom`; 24px in the other skins) and the line fills the gap. Both are the `bottom` slot's pseudo-elements: no DOM, so nothing for a
+ * screen reader or the keyboard to reach (the backdrop is `aria-hidden` besides), and no layout height. The K is 160px from the window's edge because the text is 9 characters
+ * of the font's fixed 16px pitch (144px) and the gap is 16px.
+ */
+html[data-theme='exzed-1l'] {
+  --stage-bottom: 44px;
+}
+html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom'] {
+  bottom: 0;
+  height: 44px;
+}
+html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom']::before {
+  content: '0 OK, 0:1';
+  position: absolute;
+  left: var(--header-gutter);
+  bottom: 12px;
+  font-size: 16px;
+  line-height: 16px;
+  white-space: pre;
+  color: var(--zx-ink);
+}
+html[data-theme='exzed-1l'] .q-backdrop > [data-slot='bottom']::after {
+  content: 'K';
+  position: absolute;
+  left: calc(var(--header-gutter) + 160px);
+  bottom: 12px;
+  font-size: 16px;
+  line-height: 16px;
+  background: var(--zx-ink);
+  color: var(--zx-paper);
+}
+
+/* 1L Lotus has no border (design answer 12, 2026-11-12; it replaces "plain bright white"): no stripes and no white margin, the screen is the paper the app is drawn on, so the paper
+   runs to the screen's edges beyond 2560 (the content keeps its cap). After the stripes' rule, so it is the one that wins; the ground is the generic rule's `--zx-stage`. */
+html[data-theme='exzed-1l'] .q-backdrop {
+  background-image: none;
+}
+
+/* The app's box is opaque over the border: the ground slot paints the stage's colour under whatever its skin draws on it. After every skin's rule, whose `background` shorthand
+   resets the colour to transparent. */
+html.theme-exzed .q-backdrop > [data-slot='window'] {
+  background-color: var(--zx-stage);
+}
+
+/*
+ * Choose Your Fighter's bottom scene (X-006; the screen is also New List and the first run's): a picture of an 80s desk or a fantasy landscape, one of them picked each time the
+ * screen opens (`BottomScene`), the last thing in the picker's own scroll area, **under eX-Zed only**. It is a mask, so the black in the file is only its shape, filled with the
+ * skin's progress colour, at 3 screen px to an art pixel (the one exception to 2px, for big pictures): the desk 553x135 art pixels = 1659x405, the landscape 583x122 = 1749x366.
+ * The scroll area becomes a column so the scene's top margin can be `auto`: **on the window's bottom edge when there is room, else 24px under the List Vault shelf** (the scene
+ * box's own top padding), scrolling with the rest and never hidden. The box runs the scroll area's full width (the area's own 24px side padding is taken back), and the picture is
+ * centred in it and cropped evenly at both ends in a window narrower than it; the desk's edge line runs the full width, 18px up and 9px high. The picture's half pixel (an odd
+ * width is centred on its middle) is the engine's to snap.
+ */
+html.theme-exzed .q-picker-body {
+  display: flex;
+  flex-direction: column;
+  /* The body's 24px gutters (design's D57, 57.7c; Quantum's 22px 26px) and no bottom: the scene stands on the window's edge. */
+  padding: 24px 24px 0;
+}
+html.theme-exzed .q-scene {
+  flex: none;
+  margin: auto -24px 0;
+  padding-top: 24px;
+}
+html.theme-exzed .q-scene-art {
+  position: relative;
+  overflow: hidden;
+}
+html.theme-exzed .q-scene-art[data-scene='desk'] {
+  height: 405px;
+}
+html.theme-exzed .q-scene-art[data-scene='landscape'] {
+  height: 366px;
+}
+html.theme-exzed .q-scene-art[data-scene='desk']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: -829.5px;
+  width: 1659px;
+  height: 405px;
+  background: var(--zx-prog-dim);
+  -webkit-mask: url('./art/80s-desk.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./art/80s-desk.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+html.theme-exzed .q-scene-art[data-scene='desk']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  height: 9px;
+  background: var(--zx-prog-dim);
+}
+html.theme-exzed .q-scene-art[data-scene='landscape']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: -874.5px;
+  width: 1749px;
+  height: 366px;
+  background: var(--zx-prog-dim);
+  -webkit-mask: url('./art/fantasy-landscape.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./art/fantasy-landscape.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/*
+ * The category banners (X-006, 50.9): the Category art files as masks filled with the skin's progress colour, at two screen pixels to an art pixel (the sizes are the README's, in
+ * `categoryBanners.ts`, passed as `--banner-w` and `--banner-h`). Under eX-Zed only (the elements are not rendered in Quantum), and each file is asked for only where a banner
+ * names it. In the list header the banner is `right: 24px; bottom: 0` inside a clip box that fills the header, behind its content, never wider than the header less 24px: a narrow
+ * header crops it from the left (the mask is anchored to its right edge). In a Choose Your Fighter tile it fills the tile, anchored to its bottom at `--banner-x` (50% or 100%, per
+ * category), so the tile crops it; on hover the tile is the accent and the art follows it in the accent's ink (the board's rule).
+ */
+html.theme-exzed .q-catbanner {
+  --banner-x: 100%;
+  background: var(--zx-prog-dim);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+html.theme-exzed .q-list-head > .q-catbanner-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.theme-exzed .q-catbanner[data-where='header'] {
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  width: var(--banner-w);
+  height: var(--banner-h);
+  max-width: calc(100% - 24px);
+}
+/*
+ * A finished list's banner (57.11c; X-008, design's D64): the finished bar's rule drawn to the banner's box. `CategoryBanner` puts a drawing of the four bands (a quarter of the box's width each, red, yellow, green, cyan, every edge slanted
+ * 45 degrees on the 2px grid and crossing its quarter point at the middle row) inside the masked box, at the art's size, so the category's mask cuts it. It sits on the mask's corner, as the mask does (`100% 100%`), so a narrow header crops both
+ * from the left together; the paper cells stay over it. It does not flash: it switches with the bar, whose step is the signal.
+ */
+html.theme-exzed .q-catbanner[data-where='header'] .q-catbanner-bands {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: block;
+}
+/*
+ * The paper cells over the banner (50.15, design's answer 10 of 2026-11-12): the banner stays where it is, and everything drawn over it gets a cell of `paper`, the Spectrum's
+ * attribute rule (as bars, marks and chips do): on Glemt the banner (`prog-dim`) and the icons (`ink2`) are the same colour, and white words over it are unreadable in several
+ * skins; a clearance rule would make the banner jump with the title's length. The three buttons rest on a solid 40x40 ground (the board's size: the control is 36 wide in Quantum, 40 here; its ground is the property `--zx-cell`
+ * the button's own rule reads (51.2a), so its hover and lit states, the highlight, win over it). The kicker, the title (its marks and chip with it), the subline and the progress line's parts
+ * paint `paper` behind their own words only: a run of words is an inline box with `box-decoration-break: clone`, so each wrapped line is its own cell and the banner shows around
+ * and between them. The bar has 2px of paper around it (the board's button padding). The fill of the banner is not the cell's business: a finished list's four bands (X-008) go
+ * under the same cells.
+ */
+html.theme-exzed .q-list-head .q-list-actions .q-icon-btn.list {
+  width: 40px;
+  --zx-cell: var(--zx-paper);
+}
+html.theme-exzed .q-list-head .q-list-titles .q-kicker,
+html.theme-exzed .q-list-head .q-list-titles .q-progress.header {
+  align-self: flex-start;
+}
+html.theme-exzed .q-list-head .q-list-titles .q-kicker {
+  background: var(--zx-paper);
+}
+html.theme-exzed .q-list-head .q-run {
+  background: var(--zx-paper);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* The list's name is `t-title` with the gradient (59.2, X-018): the gradient is the first layer, clipped to the glyphs, and the paper the second, clipped to the box, so the cell stays. Only the name:
+   the description's runs share the cell above and stay body text in their own colour (Checkpoint K found them filled by the shared rule). */
+html.theme-exzed .q-list-head .q-list-title .q-run {
+  background: var(--title-fill), var(--zx-paper);
+  -webkit-background-clip: text, border-box;
+  background-clip: text, border-box;
+  color: transparent;
+}
+html.theme-exzed .q-list-head .q-progress.header .q-pct,
+html.theme-exzed .q-list-head .q-progress.header .q-sep,
+html.theme-exzed .q-list-head .q-progress.header .q-count,
+html.theme-exzed .q-list-head .q-progress.header .q-left {
+  background: var(--zx-paper);
+}
+html.theme-exzed .q-list-head .q-progress.header .q-meter {
+  outline: 2px solid var(--zx-paper);
+}
+html.theme-exzed .q-catbanner[data-where='tile'] {
+  position: absolute;
+  inset: 0;
+}
+/*
+ * The tiles' grid (found by the owner at Checkpoint G1: "Documentaries" ran out of its card). Design's Pick-Category board is a grid of fixed-height tiles, 4 to a row below 2000px (160px
+ * high) and more from 2000px (184px); Quantum auto-fills 220px tiles, which are 5 narrow ones at 1440. A tile here is at least 250px, as many as fit: 4 at a 1440px screen, 5 in the
+ * 1620px window of a wide one, 3 at the narrowest window; a name that does not fit with its count chip wraps (the chip goes under it) and a long word breaks, so no label is
+ * ever cut off, in any language. The tile is the board's fixed height, so the art's crop from the bottom (50.9) is the same in every tile.
+ */
+html.theme-exzed .q-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-auto-rows: 160px;
+  gap: 16px;
+}
+@media (min-width: 2000px) {
+  html.theme-exzed .q-tiles {
+    grid-auto-rows: 184px;
+  }
+}
+/* The board's tile: 14px of padding inside the 2px border, so the plates start 16px in (57.12b, PK1); `frame-hi` when the category holds lists, `frame` when it holds none (PK2), before the hover rule so the highlight still wins. */
+html.theme-exzed .q-tile {
+  min-height: 0;
+  padding: 14px;
+}
+html.theme-exzed .q-tile.used {
+  border-color: var(--zx-frame-hi);
+}
+html.theme-exzed .q-tile-name {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+html.theme-exzed .q-tile-name b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html.theme-exzed .q-tile:hover {
+  background: var(--zx-acc);
+  border-color: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+html.theme-exzed .q-tile:hover .q-catbanner {
+  background: var(--zx-acc-ink);
+}
+html.theme-exzed .q-tile:hover .q-tile-src {
+  color: var(--zx-acc-ink);
+}
+/* The text groups sit on a plate of the paper (the board's `.lab`), so the words never sit on the banner; the plate hugs its words (the name's row is not the tile's width). */
+html.theme-exzed .q-tile-name,
+html.theme-exzed .q-tile-src {
+  background: var(--zx-paper);
+  padding: 2px 4px 2px 2px;
+}
+html.theme-exzed .q-tile-name {
+  width: auto;
+}
+html.theme-exzed .q-tile:hover .q-tile-name,
+html.theme-exzed .q-tile:hover .q-tile-src {
+  background: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+html.theme-exzed .q-catbanner[data-art='movies'] {
+  -webkit-mask: url('./art/movies.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/movies.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='tv-series'] {
+  -webkit-mask: url('./art/tv-series.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/tv-series.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='animation'] {
+  -webkit-mask: url('./art/animation.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/animation.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='documentaries'] {
+  -webkit-mask: url('./art/documentaries.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/documentaries.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='pro-wrestling'] {
+  -webkit-mask: url('./art/pro-wrestling.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/pro-wrestling.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='pro-wrestling-tile'] {
+  -webkit-mask: url('./art/pro-wrestling-tile.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/pro-wrestling-tile.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='mma'] {
+  -webkit-mask: url('./art/mma.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/mma.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='games'] {
+  -webkit-mask: url('./art/games.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/games.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='comics'] {
+  -webkit-mask: url('./art/comics.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/comics.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='books'] {
+  -webkit-mask: url('./art/books.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/books.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='music'] {
+  -webkit-mask: url('./art/music.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/music.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='youtube'] {
+  -webkit-mask: url('./art/youtube.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/youtube.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+html.theme-exzed .q-catbanner[data-art='mega'] {
+  -webkit-mask: url('./art/mega.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+  mask: url('./art/mega.png') var(--banner-x) 100% / var(--banner-w) var(--banner-h) no-repeat;
+}
+
+/*
+ * The vault door (X-006, 50.10): in the List Vault's empty pane (loading, out of reach, nothing picked) eX-Zed draws the door, a raster mask in the skin's progress colour, 102x100
+ * art pixels at 3 screen px each (306x300), centred with 16px between it and the words, in place of Quantum's line drawing (`.q-vb-art`, not rendered under eX-Zed). The file is
+ * asked for only while the pane shows it.
+ */
+html.theme-exzed .q-vb-empty {
+  gap: 16px;
+}
+html.theme-exzed .q-vb-door {
+  flex: none;
+  display: block;
+  width: 306px;
+  height: 300px;
+  background: var(--zx-prog-dim);
+  -webkit-mask: url('./art/vault-door.png') 0 0 / 306px 300px no-repeat;
+  mask: url('./art/vault-door.png') 0 0 / 306px 300px no-repeat;
+  image-rendering: pixelated;
+}

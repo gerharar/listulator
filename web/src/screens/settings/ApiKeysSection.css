@@ -18,8 +18,9 @@
   gap: 4px;
 }
 .q-key-name {
-  font-weight: 600;
-  font-size: 14px;
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
   line-height: 1.2;
 }
 .q-key-info {
@@ -31,11 +32,12 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
-.q-key-info:hover {
-  color: var(--ink);
+.q-key-info:hover,
+.q-key-info[aria-expanded='true'] {
+  color: var(--c-icon-hover);
 }
 /* One width in every language (owner): the buttons and pill after it move over, this never resizes.
    400px leaves the widest row (ru) about 80px of slack in the 880px settings column, and gives IGDB's
@@ -54,67 +56,77 @@
   flex: 0 0 100%;
 }
 
-/* As tall as the key field beside it: .q-input.key's padding, one 14px × 1.2 line, and the borders. */
+/* As tall as the key field beside it: 40px (`control-h`, H-042, 61.1; the key field is a plain field in design's bundle, not a small one). */
 .q-key-row > .q-btn {
   box-sizing: border-box;
-  height: calc(18px + 16.8px + 2px);
+  height: var(--control-h);
 }
 /* How? is a link dressed as the quiet button: no underline, and its ↗ is quieter than the label. */
 .q-key-row > a.q-btn {
   text-decoration: none;
 }
 .q-key-row > a.q-btn > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /* One fixed width per language, so pressing Test (Untested → Testing → Working) moves nothing.
    --pill-chars is set on .q-key-rows by ApiKeysSection: the longest status label of the current language.
-   Each character is 1ch plus its letter-spacing; 22px is the padding and border. */
+   Each character is 1ch plus its letter-spacing; 36px is the padding and border (18) and the room for the (!) a refusal draws first (12 and its 6px gap).
+   Chips by kind (H-044, 62.1): Untested and Testing are facts (a quiet fill, no edge), a result is the loudest: Working `ok`, Rejected, Offline and Failed `ink`, each with `card` words. */
 .q-key-pill {
   flex: none;
   box-sizing: border-box;
-  width: calc(var(--pill-chars) * (1ch + 0.06em) + 22px);
-  text-align: center;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  color: var(--ink3);
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(var(--pill-chars) * (1ch + 0.06em) + 36px);
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  background: var(--c-chip-ground);
+  color: var(--c-chip-ink);
+  font: var(--type-caps) var(--font-mono);
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   white-space: nowrap;
 }
+.q-key-pill svg {
+  flex: none;
+}
 .q-key-pill.working {
-  border-color: var(--rule);
-  background: var(--accent);
-  color: var(--accentInk);
+  background: var(--c-mark-ok-ground);
+  color: var(--c-mark-ok-ink);
 }
 .q-key-pill.rejected,
 .q-key-pill.failed,
 .q-key-pill.unreachable {
-  color: var(--ink);
+  background: var(--c-mark-bad-ground);
+  color: var(--c-mark-bad-ink);
 }
-
 .q-key-pop {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink2);
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
 }
 .q-key-pop strong {
-  font-size: 14px;
-  color: var(--ink);
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: inherit;
+  color: var(--c-text-ink);
 }
 .q-key-pop .dim {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-key-pop .host {
-  font: 500 11.5px/1 var(--font-mono);
-  color: var(--ink3);
+  font: var(--type-meta) var(--font-mono);
+  color: var(--c-muted-ink);
 }
 .q-key-pop ol {
   margin: 0;
   padding-left: 18px;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }

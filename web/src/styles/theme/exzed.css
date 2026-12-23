@@ -1,0 +1,502 @@
+/*
+ * eX-Zed, the second theme (ZX Spectrum look): its values for the contract in contract.css, under `html.theme-exzed` (set by
+ * DocumentTheme from the stored `theme` preference). Nothing here applies to Quantum. Skins and colours arrive with X-003.
+ *
+ * `html.theme-exzed` outranks the `html` rule that holds Quantum's tokens, so the order of the files does not matter.
+ */
+html.theme-exzed {
+  /* One family for every role: the font has a single weight and no italic. Components keep asking for --font-sans / --font-mono. */
+  --font-sans: 'ZX Spectrum', ui-monospace, monospace;
+  --font-mono: 'ZX Spectrum', ui-monospace, monospace;
+  /* A font with no bold or italic must stay without: otherwise the browser smears the glyphs to fake them. */
+  font-synthesis: none;
+}
+
+html.theme-exzed body {
+  /* Quantum's base asks for anti-aliased text; a pixel font is drawn on the grid (WebKit on macOS; other engines ignore it). */
+  -webkit-font-smoothing: none;
+  /* Beyond the cap on the app (48.5, below) the page shows the stage's ground: the skin's role `--zx-stage`. */
+}
+
+html.theme-exzed img {
+  image-rendering: pixelated;
+}
+
+/*
+ * Elevation becomes frames (48.2): no shadow, no blur. A full layer has design's double frame: a 4px `frame-hi` border, then rings of 4px `paper`,
+ * `frame`, `paper`, which are the three entries below; the border is the element's own and arrives with the border area (48.5) and the
+ * per-component work (X-007). Everything that opens over a layer has the single frame (design, answer 5; the helper sheet was a window here until
+ * 48.4c): a popover, a menu, the dropdown list, the platform panel, a toast and the sheet have a 2px `frame-hi` border and one 4px `paper` ring. The tooltip is a 2px border with no ring, and a covered layer is a tab drawn with its border
+ * only (the Window card), so both are none. Ring colours are the roles of eX-Zed's skins (`--zx-paper`, `--zx-frame`), with no Quantum colour behind them (49.5).
+ */
+html.theme-exzed {
+  --e-pop: 0 0 0 4px var(--zx-paper);
+  --e-toast: 0 0 0 4px var(--zx-paper);
+  --e-sheet: 0 0 0 4px var(--zx-paper);
+  --e-vb-sel: none;
+  /* A selection is the `acc` block with a 2px `paper` gap inside its edge (X-022, option C); the chosen tab is drawn by its own rule (exzed-chips.css). */
+  --e-selected-tab: none;
+  --e-selected-gap: inset 0 0 0 2px var(--zx-paper);
+  --e-layer-rest: 0 0 0 4px var(--zx-paper), 0 0 0 8px var(--zx-frame), 0 0 0 12px var(--zx-paper);
+  --e-layer-covered: none;
+  --e-tooltip: none;
+}
+
+/*
+ * No fade (48.3): everything is drawn at full strength. A disabled or dragged thing is told apart by a shape (a dotted outline, a dithered icon:
+ * X-007's per-component work), a covered layer is drawn at normal brightness (no veil; the layer still takes the click that goes back), and a
+ * hover is an accent fill instead of a brighter button. A list held while a whole-list run works is not faded either (`--o-busy`, 48.4c, design's
+ * answer 6); its scrim, its inert rows, the `progress` cursor and the spinner are X-007's. This only makes the fade impossible to come back through the hooks: Quantum's colour
+ * tokens (`--hover`, `--line`, ...) are rgba until X-003 gives the theme solid ones, so "no alpha anywhere" is X-004's test, not this one's.
+ */
+html.theme-exzed {
+  --o-disabled: 1;
+  --o-dragging: 1;
+  --o-busy: 1;
+  --veil: transparent;
+  --hover-filter: none;
+}
+
+/*
+ * Sizes (48.4), from design's tokens.json: every row of a list is 32px (`row-h`: an item, a group header) and every control 40px (`control-h`:
+ * buttons, icon buttons). What does not fit inside a 32px row yet (the done box, the handle, the row buttons, a group's small buttons) is noted,
+ * not fixed, here: X-007 draws those parts. Fields, chips and menu rows read no token yet and are X-007's too.
+ */
+html.theme-exzed {
+  --row-h: 32px;
+  --group-h: 32px;
+  --control-h: 40px;
+  --control-h-icon: 40px;
+  --control-h-list: 40px;
+  /* eX-Zed has no small tier: its `.sm` buttons were 40 and stay 40 when Quantum's 32px (`control-sm`, H-042, 61.1) is read from this token. Its chips, facets, fields and the rest draw their own heights. */
+  --control-sm: 40px;
+}
+
+/*
+ * Type (59.1, X-018): eX-Zed's value of each of the ten roles, from design's eX-Zed `tokens.json` `type.groups`. One family (the Spectrum font), no weights, 16px for
+ * all text but the title (24px); the line is the 16px of a box that never wraps (t-name, t-button, t-figure, t-meta, t-caps) or the 24px of text that wraps (the
+ * rest). No tracking: the font is fixed-width, so the three tracking tokens are 0. The gradient of t-title and t-subtitle, the capitals of t-caps and the italic of a
+ * stand-in are rules of the components that draw them (59.2 to 59.5), not values.
+ */
+html.theme-exzed {
+  --type-title: 400 24px/24px;
+  --type-title-line: 24px;
+  --type-title-tracking: 0;
+  --type-subtitle: 400 16px/24px;
+  --type-subtitle-line: 24px;
+  --type-subtitle-tracking: 0;
+  --type-heading: 400 16px/24px;
+  --type-heading-line: 24px;
+  --type-name: 400 16px/16px;
+  --type-name-line: 16px;
+  --type-body: 400 16px/24px;
+  --type-body-line: 24px;
+  --type-small: 400 16px/24px;
+  --type-small-line: 24px;
+  --type-button: 400 16px/16px;
+  --type-button-line: 16px;
+  --type-figure: 400 16px/16px;
+  --type-figure-line: 16px;
+  --type-meta: 400 16px/16px;
+  --type-meta-line: 16px;
+  --type-caps: 400 16px/16px;
+  --type-caps-line: 16px;
+  --type-caps-tracking: 0;
+  /* The done box's glyph at 0, as exzed-checkbox-links.css hid it; the tick is the card's pixel mask, drawn there. */
+  --glyph-done-size: 0px;
+}
+
+/*
+ * Widths (48.4, design's answers 3 and 7; the minimum from X-046): every layer, a list and a Preview too, is elastic between 1136px and 1620px (1620 shows 99% of the List Vault's
+ * titles whole; wider only adds a gap), the window minus 2 x 96 between them; the gap shrinks from 96px to a 24px floor first (from a 1328px window), so a layer stays 1136px
+ * down to a 1184px window and below that is the window minus 48 and shrinks with it, as in Quantum. `--layer-min` is the input that makes the gap
+ * shrink, not a width on the layer. `--stage-gap` is read by the stage's CSS and by the rail's rule alike, which stays as it is: with this card and gap it
+ * puts the rail outside from 2356px (1620 + 2 x 96 + 2 x 272, the rail opening at 256: X-041) and back inside below 2324. (The `wide` layer and its `--layer-max-wide` token
+ * are gone, BL-165, 2026-11-16: no layer asked for them.)
+ */
+html.theme-exzed {
+  --stage-gap: 96px;
+  --stage-gap-min: 24px;
+  --layer-min: 1136px;
+  --layer-max: 1620px;
+  --layer-max-list: 1620px;
+  /* Quantum's layer is the screen less 360 between its minimum and its cap (H-043, 61.4); eX-Zed's is the screen less its two gaps, so nothing is taken off the screen first. */
+  --layer-margin: 0px;
+  /* Quantum's gutter is 28 (H-043, 61.4). eX-Zed's is the Window card's `space-3`, 24 (D57, D58): every layer's head and body has its own rule under `html.theme-exzed` (exzed-titles, exzed-list-gutters, exzed-layer-gutters ...),
+     and the two that have none (the layer card's head, Home's body) read this token, so they stand where they stood. */
+  --gutter: 24px;
+}
+
+/*
+ * The covered layer's tab (48.4): 48px (the Window card). The cascade rises by the tab and its 3px (layerGeometry.ts), so a taller tab is not clipped.
+ * Not done here, because design's text leaves it open: that a layer two back is inset 32px each side (relative to what, and instead of the scale
+ * Quantum recedes by), and the entry animation, whose `from` is still Quantum's (X-007).
+ */
+html.theme-exzed {
+  --tab-h: 48px;
+}
+
+/*
+ * The window's own border (57.3a, design's D54): 4px `frame-hi` on every screen, as the Window card, X-002 and every board draw it, then the three rings above. Quantum's 2px `rule` line was a
+ * gap from 48.2 (DECISIONS 2171 left it to per-component work, which no task took). The window keeps its border box, so its content is 8px narrower (1612px at the 1620px cap). A list whose rail
+ * hangs outside takes the width from `--q-bw` (the app sets 4px, in whole device pixels), the same number the rail is offset by.
+ */
+html.theme-exzed .q-layer {
+  border: 4px solid var(--zx-frame-hi);
+  /* Its width is its own cap and its own gap, not Quantum's clamp of the screen less 360 (H-043, 61.4): the same cap as before, and the same computed width (a clamp would change that of every layer). The app sets
+     `--layer-cap` (a list and a Preview) and `--peek-inset` (a layer behind) on the element itself, which beats these two defaults; this stylesheet reads no custom property with a fallback. */
+  --layer-cap: var(--layer-max);
+  --peek-inset: 0px;
+  max-width: calc(var(--layer-cap) - 2 * var(--peek-inset));
+}
+html.theme-exzed .q-layer.reach {
+  border-width: var(--q-bw);
+}
+
+/*
+ * The covered layer's tab is a solid `paper` strip with a 4px `frame` border and a `ctl` label (an `ink2` one until D47), no ring (49.4, design's answer 10; BL-166). Its ground and
+ * label are already those roles through the mapping (`--fill` and `--ink2`, exzed-colours.css); they are not set again here so the tab keeps Quantum's hover hook (`--hover`, `paper` until X-007
+ * draws the hover).
+ *
+ * **The tab is the whole of a covered layer's drawing** (X-038 7, BL-218; the About board): the layer keeps its box and draws no frame of its own, and the tab stands at the box's top, as wide as
+ * it, with no bottom edge, its label on a 16px line 8px inside the border (12 to 28 from the tab's top), which is what the window in front leaves showing. It was drawn 2px inside the covered
+ * window's own frame, so two frames showed and the second covered tab's name was cut. A border in no colour, not of no width, so nothing inside the layer moves.
+ */
+html.theme-exzed .q-layer.covered {
+  border-color: transparent;
+  overflow: visible;
+}
+/* The tab reaches over the layer's clear border, so the clip is the border box (a layer whose rail hangs outside was never clipped). */
+html.theme-exzed .q-layer.covered:not(.reach) {
+  clip-path: inset(0);
+}
+html.theme-exzed .q-layer-tab {
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  align-items: flex-start;
+  padding: 8px 16px 0;
+  border: 4px solid var(--zx-frame);
+  border-bottom: 0;
+}
+html.theme-exzed .q-layer.reach > .q-layer-tab {
+  top: calc(-1 * var(--q-bw));
+  left: calc(-1 * var(--q-bw));
+  right: calc(-1 * var(--q-bw));
+}
+html.theme-exzed .q-layer-tab > span {
+  line-height: 16px;
+}
+/* The label is a control at rest: `ctl`, not the secondary grey (design's D47). */
+html.theme-exzed .q-layer-tab {
+  color: var(--zx-ctl);
+}
+/*
+ * Keyboard focus is the 2px `acc` ring every control has (X-035), not the block: the tab stays paper with `ctl` words. This undoes Quantum's wash and ink for focus (LayerCard.css) and leaves the ring.
+ * Under the pointer (X-045 item 2; the role `c-hover`, not `acc-dim`, which is a tab or chip not chosen) the fill and the 4px edge are `acc` and the words `acc-ink`: the tab is the Back target, a
+ * button. After the focus rule and as specific, so a tab both focused and under the pointer is the block with the ring.
+ */
+html.theme-exzed .q-layer-tab:focus-visible {
+  background: var(--c-tint-ground);
+}
+html.theme-exzed .q-layer-tab:hover {
+  background: var(--c-hover-ground);
+  border-color: var(--c-hover-line);
+  color: var(--c-hover-ink);
+}
+
+/*
+ * The covered layers' cascade (48.4c, design's answer 4), as the Preview board draws it: each step back 40px higher (the tab tops 40 and 80px above the
+ * window; the window's 12px of rings covers the lower part of a 48px tab, leaving 28px for its label), scale 1 always (a scale would put pixels between
+ * pixels), one back exactly as wide as the window in front and two back 32px narrower on each side, which replaces Quantum's recede. This replaces the
+ * 48.4 rule (rise = tab + 3), which design did not want: "build it as the board, not with a clearance rule".
+ */
+/*
+ * The stage's offsets (50.1a, design's answer to the 50.0 measurements: the boards win, for eX-Zed only). Under a 64px header and a 16px separator the first
+ * thing on the stage starts at 96: a lone window's outer ring (its border box at 108, so 44 under the header), or, with layers covered behind it, the first
+ * tab (the front window's border box at 96 + 40n, so 32 + 40n under the header: 136 over one, 176 over two). The first step is 28px and not 40 because a
+ * lone window's ring starts at 96. The window ends 24px above the bottom of the screen. Ikigai's `--ledge-shift` (50.4) is added to every top.
+ */
+html.theme-exzed {
+  --header-h: 64px;
+  --stage-top: 44px;
+  --stage-top-stacked: 32px;
+  --stage-bottom: 24px;
+  --ledge-shift: 0px;
+}
+
+html.theme-exzed {
+  --peek-rise: 40px;
+  --peek-scale-1: 1;
+  --peek-scale-2: 1;
+  --peek-inset-1: 0px;
+  --peek-inset-2: 32px;
+}
+
+/*
+ * The layer's motion is the app's, position only (answer 4c): the entry drops in from the position one back at scale 1 (q-drumIn reads --peek-rise and
+ * --peek-scale-1), without Quantum's animated blurred shadow (a blur would be a shadow in a theme that has none), and the covered tab slides in without
+ * its fade. Under reduced motion the rules of LayerCard.css that cut the animation apply, as in Quantum.
+ */
+html.theme-exzed:not([data-reduced]) .q-layer.enter {
+  animation: q-drumIn 380ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+@keyframes q-tabIn-pos {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+html.theme-exzed:not([data-reduced]) .q-layer-tab {
+  animation: q-tabIn-pos 260ms ease-out;
+}
+
+/*
+ * The cap on the app (48.5, design X-002 and X-006): the screen (the header and the stage with its layers) stops growing at 2560px and is centred; beyond
+ * it the page shows the stage's ground, where the Spectrum border is drawn (X-006: loading stripes, and a Settings choice for plain black). The role
+ * `--zx-stage` is the skin's (49.5). Width only: a taller window shows more of the stage. The rail's
+ * rule reads this cap too (railPlacement.ts `appWidth`), so a 3440 or 3840 window has the margin of a 2560 one. Not changed: `tauri.conf.json`, whose
+ * window is as large as the person makes it.
+ */
+html.theme-exzed {
+  --app-max: 2560px;
+}
+
+/*
+ * The header aligned to the window (48.5, design X-005): the black bar spans the (capped) screen, and its content stands exactly where the window does, so
+ * the logo's left edge and the last button's right edge are the window's outer border edges. The gutter is the window's own: the gap the stage keeps each
+ * layer from the sides (App.css: --stage-gap, shrinking to --stage-gap-min once the window is narrower than --layer-min and its gaps), or half of what the cap
+ * leaves, whichever is more (the window is centred beyond its cap). Every eX-Zed layer has the same gap and cap, so the header lines up with whichever is open.
+ * The percentages are the header's containing block's width, as the stage's are.
+ */
+html.theme-exzed {
+  --header-gutter: max(max(var(--stage-gap-min), min(var(--stage-gap), calc((100% - var(--layer-min)) / 2))), calc((100% - var(--layer-max)) / 2));
+}
+
+/*
+ * The header's skin button and menu (49.9, design X-003: the Header and Menu cards). The menu is 288px (`--skin-menu-w`, a token: Quantum's is 220px). The
+ * bar's ground is the skin's `hdr` (the Lotus header is light), the button's swatch is the half-bucket with the header's ground on top and the skin's colour
+ * below, in a 2px rim of the header's text colour, and the skin that is in force is the `acc` block of the menu. Hover and lit states of the button itself (the
+ * `acc` fill, and with it the rim turning `acc-ink`) are X-007's drawing of the header's buttons.
+ */
+html.theme-exzed {
+  --skin-menu-w: 288px;
+}
+
+html.theme-exzed .q-appheader {
+  /* 64px, the board's bar (12px around 40px controls); the 2px rule Quantum draws under it is the separator art's place here (X-006). */
+  height: var(--header-h);
+  padding-block: 0;
+  border-bottom: 0;
+}
+
+html.theme-exzed .q-skin-btn .q-zx-swatch {
+  border-color: var(--zx-hdr-ink);
+  background: linear-gradient(var(--zx-hdr) 0 50%, var(--zx-skin) 50%);
+}
+
+/* The skin menu's rows are the Menu card's: full-width toggle chips (X-022 point 3): 32px, 2px `frame`, 16px words, 8px apart, the swatch first. */
+/* (The kicker too: the ⋯ menu's edge-to-edge rule, `.q-kicker + .q-pop-menu` in exzed-buttons.css, is as specific as the class alone.) */
+html.theme-exzed .q-kicker + .q-pop-menu:has(.q-zx-swatch) {
+  gap: 8px;
+}
+html.theme-exzed .q-pop-menu button:has(> .q-zx-swatch) {
+  height: 32px;
+  gap: 8px;
+  padding: 0 12px;
+  border: 2px solid var(--zx-frame);
+  color: var(--zx-ctl);
+  font: var(--type-button) var(--font-sans);
+  letter-spacing: 0;
+}
+/* A skin row under the pointer is a toggle chip's hover (the Menu card: the rows are toggle chips), `acc-dim` with `acc-ink`; Quantum's rule drew eX-Zed's `--hover`, which is `paper`,
+   so nothing changed (the owner, Checkpoint H, 2026-12-02). Only rows with a swatch: the ⋯ menu's and the export choices keep the highlight. The row in force stays `acc` under the pointer. */
+html.theme-exzed .q-pop-menu button:has(> .q-zx-swatch):not([aria-current='true']):hover {
+  background: var(--zx-dim-bg);
+  border-color: var(--zx-dim-bg);
+  color: var(--zx-dim-ink);
+}
+html.theme-exzed .q-pop-menu button[aria-current=true] {
+  background: var(--zx-acc);
+  border-color: var(--zx-acc);
+  color: var(--zx-acc-ink);
+  box-shadow: var(--e-selected-gap);
+}
+
+/* The kind tag's width (Phase 49, found at Checkpoint D; the Tag card's "as wide as the longest") moved to exzed-tags.css with the other tags (51.6). */
+
+/*
+ * The buttons of a popover wrap onto the next line instead of leaving the card (found by the owner on the Mac at 49.12: the narrow-window popover had three, and in
+ * this font they were wider than its 360px card, so Dismiss stood outside it; that popover is gone (D49, 57.1), the rule stays for the other popovers). Quantum's row never wraps because its buttons fit; the Spectrum font is as wide as it is tall. Each line
+ * stays right-aligned, the primary last, as the design's Popover card has it. eX-Zed's own popover widths and drawing are X-007's.
+ */
+html.theme-exzed .q-pop-actions {
+  flex-wrap: wrap;
+}
+
+/*
+ * About's Data sources (51.2d, found by the owner at Checkpoint G1: "MusicBrainz" and "Wikipedia" ran into the description beside them, "Open Library" and "Comic Vine" broke in
+ * two). Quantum's 120px name column was measured in its font, which this one is about 2.1 times as wide as: the widest name ("Open Library", about 180px) sits on one line in a 200px
+ * column, the same in every row, so the descriptions stay in one column. The narrow layer's two-column form keeps the same name column. e2e/theme-exzed-about-sources.spec.ts.
+ * Since 57.12r every name is indented 24px (the About board's, AB1) inside its cell, so the cell is 224px: the owner's 200px stays what the name has.
+ */
+html.theme-exzed .q-about-source {
+  grid-template-columns: minmax(0, 224px) minmax(0, 1fr) auto;
+}
+html.theme-exzed .q-about-source-name {
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  html.theme-exzed .q-about-source {
+    grid-template-columns: minmax(0, 224px) minmax(0, 1fr);
+  }
+}
+
+/*
+ * The API-key rows (found by the owner on the Mac, 2026-11-11: in Russian the status pill fell to a line of its own with free space beside it, and "Comic Vine" broke in two).
+ * Quantum's 880px column and 112px name block were measured in its font; this one is about 2.1 times as wide. The column is the layer's own width (it is the window, 1080 to
+ * 1620px, that is elastic), and the name block holds the widest name and its info button on one line, as wide in every row so the fields stay in a column. The field is as long as
+ * the longest key (below). e2e/theme-exzed-keyrows.spec.ts measures it in three languages at three window widths. Since 57.12p (the Settings board, D56) the column stops at 1200px and the sections are
+ * 40px apart (Quantum 26px); below 1200px the column is the body, as before.
+ */
+html.theme-exzed .q-settings-sections {
+  gap: 40px;
+  max-width: 1200px;
+}
+/* The row's parts are 8px apart, the theme's grid (Quantum's 9px was its own): with the window's 4px border (D54) the content is 4px narrower, and Russian at the narrowest window needs those pixels. */
+html.theme-exzed .q-key-row {
+  gap: 8px;
+}
+/* The name column (D63, the Settings board): the name, 8px and the (?) in its own 32px block, 200px; "Comic Vine" (144px) is the widest name in every language. */
+html.theme-exzed .q-key-head {
+  width: 200px;
+  gap: 8px;
+}
+/* The key field is as long as the longest key (the owner at Checkpoint H, 2026-12-02, his choice b): Comic Vine's 40 characters at 16px, its 8px and 40px of padding (the show button) and its
+   2px border, 692px, the one width in every row (IGDB's two fields share it). It may shrink to 320px (51.2a's width, when `[Test]` became a bracketed button) when the column is short. KeyRow
+   works the width out (keyRowFit.ts): the field comes first, so when it and the status chip do not both fit, the chip wraps under [Test] (D63). 320px is also the width before it has measured.
+   How? is the Link card, as the Settings board draws it: no brackets, no box, a dotted 2px underline, the pixel arrow after it; hover is the highlight. */
+html.theme-exzed .q-key-fields {
+  --key-field-min: 320px;
+  --key-field-max: 692px;
+  width: 320px;
+}
+html.theme-exzed .q-key-row > a.q-btn.quiet {
+  height: auto;
+  padding: 0 0 4px;
+  border: 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px) 0 100% / 100% 2px no-repeat;
+}
+html.theme-exzed .q-key-row > a.q-btn.quiet::before,
+html.theme-exzed .q-key-row > a.q-btn.quiet::after {
+  content: none;
+}
+
+/*
+ * The colour roles (60.1 to 60.3): eX-Zed's value of each role and slot, from its design system's `color.roles` (X-020, X-021): a `--zx-*` token of `exzed-tokens.css`, defined in all six
+ * skins. None is behind since design's answers of 2026-12-13 (X-031, X-032): the eight that were took design's value, or their elements moved to the role design named. A slot Quantum has no value for (`initial`) is `initial` here: eX-Zed draws it itself.
+ */
+html.theme-exzed {
+  --c-stage-ground: var(--zx-stage);
+  --c-header-ground: var(--zx-hdr);
+  --c-header-ink: var(--zx-hdr-ink2);
+  --c-surface-ground: var(--zx-paper);
+  --c-panel-ground: var(--zx-paper);
+  --c-tint-ground: var(--zx-paper);
+  --c-scrim-ground: var(--zx-stage);
+  --c-scrim-busy: var(--o-busy);
+  --c-veil-ground: var(--veil);
+  --c-line-line: var(--zx-frame);
+  --c-field-line: var(--zx-frame);
+  --c-field-invalid: var(--zx-ink);
+  --c-divider-line: var(--zx-frame);
+  --c-rule-line: var(--zx-frame);
+  --c-edge-line: var(--zx-frame-hi);
+  --c-frame-line: var(--zx-frame-hi);
+  --c-title-ink: var(--zx-ink);
+  --c-text-ink: var(--zx-ink);
+  --c-text-2-ink: var(--zx-ink2);
+  --c-text-2-plate: var(--zx-ink2);
+  --c-muted-ink: var(--zx-ink2);
+  --c-label-ink: var(--zx-lab);
+  --c-link-ink: var(--zx-ink);
+  --c-link-underline: var(--zx-frame);
+  --c-link-hover: var(--zx-ink);
+  --c-link-quiet-ink: var(--zx-ink2);
+  --c-control-ink: var(--zx-ctl);
+  --c-control-line: var(--zx-frame);
+  --c-control-quiet-ink: var(--zx-ctl);
+  --c-toggle-ink: var(--zx-ctl);
+  --c-toggle-line: var(--zx-frame);
+  --c-toggle-choice-ink: var(--zx-ctl);
+  --c-toggle-plat-ground: var(--zx-paper);
+  --c-tool-ink: var(--zx-ctl);
+  --c-tool-line: var(--zx-frame);
+  --c-tool-hover: var(--zx-paper);
+  --c-tool-pressed: initial;
+  --c-icon-ink: var(--zx-ctl);
+  --c-icon-hover: var(--zx-ink);
+  --c-disabled-look: var(--o-disabled);
+  --c-hover-ground: var(--zx-acc);
+  --c-hover-ink: var(--zx-acc-ink);
+  --c-hover-line: var(--zx-acc);
+  --c-hover-quiet-ground: var(--zx-acc-dim);
+  --c-hover-quiet-ink: var(--zx-acc-ink);
+  --c-hover-quiet-line: var(--zx-acc-dim);
+  --c-pick-line: var(--zx-acc);
+  --c-pick-ground: var(--zx-acc);
+  --c-pick-ink: var(--zx-acc-ink);
+  --c-selected-ground: var(--zx-acc);
+  --c-selected-ink: var(--zx-acc-ink);
+  --c-selected-line: var(--zx-acc);
+  --c-selected-hover: initial;
+  --c-current-ground: var(--zx-acc);
+  --c-current-ink: var(--zx-acc-ink);
+  --c-current-bar: var(--zx-acc);
+  --c-pulse-ground: var(--zx-paper);
+  --c-pulse-bar: var(--zx-acc);
+  --c-pulse-ink: initial;
+  --c-drag-look: var(--o-dragging);
+  --c-primary-ground: var(--zx-acc);
+  --c-primary-ink: var(--zx-acc-ink);
+  --c-primary-hover: var(--hover-filter);
+  --c-danger-ground: var(--zx-danger);
+  --c-danger-ink: var(--zx-chip-ink);
+  --c-danger-hover: var(--hover-filter);
+  --c-check-ground: var(--zx-paper);
+  --c-check-mark: var(--zx-ink);
+  --c-check-line: var(--zx-acc);
+  --c-accent-ink: var(--zx-acc);
+  --c-notice-ground: var(--zx-paper);
+  --c-notice-line: var(--zx-info-line);
+  --c-notice-ink: var(--zx-ink);
+  --c-notice-narrow-ground: var(--zx-info);
+  --c-notice-narrow-ink: var(--zx-chip-ink);
+  --c-attribute-ground: var(--zx-chip-ink);
+  --c-attribute-star: var(--zx-star);
+  --c-attribute-hand: var(--zx-hand);
+  --c-mark-ongoing-ground: var(--zx-ink2);
+  --c-mark-ongoing-ink: var(--zx-paper);
+  --c-mark-new-ground: var(--zx-info);
+  --c-mark-new-ink: var(--zx-chip-ink);
+  --c-chip-ground: var(--zx-ink2);
+  --c-chip-ink: var(--zx-paper);
+  --c-mark-done-ground: var(--zx-ink2);
+  --c-mark-done-ink: var(--zx-paper);
+  --c-mark-ok-ground: var(--zx-ok);
+  --c-mark-ok-ink: var(--zx-chip-ink);
+  --c-mark-bad-ground: var(--zx-warn);
+  --c-mark-bad-ink: var(--zx-chip-ink);
+  --c-mark-bad-mark: var(--zx-paper);
+  --c-complete-ink: var(--zx-ink);
+  --c-meter-filled: var(--zx-prog);
+  --c-meter-empty: var(--zx-prog-dim);
+  --c-meter-complete: linear-gradient(90deg, var(--zx-ok), var(--zx-ok) 28%, var(--zx-ok) 50%, var(--zx-ok) 72%, var(--zx-ok));
+  --c-meter-frame: var(--zx-chip-ink);
+  --c-meter-track: var(--zx-paper);
+  --c-meter-spinner: var(--zx-frame);
+  --c-meter-spinner-head: var(--zx-ink);
+  --c-meter-frame-rule: var(--zx-frame);
+}

@@ -1,5 +1,5 @@
 import './PreviewLayer.css'
-import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
 import { formatDuration } from '../../../formatDuration.js'
 import { api, type MediaType, type SourcePreview } from '../../../lib/api.js'
@@ -12,10 +12,13 @@ import {
 import { loadVirtualization } from '../../../lib/listVirtualization.js'
 import { getPreferencesStore } from '../../../lib/preferences/store.js'
 import { copy, sourceLabel } from '../../../locale/index.js'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { kindColumnChars } from '../Marks/kindColumn.js'
 import { buildRowModel, offsetOf, scrollAfterChange, shouldVirtualize, type VirtualizationMode } from '../../../screens/list/rowModel.js'
 import { loadPreviewRail, savePreviewRailHidden, savePreviewRailWidth } from '../../../screens/list/collapse.js'
-import { RAIL_WIDTH_DEFAULT } from '../../../screens/list/railLimits.js'
+import { RAIL_WIDTH_UNSET } from '../../../screens/list/railLimits.js'
 import { JumpRail, JumpRailStub, type RailEntry } from '../../../screens/list/JumpRail.js'
+import { useNarrowList, useNarrowRail } from '../../../screens/list/useNarrowList.js'
 import { useRailLayout } from '../../../screens/list/useRailLayout.js'
 import { DEFAULT_VIEWPORT, WindowedRows } from '../../../screens/list/WindowedRows.js'
 import { Button, IconButton } from '../Button/Button.js'
@@ -29,8 +32,9 @@ import { useLayerStack } from '../layerStack/LayerStackContext.js'
 import { untitledListLayer } from '../layerStack/listLayer.js'
 import { useLiveRegion } from '../LiveRegion/LiveRegion.js'
 import { endForKey, endScrollTop } from '../../../screens/list/listEnds.js'
-import { PREVIEW_HEIGHTS, previewUnits } from './previewRows.js'
+import { PREVIEW_HEIGHTS, SPECTRUM_PREVIEW_HEIGHTS, previewUnits } from './previewRows.js'
 import { GroupTriangle } from '../GroupTriangle/GroupTriangle.js'
+import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 
 const CANONICAL_PREFIX = 'canonical:'
 
@@ -78,7 +82,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
   // The jump rail's fold and width are remembered once for every Preview (it has no list of its own).
-  const [rail, setRail] = useState({ hidden: false, width: RAIL_WIDTH_DEFAULT })
+  const [rail, setRail] = useState({ hidden: false, width: RAIL_WIDTH_UNSET })
   const [jumpTo, setJumpTo] = useState<{ id: string; n: number } | null>(null)
 
   useEffect(() => {
@@ -114,7 +118,8 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
   const items = load.state === 'done' ? load.preview.items : []
   const rows = useMemo(() => groupPreviewRows(items), [items])
   const units = useMemo(() => previewUnits(rows), [rows])
-  const model = useMemo(() => buildRowModel(units, (label) => collapsed.has(label), PREVIEW_HEIGHTS), [units, collapsed])
+  const theme = useTheme()
+  const model = useMemo(() => buildRowModel(units, (label) => collapsed.has(label), theme === 'exzed' ? SPECTRUM_PREVIEW_HEIGHTS : PREVIEW_HEIGHTS), [units, collapsed, theme])
   // A long Preview draws only the rows near the view (Phase 26.2); under 200 rows, or with the switch off, every row, as it always did.
   const windowed = load.state === 'done' && shouldVirtualize(model.rowTops.size, load.virtualization)
   const body = useRef<HTMLDivElement>(null)
@@ -146,6 +151,8 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
   const railLayout = useRailLayout(railEntries.length, active)
   const placeId = useId()
   const summary = summarizePreview(items, mediaType.defaultDurationMinutes)
+  // Under eX-Zed the kind tags are as wide as the longest in the Preview (design's Tag card); Quantum draws them at a fixed 58px and is not asked.
+  const kindChars = useMemo(() => (theme === 'exzed' ? kindColumnChars(items, mediaType.facets) : undefined), [theme, items, mediaType])
   // A category whose convention names platforms gets chips, as wide as the widest label (as on the list).
   const platformWidthCh = useMemo(
     () =>
@@ -168,10 +175,13 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
     windowSync.current?.()
   }, [model, windowed])
 
-  function setRailHidden(hidden: boolean) {
+  // As on the list (H-050): under 960px the rail starts folded, and what the reader does with it there is not saved.
+  const colsRef = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowList(colsRef)
+  const [railShut, setRailHidden] = useNarrowRail(narrow, rail.hidden, (hidden) => {
     setRail((current) => ({ ...current, hidden }))
     void savePreviewRailHidden(getPreferencesStore(), hidden)
-  }
+  })
 
   function jump(entry: RailEntry) {
     setCollapsed((current) => {
@@ -280,16 +290,16 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
                 {text.addButton}
               </Button>
             )}
-            <IconButton label={text.closeLabel} onClick={() => layerStack.pop()}>
-              <X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+            <IconButton size="lg" label={text.closeLabel} onClick={() => layerStack.pop()}>
+              <ThemedIcon name="close" fallback={<X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
             </IconButton>
           </div>
         </div>
       </div>
 
       <div className="q-preview-lower">
-        <div className="q-preview-cols">
-          {railLayout.show && !railLayout.outside && !rail.hidden && (
+        <div ref={colsRef} className="q-preview-cols">
+          {railLayout.show && !railLayout.outside && !railShut && (
             <JumpRail
               entries={railEntries}
               onJump={jump}
@@ -299,8 +309,8 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
               onResizeEnd={(width) => void savePreviewRailWidth(getPreferencesStore(), width)}
             />
           )}
-          {railLayout.show && !railLayout.outside && rail.hidden && <JumpRailStub onShow={() => setRailHidden(false)} />}
-          <div className="q-preview-body" ref={body} tabIndex={-1} onKeyDown={onBodyKeyDown}>
+          {railLayout.show && !railLayout.outside && railShut && <JumpRailStub onShow={() => setRailHidden(false)} />}
+          <div className="q-preview-body" ref={body} tabIndex={-1} onKeyDown={onBodyKeyDown} style={kindChars === undefined ? undefined : ({ '--kind-ch': kindChars } as CSSProperties)}>
             {load.state === 'loading' && (
               <div className="q-preview-progress">
                 <Spinner label={text.loading} />
@@ -383,7 +393,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
             onResize={(width) => setRail((current) => ({ ...current, width }))}
             onResizeEnd={(width) => void savePreviewRailWidth(getPreferencesStore(), width)}
             placement="outside"
-            folded={rail.hidden}
+            folded={railShut}
             onShow={() => setRailHidden(false)}
           />
         )}

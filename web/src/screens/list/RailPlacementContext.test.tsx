@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import type { ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
+import { ThemeContext } from '../../components/quantum/DocumentTheme/ThemeContext.js'
+import type { Theme } from '../../lib/preferences/theme.js'
 import { useWindowRailPlacement } from './RailPlacementContext.js'
 
 /** The window's rail placement follows the window on resize only, with the rule's hysteresis. */
@@ -14,17 +17,23 @@ function resizeTo(width: number) {
   })
 }
 
+// H-019's numbers are worked at the 1080px card the rule was drawn with; Quantum's own card is 1280px (railPlacement.geometry.test.ts holds that).
+beforeEach(() => document.documentElement.style.setProperty('--layer-max-list', '1080px'))
+
 afterEach(() => {
   window.innerWidth = original
+  document.documentElement.style.removeProperty('--app-max')
+  document.documentElement.style.removeProperty('--layer-max-list')
+  document.documentElement.style.removeProperty('--stage-gap')
 })
 
 describe('useWindowRailPlacement', () => {
   it('starts from the window it opens in', () => {
     window.innerWidth = 1728
-    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'outside', windowWidth: 1728, carried: false, release: expect.any(Function) })
+    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'outside', windowWidth: 1728, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
 
     window.innerWidth = 1440
-    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'inside', windowWidth: 1440, carried: false, release: expect.any(Function) })
+    expect(renderHook(() => useWindowRailPlacement()).result.current).toEqual({ placement: 'inside', windowWidth: 1440, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
   })
 
   it('switches when the window is resized across the line, and back with 16px of hysteresis', () => {
@@ -58,7 +67,7 @@ describe('useWindowRailPlacement', () => {
 
     resizeTo(1801)
 
-    expect(result.current).toEqual({ placement: 'outside', windowWidth: 1801, carried: false, release: expect.any(Function) })
+    expect(result.current).toEqual({ placement: 'outside', windowWidth: 1801, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
   })
 
   it('stops listening when it unmounts', () => {
@@ -130,5 +139,125 @@ describe('useWindowRailPlacement', () => {
 
       expect(result.current).toMatchObject({ placement: 'outside', carried: false })
     })
+  })
+})
+
+describe('useWindowRailPlacement with a cap on the app (eX-Zed: 2560px)', () => {
+  const exzed = () => {
+    const html = document.documentElement
+    html.style.setProperty('--app-max', '2560px')
+    html.style.setProperty('--layer-max-list', '1620px')
+    html.style.setProperty('--stage-gap', '96px')
+  }
+
+  it('holds the capped width, not the window’s, from the first render and across a resize', () => {
+    exzed()
+    window.innerWidth = 3440
+    const { result } = renderHook(() => useWindowRailPlacement())
+
+    expect(result.current).toEqual({ placement: 'outside', windowWidth: 2560, carried: false, release: expect.any(Function), limits: { min: 160, default: 200 } })
+
+    resizeTo(3840)
+    expect(result.current.windowWidth).toBe(2560)
+    resizeTo(2400)
+    expect(result.current.windowWidth).toBe(2400)
+  })
+
+  it('goes outside at 2244 and back inside below 2212, as it does with no cap, and does not change when the window moves beyond the cap', () => {
+    exzed()
+    window.innerWidth = 2000
+    const { result } = renderHook(() => useWindowRailPlacement())
+    expect(result.current.placement).toBe('inside')
+
+    resizeTo(2243)
+    expect(result.current.placement).toBe('inside')
+    resizeTo(2244)
+    expect(result.current.placement).toBe('outside')
+    resizeTo(2212)
+    expect(result.current.placement).toBe('outside')
+    resizeTo(2211)
+    expect(result.current.placement).toBe('inside')
+
+    resizeTo(2560)
+    const before = result.current
+    resizeTo(3000)
+    resizeTo(3440)
+    expect(result.current).toBe(before)
+  })
+})
+
+describe('useWindowRailPlacement when the theme changes (Phase 49.7)', () => {
+  // The placement is state, worked out from the page's card and gap when the window opens or resizes. A theme changes those under an open window, so it
+  // is worked out again: 1800px is outside for Quantum (1080px card, 20px gap) and inside for eX-Zed (1620px card, 96px gap: outside only from 2244).
+  let theme: Theme = 'quantum'
+  const wrapper = ({ children }: { children: ReactNode }) => <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+  const html = document.documentElement
+  const exzedTokens = () => {
+    html.style.setProperty('--app-max', '2560px')
+    html.style.setProperty('--layer-max-list', '1620px')
+    html.style.setProperty('--stage-gap', '96px')
+  }
+  const quantumTokens = () => {
+    for (const name of ['--app-max', '--stage-gap']) html.style.removeProperty(name)
+    html.style.setProperty('--layer-max-list', '1080px')
+  }
+  const switchTo = (next: Theme, rerender: () => void) => {
+    act(() => {
+      // As the shell does: the page's tokens first, then the state that re-renders.
+      if (next === 'exzed') exzedTokens()
+      else quantumTokens()
+      theme = next
+      rerender()
+    })
+  }
+
+  afterEach(() => {
+    theme = 'quantum'
+  })
+
+  it('goes inside, with the rail carried, when eX-Zed’s wider card and gap leave no room beside the card at the same window width', () => {
+    window.innerWidth = 1800
+    const { result, rerender } = renderHook(() => useWindowRailPlacement(), { wrapper })
+    expect(result.current).toMatchObject({ placement: 'outside', windowWidth: 1800, carried: false })
+
+    switchTo('exzed', rerender)
+
+    expect(result.current).toMatchObject({ placement: 'inside', windowWidth: 1800, carried: true })
+  })
+
+  it('and back outside, with nothing carried, when Quantum’s narrower card leaves the room again', () => {
+    exzedTokens()
+    theme = 'exzed'
+    window.innerWidth = 1800
+    const { result, rerender } = renderHook(() => useWindowRailPlacement(), { wrapper })
+    expect(result.current).toMatchObject({ placement: 'inside', carried: false })
+
+    switchTo('quantum', rerender)
+
+    expect(result.current).toMatchObject({ placement: 'outside', windowWidth: 1800, carried: false })
+  })
+
+  it('takes the app’s width from the new theme’s cap: a 3000px window is 2560px of app in eX-Zed and the window’s own in Quantum', () => {
+    window.innerWidth = 3000
+    const { result, rerender } = renderHook(() => useWindowRailPlacement(), { wrapper })
+    expect(result.current.windowWidth).toBe(3000)
+
+    switchTo('exzed', rerender)
+    expect(result.current.windowWidth).toBe(2560)
+
+    switchTo('quantum', rerender)
+    expect(result.current.windowWidth).toBe(3000)
+  })
+
+  it('changes nothing when the theme stays the same, or when the switch leaves the placement as it was inside', () => {
+    window.innerWidth = 1440
+    const { result, rerender } = renderHook(() => useWindowRailPlacement(), { wrapper })
+    const first = result.current
+
+    act(() => rerender())
+    expect(result.current).toBe(first)
+
+    switchTo('exzed', rerender)
+    expect(result.current).toMatchObject({ placement: 'inside', carried: false })
   })
 })

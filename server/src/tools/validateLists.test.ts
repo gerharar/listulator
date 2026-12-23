@@ -64,6 +64,17 @@ describe('validateListFiles', () => {
     expect(errors[0]).toContain(missing)
   })
 
+  it('reports a list with no items, as the app’s own import refuses it (BL-035)', () => {
+    const path = join(dir, 'empty.yaml')
+    writeFileSync(path, 'title: X\ncategory: movie\nitems: []\n')
+
+    const errors = validateListFiles([path], CATEGORIES)
+
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain(path)
+    expect(errors[0]).toMatch(/no "items"/)
+  })
+
   describe('platform codes (10.24c): a curated Games list uses the codes in config/platforms.csv', () => {
     const GAMES = new Set(['game', 'mega'])
     const write = (items: string) => {

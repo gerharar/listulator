@@ -19,6 +19,73 @@ import '@fontsource/jetbrains-mono/600.css'
 // exist until `tokens:generate` has run (task 10.3, D9).
 import './styles/quantum/tokens.css'
 import './styles/quantum/base.css'
+// The theme contract and eX-Zed's values for it (Phase 48): inert unless `html` carries `theme-exzed`.
+import './styles/theme/fonts.css'
+import './styles/theme/contract.css'
+// eX-Zed's colour roles per skin (Phase 49, generated from design's tokens): `--zx-*`, scoped to the six `exzed-…` skin keys.
+import './styles/theme/exzed-tokens.css'
+import './styles/theme/exzed.css'
+// eX-Zed's solid value for each of Quantum's colour tokens (49.3), after tokens.css so it wins at equal specificity.
+import './styles/theme/exzed-colours.css'
+// eX-Zed's component foundation (51.1, X-007): the highlight, the dotted outline, the scrim and the dither, kickers, the disabled cursor.
+import './styles/theme/exzed-components.css'
+// eX-Zed's screen titles, window heads and wordmarks (51.1b, X-007).
+import './styles/theme/exzed-titles.css'
+// eX-Zed's buttons, the roles and the states (51.2a, X-007).
+import './styles/theme/exzed-buttons.css'
+// eX-Zed's toggle chips, tabs and facet toggles (51.3, X-007).
+import './styles/theme/exzed-chips.css'
+// eX-Zed's fields and listboxes (51.4, X-007).
+import './styles/theme/exzed-fields.css'
+// eX-Zed's triangles: one pixel chevron at every site (57.12h, X1).
+import './styles/theme/exzed-triangles.css'
+// eX-Zed's checkbox and links (51.5, X-007).
+import './styles/theme/exzed-checkbox-links.css'
+// eX-Zed's tags, marks and chips (51.6, X-007).
+import './styles/theme/exzed-tags.css'
+// eX-Zed's helper text: the italic face for placeholders and empty values (D21a).
+import './styles/theme/exzed-helpers.css'
+// eX-Zed's list rows (51.7, X-007).
+import './styles/theme/exzed-rows.css'
+// eX-Zed's My Lists (51.8, X-007).
+import './styles/theme/exzed-home.css'
+// eX-Zed's Preview rows (51.8, X-007).
+import './styles/theme/exzed-preview.css'
+// eX-Zed's search results (51.8, X-007).
+import './styles/theme/exzed-search.css'
+// eX-Zed's List Vault rows (51.8, X-007).
+import './styles/theme/exzed-vault.css'
+// eX-Zed's jump rail rows (51.8, X-007).
+import './styles/theme/exzed-rail.css'
+// eX-Zed's About rows (51.8, X-007).
+import './styles/theme/exzed-about-rows.css'
+import './styles/theme/exzed-about-status.css'
+import './styles/theme/exzed-list-gutters.css'
+import './styles/theme/exzed-layer-gutters.css'
+// eX-Zed's popovers (51.9, X-007).
+import './styles/theme/exzed-popover.css'
+// eX-Zed's notices: toast, banner, error strip and block, refusal (51.10, X-007).
+import './styles/theme/exzed-notices.css'
+// eX-Zed's spinner, busy list and row pulse (51.11, X-007).
+import './styles/theme/exzed-motion.css'
+// eX-Zed's helper sheets (51.11, X-007).
+import './styles/theme/exzed-sheets.css'
+// eX-Zed's type, swept: 16, 24 or 32px at weight 400 everywhere (51.12, X-007).
+import './styles/theme/exzed-type.css'
+// The List Vault section under the tiles (57.15b, design's X-014 and the VaultShelf card).
+import './styles/theme/exzed-vault-shelf.css'
+// eX-Zed's skin art (Phase 50): each skin's pictures under its own `data-theme`, so only the active skin's files are requested.
+import './styles/theme/exzed-art.css'
+import './styles/theme/exzed-description.css'
+// What the owner found at his first look (51.13, X-007): hovers eX-Zed had not drawn, a caret, Lotus' focus and a source line.
+import './styles/theme/exzed-owner-look.css'
+// No 1px line anywhere, and the Platform panel drawn (57.9c and 57.9d, design's D59 to D61).
+import './styles/theme/exzed-lines.css'
+import './styles/theme/exzed-platform-panel.css'
+// The (?) that explains the app, drawn (57.10, rule 6).
+import './styles/theme/exzed-help.css'
+// The progress bar: a 2px frame, 8px steps, a 2px dither (57.11a, X-008, D22).
+import './styles/theme/exzed-progress.css'
 import { App } from './App.js'
 import { startLocalRuntimeFill, startLocalSourceCopySchedule } from './lib/api.local.js'
 import { installContextMenuGuard } from './lib/contextMenu.js'

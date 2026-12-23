@@ -83,15 +83,15 @@ export function ListMorePopover({
             <Button onClick={() => onMode('export')}>{text.export}</Button>
             <Button onClick={() => onMode('reorder')}>{text.reorder}</Button>
             {source !== 'manual' && canReset && <Button onClick={() => onMode('reset')}>{text.reset}</Button>}
-            <Button className="warn" onClick={() => onMode('delete')}>
-              {text.delete}
-            </Button>
+            {/* Drawn like every other row: red is only the final confirm of a delete (H-029). */}
+            <Button onClick={() => onMode('delete')}>{text.delete}</Button>
           </div>
         </>
       )}
       {mode === 'export' && (
         <>
           {head(text.exportKicker)}
+          <span className="q-pop-q">{text.exportTitle}</span>
           <span className="q-pop-note">{text.exportNote}</span>
           <div className="q-pop-menu">
             <Button onClick={onDownload}>{text.download}</Button>
@@ -104,7 +104,6 @@ export function ListMorePopover({
           {head(text.reorderKicker)}
           <span className="q-pop-q">{text.reorderQuestion}</span>
           <span className="q-pop-note">{text.reorderHint}</span>
-          <span className="q-pop-note">{text.reorderNote}</span>
           {/* A hand-made list has no source order to go back to, as it has nothing to Reset to. */}
           {source !== 'manual' && canReset && <span className="q-pop-note">{text.restoreHint}</span>}
           <div className="q-pop-menu">

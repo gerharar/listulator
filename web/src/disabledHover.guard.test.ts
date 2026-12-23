@@ -4,15 +4,16 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * Task 11.2: a disabled control never reacts to the pointer. jsdom cannot
- * hover, so this reads the CSS instead. The three classes below are the only
- * controls the app disables (Button, IconButton, ToggleChip); every `:hover`
+ * hover, so this reads the CSS instead. The four classes below are the only
+ * controls the app disables (Button, IconButton, ToggleChip, and the halves of
+ * the To Top / To Bottom button, 57.12s); every `:hover`
  * rule that targets one must exclude `:disabled`, so no variant can out-rank
  * the disabled look by specificity.
  */
 
 const SRC = join(import.meta.dirname)
 
-const DISABLEABLE = /\.q-(btn|icon-btn|chip)\b/
+const DISABLEABLE = /\.q-(btn|icon-btn|chip|ends-half)\b/
 const GUARD = /:not\(:disabled\)/
 
 function cssFiles(dir: string): string[] {

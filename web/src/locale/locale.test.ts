@@ -146,6 +146,8 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
   ru: [
     'categories.youtube.handTitlePlaceholder',
     'quantum.settings.themeQuantum',
+    'quantum.settings.themeExzed',
+    'quantum.narrow.embiggen',
     'quantum.vaultBrowser.tab',
     'quantum.vaultBrowser.title',
     'quantum.vaultShelf.label',
@@ -179,6 +181,8 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     'quantum.preview.noRuntime',
   ],
   de: [
+    // The Settings section of the start-up check: "Updates" is the German word too ("Nach Updates suchen").
+    'quantum.settings.updates',
     'categories.tv.handTitlePlaceholder',
     'categories.youtube.handTitlePlaceholder',
     'quantum.about.version',
@@ -187,6 +191,8 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     'sourceSearch.includeSingle',
     'sourceSearch.includeCompilation',
     'quantum.settings.themeQuantum',
+    'quantum.settings.themeExzed',
+    'quantum.narrow.embiggen',
     'quantum.vaultBrowser.columns.name',
     'quantum.vaultBrowser.columns.status',
     'quantum.vaultBrowser.tab',
@@ -232,6 +238,8 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     // The same placeholder in every language: it shows the two forms a year takes, 1994 and 199?.
     'quantum.list.itemActions.yearPlaceholder',
     'quantum.preview.noRuntime',
+    // "Medium" is a German word too (the facet of a Mega list; English said "Category" until Checkpoint H, 2026-12-02).
+    'quantum.list.filter.facetLabels.Medium',
   ],
 }
 
@@ -683,5 +691,17 @@ describe('the List Vault browser\'s column headers (design, 2026-10-27)', () => 
   it('writes the Items header "Кол-во" in Russian (the standard table abbreviation, fits the 56px column) and "Anzahl" in German', () => {
     expect(ru.quantum.vaultBrowser.columns.items).toBe('Кол-во')
     expect(de.quantum.vaultBrowser.columns.items).toBe('Anzahl')
+  })
+})
+
+describe('the list header’s ⋮ (H-046)', () => {
+  // Design, 2026-12-10: the ⋮ takes the name of the menu it opens, the existing string; no string of its own. The fold control keeps More / Less.
+  it('has no string of its own: it is named by the menu’s heading in en, ru and de', () => {
+    expect(en.quantum.list.moreMenu.kicker).toBe('List Actions')
+    expect(ru.quantum.list.moreMenu.kicker).toBe('Действия со списком')
+    expect(de.quantum.list.moreMenu.kicker).toBe('Listenaktionen')
+    expect(Object.keys(en.quantum.list)).not.toContain('more')
+    expect(en.quantum.list.descMore).toBe('More')
+    expect(en.quantum.list.descLess).toBe('Less')
   })
 })

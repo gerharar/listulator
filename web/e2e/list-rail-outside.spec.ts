@@ -45,7 +45,7 @@ const boxes = (page: Page) =>
     return { rail: read(find('.q-rail')), cols: read(find('.q-list-cols')), body: read(find('.q-list-body')), card: read(find('.q-list').closest('.q-layer')!) } satisfies Record<string, Box>
   })
 
-for (const width of [1728, 1729, 1920, 1921]) {
+for (const width of [1928, 1929, 2120, 2121]) {
   test(`at ${width}px the rail leaves the card and lies over its edge`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     const title = `e2e rail outside ${width} ${Date.now()}`
@@ -66,8 +66,8 @@ for (const width of [1728, 1729, 1920, 1921]) {
       // Whole pixels: the card is centred on a whole pixel, so no 1px step and no seam.
       expect(Number.isInteger(card.left)).toBe(true)
       expect(Number.isInteger(card.right)).toBe(true)
-      // The card keeps its width (1080, or 1079 at an odd window) and the list body takes all of its room: the rail takes none.
-      expect(card.width).toBe(width % 2 === 0 ? 1080 : 1079)
+      // The card keeps its width (1280, or 1279 at an odd window) and the list body takes all of its room: the rail takes none.
+      expect(card.width).toBe(width % 2 === 0 ? 1280 : 1279)
       expect(body.width).toBeCloseTo(cols.width, 1)
       expect(body.left).toBeCloseTo(cols.left, 1)
       // It stays in the window with air to spare (the cap: margin - 16px).
@@ -83,14 +83,14 @@ test('the outside rail starts at the height the inside rail does', async ({ page
   const id = await makeGroupedList(page.request, title)
 
   try {
-    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.setViewportSize({ width: 1640, height: 900 })
     await openList(page, title)
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'inside')
     await settled(page)
     const { rail: inside, cols: insideCols } = await boxes(page)
     expect(inside.top).toBeCloseTo(insideCols.top, 1)
 
-    await page.setViewportSize({ width: 1728, height: 900 })
+    await page.setViewportSize({ width: 1928, height: 900 })
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'outside')
     await settled(page)
     const { rail: outside, cols: outsideCols } = await boxes(page)
@@ -107,7 +107,7 @@ test('the filter bar ends in a 1px line (the prototype\'s), and the outside rail
   const id = await makeGroupedList(page.request, title)
 
   try {
-    await page.setViewportSize({ width: 1728, height: 900 })
+    await page.setViewportSize({ width: 1928, height: 900 })
     await openList(page, title)
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'outside')
     await settled(page)
@@ -138,17 +138,17 @@ test('the switch follows the window, with 16px of hysteresis', async ({ page }) 
   const id = await makeGroupedList(page.request, title)
 
   try {
-    await page.setViewportSize({ width: 1512, height: 900 })
+    await page.setViewportSize({ width: 1712, height: 900 })
     await openList(page, title)
     const placement = () => page.locator('.q-rail').getAttribute('data-placement')
 
     expect(await placement()).toBe('inside')
-    await page.setViewportSize({ width: 1552, height: 900 })
+    await page.setViewportSize({ width: 1752, height: 900 })
     await expect.poll(placement).toBe('outside')
-    await page.setViewportSize({ width: 1530, height: 900 })
+    await page.setViewportSize({ width: 1730, height: 900 })
     await page.waitForTimeout(150)
     expect(await placement()).toBe('outside')
-    await page.setViewportSize({ width: 1519, height: 900 })
+    await page.setViewportSize({ width: 1719, height: 900 })
     await expect.poll(placement).toBe('inside')
   } finally {
     await page.request.delete(`/api/lists/${id}`)
@@ -156,7 +156,7 @@ test('the switch follows the window, with 16px of hysteresis', async ({ page }) 
 })
 
 test('the card’s own border is the vertical line between the outside rail and the list', async ({ page }) => {
-  await page.setViewportSize({ width: 1728, height: 900 })
+  await page.setViewportSize({ width: 1928, height: 900 })
   const title = `e2e rail separator ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 
@@ -186,7 +186,7 @@ test('narrowing the window carries the rail inside at the width it had, keeps na
   }
 
   try {
-    await page.setViewportSize({ width: 1920, height: 900 })
+    await page.setViewportSize({ width: 2120, height: 900 })
     await openList(page, title)
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'outside')
     // The reader widens it to 324px with the outer grip.
@@ -200,16 +200,16 @@ test('narrowing the window carries the rail inside at the width it had, keeps na
     await page.mouse.up()
     expect(await width()).toBeCloseTo(324, 0)
 
-    await size(1530)
+    await size(1730)
     await expect.poll(width).toBeCloseTo(189, 0)
 
-    await size(1519)
+    await size(1719)
     await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'inside')
     // Inside it has carried on from the width it had, not jumped back to 324px, and it keeps narrowing to the 160px minimum.
     await expect.poll(width).toBeCloseTo(183.5, 0)
-    await size(1490)
+    await size(1690)
     await expect.poll(width).toBeCloseTo(169, 0)
-    await size(1300)
+    await size(1500)
     await expect.poll(width).toBe(160)
 
     // The inside grip still resizes it, and the width then stays whatever the window does.
@@ -222,7 +222,7 @@ test('narrowing the window carries the rail inside at the width it had, keeps na
     await page.mouse.move(inside.x + 140, inside.y, { steps: 5 })
     await page.mouse.up()
     await expect.poll(width).toBeCloseTo(300, 0)
-    await size(1250)
+    await size(1450)
     await new Promise((resolve) => setTimeout(resolve, 300))
     expect(await width()).toBeCloseTo(300, 0)
   } finally {
@@ -231,7 +231,7 @@ test('narrowing the window carries the rail inside at the width it had, keeps na
 })
 
 test('the rail folds to a 38px strip, animating its width over 220ms, and the grip is gone', async ({ page }) => {
-  await page.setViewportSize({ width: 1728, height: 900 })
+  await page.setViewportSize({ width: 1928, height: 900 })
   const title = `e2e rail fold ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 
@@ -260,7 +260,7 @@ test('the rail folds to a 38px strip, animating its width over 220ms, and the gr
 })
 
 test('the rail is revealed from the card\'s edge when it shows, and not under reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 1728, height: 900 })
+  await page.setViewportSize({ width: 1928, height: 900 })
   const title = `e2e rail reveal ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 
@@ -283,7 +283,7 @@ test('the rail is revealed from the card\'s edge when it shows, and not under re
 })
 
 test('the grip is on the outer edge: dragging it left widens the rail, and the card does not move', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 900 })
+  await page.setViewportSize({ width: 2120, height: 900 })
   const title = `e2e rail grip ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 
@@ -317,7 +317,7 @@ test('the grip is on the outer edge: dragging it left widens the rail, and the c
 })
 
 test('a press on the outside rail jumps to the group and does not close the layer', async ({ page }) => {
-  await page.setViewportSize({ width: 1728, height: 900 })
+  await page.setViewportSize({ width: 1928, height: 900 })
   const title = `e2e rail press ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 
@@ -334,7 +334,7 @@ test('a press on the outside rail jumps to the group and does not close the laye
 })
 
 test('with another layer on top, the covered list shows no outside rail', async ({ page }) => {
-  await page.setViewportSize({ width: 1728, height: 900 })
+  await page.setViewportSize({ width: 1928, height: 900 })
   const title = `e2e rail covered ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 

@@ -1,5 +1,5 @@
 import { listPreferenceKey, type PreferencesStore } from '../../lib/preferences/store.js'
-import { RAIL_WIDTH_DEFAULT, RAIL_WIDTH_MAX, RAIL_WIDTH_MIN } from './railLimits.js'
+import { RAIL_WIDTH_MAX, RAIL_WIDTH_MIN, RAIL_WIDTH_UNSET } from './railLimits.js'
 
 /**
  * Which groups of a list are collapsed, and which row was last focused,
@@ -113,13 +113,13 @@ export function clampRailWidth(width: number): number {
   return Math.round(Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, width)))
 }
 
-/** How wide the reader dragged the jump rail on this list (F12). The design's 200px unless said otherwise. */
+/** How wide the reader dragged the jump rail on this list (F12); unset until they have. */
 export async function loadRailWidth(store: PreferencesStore, listId: string): Promise<number> {
   try {
     const stored = Number(await store.get(listPreferenceKey(listId, RAIL_WIDTH)))
-    return Number.isFinite(stored) && stored > 0 ? clampRailWidth(stored) : RAIL_WIDTH_DEFAULT
+    return Number.isFinite(stored) && stored > 0 ? clampRailWidth(stored) : RAIL_WIDTH_UNSET
   } catch {
-    return RAIL_WIDTH_DEFAULT
+    return RAIL_WIDTH_UNSET
   }
 }
 
@@ -187,10 +187,10 @@ export async function loadPreviewRail(store: PreferencesStore): Promise<{ hidden
 
     return {
       hidden: (await store.get(PREVIEW_RAIL)) === 'hidden',
-      width: Number.isFinite(stored) && stored > 0 ? clampRailWidth(stored) : RAIL_WIDTH_DEFAULT,
+      width: Number.isFinite(stored) && stored > 0 ? clampRailWidth(stored) : RAIL_WIDTH_UNSET,
     }
   } catch {
-    return { hidden: false, width: RAIL_WIDTH_DEFAULT }
+    return { hidden: false, width: RAIL_WIDTH_UNSET }
   }
 }
 

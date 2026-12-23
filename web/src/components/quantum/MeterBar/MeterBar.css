@@ -14,11 +14,11 @@
   --pitch: calc(var(--w) + 2px);
   display: block;
   width: calc(var(--n) * var(--pitch) - (var(--pitch) - var(--w)));
-  height: 13px;
+  height: var(--cell-h);
   background-image: linear-gradient(
     90deg,
-    var(--accent) 0 calc(var(--f) * var(--pitch)),
-    var(--barEmpty) calc(var(--f) * var(--pitch))
+    var(--c-meter-filled) 0 calc(var(--f) * var(--pitch)),
+    var(--c-meter-empty) calc(var(--f) * var(--pitch))
   );
   /* Hard edges: the tile is a whole number of device pixels, so there is nothing left to soften. */
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) var(--pitch));
@@ -26,17 +26,11 @@
 }
 .q-meter.lg {
   --w: 14px;
-  height: 19px;
+  height: var(--cell-h-lg);
 }
 .q-meter.full {
-  background-image: linear-gradient(
-    90deg,
-    var(--goldDeep),
-    var(--gold) 28%,
-    var(--goldLite) 50%,
-    var(--gold) 72%,
-    var(--goldDeep)
-  );
+  /* The gold ramp is the role's: goldDeep, gold 28%, goldLite 50%, gold 72%, goldDeep (`--c-meter-complete`). */
+  background-image: var(--c-meter-complete);
 }
 
 /* The percentage right after the bar (H-024): the gap to the bar is the sentence's own 8px. */
@@ -44,12 +38,11 @@
   flex: none;
   width: 4ch;
   text-align: right;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--ink);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--c-text-ink);
 }
 .q-pct.full {
-  color: var(--gold);
+  color: var(--c-complete-ink);
 }

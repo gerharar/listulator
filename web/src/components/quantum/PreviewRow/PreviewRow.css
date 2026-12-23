@@ -3,9 +3,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
+  height: var(--preview-row-h);
   padding: 0 18px 0 4px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
 }
 .q-preview-row.in-group {
   padding-left: 34px;
@@ -15,19 +15,23 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 15px/1.2 var(--font-sans);
+  font: var(--type-name) var(--font-sans);
+  line-height: 1.2;
 }
 .q-preview-row .tt {
+  position: relative;
   flex: 1;
   min-width: 0;
+  /* The year belongs to the title and never gets out of its box (X-045). */
+  overflow: hidden;
   display: flex;
   align-items: baseline;
   gap: 7px;
 }
 .q-preview-row .mins {
   flex: none;
-  font: 500 12.5px/1 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
-.q-preview-row .mins.none { color: var(--ink3); }
+.q-preview-row .mins.none { color: var(--c-muted-ink); }

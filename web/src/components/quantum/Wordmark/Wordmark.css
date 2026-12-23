@@ -6,7 +6,7 @@
   align-items: center;
   font: 700 19px/1 var(--font-sans);
   letter-spacing: 0.14em;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 .q-wordmark > b {

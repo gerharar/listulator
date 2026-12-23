@@ -131,7 +131,7 @@ describe('FilterBar', () => {
       expect(wrapper.classList.contains('q-filter-field')).toBe(true)
       // The padding that keeps the text off the ✕ is the field's own, there with or without it (the css is read: jsdom has none).
       const css = readFileSync(join(import.meta.dirname, 'ListScreen.css'), 'utf8')
-      expect(css).toMatch(/\.q-filter-input\s*\{[^}]*padding:\s*9px 30px 9px 12px/)
+      expect(css).toMatch(/\.q-filter-input\s*\{[^}]*padding:\s*0 30px 0 12px/)
     })
   })
 
@@ -169,19 +169,23 @@ describe('FilterBar', () => {
     for (const name of ['All', 'PS3', 'PC', '(unknown)']) expect(pop.getByRole('button', { name })).toBeTruthy()
   })
 
-  it('says what is picked on the button: names for one or two, a count for more', () => {
+  it('says what is picked on the button: the name for one, a count for two or more (H-034)', () => {
     const type: FacetGroup = {
       key: 'type',
       label: 'Medium',
       options: ['Book', 'Game', 'TV', 'Movie'].map((label) => ({ key: label.toLowerCase(), label })),
       keepOrder: true,
     }
+    bar({ facets: [type], selection: { type: new Set(['book']) } })
+    expect(screen.getByRole('button', { name: 'Medium: Book' }).textContent).toBe('Book')
+    cleanup()
+
     bar({ facets: [type], selection: { type: new Set(['book', 'tv']) } })
-    expect(screen.getByRole('button', { name: 'Category: Book, TV' }).textContent).toBe('Book, TV')
+    expect(screen.getByRole('button', { name: 'Medium: Book, TV' }).textContent).toBe('2 of 4')
     cleanup()
 
     bar({ facets: [type], selection: { type: new Set(['book', 'game', 'tv']) } })
-    expect(screen.getByRole('button', { name: 'Category: Book, Game, TV' }).textContent).toBe('3 of 4')
+    expect(screen.getByRole('button', { name: 'Medium: Book, Game, TV' }).textContent).toBe('3 of 4')
   })
 
   it('puts a facet’s options A–Z by shown name, Untagged last, unless it keeps its own order (owner, 2026-09-27)', () => {
@@ -198,12 +202,12 @@ describe('FilterBar', () => {
     }
     bar({ facets: [medium] })
     const names = () => within(screen.getByRole('dialog')).getAllByRole('button').map((button) => button.textContent).filter((name) => name !== 'All')
-    openFacet('Category')
+    openFacet('Medium')
     expect(names().slice(0, 4)).toEqual(['Book', 'Game', 'Movie', '(unknown)'])
 
     cleanup()
     bar({ facets: [{ ...medium, keepOrder: true }] })
-    openFacet('Category')
+    openFacet('Medium')
     expect(names().slice(0, 4)).toEqual(['Movie', '(unknown)', 'Game', 'Book'])
   })
 
@@ -299,7 +303,8 @@ describe('the split Up / Down button in the bar (H-019)', () => {
   it('comes last, after Hide Completed and Collapse, and only when it is given', () => {
     bar({ fold: { collapse: true, onToggle: vi.fn() }, hideDone: { on: false, onToggle: vi.fn() }, ends: { atTop: true, atBottom: false, inView: false, onGo: vi.fn() } })
 
-    const parts = [...document.querySelectorAll('.q-filterbar > *')]
+    // The right-hand group's parts (D71: the group is one box in the bar).
+    const parts = [...document.querySelectorAll('.q-filterbar > .q-filter-right > *')]
     expect(parts.at(-1)).toBe(screen.getByRole('group', { name: 'Jump to an end of the list' }))
     expect(parts.at(-2)!.classList.contains('q-fold')).toBe(true)
   })

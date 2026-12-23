@@ -267,7 +267,6 @@ export const ru: Locale = {
       keep: 'Оставить',
       toggleDone: 'Отметить как завершённое',
       backToLayer: 'Назад к этому окну',
-      clickToEdit: 'Нажми, чтобы изменить',
       showKey: 'Показать ключ',
       hideKey: 'Скрыть ключ',
     },
@@ -303,7 +302,6 @@ export const ru: Locale = {
       closeLabel: 'Закрыть',
       version: 'Версия',
       checkForUpdates: 'Проверить обновления',
-      updatesLater: 'Проверка обновлений появится в следующей версии',
       upToDate: 'Установлена последняя версия Listulator',
       checking: 'Проверяем…',
       available: 'Доступно обновление',
@@ -341,6 +339,8 @@ export const ru: Locale = {
       closeLabel: 'Закрыть',
       theme: 'Тема',
       themeQuantum: 'Quantum',
+      themeExzed: 'eX-Zed',
+      themeChanged: (label: string): string => `Тему заменили: ${label}`,
       skin: 'Шкура',
       screen: 'Экран',
       fullscreen: 'Полноэкранный режим',
@@ -348,9 +348,19 @@ export const ru: Locale = {
       /** A draft from the canvas wording, for the owner to edit (H-022). */
       markOpenGroups: 'Прокачать стрелки групп',
       markOpenGroupsTip: 'Добавляет визуальную подсказку рядом со стрелкой каждой группы, чтобы было быстрее понятно, расхлопнута группа или захлопнута',
+      /** A draft for the owner to review (H-031): the pattern is "About <label>", for a screen reader and on hover. */
+      aboutLabel: (label: string): string => `Об опции ${label}`,
       /** A draft after the canvas wording (H-024), for the owner to edit. */
       showTimeLeft: 'Показывать оставшееся время в Моих Списках',
       showTimeLeftTip: 'Оставшееся время часто приблизительное или ещё определяется; если опция выключена, оно показывается при наведении на прогресс списка',
+      /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
+      updates: 'Обновления',
+      autoCheck: 'Проверять мои списки на новые элементы при запуске',
+      autoCheckTip: 'При запуске Listulator раз в день проверяет списки, взятые из источника, и сообщает, в каких есть что-то новое. Сам он списки не меняет: добавлять новое вы решаете сами кнопкой Обновить список',
+      /** Claude's draft after the owner's English and design's tooltip (X-006), for him to read; no « ». */
+      spectrumBorder: 'Показывать рамку Spectrum',
+      spectrumBorderTip: 'Шире 2560 пикселей приложение перестаёт расти; вокруг него остаются тусклые полосы, как при загрузке с ленты. Выключено: просто чёрный фон',
+      spectrumBorderLotusTip: 'У Lotus нет рамки: бумага тянется до краёв экрана.',
       language: 'Язык интерфейса',
       languages: {
         en: 'English',
@@ -438,6 +448,14 @@ export const ru: Locale = {
         },
       },
     },
+    narrow: {
+      embiggen: 'Embiggen',
+      keep: 'Оставить Quantum',
+      dismiss: 'Закрыть',
+      embiggenLine: (min: number): string => `Для eX-Zed нужно окно шириной не меньше ${min} пикселей.`,
+      screenLine: 'Ваш экран недостаточно велик, чтобы показать eX-Zed во всей красе. Оставайтесь на Quantum: на нём всё помещается лучше.',
+      browserLine: (min: number): string => `Растяните окно браузера минимум до ${min} пикселей в ширину или вернитесь на Quantum.`,
+    },
     skin: {
       button: 'Шкура',
       kicker: 'Шкура',
@@ -463,6 +481,7 @@ export const ru: Locale = {
       browseTip: 'Посмотреть все списки из List Vault, отсортированные по категориям',
       trySample: 'Глянуть Пример Списка',
       sampleFailed: 'Не удалось добавить пример списка. Попробуй ещё раз',
+      samplesCaption: 'Случайная хрень, вперёд! Глянь на эти случайные списки из List Vault',
     },
     vaultBrowser: {
       tab: 'List Vault',
@@ -471,6 +490,8 @@ export const ru: Locale = {
       closeLabel: 'Закрыть List Vault',
       categoriesLabel: 'Категории',
       noListsTip: 'В этой категории пока нет списков List Vault',
+      changelog: 'Изменения',
+      changelogTip: 'Что изменилось в List Vault, на GitHub',
       chooseTitle: 'Категории слева, братан',
       chooseLine: (listCount: number, categories: number): string =>
         `${lists(listCount)} в ${categories} ${selectPlural(categories, 'ru', { one: 'категории', few: 'категориях', many: 'категориях', other: 'категориях' })}`,
@@ -592,7 +613,6 @@ export const ru: Locale = {
 
         return `${itemText} в ${selectPlural(g, 'ru', { one: `${g} группе`, few: `${g} группах`, many: `${g} группах`, other: `${g} группах` })}`
       },
-      noItems: 'Элементов нет (можно насовать позже)',
       assumedDuration: (duration: string): string => `Каждому элементу будет задана длительность по умолчанию: ${duration}`,
       createFailed: 'Не удалось создать список, и хрен пойми почему',
     },
@@ -720,7 +740,6 @@ export const ru: Locale = {
         dragOnList: 'Тащи, чтобы переместить по списку',
         dragWithin: (group: string): string => `Тащи, чтобы изменить порядок внутри группы ${group}`,
         dragGroup: 'Тащи, чтобы переместить всю группу по списку',
-        deleteGroupLabel: 'пусто',
         deleteGroupAria: 'Удалить пустую группу',
         deleteGroupTip: 'Удалить пустую группу -- в ней нет элементов',
         groupRemoved: (name: string): string => `Группа удалена: ${name}`,
@@ -860,6 +879,8 @@ export const ru: Locale = {
         reset: 'Сбросить Список',
         delete: 'Удалить Список',
         exportKicker: 'Экспорт Списка',
+        /** A draft for the owner to review (H-032): the question's form follows the Reorder one, in capitals as it is. */
+        exportTitle: 'Экспортировать Список?',
         exportNote:
           'Сохранить текущий список в формате YAML. Прогресс не сохраняется. Подходит для создания канонических списков и для спискообмена',
         download: 'Скачать Файл',
@@ -868,7 +889,6 @@ export const ru: Locale = {
         reorderQuestion: 'Навести Порядок В Списке?',
         reorderHint:
           '- Группы отсортируются по самому раннему элементу. Содержимое групп тоже отсортируется внутри группы',
-        reorderNote: '- Это одноразовая акция устрашения, которая не блокирует менять порядок вручную',
         cancel: 'Отмена',
         sortNow: 'Отсортировать По Дате',
         restoreSourceOrder: 'Вернуть Исходный Порядок',
@@ -956,11 +976,11 @@ export const ru: Locale = {
         facetPicks: (named: readonly string[]): string => named.join(', '),
         facetSome: (n: number, total: number): string => `${n} из ${total}`,
         facetDropdownLabel: (facet: string, summary: string): string => `${facet}: ${summary}`,
-        facetPickTip: 'Выбери типы для фильтра',
+        facetPickTip: 'Выбери что показывать',
         facetCount: (facet: string, n: number): string => `${facet} · ${n}`,
         facetLabels: {
           Type: 'Тип',
-          Medium: 'Категория',
+          Medium: 'Медиа',
           Language: 'Язык',
           Platform: 'Платформа',
           Recording: 'Запись',
@@ -996,7 +1016,8 @@ export const ru: Locale = {
       sourceCopyNotice: (p: { days: number; source: string }): string => `Копия из источника обновляется каждые ${p.days} дн., этого требует ${p.source}`,
       checkForUpdates: 'Проверить Обновления',
       order: 'Порядок',
-      more: 'Ещё',
+      descMore: 'Ещё',
+      descLess: 'Меньше',
       close: 'Закрыть',
       updates: {
         checkFailed: 'Не удалось проверить обновления',

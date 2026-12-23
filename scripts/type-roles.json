@@ -1,0 +1,1529 @@
+{
+ "source": {
+  "what": "Quantum canvas project/HANDOFF.md, H-038 'Type by meaning: 10 roles' (rule by rule), read 2026-12-11 at canvas v389; design system 1796313650-de9a",
+  "refresh": "Copy again from the canvas when design changes H-038; never edit by hand without logging it",
+  "counts": {
+   "mapped": 153,
+   "change": 102,
+   "offRole": 12,
+   "rules": 165
+  }
+ },
+ "roles": {
+  "t-title": {
+   "weight": 700,
+   "size": 24,
+   "line": 1.1,
+   "tracking": "-0.022em",
+   "family": "sans"
+  },
+  "t-subtitle": {
+   "weight": 700,
+   "size": 19,
+   "line": 1.2,
+   "tracking": "-0.012em",
+   "family": "sans"
+  },
+  "t-heading": {
+   "weight": 600,
+   "size": 15,
+   "line": 1.3,
+   "family": "sans"
+  },
+  "t-name": {
+   "weight": 400,
+   "size": 15,
+   "line": 1.25,
+   "family": "sans"
+  },
+  "t-body": {
+   "weight": 400,
+   "size": 14,
+   "line": 1.45,
+   "family": "sans"
+  },
+  "t-small": {
+   "weight": 400,
+   "size": 12,
+   "line": 1.4,
+   "family": "sans",
+   "note": "H-038 says 12.5; H-043 made it 12"
+  },
+  "t-button": {
+   "weight": 600,
+   "size": 13,
+   "line": 1,
+   "family": "sans"
+  },
+  "t-figure": {
+   "weight": 500,
+   "size": 14,
+   "line": 1.25,
+   "family": "mono"
+  },
+  "t-meta": {
+   "weight": 500,
+   "size": 12,
+   "line": 1,
+   "family": "mono"
+  },
+  "t-caps": {
+   "weight": 500,
+   "size": 11,
+   "line": 1,
+   "tracking": "0.1em",
+   "family": "mono",
+   "capitals": true
+  }
+ },
+ "mapped": [
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-picker-title"
+   ],
+   "change": "line 1.02→1.1",
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-create-title"
+   ],
+   "change": "line 1.02→1.1",
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-home-title"
+   ],
+   "change": "line 1.02→1.1",
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-preview-title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-sheet-title"
+   ],
+   "change": "size 22px→24px, line 1.2→1.1, tracking none→-0.022em",
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-vb-title"
+   ],
+   "change": "line 1.02→1.1",
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-about-title"
+   ],
+   "change": "size 22px→24px, line 1.06→1.1, tracking -0.02em→-0.022em",
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-list-title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-title",
+   "selectors": [
+    ".q-settings-title"
+   ],
+   "change": "size 22px→24px, line 1.06→1.1, tracking -0.02em→-0.022em",
+   "note": null
+  },
+  {
+   "role": "t-subtitle",
+   "selectors": [
+    ".q-tile-name b"
+   ],
+   "change": "size 18px→19px, weight 600→700, tracking -0.01em→-0.012em",
+   "note": null
+  },
+  {
+   "role": "t-subtitle",
+   "selectors": [
+    ".q-pick-item"
+   ],
+   "change": "tracking none→-0.012em",
+   "note": null
+  },
+  {
+   "role": "t-subtitle",
+   "selectors": [
+    ".q-reel-name"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-subtitle",
+   "selectors": [
+    ".q-vb-empty-title"
+   ],
+   "change": "size 18px→19px, weight 600→700, tracking none→-0.012em",
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-error-block b"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-keycard-title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-platpanel-title"
+   ],
+   "change": "size 14px→15px",
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-pop-q"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-preview-group .name"
+   ],
+   "change": "tracking 0.01em→none",
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-vault-title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-about-source-name"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-info-title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-group .name b"
+   ],
+   "change": "tracking 0.01em→none",
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-group-input"
+   ],
+   "change": "tracking 0.01em→none",
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-key-name"
+   ],
+   "change": "size 14px→15px",
+   "note": null
+  },
+  {
+   "role": "t-heading",
+   "selectors": [
+    ".q-key-pop strong"
+   ],
+   "change": "size 14px→15px",
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-hint-list .title"
+   ],
+   "change": "size 14px→15px, weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-input"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-home-row .title"
+   ],
+   "change": "weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-preview-row .title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-result .title"
+   ],
+   "change": "weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-vb-rowname"
+   ],
+   "change": "size 14.5px→15px, weight 600→400",
+   "note": null
+  },
+  {
+   "role": "t-name",
+   "selectors": [
+    ".q-item .title"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-banner"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-picker-sub"
+   ],
+   "change": "size 15px→14px, line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-create-sub"
+   ],
+   "change": "size 15px→14px, line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-error-block p"
+   ],
+   "change": "size 13px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-error-strip"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-input.sm"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-helper-note"
+   ],
+   "change": "line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-helper-progress"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-tired-target"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-tired-picker .filter"
+   ],
+   "change": "size 13px→14px",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-tired-picker .option"
+   ],
+   "change": "size 13px→14px, weight 600→400",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-pick-list"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-pick-why"
+   ],
+   "change": "size 13px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-reel-desc"
+   ],
+   "change": "size 13px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-keycard-body"
+   ],
+   "change": "size 13.5px→14px",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-keycard-link"
+   ],
+   "change": "size 13px→14px, weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-platcard-row .name"
+   ],
+   "change": "weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-platcard-note"
+   ],
+   "change": "line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-platpanel-search"
+   ],
+   "change": "size 13.5px→14px",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-platpanel-name"
+   ],
+   "change": "weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-pbar-head"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-result-more .desc"
+   ],
+   "change": "size 13.5px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-search-stop-note"
+   ],
+   "change": "size 13.5px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-search-progress"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-sheet-explain"
+   ],
+   "change": "line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-sheet-bar"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-toast"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-vb-sub"
+   ],
+   "change": "size 15px→14px, line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-vb-cat"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-vb-empty-line"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-vault-line"
+   ],
+   "change": "size 13.5px→14px",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-about-update-text"
+   ],
+   "change": "size 13.5px→14px, line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-about-credits"
+   ],
+   "change": "size 13.5px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-about-link"
+   ],
+   "change": "size 12.5px→14px, weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-about-source-powers"
+   ],
+   "change": "line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-about-attribution p"
+   ],
+   "change": "size 13.5px→14px, line 1.5→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-combo-list li"
+   ],
+   "change": "size 13.5px→14px",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-edit-note"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-info-text"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-rail-entry"
+   ],
+   "change": "size 13px→14px, weight 500→400",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-list-description"
+   ],
+   "change": "line 1.4→1.45",
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-filter-input"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-body",
+   "selectors": [
+    ".q-settings-check"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-hint-list .sub"
+   ],
+   "change": "size 13px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-field-msg"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-tired-picker .none"
+   ],
+   "change": "line 1.45→1.4",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-reel-note"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-keycard-failed"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-platpanel-note"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-platpanel-sub"
+   ],
+   "change": "size 12px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-platpanel-foot"
+   ],
+   "change": "size 12px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-platpanel-source span"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-pop-note"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-result .meta"
+   ],
+   "change": "size 13px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-result-more .prov"
+   ],
+   "change": "size 13px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-result-more .unavailable"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-tooltip"
+   ],
+   "change": "size 12px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-vault-failed"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-about-update-notice"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-list-linkback"
+   ],
+   "change": "size 12px→12.5px",
+   "note": null
+  },
+  {
+   "role": "t-small",
+   "selectors": [
+    ".q-key-pop"
+   ],
+   "change": "line 1.5→1.4",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-pop-menu button"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-btn"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-facet button"
+   ],
+   "change": "size 12px→13px",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-layer-tab"
+   ],
+   "change": "tracking 0.02em→none",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-platpanel-source button"
+   ],
+   "change": "size 12.5px→13px",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-status-picker button"
+   ],
+   "change": "size 12.5px→13px",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-tabs button"
+   ],
+   "change": "size 14px→13px",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-chip"
+   ],
+   "change": "size 12.5px→13px",
+   "note": null
+  },
+  {
+   "role": "t-button",
+   "selectors": [
+    ".q-fold",
+    ".q-hide-done"
+   ],
+   "change": "size 12.5px→13px",
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-input.code"
+   ],
+   "change": "size 13px→14px, weight 400→500",
+   "note": "keeps its 1.55 line height: it wraps"
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-reel-meta"
+   ],
+   "change": "size 13px→14px",
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-home-summary"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-home-count"
+   ],
+   "change": "size 13px→14px",
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-preview-summary"
+   ],
+   "change": "size 13px→14px",
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-pbar-pct"
+   ],
+   "change": "size 13px→14px",
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-result .n"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-figure",
+   "selectors": [
+    ".q-vb-items",
+    ".q-vb-time"
+   ],
+   "change": "size 13px→14px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-tile-src"
+   ],
+   "change": "tracking 0.06em→none",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-count-chip"
+   ],
+   "change": "weight 600→500",
+   "note": "a counter in a box: digits take no capitals or tracking"
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-field-meta"
+   ],
+   "change": "size 11px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-tired-picker .count"
+   ],
+   "change": "size 11px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-import-readout"
+   ],
+   "change": null,
+   "note": "keeps its 1.4 line height: it wraps"
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-tag"
+   ],
+   "change": "size 11px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-year"
+   ],
+   "change": "size 12.5px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-platcard-row .code"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-platpanel-token"
+   ],
+   "change": "size 11.5px→12px, tracking 0.04em→none",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-platpanel-box"
+   ],
+   "change": "weight 600→500",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-platpanel-code"
+   ],
+   "change": "size 11.5px→12px, tracking 0.04em→none",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-preview-group .count"
+   ],
+   "change": "size 12.5px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-preview-row .mins"
+   ],
+   "change": "size 12.5px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-tooltip.mono"
+   ],
+   "change": null,
+   "note": "keeps its 1.2 line height: it wraps"
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-vb-count"
+   ],
+   "change": "size 11px→12px, weight 600→500",
+   "note": "a counter in a box: digits take no capitals or tracking"
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-vb-caption"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-vb-unknown"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-vault-meta"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-about-version-line"
+   ],
+   "change": "size 12.5px→12px",
+   "note": "keeps its 1.4 line height: it wraps"
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-rail-entry .count"
+   ],
+   "change": "size 11px→12px",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-filter-note"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-droppin > span"
+   ],
+   "change": "size 11px→12px, tracking 0.06em→none",
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-mins"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-group .gcount"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-meta",
+   "selectors": [
+    ".q-key-pop .host"
+   ],
+   "change": "size 11.5px→12px",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-key-chip"
+   ],
+   "change": "size 10.5px→11px, tracking 0.08em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-buffer-hint"
+   ],
+   "change": "size 10.5px→11px, tracking 0.08em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-new"
+   ],
+   "change": "weight 600→500, tracking 0.08em→0.1em, capitals",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-new.item"
+   ],
+   "change": "size 10px→11px, tracking none→0.1em, capitals",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-tag.kind"
+   ],
+   "change": "size 10px→11px, weight 600→500, tracking 0.02em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-alldone"
+   ],
+   "change": "weight 600→500, tracking 0.08em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-plat",
+    ".q-plat-gap"
+   ],
+   "change": "weight 600→500, tracking none→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-platpanel-kicker"
+   ],
+   "change": "tracking 0.12em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-platpanel-section"
+   ],
+   "change": "size 10.5px→11px, tracking 0.12em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-search-stop-caption"
+   ],
+   "change": "tracking 0.14em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-status"
+   ],
+   "change": "weight 600→500, tracking 0.11em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-status.short"
+   ],
+   "change": "size 9.5px→11px, tracking 0.09em→0.1em, capitals",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-vb-sort"
+   ],
+   "change": "tracking 0.12em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-vb-mine"
+   ],
+   "change": "size 9.5px→11px, weight 600→500, tracking 0.09em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-vault-label"
+   ],
+   "change": null,
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-rail-stub .label",
+    ".q-rail-fold .label"
+   ],
+   "change": "size 10px→11px, tracking 0.16em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-key-pill"
+   ],
+   "change": "weight 600→500, tracking 0.06em→0.1em",
+   "note": null
+  },
+  {
+   "role": "t-caps",
+   "selectors": [
+    ".q-kicker"
+   ],
+   "change": "tracking 0.12em→0.1em",
+   "note": null
+  }
+ ],
+ "offRole": [
+  ".q-icon-btn",
+  ".q-icon-btn.rail",
+  ".q-done > span",
+  ".q-input.key",
+  ".q-digit",
+  ".q-result .chev",
+  ".q-wordmark",
+  ".q-about-name",
+  ".q-add-plat-value",
+  ".q-platfield-value",
+  ".q-platfield-caret",
+  ".q-handle"
+ ],
+ "modifiers": [
+  {
+   "selectors": [
+    ".q-btn.primary"
+   ],
+   "role": "t-button",
+   "change": "size 14px→13px: drop the size"
+  },
+  {
+   "selectors": [
+    ".q-btn.primary.sm"
+   ],
+   "role": "t-button",
+   "change": "drop the size (13px)"
+  },
+  {
+   "selectors": [
+    ".q-kicker.section",
+    ".q-kicker.strong"
+   ],
+   "role": "t-caps",
+   "change": "tracking .14em→.1em"
+  },
+  {
+   "selectors": [
+    ".q-preview-group"
+   ],
+   "role": "t-heading",
+   "change": "size 14px→15px"
+  },
+  {
+   "selectors": [
+    ".q-input::placeholder",
+    ".q-add-plat-value.empty",
+    ".q-platfield-value.empty",
+    ".q-tagchoice-value.empty"
+   ],
+   "role": "t-body",
+   "change": null
+  },
+  {
+   "selectors": [
+    ".q-chip.help",
+    ".q-chip.choice"
+   ],
+   "role": "t-button",
+   "change": "drop the 13px"
+  },
+  {
+   "selectors": [
+    ".q-group .q-pct",
+    ".q-group .q-left"
+   ],
+   "role": "t-meta",
+   "change": null,
+   "note": "stay 12px"
+  },
+  {
+   "selectors": [
+    ".q-group .q-left.all-done"
+   ],
+   "role": "t-caps",
+   "change": null,
+   "note": "stays 11px"
+  },
+  {
+   "selectors": [
+    ".q-pct",
+    ".q-count",
+    ".q-left"
+   ],
+   "role": "t-figure",
+   "change": "weight 500 (q-pct 600→500)"
+  },
+  {
+   "selectors": [
+    ".q-left.all-done"
+   ],
+   "role": "t-caps",
+   "change": "600→500, 11px in the header too"
+  },
+  {
+   "selectors": [
+    ".q-vault-label"
+   ],
+   "role": "t-subtitle",
+   "change": "20px→19px, tracking −0.015em→−0.012em, line 1.1→1.2",
+   "note": "on exzed only (Quantum)"
+  },
+  {
+   "selectors": [
+    ".q-vault-caption"
+   ],
+   "role": "t-small",
+   "change": "13px→12px, line 1.45→1.4",
+   "note": "on exzed only (Quantum)"
+  },
+  {
+   "selectors": [
+    ".q-help-pop"
+   ],
+   "role": "t-small",
+   "change": "line 1.5→1.4",
+   "note": "on exzed only (Quantum)"
+  },
+  {
+   "selectors": [
+    ".q-help-pop strong"
+   ],
+   "role": "t-heading",
+   "change": "14px→15px",
+   "note": "on exzed only (Quantum)"
+  },
+  {
+   "selectors": [
+    ".q-pop-menu .q-btn"
+   ],
+   "role": "t-button",
+   "change": null,
+   "note": "on exzed only (Quantum)"
+  },
+  {
+   "selectors": [
+    ".q-vb-changelog"
+   ],
+   "role": "t-body",
+   "change": null,
+   "note": "H-036, built in 58.3 (400 14px; the 54.2 t-link is gone)"
+  },
+  {
+   "selectors": [
+    ".q-list-description"
+   ],
+   "role": "t-body",
+   "change": "line 1.45",
+   "note": "H-037, built in 58.4"
+  },
+  {
+   "selectors": [
+    ".q-desc-toggle"
+   ],
+   "role": "t-button",
+   "change": null,
+   "note": "H-037, built in 58.4"
+  },
+  {
+   "selectors": [
+    ".q-list-desc"
+   ],
+   "role": "t-body",
+   "change": "line 1.4→1.45",
+   "note": "H-037, built in 58.4: the wrapper of the description and its control; the description itself is `.q-list-description`"
+  }
+ ],
+ "keptInRole": [
+  ".q-banner b",
+  ".q-vb-cat.on",
+  ".q-vb-name::after",
+  ".q-result.q-hint .title"
+ ],
+ "glyphs": [
+  ".q-platpanel-token span",
+  ".q-rail-toggle",
+  ".q-rail-entry .tick",
+  ".q-about-logo",
+  ".q-wordmark > b"
+ ],
+ "codeSet": [
+  {
+   "where": "ProgressSentence's SENTENCE_SIZES.header",
+   "today": "15/14/15",
+   "role": "t-figure",
+   "change": "14 for all three; .group stays 12 (t-meta)"
+  },
+  {
+   "where": "MeterBar's px",
+   "today": "follows the sentence size",
+   "role": "t-figure",
+   "change": "follows the sentence size (14)"
+  }
+ ],
+ "goneWith": [
+  ".q-group-delete (H-035)"
+ ],
+ "baseRules": [
+  {
+   "selector": "body",
+   "note": "the root: 15px / 1.45, what an element with no role inherits. Not in H-038: a question for design"
+  },
+  {
+   "selector": "button",
+   "note": "`font: inherit`, a form reset"
+  },
+  {
+   "selector": "input",
+   "note": "`font: inherit`, a form reset"
+  },
+  {
+   "selector": "textarea",
+   "note": "`font: inherit`, a form reset"
+  },
+  {
+   "selector": "select",
+   "note": "`font: inherit`, a form reset"
+  }
+ ]
+}

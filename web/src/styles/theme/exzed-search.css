@@ -1,0 +1,301 @@
+/*
+ * eX-Zed's search results (Phase 51, 51.8, X-007; design's Row card and the New List board), drawn on Quantum's own classes: a result is a flat two-line row (the name over its detail, 8px apart) with
+ * 8px of padding round it, 16px between its parts, the board's chevron (the row-fold triangle's place, the drawing replaced) and its count in a 200px column on the right (the number, then a dim
+ * ITEMS); hover fills it with the highlight and turns its text `acc-ink`; open, its details sit 32px in under a 2px `frame` rule on their left, 16px text on 24px leading, with no tint of the row and
+ * no rule between. Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-result {
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px 8px 8px;
+  border-bottom: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-result[aria-expanded='true'] {
+  border-bottom: 0;
+  background: transparent;
+}
+html.theme-exzed .q-result:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-result:where(:not(:disabled)):hover .meta,
+html.theme-exzed .q-result:where(:not(:disabled)):hover .n .q-kicker {
+  color: var(--zx-hl-ink);
+}
+/* The chevron: 16px, in the row's ink, the stock drawing hidden. */
+html.theme-exzed .q-result .chev {
+  align-self: center;
+  position: static;
+  width: 16px;
+  height: 16px;
+  font-size: 0;
+  color: inherit;
+}
+html.theme-exzed .q-result .chev > * {
+  display: none;
+}
+html.theme-exzed .q-result .chev::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1H2zM3 2h1v1H3zM4 3h1v2H4zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1H2zM3 2h1v1H3zM4 3h1v2H4zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-result[aria-expanded='true'] .chev::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-result .main {
+  align-self: center;
+}
+html.theme-exzed .q-result .line1 {
+  gap: 8px;
+}
+html.theme-exzed .q-result .title {
+  letter-spacing: 0;
+}
+html.theme-exzed .q-result .meta {
+  margin-top: 8px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.theme-exzed .q-result .n {
+  width: 200px;
+  justify-content: flex-end;
+  gap: 8px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+html.theme-exzed .q-result .n .q-kicker {
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+
+html.theme-exzed .q-result-more {
+  gap: 12px;
+  margin: 2px 0 8px 32px;
+  padding: 8px 16px 16px;
+  border-bottom: 0;
+  border-left: 2px solid var(--zx-frame);
+  background: transparent;
+  line-height: 24px;
+}
+html.theme-exzed .q-result-more .desc {
+  letter-spacing: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-result-more .prov,
+html.theme-exzed .q-result-more .unavailable {
+  letter-spacing: 0;
+}
+
+/*
+ * The no-key card, the progress line and the error block of the Search tab against their boards (57.12l, NL1 to NL4; NewList-Search-NoKey and NewList-Search-Books). The card is a 2px `frame` box on the
+ * paper, 16px of padding and 8px between its parts (Quantum: a 1px `rule` box on `fill`, 14px 16px and 12), the title and the words 16px on 24px lines in `ink` and `ink2` (600 15px and 13.5px). Its row
+ * stands 16px under the words (the gap and 8px more, as the board's `margin-top:8px`), its fields share the row's width (Quantum: 200px each, 300px for one) from a 344px basis, the room "Your Client Secret" needs at 16px with the eye (Quantum's 200px
+ * cut it off), so a row that cannot hold them wraps rather than squeezing them, 16px apart, and Save is 40px (Quantum's `calc(18px + 16.8px + 2px)`). The link stays in the row, where the app has it (structure is
+ * the app's, DESIGN.md section 1); the board draws it on a line of its own, and at the window's usual widths it wraps to one 16px under the row, because the two fields and Save fill the row first. The card is 24px above the search form (its own margin since 57.12m, which replaced the column's 14px gap with the board's margins).
+ * The progress line has no box (the board draws none): a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, DECISIONS 57.12.0) in 16px on a 24px line, in `ink2` (it only informs: D47; `ctl` from 57.12o until D66, 2026-11-29, which called the board's `dim ctlc` its error); its 32px under
+ * the facets is the column's (57.12m). The search's error block stops at 800px, as the board's does; the Preview's own cap is PV4's, so the rule is the Search tab's.
+ */
+html.theme-exzed .q-keycard {
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  border: 2px solid var(--zx-frame);
+}
+html.theme-exzed .q-keycard-body {
+  letter-spacing: 0;
+}
+html.theme-exzed .q-keycard-row {
+  gap: 16px;
+  margin-top: 8px;
+}
+html.theme-exzed .q-keycard-field,
+html.theme-exzed .q-keycard-field.one {
+  flex: 1 1 344px;
+  width: auto;
+  min-width: 0;
+}
+html.theme-exzed .q-keycard-row > .q-btn {
+  height: 40px;
+}
+
+html.theme-exzed .q-search-progress {
+  gap: 8px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* The list's own loading line (a spinner and its words) is 8px apart too, the Spinner card's gap (D66, 2026-11-29; Quantum's is 10px). Its padding is `exzed-list-gutters.css`, which is padding only. */
+html.theme-exzed .q-list-progress {
+  gap: 8px;
+}
+
+html.theme-exzed .q-search .q-error-block {
+  max-width: 800px;
+}
+
+/*
+ * The Search tab's rhythm and parts against the boards (57.12m, NL5 to NL10; NewList-Search, -Books, -Music). Quantum's tab is one 14px-gap column; the boards draw margins, so here the column has no gap and
+ * each part has its own above it: the facets 16px under the form, the progress line 32px under the facets and a notice (an error block or a strip) 24px, the results 32px under whatever comes before
+ * them and 24px under a notice; the head 8px above the first row (NL5). The sentence under the query field, which the board does not draw, is 8px under the form. The form's field is 16px from Search
+ * (NL6, was 10) and the facets' kicker 16px from the first chip (NL10, was 12: 4px of margin and the row's 8px gap, now 8 and 8). The results head is the `lab` kicker and, to its right, the 4px checker
+ * dither the Home's category head has, 16px apart, with no line under it (NL7; Quantum: a solid 2px rule). Rows are 2px apart and 2px from their details, which keep their 8px under them (NL8); an open row's
+ * actions are 12px under its provenance line (Quantum's 2px margin on top of the details' gap) and its description has no width cap (NL9 had 960px; D67 took it off, as in Quantum). The Mega group's own spacing and the stop block's are NL11 and NL13.
+ */
+html.theme-exzed .q-search {
+  gap: 0;
+}
+html.theme-exzed .q-search > .q-field-msg {
+  margin-top: 8px;
+}
+html.theme-exzed .q-search-form {
+  gap: 16px;
+}
+html.theme-exzed .q-search-facet {
+  margin-top: 16px;
+}
+html.theme-exzed .q-search-facet .q-kicker {
+  margin-right: 8px;
+}
+html.theme-exzed .q-search-slot {
+  margin-top: 24px;
+}
+html.theme-exzed .q-search-slot:has(.q-search-progress) {
+  margin-top: 32px;
+}
+html.theme-exzed .q-search-results {
+  margin-top: 32px;
+}
+html.theme-exzed .q-search-slot:not(:empty) + .q-search-results {
+  margin-top: 24px;
+}
+html.theme-exzed .q-search-results-head {
+  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+  padding: 0;
+  border-bottom: 0;
+}
+html.theme-exzed .q-search-results-head::after {
+  content: '';
+  flex: 1;
+  height: 4px;
+  background: repeating-conic-gradient(var(--zx-frame) 0 25%, var(--zx-paper) 0 50%) 0 0 / 4px 4px;
+}
+html.theme-exzed .q-result + .q-result {
+  margin-top: 2px;
+}
+/* The board's list is a flex column: its 2px gap and the details' 8px margin add up to 10px. This column is a block, where adjoining margins collapse (the larger wins), so the 10px is written out. */
+html.theme-exzed .q-result-more + .q-result {
+  margin-top: 10px;
+}
+html.theme-exzed .q-result-more .actions {
+  margin-top: 0;
+}
+
+/*
+ * The Mega best-bet group, the end-of-results block and the "preview unavailable" line against the NewList-Search board (57.12n, NL11 to NL14). The group (`.q-hint-group`: the row and, open, its block) is closed by a
+ * 4px checker band, 8px under it and 16px above what follows (the band's own padding, so the open block's 8px margin does not collapse into it: 16px under an open block); its open block is `padding:0 16px 8px` (Quantum:
+ * the result block's `8px 16px 16px`) with its lists `padding:8px 0`, a 16px gap to a 40px [Open], no line between them, the title and the dim line 16px on 24px lines 8px apart (Quantum: 10px, 12px, 500 14px,
+ * 13px, 3px, and 1px lines), [See all] with 8px over it and no line; the title is regular (4A's 600 is Quantum's) and the icon the board's 16px pixel icon in `ink` (a stroke icon at 14px; NL12). The end-of-results
+ * block is a 2px `ink` rule 16px under the last row, its parts 16px under it and 12px apart, the caption a 16px `lab` line of 24px, the note 16px dim on 24px (Quantum: 1px `rule`, 14px 6px 4px, 10px, 500 11px
+ * mono, 13.5px; NL13). The "preview unavailable" line is a 16px pixel (!) and the sentence in `ink2` (`ctl` from 57.12n until D66, 2026-11-29: it only informs), 8px apart (NL14; the mark is the field message's).
+ */
+html.theme-exzed .q-hint-group::after {
+  content: '';
+  display: block;
+  box-sizing: content-box;
+  height: 4px;
+  padding: 8px 0 16px;
+  background: repeating-conic-gradient(var(--zx-frame) 0 25%, var(--zx-paper) 0 50%) 0 0 / 4px 4px;
+  background-origin: content-box;
+  background-clip: content-box;
+}
+html.theme-exzed .q-result.q-hint .title {
+  font-weight: 400;
+}
+html.theme-exzed .q-hint-icon {
+  width: 16px;
+  height: 16px;
+  stroke: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM4 1h1v1H4zM7 1h1v1H7zM2 2h4v1H2zM7 2h1v1H7zM2 3h1v1H2zM5 3h3v1H5zM0 4h4v1H0zM5 4h1v1H5zM0 5h6v1H0zM0 6h4v2H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM4 1h1v1H4zM7 1h1v1H7zM2 2h4v1H2zM7 2h1v1H7zM2 3h1v1H2zM5 3h3v1H5zM0 4h4v1H0zM5 4h1v1H5zM0 5h6v1H0zM0 6h4v2H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-hint-icon > * {
+  display: none;
+}
+html.theme-exzed .q-hint-more {
+  gap: 0;
+  padding: 0 16px 8px;
+}
+html.theme-exzed .q-hint-list {
+  gap: 16px;
+  padding: 8px 0;
+}
+html.theme-exzed .q-hint-list + .q-hint-list {
+  border-top: 0;
+}
+html.theme-exzed .q-hint-list .info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.theme-exzed .q-hint-line {
+  gap: 8px;
+}
+html.theme-exzed .q-hint-list .title {
+  line-height: 24px;
+  letter-spacing: 0;
+}
+html.theme-exzed .q-hint-list .sub {
+  margin-top: 0;
+  letter-spacing: 0;
+}
+html.theme-exzed .q-hint-all {
+  padding-top: 8px;
+  border-top: 0;
+}
+
+html.theme-exzed .q-search-stop {
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border-top: 2px solid var(--zx-ink);
+  line-height: 24px;
+}
+html.theme-exzed .q-search-stop-caption {
+  line-height: 24px;
+  color: var(--zx-lab);
+}
+
+html.theme-exzed .q-result-more .unavailable {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html.theme-exzed .q-result-more .unavailable::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+}

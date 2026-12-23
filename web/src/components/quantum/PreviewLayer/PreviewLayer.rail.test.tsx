@@ -43,10 +43,19 @@ const GROUPED = {
   ],
 }
 
+
+// H-019's numbers are worked at the 1080px card the rule was drawn with. Quantum's own card is 1280px since 58.0 (railPlacement.geometry.test.ts holds that), so these
+// tests give the page the 1080px token and the rule is the same one at another width.
+const CARD_TOKEN = '--layer-max-list'
+const pinCard1080 = () => document.documentElement.style.setProperty(CARD_TOKEN, '1080px')
+const unpinCard = () => document.documentElement.style.removeProperty(CARD_TOKEN)
+
 beforeEach(() => {
   store.clear()
+  pinCard1080()
 })
 afterEach(() => {
+  unpinCard()
   cleanup()
   vi.resetAllMocks()
 })

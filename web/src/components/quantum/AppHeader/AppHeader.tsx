@@ -1,25 +1,29 @@
 import './AppHeader.css'
 import { useEffect, useRef, useState } from 'react'
-import { Info, Power, Settings } from 'lucide-react'
+import { CircleHelp, Power, Settings } from 'lucide-react'
 import { IconButton } from '../Button/Button.js'
 import { ConfirmPopover } from '../ConfirmPopover/ConfirmPopover.js'
+import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 import { Wordmark } from '../Wordmark/Wordmark.js'
 import { SkinButton } from './SkinButton.js'
 import { copy } from '../../../locale/index.js'
 import type { Skin } from '../../../lib/preferences/skin.js'
+import type { ExzedSkin } from '../../../lib/preferences/exzedSkins.js'
 import { HOLD_RENEW_MS, type AppQuit } from '../../../lib/appQuit.js'
 import type { NavigationRun } from '../layerStack/LayerStackContext.js'
 
 export interface AppHeaderProps {
   skin: Skin
   onSkinChange: (skin: Skin) => void
+  exzedSkin: ExzedSkin
+  onExzedSkinChange: (skin: ExzedSkin) => void
   onSettings: () => void
   onAbout: () => void
   /** The desktop app's way to end itself (task 16.2b); none in the browser build, and then no button. */
   quit?: AppQuit | undefined
   /**
    * A whole-list run (Reset, Restore order, an Undo) is going on (H-015): Settings and About, which would open a layer, are disabled and say what
-   * they wait for, and Quit asks first, naming the list, because the list is half-done until the run ends.
+   * they wait for, and Quit asks first, naming the list, because quitting cancels the run (the list stays as it was: every rewrite is all-or-nothing since 53.5).
    */
   run?: NavigationRun | undefined
 }
@@ -30,19 +34,19 @@ export interface AppHeaderProps {
  * on the desktop Quit (macOS) or Exit (Windows) last. Takes no plate — plates
  * belong to layer headers.
  */
-export function AppHeader({ skin, onSkinChange, onSettings, onAbout, quit, run }: AppHeaderProps) {
+export function AppHeader({ skin, onSkinChange, exzedSkin, onExzedSkinChange, onSettings, onAbout, quit, run }: AppHeaderProps) {
   const wait = run ? { title: copy.quantum.hold.wait[run.kind], disabled: true } : {}
 
   return (
     <header className="q-appheader">
       <Wordmark />
       <div className="tools">
-        <SkinButton skin={skin} onSkinChange={onSkinChange} />
+        <SkinButton skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} />
         <IconButton label={copy.quantum.appHeader.settings} onClick={onSettings} {...wait}>
-          <Settings width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+          <ThemedIcon name="settings" fallback={<Settings width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
         </IconButton>
         <IconButton label={copy.quantum.appHeader.about} onClick={onAbout} {...wait}>
-          <Info width={17} height={17} strokeWidth={1.8} aria-hidden="true" />
+          <ThemedIcon name="help" fallback={<CircleHelp width={17} height={17} strokeWidth={1.8} aria-hidden="true" />} />
         </IconButton>
         {quit && <QuitButton quit={quit} run={run} />}
       </div>
@@ -96,8 +100,8 @@ function QuitButton({ quit, run }: { quit: AppQuit; run: NavigationRun | undefin
 
   return (
     <>
-      <IconButton ref={button} label={words.action} onClick={(event) => setAnchor(event.currentTarget)}>
-        <Power width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+      <IconButton ref={button} label={words.action} aria-expanded={anchor !== null} onClick={(event) => setAnchor(event.currentTarget)}>
+        <ThemedIcon name="quit" fallback={<Power width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
       </IconButton>
       <ConfirmPopover
         open={anchor !== null}
@@ -107,7 +111,7 @@ function QuitButton({ quit, run }: { quit: AppQuit; run: NavigationRun | undefin
         kicker={words.action}
         question={run ? text.running.question[quit.platform](run.listName) : words.question}
         note={run ? text.running.note : text.note}
-        danger={running}
+        // Quit is never red, even while a run goes on: red is only the final confirm of a delete (H-029, design D4).
         focusKeep={running}
         onKeep={() => setAnchor(null)}
         keepLabel={run ? text.running.keep : text.cancel}

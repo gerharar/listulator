@@ -9,32 +9,40 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
+  /* The counter is the meta role (12px, one line) and the label the caps role (11px): the row is the counter's height with or without it, so the window does not grow a pixel when the counter appears (item-note.spec). */
+  min-height: 12px;
 }
 /* The prototype's label-row counter: the label's mono face, not upper-cased or spaced, digits that do not jump. */
 .q-field-meta {
-  font: 500 11px/1 var(--font-mono);
-  color: var(--ink);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  color: var(--c-text-ink);
 }
 .q-input {
   width: 100%;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  background: var(--field);
-  color: var(--ink);
-  font: 400 15px/1.2 var(--font-sans);
+  /* 40px (`control-h`, H-042, 61.1): the height sets it, not the padding and the line. A textarea grows with its rows (below). */
+  height: var(--control-h);
+  padding: 0 13px;
+  border: 1px solid var(--c-field-line);
+  background: var(--c-surface-ground);
+  color: var(--c-text-ink);
+  font: var(--type-name) var(--font-sans);
+  line-height: 1.2;
 }
 /* A field whose value is wrong (H-004, H-006; DS card Field, state Invalid): a 2px ink border with the padding one pixel
    less, so the field keeps its size; never red (README: errors are never red). */
 .q-input[aria-invalid='true'] {
-  border: 2px solid var(--ink);
+  border: 2px solid var(--c-field-invalid);
+  padding: 0 12px;
+}
+textarea.q-input[aria-invalid='true'] {
   padding: 10px 12px;
 }
 .q-input.sm[aria-invalid='true'] {
-  padding: 8px 10px;
+  padding: 0 10px;
 }
 .q-input.key[aria-invalid='true'] {
-  padding: 8px 35px 8px 10px;
+  padding: 0 35px 0 10px;
 }
 /* The sentence under a wrong field: the icon and one sentence in the ink colour. */
 .q-field-msg {
@@ -42,25 +50,36 @@
   align-items: flex-start;
   gap: 7px;
   margin-top: -2px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--ink);
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-ink);
 }
 .q-field-msg svg {
   flex: none;
   margin-top: 1px;
 }
+/* A form control's computed `font-variant-numeric` is `normal` (the browser's own control font resets it), so these two take no `inherit`: the page's tabular figures
+   would reach the fields' values, which the roles' shorthand did not do before. And the shorthand resets the field's 1.2 line (a field's line is its box), so it is said again. */
 .q-input::placeholder {
+  font: var(--type-body) var(--font-sans);
   font-style: italic;
-  font-size: 14px;
-  color: var(--ink3);
+  line-height: 1.2;
+  color: var(--c-muted-ink);
 }
+/* A textarea grows with its rows: no fixed height, and the padding makes its first line. */
+textarea.q-input {
+  height: auto;
+  padding: 11px 13px;
+}
+/* 36px (`toolbar-h`): the small fields, in popovers, the list toolbar and the Add row. */
 .q-input.sm {
-  padding: 9px 11px;
-  font-size: 14px;
+  height: var(--toolbar-h);
+  padding: 0 11px;
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.2;
 }
 .q-input.key {
-  padding: 9px 36px 9px 11px;
+  padding: 0 36px 0 11px;
   font: 500 14px/1.2 var(--font-mono);
 }
 /* Edge's engine (WebView2, the Windows desktop app) draws its own reveal eye in a password field once it holds
@@ -70,12 +89,13 @@
   display: none;
 }
 .q-input[readonly] {
-  background: var(--fill);
-  color: var(--ink3);
+  background: var(--c-panel-ground);
+  color: var(--c-muted-ink);
   cursor: text;
 }
 .q-input.code {
-  font: 400 13px/1.55 var(--font-mono);
+  font: var(--type-figure) var(--font-mono);
+  line-height: 1.55;
   resize: none;
 }
 .q-input:not(.code) {
@@ -84,19 +104,6 @@
 
 .q-buffer {
   position: relative;
-}
-.q-buffer-hint {
-  position: absolute;
-  right: 9px;
-  bottom: 13px;
-  padding: 3px 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  font: 500 10.5px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink3);
-  pointer-events: none;
 }
 
 .q-key {
@@ -116,9 +123,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
 .q-key button:hover {
-  color: var(--ink);
+  color: var(--c-icon-hover);
 }

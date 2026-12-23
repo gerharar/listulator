@@ -37,6 +37,14 @@ fn clamp_start(start: i64, length: i64, low: i64, room: i64) -> i64 {
   start.clamp(low, low + room - length)
 }
 
+/// An inner size grown to the minimum: each side at least `minimum` (logical pixels) at the screen's `scale`, in physical pixels. The window-state plugin restores a saved size past
+/// the window's minimum, so a size saved before there was one (H-049) would come back small.
+pub fn at_least(inner: (u32, u32), minimum: (f64, f64), scale: f64) -> (u32, u32) {
+  let physical = |logical: f64| (logical * scale).round() as u32;
+
+  (inner.0.max(physical(minimum.0)), inner.1.max(physical(minimum.1)))
+}
+
 /// `None` when the window is inside `work` (give or take `TOLERANCE`); otherwise the shrink and the position that put all of it
 /// inside: no larger than `work`, and as near to where it was as it can be.
 pub fn fit(window: Rect, work: Rect) -> Option<Fit> {
@@ -70,6 +78,27 @@ mod tests {
   /// The owner's screen (1.0.1, 2026-10-14): a 3440 x 1440 monitor right of a 1920-wide one, 125% scale, taskbar at the bottom
   /// (about 50 pixels): usable area 1920, 0 to 5360, 1390.
   const ULTRAWIDE: Rect = rect(1920, 0, 3440, 1390);
+
+  #[test]
+  fn grows_a_size_saved_below_the_minimum_at_the_screens_scale() {
+    assert_eq!(at_least((1000, 800), (800.0, 600.0), 2.0), (1600, 1200));
+    assert_eq!(at_least((640, 480), (800.0, 600.0), 1.25), (1000, 750));
+  }
+
+  #[test]
+  fn grows_only_the_side_that_is_short_and_leaves_a_big_enough_window_alone() {
+    assert_eq!(at_least((1400, 500), (800.0, 600.0), 1.0), (1400, 600));
+    assert_eq!(at_least((800, 600), (800.0, 600.0), 1.0), (800, 600));
+    assert_eq!(at_least((3000, 2000), (800.0, 600.0), 2.0), (3000, 2000));
+  }
+
+  #[test]
+  fn shrinks_a_first_launch_window_to_a_screen_narrower_than_it() {
+    // The configured first size, 1184 x 600 (X-046), at 125% is 1480 x 750; a 1366 x 768 screen less its taskbar is narrower.
+    let fit = fit(rect(0, 0, 1480, 750), rect(0, 0, 1366, 720)).unwrap();
+
+    assert_eq!(fit, Fit { shrink_width: 114, shrink_height: 30, x: 0, y: 0 });
+  }
 
   #[test]
   fn leaves_a_window_that_fits_alone() {

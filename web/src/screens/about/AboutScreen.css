@@ -17,19 +17,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 24px;
-  border-bottom: 2px solid var(--rule);
+  padding: 18px var(--gutter);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-about-head > :not(.q-plate) {
   position: relative;
 }
 
 .q-about-title {
+  color: var(--c-title-ink);
   margin: 0;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 
 .q-about-body {
@@ -37,7 +37,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 26px 24px 30px;
+  padding: 26px var(--gutter) 30px;
 }
 
 /* Left-aligned, not centred. */
@@ -65,7 +65,7 @@
   font-size: 34px;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 .q-about-update-block {
@@ -80,8 +80,8 @@
   --q-update-gap: 16px;
   gap: 10px var(--q-update-gap);
   padding: 12px 14px;
-  border: 1px solid var(--rule);
-  background: var(--fill);
+  border: 1px solid var(--c-rule-line);
+  background: var(--c-tint-ground);
 }
 /* The wash is the plate, absolutely positioned behind: everything else sits above it. */
 .q-about-update-block > :not(.q-plate) {
@@ -90,15 +90,17 @@
 .q-about-update-text {
   display: grid;
   gap: 3px;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--ink);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-ink);
   white-space: nowrap;
 }
 .q-about-version-line {
-  font: 500 12.5px/1.4 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
+  /* It wraps: the line of a wrapping secondary text, t-small's, not t-meta's one line. */
+  line-height: var(--type-small-line);
   font-variant-numeric: tabular-nums;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 /*
  * The notice row (canvas H-017): a full-width row under the status column and the button, in the card's wrapping flex. It takes no
@@ -117,8 +119,8 @@
   gap: 6px;
   /* The card's column gap is counted once more for a third item when the card sizes itself to its content; the negative margin takes it back, so the card is as wide with the row as without. */
   margin: 0 calc(-1 * var(--q-update-gap)) 0 0;
-  font: 400 12.5px/1.4 var(--font-sans);
-  color: var(--ink2);
+  font: var(--type-small) var(--font-sans);
+  color: var(--c-text-2-ink);
   white-space: normal;
   text-wrap: var(--q-text-wrap, pretty);
 }
@@ -126,7 +128,7 @@
   flex: none;
   /* Level with the middle of the first line (12.5px at 1.4 is 17.5px tall; the icon is 13px). */
   margin-top: 2px;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /*
@@ -165,29 +167,29 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
 }
 .q-about-sep {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-about-credit-link {
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  color: var(--ink);
+  color: var(--c-link-ink);
   white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--c-link-underline);
   text-underline-offset: 3px;
 }
 /* Only the underline changes on hover. */
 .q-about-credit-link:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: var(--c-link-hover);
 }
 .q-about-credit-link > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /* The data sources' links: the host name in the text font (owner, 2026-10-05: mono is for figures and labels, not links) and a quiet ↗. */
@@ -195,8 +197,9 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  font: 500 12.5px/1.2 var(--font-sans);
-  color: var(--ink);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.2;
+  color: var(--c-link-ink);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -204,7 +207,7 @@
   text-decoration: underline;
 }
 .q-about-link > span {
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 /* 2. Data sources. */
@@ -216,7 +219,7 @@
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
 }
 
 /* The same side padding open or closed, so nothing moves when TMDB's row unfolds. */
@@ -226,20 +229,21 @@
   align-items: baseline;
   gap: 6px 16px;
   padding: 12px 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-divider-line);
 }
 
 .q-about-source-name {
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.25;
-  color: var(--ink);
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  /* A name in a row that never wraps: t-name's line, not t-heading's. */
+  line-height: var(--type-name-line);
+  color: var(--c-text-ink);
 }
 
 .q-about-source-powers {
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
   text-wrap: var(--q-text-wrap, pretty);
 }
 
@@ -248,10 +252,10 @@
   cursor: pointer;
 }
 .q-about-tmdb:not(.open):hover {
-  background: var(--hover);
+  background: var(--c-hover-ground);
 }
 .q-about-tmdb.open {
-  background: var(--fill);
+  background: var(--c-tint-ground);
 }
 
 .q-about-toggle {
@@ -277,7 +281,7 @@
   width: 12px;
   position: relative;
   top: calc(4.5px - 0.36375em);
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-about-chevron .q-triangle {
   transition: transform 160ms ease;
@@ -290,7 +294,7 @@
   grid-column: 1 / -1;
   margin-top: 8px;
   padding: 14px 0 2px;
-  border-top: 1px dashed var(--line);
+  border-top: 1px dashed var(--c-line-line);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -314,9 +318,9 @@
   flex: 1;
   min-width: 220px;
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--ink);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-ink);
 }
 
 /*

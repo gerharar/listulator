@@ -1,3 +1,8 @@
+/* The group (the row and, open, its block) in one element, so a theme can close it with a band of its own; it takes no part in the layout. */
+.q-hint-group {
+  display: contents;
+}
+
 /*
  * The best-bet row above a search's results (design `search-mega-promo`, 4A). It is a result row: the row, its
  * chevron, its open block and its type come from SearchResultRow.css. What it adds is small: an ink icon after the
@@ -5,7 +10,7 @@
  */
 .q-hint-icon {
   flex: none;
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 
 /*
@@ -17,13 +22,13 @@
   font-weight: 600;
 }
 .q-result.q-hint {
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-result.q-hint[aria-expanded='true'] {
   border-bottom: 0;
 }
 .q-result-more.q-hint-more {
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 
 /* The subline is one fixed line of text, kept to one line. */
@@ -44,7 +49,7 @@
   padding: 10px 0;
 }
 .q-hint-list + .q-hint-list {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-divider-line);
 }
 .q-hint-list .info {
   flex: 1;
@@ -57,21 +62,21 @@
   min-width: 0;
 }
 .q-hint-list .title {
-  font: 500 14px/1.25 var(--font-sans);
-  color: var(--ink);
+  font: var(--type-name) var(--font-sans);
+  color: var(--c-text-ink);
 }
 .q-hint-list .sub {
   margin-top: 3px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 13px/1.4 var(--font-sans);
-  color: var(--ink2);
+  font: var(--type-small) var(--font-sans);
+  color: var(--c-text-2-ink);
 }
 .q-hint-list .q-btn {
   flex: none;
 }
 .q-hint-all {
   padding-top: 4px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--c-divider-line);
 }

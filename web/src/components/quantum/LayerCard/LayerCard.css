@@ -16,22 +16,20 @@
    */
   display: flex;
   flex-direction: column;
-  max-width: 1080px;
+  /* Design's clamp (H-043, 61.4): the screen less --layer-margin, between --layer-min and the cap, so a layer is 1080 up to a 1440 screen and 1280 from 1920. The cap is --layer-max; a list or a Preview names its own
+     (App sets --layer-cap to --layer-max-list), which is the same number in Quantum. The stage's side gap (20px) still decides the width of a window narrower than the minimum, as it did. eX-Zed's margin is 0: its
+     width is its own cap and its own gap. */
+  max-width: calc(clamp(var(--layer-min), calc(100% - var(--layer-margin)), var(--layer-cap, var(--layer-max))) - 2 * var(--peek-inset, 0px));
   margin: 0 auto;
-  background: var(--card);
-  border: 2px solid var(--rule);
+  background: var(--c-surface-ground);
+  border: 2px solid var(--c-frame-line);
   overflow: hidden;
-  box-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.22),
-    0 3px 10px rgba(0, 0, 0, 0.1);
-  color: var(--ink);
+  box-shadow: var(--e-layer-rest);
+  color: var(--c-text-ink);
   transform-origin: 50% 0%;
   transition:
-    top 300ms cubic-bezier(0.22, 0.7, 0.2, 1),
-    transform 300ms cubic-bezier(0.22, 0.7, 0.2, 1);
-}
-.q-layer.wide {
-  max-width: 1400px;
+    top var(--d-layer-shift) var(--ease),
+    transform var(--d-layer-shift) var(--ease);
 }
 .q-layer.reach,
 .q-layer.reach > .q-layer-body {
@@ -43,18 +41,18 @@
 }
 .q-layer.enter {
   animation:
-    q-drumIn 380ms cubic-bezier(0.22, 0.7, 0.2, 1),
-    q-drumShadow 380ms cubic-bezier(0.22, 0.7, 0.2, 1);
+    q-drumIn var(--d-drum) var(--ease),
+    q-drumShadow var(--d-drum) var(--ease);
 }
 .q-layer.covered {
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--e-layer-covered);
 }
 
 .q-layer-head {
   position: relative;
   flex: none;
-  padding: 18px 24px 14px;
-  border-bottom: 2px solid var(--rule);
+  padding: 18px var(--gutter) 14px;
+  border-bottom: 2px solid var(--c-rule-line);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -76,23 +74,28 @@
   left: 2px;
   right: 2px;
   z-index: 6;
-  height: 34px;
+  height: var(--tab-h);
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 17px;
   border: 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--fill);
-  color: var(--ink2);
-  font: 600 13px/1 var(--font-sans);
-  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--c-line-line);
+  background: var(--c-tint-ground);
+  color: var(--c-text-2-ink);
+  font: var(--type-button) var(--font-sans);
   text-align: left;
   cursor: pointer;
   animation: q-tabIn 260ms ease-out;
 }
-.q-layer-tab:hover {
-  background: var(--hover);
+/*
+ * Under the pointer and on keyboard focus (H-051): the hover wash over the tab's own fill, and the label ink2 to ink; no edge. The wash is a layer over the fill and not a replacement for it:
+ * `hover` equals `fill` on Jouhou and is a hair under it on the dark skins, so swapping one for the other showed nothing. eX-Zed draws it as its own block (`exzed.css`).
+ */
+.q-layer-tab:hover,
+.q-layer-tab:focus-visible {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-tint-ground);
+  color: var(--c-text-ink);
 }
 
 .q-veil {
@@ -100,19 +103,17 @@
   inset: 0;
   z-index: 5;
   cursor: pointer;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: var(--c-veil-ground);
 }
 
 /*
- * `from` must equal `layerGeometry.ts`'s `DRUM_RISE_PX[1]`/`DRUM_SCALE[1]`
- * — the entering (depth 0) card should visually continue from exactly
- * where a depth-1 covered card sits, not some other position. Keep the
- * two in sync by hand; there's no single source shared between CSS and
- * JS here.
+ * `from` is where a depth-1 covered card sits: the entering (depth 0) card should visually continue from exactly there, not from some other position.
+ * Since Phase 48.4c the two read the same numbers, the page's `--peek-rise` and `--peek-scale-1` (`layerGeometry.ts` reads them too), so they cannot be
+ * out of step by hand any more; Quantum's are the 37px and .959 this keyframe used to spell out.
  */
 @keyframes q-drumIn {
   from {
-    transform: translateY(-37px) scale(0.959);
+    transform: translateY(calc(-1 * var(--peek-rise))) scale(var(--peek-scale-1));
   }
   to {
     transform: none;

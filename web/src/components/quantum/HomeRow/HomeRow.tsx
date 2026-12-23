@@ -4,6 +4,8 @@ import { useRef, type FocusEventHandler, type PointerEventHandler } from 'react'
 import { copy } from '../../../locale/index.js'
 import { ByHandMark, CuratedStar, NewBadge } from '../Marks/Marks.js'
 import { StatusMark } from '../StatusChip/StatusChip.js'
+import { LeftText } from '../ProgressSentence/LeftText.js'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
 import { MeterBar, PercentLabel } from '../MeterBar/MeterBar.js'
 import { formatProgress } from '../ProgressSentence/ProgressSentence.js'
 import { useTooltip } from '../Tooltip/useTooltip.js'
@@ -50,18 +52,27 @@ export function HomeRow({
 }: HomeRowProps) {
   const cluster = useRef<HTMLSpanElement>(null)
   const { on: showTime } = useTimeLeftSetting()
+  // The Spectrum font has one body size (16px, design X-004): its percentage and time left are not the 11 to 13px Quantum sets inline.
+  const exzed = useTheme() === 'exzed'
   const { left, allDone } = formatProgress(done, total, minutesLeft, status, runtimesPending ?? 0)
   // `✓ All Done` reads as `All Done` here: the tick is the column's glyph, and a tooltip has no column.
   const time = left === null ? copy.quantum.progress.emptyList : left.replace(/^✓\s*/, '')
   const tipText = runtimesPending && left !== null && done < total ? `${time} · ${copy.quantum.progress.runtimesPendingTip(runtimesPending)}` : time
   const tip = useTooltip(showTime ? undefined : tipText, { placement: 'top-end', mono: true, anchorTo: () => cluster.current })
+  const nameTip = (cell: HTMLElement) => {
+    const name = cell.querySelector<HTMLElement>('.title')
+    if (name && name.scrollWidth > name.clientWidth) return [title, description].filter(Boolean).join('\n')
+
+    return description ?? undefined
+  }
 
   // The pointer's tooltip belongs to the cluster, the keyboard's to the row (a button the cluster is not): each handler goes where it is meant.
   const { onFocus, onPointerEnter } = tip.props<{ onFocus?: FocusEventHandler<HTMLElement>; onPointerEnter?: PointerEventHandler<HTMLElement> }>({})
 
   return (
     <button type="button" className="q-home-row" onClick={onOpen} onFocus={onFocus}>
-      <Tip className="name" text={description ?? undefined}>
+      {/* A name cut short is given in full, then the description (H-050; the owner's default of 2026-12-19). */}
+      <Tip className="name" text={nameTip}>
         {mark === 'curated' && <CuratedStar />}
         {mark === 'byHand' && <ByHandMark />}
         <span className="title">{title}</span>
@@ -71,17 +82,17 @@ export function HomeRow({
       <span ref={cluster} className="q-home-cluster" onPointerEnter={onPointerEnter}>
         <span className="q-home-bar">
           <MeterBar done={done} total={total} />
-          <PercentLabel done={done} total={total} px={13} />
+          <PercentLabel done={done} total={total} px={exzed ? 16 : 14} />
         </span>
         <span className="q-home-count">{copy.quantum.progress.homeCount(done, total)}</span>
       </span>
       {showTime && left !== null && (
         <Tip
           className={allDone ? 'q-left all-done' : 'q-left'}
-          style={{ fontSize: allDone ? 11 : 13 }}
+          style={{ fontSize: exzed ? 16 : allDone ? 11 : 13 }}
           text={!allDone && runtimesPending ? copy.quantum.progress.runtimesPendingTip(runtimesPending) : undefined}
         >
-          {left}
+          <LeftText text={left} />
         </Tip>
       )}
       {/* The tooltip is for the pointer; a screen reader hears the time as the end of the row's name (unless the column says it). */}

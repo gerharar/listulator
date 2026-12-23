@@ -22,29 +22,29 @@
 .q-home-head {
   position: relative;
   flex: none;
-  padding: 20px 24px 16px;
+  padding: 20px var(--gutter) 16px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-line-line);
 }
 .q-home-head > :not(.q-plate) {
   position: relative;
 }
 
 .q-home-title {
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.02;
-  letter-spacing: -0.022em;
+  color: var(--c-title-ink);
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
   margin: 0;
 }
 .q-home-summary {
   margin-top: 8px;
-  font: 500 14px/1.25 var(--font-mono);
-  color: var(--headSub);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  color: var(--c-text-2-plate);
 }
 .q-home-actions {
   display: flex;
@@ -57,25 +57,56 @@
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
-  padding: 10px 24px;
-  border-bottom: 1px solid var(--line);
-  background: var(--card);
+  padding: 10px var(--gutter);
+  border-bottom: 1px solid var(--c-line-line);
+  background: var(--c-surface-ground);
 }
 .q-help-row .q-kicker {
   margin-right: 3px;
 }
 /* The button of the sheet that is open: lit, so the panel's provenance shows (prototype). */
 .q-help-row .q-btn.quiet.on {
-  background: var(--accent);
-  color: var(--accentInk);
-  border-color: var(--rule);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+  border-color: var(--c-selected-line);
+}
+.q-help-row .q-btn.quiet.on:where(:not(:disabled)):hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+}
+/*
+ * The scrim behind a helper sheet (H-028): from the help row's bottom edge (its 1px `line` stays above) to the card's inner bottom edge, across the anchor's full width, which is the
+ * card's inner width. `--help-room` is measured to the card's bottom less the sheet's drop, so room plus the 18px drop reaches it, and the card clips what is past. Flat `scrim`
+ * colour (the skin's `bg` at .72, Jouhou's `ink` at .10). It takes the pointer (the owner, Checkpoint I; design's entry said none): a press on the shaded list closes the sheet (the sheet's outside-press handler)
+ * and goes no further, so it does not also open the list under it; rows show no hover under it.
+ * Its z (89) is one under the sheet's (90), inside the anchor that holds both. It fades in as a sheet opens and not when another replaces it, since it stays; no fade under reduced motion.
+ */
+.q-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--help-room, 420px) + 18px);
+  z-index: var(--z-scrim);
+  background: var(--c-scrim-ground);
+  animation: q-scrim-in var(--d-scrim) linear;
+}
+@keyframes q-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+html[data-reduced] .q-scrim {
+  animation: none;
 }
 /* The helper sheet hangs off the row: zero height, so it overlays the list below without moving it. */
 .q-help-anchor {
   position: relative;
   flex: none;
   height: 0;
-  z-index: 90;
+  z-index: var(--z-sheet);
 }
 .q-help-anchor .q-sheet {
   position: absolute;
@@ -91,7 +122,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 24px 24px;
+  padding: 0 var(--gutter) 24px;
 }
 
 /* 22px above every bucket, including the first — matches the design
@@ -105,7 +136,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 7px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 
 .q-spin {

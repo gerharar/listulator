@@ -13,7 +13,8 @@ test('a long list description reaches the edge of its box on every line but the 
   const list = await (await request.post('/api/lists', { data: { title, mediaType: 'tv', description } })).json()
 
   try {
-    await page.setViewportSize({ width: 1000, height: 900 })
+    // 1004, not 1000: the gutter is 28 since 61.4 (H-043), 2px more on each side, so this keeps the description's box the 787px the numbers above were read at and the lines wrap where they did.
+    await page.setViewportSize({ width: 1004, height: 900 })
     await page.goto(baseURL!)
     await page.locator('.q-home-row', { hasText: title }).click()
     await page.locator('.q-list-description').waitFor()

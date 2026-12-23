@@ -1,0 +1,217 @@
+/*
+ * eX-Zed's jump rail rows (Phase 51, 51.8, X-007; design's Row card and the List board), drawn on Quantum's own classes: the rail is ruled by 2px of `frame` on its right; its head is the kicker (`lab`
+ * capitals, 16px) over a 32px borderless collapse button drawn as the board's pixel icon (the `«` glyph hidden); an entry is a 32px row, 8px at the sides and between its parts, 16px `ink` (a done group is
+ * not dimmed: its tick says it), its tick the `done` pixel icon in `ink2` (the ✓ glyph is not in the font), its count `ink2`; hover fills it with the highlight and turns it `acc-ink`; keyboard focus shows
+ * the ▶ pointer in the 16px column at the row's left. The folded stub and the grip are design's D27 (below). Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-rail {
+  border-right: 2px solid var(--zx-frame);
+}
+html.theme-exzed .q-rail-scroll {
+  padding: 8px 0;
+}
+html.theme-exzed .q-rail-head {
+  gap: 8px;
+  padding: 0 8px 8px 16px;
+}
+html.theme-exzed .q-rail-head .q-kicker {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  /* D76: the rail is never narrower than its title (its limits follow it), so the title never wraps. */
+  white-space: nowrap;
+}
+html.theme-exzed .q-rail-head .q-rail-toggle {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  color: var(--zx-ctl);
+  font-size: 0;
+}
+html.theme-exzed .q-rail-head .q-rail-toggle {
+  position: relative;
+}
+/* Placed, not centred by the grid: the button holds a tooltip node beside it, which would share the grid's rows. */
+html.theme-exzed .q-rail-head .q-rail-toggle::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h1v1H3zM2 2h1v1H2zM1 3h1v2H1zM2 5h1v1H2zM3 6h1v1H3zM6 1h1v1H6zM5 2h1v1H5zM4 3h1v2H4zM5 5h1v1H5zM6 6h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h1v1H3zM2 2h1v1H2zM1 3h1v2H1zM2 5h1v1H2zM3 6h1v1H3zM6 1h1v1H6zM5 2h1v1H5zM4 3h1v2H4zM5 5h1v1H5zM6 6h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-rail-head .q-rail-toggle:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+
+html.theme-exzed .q-rail-entry {
+  position: relative;
+  height: 32px;
+  gap: 8px;
+  padding: 0 8px 0 32px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-rail-entry.complete {
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-rail-entry::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-rail-entry:focus-visible::before {
+  visibility: visible;
+}
+html.theme-exzed .q-rail-entry .tick {
+  width: 16px;
+  height: 16px;
+  font-size: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-rail-entry.complete .tick::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h1v1H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM0 4h1v1H0zM1 5h1v1H1zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h1v1H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM0 4h1v1H0zM1 5h1v1H1zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-rail-entry .count {
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-rail-entry:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-rail-entry:where(:not(:disabled)):hover .tick,
+html.theme-exzed .q-rail-entry:where(:not(:disabled)):hover .count {
+  color: var(--zx-hl-ink);
+}
+
+/*
+ * The folded rail and the grip (design's answer D27): the stub (inside the window) and the folded outside rail are a 40px strip, the `expand-rail` icon (the stock `»` hidden) at the top over `JUMP TO`
+ * stacked upright in `lab`, `ink2` at rest; the whole strip is one button, so it takes the highlight on hover (the icon and the label `acc-ink`); the inside stub has the 2px `frame` rule on its right
+ * (the outside one has the card's own edge). The grip is the rail's own 2px rule with a 6px hit area and the `col-resize` cursor: the rule turns `acc` on hover, on keyboard focus and while dragging;
+ * inside it is the right rule, outside (X-010) the outer left edge, the same look.
+ */
+html.theme-exzed .q-rail-stub,
+html.theme-exzed .q-rail-fold {
+  width: 40px;
+  gap: 16px;
+  padding: 12px 0;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-rail-stub {
+  border-right: 2px solid var(--zx-frame);
+}
+html.theme-exzed .q-rail-stub:hover,
+html.theme-exzed .q-rail-fold:hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-rail-stub .q-rail-toggle,
+html.theme-exzed .q-rail-fold .q-rail-toggle,
+html.theme-exzed .q-rail-stub:hover .q-rail-toggle,
+html.theme-exzed .q-rail-fold:hover .q-rail-toggle {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0;
+}
+html.theme-exzed .q-rail-stub .q-rail-toggle::before,
+html.theme-exzed .q-rail-fold .q-rail-toggle::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v1H1zM2 2h1v1H2zM3 3h1v2H3zM2 5h1v1H2zM1 6h1v1H1zM4 1h1v1H4zM5 2h1v1H5zM6 3h1v2H6zM5 5h1v1H5zM4 6h1v1H4z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v1H1zM2 2h1v1H2zM3 3h1v2H3zM2 5h1v1H2zM1 6h1v1H1zM4 1h1v1H4zM5 2h1v1H5zM6 3h1v2H6zM5 5h1v1H5zM4 6h1v1H4z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-rail-stub .label,
+html.theme-exzed .q-rail-fold .label {
+  text-orientation: upright;
+  color: var(--zx-lab);
+}
+html.theme-exzed .q-rail-stub:hover .label,
+html.theme-exzed .q-rail-fold:hover .label {
+  color: var(--zx-hl-ink);
+}
+
+html.theme-exzed .q-rail:not(.q-rail-out) .q-rail-grip {
+  right: -2px;
+  width: 6px;
+}
+html.theme-exzed .q-rail:not(.q-rail-out) .q-rail-grip:hover,
+html.theme-exzed .q-rail:not(.q-rail-out) .q-rail-grip:focus-visible,
+html.theme-exzed body.q-resizing .q-rail:not(.q-rail-out) .q-rail-grip {
+  background: linear-gradient(var(--zx-acc), var(--zx-acc)) right / 2px 100% no-repeat;
+}
+/* Outside the window the rail clips what lies beyond its padding box, so its outer edge is its own left border: that border turns `acc` (the grip keeps Quantum's 6px hit strip inside it). */
+html.theme-exzed .q-rail-grip-out:hover,
+html.theme-exzed .q-rail-grip-out:focus-visible,
+html.theme-exzed body.q-resizing .q-rail-grip-out {
+  background: none;
+}
+html.theme-exzed .q-rail.q-rail-out:has(> .q-rail-grip:hover),
+html.theme-exzed .q-rail.q-rail-out:has(> .q-rail-grip:focus-visible),
+html.theme-exzed body.q-resizing .q-rail.q-rail-out {
+  border-color: var(--zx-acc);
+}
+
+/*
+ * The rail outside the window (57.3, design's D51 and D54; the List-2560 board and the JumpRail card): it has its own double frame on top, left and bottom, as the window has. A 4px `frame-hi`
+ * border (no right border: the window's own `frame-hi` border runs unbroken beside it), then the three rings of the window (`--e-layer-rest`: 4px `paper`, `frame`, `paper`) clipped where the
+ * window's edge starts (12px of room each way, none on the right). It is 204px wide, its 4px border and the 200px inside that the user resizes (160 to 480), so the border is outside the width
+ * the app sets (`content-box`); its top is 4px above the list area and its bottom level with the window's bottom border (`--q-bw` is 4px, in whole device pixels, the width of that border).
+ * At the bottom the rail's rings and the window's continue as one. At the top the window's `frame` ring turns out into the rail's, as the board draws it with two 4px blocks (one 8px box, on the box the
+ * rail hangs from: the rail clips what lies outside it, and the list's busy scrim has the `::after`): a `frame` one in the window's ring column, where the rail's outer `paper` band would cut it,
+ * and a `paper` one in the window's inner ring column, so the rail's `frame` band stops short of the window's inner ring. Quantum is as it was: every rule is under `html.theme-exzed`.
+ *
+ * The 2px right border (owner, 2026-11-22: a 1px hole where the rail meets the window's border, top and bottom): the rail's right edge and the window's border start at the same CSS px, but a
+ * browser snaps each to whole device pixels by itself, so on a screen at 200% with a window an odd number of pixels wide (a half CSS px, one whole device px) or at a fractional scale a column
+ * of what lies behind showed between them. The rail now ends 2px inside the window's own `frame-hi` border, with a 2px `frame-hi` border of its own over it (the same colour, so nothing else
+ * changes): its box is 206px (the 204px of the design, 2px under the window's border) and the snapping cannot open a gap.
+ */
+html.theme-exzed .q-rail.q-rail-out {
+  top: calc(-1 * var(--q-bw));
+  box-sizing: content-box;
+  border: 4px solid var(--zx-frame-hi);
+  border-right: 2px solid var(--zx-frame-hi);
+  right: calc(100% + var(--q-bw) - 2px);
+  background: var(--zx-paper);
+  box-shadow: var(--e-layer-rest);
+  /* Above its top the rings stop 2px short of its right edge, where the window's border starts (owner, 2026-12-02: their two `paper` bands put two black pixels in that border). */
+  clip-path: polygon(-12px -12px, calc(100% - 2px) -12px, calc(100% - 2px) 0, 100% 0, 100% calc(100% + 12px), -12px calc(100% + 12px));
+}
+html.theme-exzed .q-list-cols:has(> .q-rail.q-rail-out)::before,
+html.theme-exzed .q-preview-lower:has(> .q-rail.q-rail-out)::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: -16px;
+  left: -12px;
+  width: 8px;
+  height: 8px;
+  background:
+    linear-gradient(var(--zx-frame), var(--zx-frame)) 0 0 / 4px 8px no-repeat,
+    var(--zx-paper);
+}

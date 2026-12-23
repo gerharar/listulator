@@ -33,11 +33,12 @@ const PRODUCT = 'Listulator'
 const APP_EXE = 'listulator-desktop.exe'
 const POLL_MS = 1000
 /**
- * How many times it looks for the app's window before it gives up. It was named `START_TIMEOUT_S` and read as seconds, but a look starts
- * PowerShell (seconds on a runner), so 60 looks are minutes: measured 2026-10-27, a wait took 40 to 270 s (BL-128). Not changed yet (that
- * would be raising a limit before knowing what is slow); the run now says at which look the window answered and how long that took.
+ * How long, by the clock, it looks for the app's window before it gives up. It was a count of looks (60), but a look starts PowerShell
+ * (seconds on a runner), so the count was minutes of an unknown length: measured 2026-10-27, a wait took 40 to 270 s (BL-128), and a slow
+ * runner could have failed a Release run at look 60 with its tag already pushed (BL-143). Ten minutes is more than twice the slowest wait
+ * seen; the run still says at which look the window answered and how long that took.
  */
-const MAX_LOOKS = 60
+const START_DEADLINE_S = 600
 const STAY_UP_S = 10
 
 /** What the canary sees of the app: one process that runs from the install folder. */
@@ -178,14 +179,15 @@ export async function installAndWatch(host: ProgramHost, installer: string, vers
     const seconds = () => Math.round((host.now() - startedAt) / 1000)
     let ready = false
     let looks = 0
-    while (looks < MAX_LOOKS && !ready) {
+    while (!ready) {
       ready = (await host.processes(installDir)).some((process) => process.hasWindow && process.responding)
       looks++
-      if (!ready && looks < MAX_LOOKS) await host.pause(POLL_MS)
+      if (ready) break
+      if (seconds() >= START_DEADLINE_S) return fail(`The app did not open a responding window in ${seconds()} s (${looks} looks)`)
+      await host.pause(POLL_MS)
     }
-    if (!ready) return fail(`The app did not open a responding window in ${MAX_LOOKS} looks (${seconds()} s)`)
     // Not a verdict: how close this was to the limit, which the logs of the daily canary never showed (BL-128).
-    log(`The app's window answered at look ${looks} of at most ${MAX_LOOKS}, ${seconds()} s after the start`)
+    log(`The app's window answered at look ${looks}, ${seconds()} s after the start (it waits up to ${START_DEADLINE_S} s)`)
     for (let second = 1; second <= STAY_UP_S; second++) {
       await host.pause(POLL_MS)
       const running = await host.processes(installDir)

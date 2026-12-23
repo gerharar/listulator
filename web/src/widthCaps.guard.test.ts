@@ -59,23 +59,26 @@ const NO_CAP: readonly (readonly [string, string])[] = [
   ['screens/list/ListScreen.css', '.q-list-description'],
   ['components/quantum/CreateList/CreateList.css', '.q-create-sub'],
   ['components/quantum/CategoryPicker/CategoryPicker.css', '.q-picker-sub'],
-  ['components/quantum/VaultShelf/VaultShelf.css', '.q-vault-line'],
   ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-sub'],
   ['components/quantum/ErrorBlock/ErrorBlock.css', '.q-error-block p'],
   ['components/quantum/HelperSheet/HelperSheet.css', '.q-reel-note'],
+  // H-033: the List Vault description in its own section. Design capped it at 720px and took it back on 2026-11-29 (its mistake; H-021 has no exceptions).
+  ['components/quantum/VaultShelf/VaultShelf.css', '.q-vault-line'],
 ]
 
 /** What sizes a container and stays (the entry's keep list), with its value. */
 const KEPT: readonly (readonly [string, string, string])[] = [
-  ['components/quantum/Sheet/Sheet.css', '.q-sheet', '640px'],
+  // The sheet's cap reads design's token since 54.1; what it is in Quantum is pinned with the layer caps below.
+  ['components/quantum/Sheet/Sheet.css', '.q-sheet', 'var(--sheet-max)'],
   ['components/quantum/Toast/Toast.css', '.q-toast', '620px'],
   ['components/quantum/Tooltip/Tooltip.css', '.q-tooltip', '320px'],
   ['components/quantum/AddByHandTab/AddByHandTab.css', '.q-hand', '640px'],
   ['components/quantum/ImportFileTab/ImportFileTab.css', '.q-import', '640px'],
   ['screens/settings/SettingsScreen.css', '.q-settings-sections', '880px'],
   ['screens/about/AboutScreen.css', '.q-about-column', '760px'],
-  ['components/quantum/LayerCard/LayerCard.css', '.q-layer', '1080px'],
-  ['components/quantum/LayerCard/LayerCard.css', '.q-layer.wide', '1400px'],
+  // The two layer caps are tokens since Phase 48.4 (a theme sets its own); what stays pinned is that they are read, and below that what they are in Quantum. Since 61.4 (H-043) the cap is the top of design's clamp:
+  // the screen less `--layer-margin`, between `--layer-min` and the cap (layerGutter.guard.test.ts holds the clamp's tokens).
+  ['components/quantum/LayerCard/LayerCard.css', '.q-layer', 'calc(clamp(var(--layer-min), calc(100% - var(--layer-margin)), var(--layer-cap, var(--layer-max))) - 2 * var(--peek-inset, 0px))'],
   ['components/quantum/AppErrorBoundary/AppErrorBoundary.css', '.q-crash .q-error-block', '480px'],
   // The List Vault browser's category column: as wide as its longest row, but never past this (owner, 2026-10-27; the name ellipsises, the count never).
   ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-column', '300px'],
@@ -90,6 +93,35 @@ describe('text inside a card runs to the edge of its box (H-021)', () => {
     // It must exist, or a rename would pass by finding nothing.
     expect(declarationsOf(source, selector), `${selector} is not in ${file}`).not.toHaveLength(0)
     expect(maxWidthsOf(source, selector).filter((value) => value !== 'none'), `${selector} in ${file}`).toEqual([])
+  })
+})
+
+describe('the layer caps, as Quantum has them (H-021, and the tokens of Phase 48.4)', () => {
+  const token = (name: string) => new RegExp(`(?:^|[;{\\s])${name}\\s*:\\s*([^;]+);`).exec(css('styles/quantum/tokens.css') + css('styles/theme/contract.css'))?.[1]?.trim()
+
+  it.each([
+    ['--layer-max', '1280px'],
+    ['--layer-max-list', '1280px'],
+    ['--sheet-max', '680px'],
+  ])('%s is still %s', (name, value) => {
+    expect(token(name)).toBe(value)
+  })
+})
+
+// BL-213: the 680 was said over the token in Sheet.css until design's token read 680 (2026-12-19). The token is the one place again.
+describe('a helper sheet’s width is design’s token alone (design, Checkpoint N)', () => {
+  it('has no value of its own in Sheet.css', () => {
+    expect(css('components/quantum/Sheet/Sheet.css')).not.toMatch(/--sheet-max\s*:/)
+  })
+})
+
+describe('no layer is "wide" any more (BL-165: the design tokens of 2026-11-16 have no --layer-max-wide)', () => {
+  it('the layer card has no wide prop or rule, and no stylesheet or token mentions the wide cap', () => {
+    expect(css('components/quantum/LayerCard/LayerCard.css')).not.toMatch(/\.q-layer\.wide|layer-max-wide/)
+    expect(css('components/quantum/LayerCard/LayerCard.tsx')).not.toMatch(/\bwide\b/)
+    for (const file of ['styles/quantum/tokens.css', 'styles/theme/contract.css', 'styles/theme/exzed.css']) {
+      expect(css(file), file).not.toMatch(/--layer-max-wide\s*:/)
+    }
   })
 })
 
@@ -127,7 +159,6 @@ describe('how that text wraps (H-021: it wraps only when it is longer than its b
     ['components/quantum/CreateList/CreateList.css', '.q-create-titles'],
     ['components/quantum/CategoryPicker/CategoryPicker.css', '.q-picker-titles'],
     ['components/quantum/VaultBrowser/VaultBrowser.css', '.q-vb-titles'],
-    ['components/quantum/VaultShelf/VaultShelf.css', '.q-vault-intro'],
   ]
 
   it.each(TITLE_BOXES)('%s: %s can be narrower than its text (min-width: 0)', (file, selector) => {

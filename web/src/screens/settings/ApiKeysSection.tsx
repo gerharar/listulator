@@ -1,6 +1,6 @@
 import './ApiKeysSection.css'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Info } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { CircleAlert, CircleHelp } from 'lucide-react'
 import { copy } from '../../locale/index.js'
 import { getLocalSettings, type LocalSettings } from '../../lib/config/localConfig.js'
 import { KEY_FIELDS, pasteSentence, saveAndReload } from '../../lib/config/keySources.js'
@@ -10,10 +10,13 @@ import { Button } from '../../components/quantum/Button/Button.js'
 import { MaskedKey } from '../../components/quantum/Field/Field.js'
 import { useFieldValidation } from '../../components/quantum/Field/useFieldValidation.js'
 import { ExternalLink, type ExternalLinkProps } from '../../components/quantum/ExternalLink/ExternalLink.js'
+import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { Popover } from '../../components/quantum/Popover/Popover.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
 import { useTooltip } from '../../components/quantum/Tooltip/useTooltip.js'
 import { keyGuideUrl } from '../../lib/guides.js'
+import { keyRowLayout } from './keyRowFit.js'
 
 type Status = 'untested' | 'testing' | KeyTestResult
 
@@ -62,6 +65,43 @@ interface KeyRowProps {
 }
 
 /**
+ * How this row lays out under eX-Zed (keyRowFit.ts): the key field's width (as long as the longest key, the owner's choice b at Checkpoint H, 2026-12-02; it may shrink to a minimum), and whether the
+ * status chip wraps under [Test], right-aligned with it (design's D63; `data-wrapped`, read by exzed.css). CSS cannot say it: a wrapping row breaks its lines by its parts' preferred widths, so a long
+ * field would push How? and [Test] down before it shrank, and [Test] has to be pushed to the row's right edge for the chip to be under it. The field's two widths are the theme's (`--key-field-min`,
+ * `--key-field-max` on `.q-key-fields`). Measured from the other parts' own widths, on every size change of the row and once the fonts are in. Quantum does not measure, and its rows are as they were.
+ */
+function useKeyRowLayout(exzed: boolean): { ref: RefObject<HTMLDivElement | null>; on: boolean; field: number | undefined } {
+  const ref = useRef<HTMLDivElement>(null)
+  const [layout, setLayout] = useState<{ wrapped: boolean; field: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const row = ref.current
+    if (!exzed || !row || typeof ResizeObserver === 'undefined') return
+
+    const measure = () => {
+      const fields = row.querySelector<HTMLElement>(':scope > .q-key-fields')
+      const chip = row.querySelector<HTMLElement>(':scope > .q-key-pill')
+      if (!fields || !chip) return
+      const others = Array.from(row.children).filter((child) => child !== fields && child !== chip && !child.classList.contains('q-field-msg'))
+      const style = getComputedStyle(fields)
+      const width = { min: parseFloat(style.getPropertyValue('--key-field-min')), max: parseFloat(style.getPropertyValue('--key-field-max')) }
+      if (!(width.min > 0 && width.max >= width.min)) return
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+      const next = keyRowLayout(others.map((part) => part.getBoundingClientRect().width), chip.getBoundingClientRect().width, gap, row.clientWidth, width)
+      setLayout((current) => (current?.wrapped === next.wrapped && current.field === next.field ? current : next))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    void document.fonts?.ready.then(measure)
+
+    return () => observer.disconnect()
+  }, [exzed])
+
+  return { ref, on: exzed && (layout?.wrapped ?? false), field: exzed ? layout?.field : undefined }
+}
+
+/**
  * One source's row. Test is never disabled by an empty field (H-006), only while a test runs: pressing it with a field
  * empty tests nothing and says what is missing, once for the row ("Paste the Client ID first"), marks every empty field
  * and puts the cursor in the first. Typing takes the sentence away.
@@ -78,9 +118,10 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
   // One sentence for the row, under the first empty field; every empty field points at it.
   const shown = fields.find((field) => checks.error(field) !== null)
   const describedBy = shown ? checks.props(shown)['aria-describedby'] : undefined
+  const wrapped = useKeyRowLayout(useTheme() === 'exzed')
 
   return (
-    <div className="q-key-row">
+    <div className="q-key-row" ref={wrapped.ref} {...(wrapped.on ? { 'data-wrapped': '' } : {})}>
       <div className="q-key-head">
         <span className="q-key-name">{source.name}</span>
         <Tip
@@ -91,10 +132,10 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
           text={text.infoLabel}
           onClick={(event) => onInfo(event.currentTarget)}
         >
-          <Info size={14} strokeWidth={1.8} aria-hidden="true" />
+          <ThemedIcon name="help" fallback={<CircleHelp size={14} strokeWidth={1.8} aria-hidden="true" />} />
         </Tip>
       </div>
-      <div className="q-key-fields">
+      <div className="q-key-fields" {...(wrapped.field === undefined ? {} : { style: { width: wrapped.field } })}>
         {fields.map((field, index) => (
           <MaskedKey
             key={field}
@@ -115,6 +156,7 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
         {text.test}
       </Button>
       <span className={`q-key-pill ${current}`} role="status">
+        {(current === 'rejected' || current === 'failed' || current === 'unreachable') && <CircleAlert width={12} height={12} strokeWidth={2.1} aria-hidden="true" />}
         {text.status[current]}
       </span>
       {shown && checks.message(shown)}
@@ -137,6 +179,7 @@ export function ApiKeysSection({
   const [values, setValues] = useState<LocalSettings | null>(null)
   const [status, setStatus] = useState<Partial<Record<KeySource, Status>>>({})
   const [popover, setPopover] = useState<OpenPopover | null>(null)
+  const exzed = useTheme() === 'exzed'
   /** Bumped by every edit, so a slow test for an earlier value cannot label a newer one. */
   const edits = useRef<Partial<Record<KeySource, number>>>({})
 
@@ -195,7 +238,7 @@ export function ApiKeysSection({
         open={open !== null}
         anchorEl={open?.anchor ?? null}
         onDismiss={() => setPopover(null)}
-        width={300}
+        width={exzed ? 560 : 300}
       >
         {open && openSource && (
           <div className="q-key-pop">

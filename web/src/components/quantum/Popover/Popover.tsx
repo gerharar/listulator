@@ -9,15 +9,16 @@ import {
   size,
   useFloating,
 } from '@floating-ui/react'
-import { useId, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useOverlayRegistration } from '../overlay/OverlayManagerContext.js'
-import { tailGeometry, type TailKind } from './popoverTail.js'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { staircaseGeometry, tailGeometry, type TailKind } from './popoverTail.js'
 
 /**
- * The six widths the design system names: skin menu, list actions, API key/order, list edit/item info, reset, item edit;
+ * The widths the design system names: skin menu, list actions, API key/order, list edit/item info, reset, item edit, and under eX-Zed the explanation of a setting (480, D63) and an API key's (560, D65 answer b);
  * and `fit`, content-wide from 240px up to the window (the platform card: a platform name stays on one line).
  */
-export type PopoverWidth = 220 | 240 | 300 | 320 | 340 | 360 | 'fit'
+export type PopoverWidth = 220 | 240 | 300 | 320 | 340 | 360 | 480 | 560 | 'fit'
 
 export interface PopoverProps {
   open: boolean
@@ -40,6 +41,13 @@ export interface PopoverProps {
    * dropdown names its picks), so the popover does not move along with it.
    */
   side?: 'beside' | 'below'
+  /**
+   * Where under eX-Zed it opens (the Popover card, D29): from a button in a row (an item's ✎ and ⓘ, a group's bin) `row` puts it beside the row, as the app opens it, so it never covers the rows
+   * under it; from anywhere else (the header, a list's header, a field) it is below its opener. Quantum places by `side` and does not read this.
+   * `edge` (a facet dropdown, D65 answer 3): below its opener with its left edge on the opener's, the tail still centred on it, and on the opener's right edge instead when there is no room to
+   * the right.
+   */
+  from?: 'row' | 'edge'
   /** The dialog's accessible name, when its content does not give one. */
   label?: string
   children: ReactNode
@@ -56,20 +64,35 @@ export interface PopoverProps {
  * concern — this component only re-renders whatever `children` it's given
  * for a stable `open`/`anchorEl`, so the tail never moves between them.
  */
-export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'beside', label, children }: PopoverProps) {
+export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'beside', from, label, children }: PopoverProps) {
   const id = useId()
   const arrowRef = useRef<HTMLSpanElement>(null)
+  // Under eX-Zed the popover's edge is 8px from the opener (the card: the staircase tail's tip then touches it); Quantum's is 12.
+  const exzed = useTheme() === 'exzed'
+  const exzedBeside = exzed && from === 'row'
+  const exzedEdge = exzed && from === 'edge'
 
   const { refs, floatingStyles, placement, middlewareData, isPositioned } = useFloating({
     open,
-    placement: side === 'below' ? 'bottom-start' : 'right-start',
+    // eX-Zed (the Popover card, D29): below its opener, centred on it (the tail is), and above it when there is no room below; from a button in a row, beside it as Quantum does.
+    placement: exzedBeside ? 'right-start' : exzedEdge ? 'bottom-start' : exzed ? 'bottom' : side === 'below' ? 'bottom-start' : 'right-start',
     elements: { reference: anchorEl },
     middleware: [
-      offset(12),
+      offset(exzed ? 8 : 12),
       flip({
-        fallbackPlacements: side === 'below' ? ['top-start'] : ['left-start', 'right-end', 'left-end'],
+        fallbackPlacements: exzedBeside
+          ? ['left-start', 'right-end', 'left-end']
+          : exzedEdge
+            ? ['bottom-end', 'top-start', 'top-end']
+            : exzed
+              ? ['top']
+              : side === 'below'
+                ? ['top-start']
+                : ['left-start', 'right-end', 'left-end'],
       }),
-      shift({ padding: 8 }),
+      // Kept on the screen (H-050): where neither side of the opener has room, a card beside it moves sideways over it rather than run off the window. Sideways only for those: moving a card
+      // under or over its opener up and down would stand in for the height cap below.
+      shift(({ placement: at }) => ({ padding: 8, crossAxis: at.startsWith('left') || at.startsWith('right') })),
       // Taller than the room left (a short window, a long picker): stop at the screen's edge and
       // scroll the content inside, rather than run off the top or bottom (11.3). Only then: a card
       // that fits keeps visible overflow, so a dropdown inside it can reach past its edge.
@@ -88,12 +111,28 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
           }
         },
       }),
-      arrow({ element: arrowRef }),
+      // The staircase is 16px wide: keep it 8px clear of the card's corners when the card is shifted to stay on screen.
+      arrow({ element: arrowRef, padding: exzed ? 8 : 0 }),
     ],
     whileElementsMounted: autoUpdate,
   })
 
+  // floating-ui keeps the first element it was given as the thing to place against: an opener replaced while its popover is open (a row's [+] becoming its chip) has to be handed over.
+  useLayoutEffect(() => {
+    if (anchorEl) refs.setPositionReference(anchorEl)
+  }, [anchorEl, refs])
+
   useOverlayRegistration('popover', id, open, onEscape ?? onDismiss)
+
+  // The button that opened a popover keeps its hover look while it is open (H-045's addendum), by its `aria-expanded`. Most openers set it themselves; one that does not (a row's ✎, the
+  // platform chip, I'm Tired's target) gets it from here for as long as the popover is open, and gives it back when it closes.
+  useEffect(() => {
+    if (!open || !anchorEl || anchorEl.hasAttribute('aria-expanded')) return
+
+    anchorEl.setAttribute('aria-expanded', 'true')
+
+    return () => anchorEl.removeAttribute('aria-expanded')
+  }, [open, anchorEl])
 
   if (!open) return null
 
@@ -105,6 +144,7 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
         ? 'down'
         : 'left'
   const tail = tailGeometry(tailKind)
+  const staircase = exzed ? staircaseGeometry(tailKind) : null
   const tailY = middlewareData.arrow?.y ?? 0
   const tailX = middlewareData.arrow?.x ?? 0
 
@@ -127,10 +167,17 @@ export function Popover({ open, anchorEl, onDismiss, onEscape, width, side = 'be
         aria-label={label}
       >
         <span ref={arrowRef} className={tailKind === 'left' ? 'q-pop-tail' : `q-pop-tail ${tailKind}`}>
-          <svg width={tail.width} height={tail.height} aria-hidden="true" focusable="false">
-            <path className="q-pop-tail-rim" d={tail.rim} />
-            <path className="q-pop-tail-fill" d={tail.fill} />
-          </svg>
+          {staircase ? (
+            <svg width={staircase.width} height={staircase.height} viewBox={staircase.viewBox} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+              <path className="q-pop-tail-rim" d={staircase.rim} />
+              <path className="q-pop-tail-fill" d={staircase.fill} />
+            </svg>
+          ) : (
+            <svg width={tail.width} height={tail.height} aria-hidden="true" focusable="false">
+              <path className="q-pop-tail-rim" d={tail.rim} />
+              <path className="q-pop-tail-fill" d={tail.fill} />
+            </svg>
+          )}
         </span>
         <div className="q-pop-scroll">{children}</div>
       </div>

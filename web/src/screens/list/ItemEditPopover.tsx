@@ -6,11 +6,13 @@ import './ItemEditPopover.css'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { ItemSourceTags, ListItem } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { Button } from '../../components/quantum/Button/Button.js'
 import { Field, FieldTextArea } from '../../components/quantum/Field/Field.js'
 import { useFieldValidation } from '../../components/quantum/Field/useFieldValidation.js'
 import { Popover } from '../../components/quantum/Popover/Popover.js'
 import { PlatformPanel } from '../../components/quantum/PlatformPanel/PlatformPanel.js'
+import { Triangle } from '../../components/quantum/Triangle/Triangle.js'
 import { platformDraft } from '../../components/quantum/PlatformPanel/platformPicks.js'
 import { GroupCombobox } from './GroupCombobox.js'
 import {
@@ -46,8 +48,6 @@ export interface ItemEditPopoverProps {
   tagField?: TagField | null
   /** Every tag the list's items carry: the Platform panel's "In this list". */
   listTags?: readonly string[]
-  /** Open with the Platform panel already open: the row's [+] and the platform card's Edit. */
-  openPanel?: boolean
   /** Open with the cursor in Note, not Title: the card's ✎ on Your note (H-003). */
   focusNote?: boolean
   /** What the item's source says for its tags: "Source says …" and Reset to source. */
@@ -78,10 +78,10 @@ export function ItemEditPopover({
   onDiscard,
   tagField = null,
   listTags = [],
-  openPanel = false,
   focusNote = false,
   loadSource,
 }: ItemEditPopoverProps) {
+  const theme = useTheme()
   const text = copy.quantum.list.itemActions
   const tagText = copy.quantum.list.tags
   const [title, setTitle] = useState(item.title)
@@ -104,7 +104,7 @@ export function ItemEditPopover({
   const [platforms, setPlatforms] = useState(() => platformDraft(item.tags))
   const choice = tagField?.kind === 'choice' ? tagField : null
   const [chosen, setChosen] = useState(() => (choice ? readChoice(item.tags, choice) : null))
-  const [panelOpen, setPanelOpen] = useState(openPanel && tagField?.kind === 'platform')
+  const [panelOpen, setPanelOpen] = useState(false)
   const [source, setSource] = useState<ItemSourceTags | null>(null)
   const editRef = useRef<HTMLDivElement>(null)
   // The card the panel sits beside, taken when the window's body lands in the DOM (the popover is
@@ -184,7 +184,7 @@ export function ItemEditPopover({
     const field = noteRef.current
     if (!field) return
     field.style.height = 'auto'
-    field.style.height = `${field.scrollHeight + 2}px`
+    field.style.height = `${field.scrollHeight + (field.offsetHeight - field.clientHeight)}px`
   }, [note])
 
   // Enter saves, Esc cancels. In the note Enter is a new line and Ctrl or ⌘ with Enter saves; not on a button, not in the
@@ -213,7 +213,7 @@ export function ItemEditPopover({
   const platformValue = platforms.length > 0 ? platforms.join(' · ') : tagText.notSet
 
   return (
-    <Popover open anchorEl={anchorEl} onDismiss={dismiss} onEscape={escape} width={360}>
+    <Popover open anchorEl={anchorEl} onDismiss={dismiss} onEscape={escape} width={360} from="row">
       <div className="q-edit" onKeyDown={saveOnEnter} ref={bindEdit}>
         <Field
           label={text.editTitle}
@@ -276,9 +276,7 @@ export function ItemEditPopover({
               <span className={platforms.length > 0 ? 'q-platfield-value' : 'q-platfield-value empty'}>
                 {platformValue}
               </span>
-              <span className="q-platfield-caret" aria-hidden="true">
-                {panelOpen ? '‹' : '›'}
-              </span>
+              <Triangle kind="picker" direction={panelOpen ? 'up' : 'down'} className={platforms.length > 0 ? 'q-platfield-caret' : 'q-platfield-caret empty'} />
             </Tip>
           </div>
         )}
@@ -295,7 +293,7 @@ export function ItemEditPopover({
             label={text.editNote}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            rows={4}
+            rows={theme === 'exzed' ? 2 : 4}
             maxLength={USER_NOTE_MAX_LENGTH}
             placeholder={quitPlatform(navigator.userAgent) === 'mac' ? text.notePlaceholderCmd : text.notePlaceholderCtrl}
             autoFocus={focusNote && !panelOpen}

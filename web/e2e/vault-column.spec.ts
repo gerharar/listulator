@@ -102,20 +102,21 @@ test('each count is a small chip right after the name, 8px away, not at the colu
 
   const chip = await page.locator('.q-vb-count', { hasText: '12' }).evaluate((element) => {
     const style = getComputedStyle(element)
-    return { border: style.borderTopWidth, size: style.fontSize, weight: style.fontWeight, padTop: style.paddingTop, padLeft: style.paddingLeft, tabular: style.fontVariantNumeric }
+    return { border: style.borderTopWidth, size: style.fontSize, weight: style.fontWeight, padTop: style.paddingTop, padLeft: style.paddingLeft, height: `${element.getBoundingClientRect().height}px`, tabular: style.fontVariantNumeric }
   })
-  expect(chip).toMatchObject({ border: '1px', size: '11px', weight: '600', padTop: '3px', padLeft: '6px' })
+  // The meta role since 59.4 (H-038): 500 12px; a fact since 62.1 (H-044): 22 tall with 8px at the sides, on a 1px border that is not drawn.
+  expect(chip).toMatchObject({ border: '1px', size: '12px', weight: '500', padTop: '0px', padLeft: '8px', height: '22px' })
   expect(chip.tabular).toContain('tabular-nums')
 })
 
-test('the selected row\'s chip takes the rule border and the ink text; a zero chip is ink3 (H-020)', async ({ page }) => {
+test('a count is a fact in every row, the selected one too: no edge, `ink2` words; a zero chip is ink3 (H-020, H-044)', async ({ page }) => {
   await openBrowser(page)
   const colours = () =>
     page.evaluate(() => {
       const of = (row: Element) => {
         const chip = row.querySelector('.q-vb-count') as HTMLElement
         const style = getComputedStyle(chip)
-        return { border: style.borderTopColor, color: style.color }
+        return { border: style.borderTopColor, color: style.color, ground: style.backgroundColor }
       }
       const probe = document.createElement('span')
       document.body.append(probe)
@@ -143,8 +144,10 @@ test('the selected row\'s chip takes the rule border and the ink text; a zero ch
   await page.locator('.q-vb-cat', { hasText: 'Books' }).click()
   const after = await colours()
 
-  expect(after.books.color).toBe(after.ink)
-  expect(after.books.border, 'the selected chip\'s border is stronger than the others\'').not.toBe(before.books.border)
+  // H-044 took the selected chip's stronger edge and ink: selection is the row's own, a count is the same fact in every row.
+  expect(after.books.color).toBe(after.ink2)
+  expect(after.books.border, 'a fact has no visible edge').toBe('rgba(0, 0, 0, 0)')
+  expect(after.books.ground).toBe(before.books.ground)
 })
 
 test('a name too long for 300px is cut with an ellipsis and its count stays whole (H-020)', async ({ page }) => {

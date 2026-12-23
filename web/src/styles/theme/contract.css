@@ -1,0 +1,249 @@
+/*
+ * The theme contract (Phase 48, X-002): what Quantum's CSS reads from a custom property instead of writing as a literal, so that a second
+ * theme can replace the value and nothing else. This file holds Quantum's value of every such hook, on `html`, where the generated
+ * `styles/quantum/tokens.css` keeps its own. Hand-written: tokens.css is generated from design's file and is never edited.
+ *
+ * The rule each hook follows: the Quantum value is the literal it replaced, character for character, so a Quantum screen is the same
+ * before and after (the identity tool, web/e2e-tools, shows it); `html.theme-exzed` in exzed.css gives the other theme's value.
+ *
+ * The font role needs no entry: `--font-sans` and `--font-mono` are already tokens (tokens.css) and exzed.css replaces both.
+ * The hooks for sizes and widths arrive with their tasks (48.4 onward) and are added below.
+ */
+
+html {
+  /* Elevation (48.2). The overlays read --e-pop, --e-toast, --e-sheet, --e-layer-rest, --e-layer-covered and, since design's file of 2026-11-16, --e-tooltip
+     and --e-layer-enter too: they are all generated into tokens.css with Quantum's values. */
+  /* The List Vault's selected category row: a hard 3px stripe, `c-current`'s bar (the accent; 51.12 made it a token, 61.3 made it the role's: a pulsing row draws the same one). eX-Zed draws the row as inverse video instead. */
+  --e-vb-sel: inset 3px 0 0 var(--c-current-bar);
+  /* A selection (H-045, 62.3): the chosen tab grows out of the strip (an accent edge on top and sides, the strip's 2px line accent under it). The gap is eX-Zed's (X-022): Quantum draws none. */
+  --e-selected-tab: inset 0 1px 0 var(--c-selected-line), inset 1px 0 0 var(--c-selected-line), inset -1px 0 0 var(--c-selected-line), 0 2px 0 var(--c-selected-line);
+  --e-selected-gap: none;
+
+  /* Alpha (48.3). --o-disabled (.45) and --o-dragging (.4) are in tokens.css with Quantum's values and the components now read them; these are the
+     ones design's file does not have. There is one disabled fade, --o-disabled: the ends button's halves joined it in 56.6 (H-019) and the empty shelf chip in 56.8 (design,
+     2026-11-20), so the soft .5 these two had is gone. */
+  /* What a list fades to while a whole-list run holds it (.q-hold.is-busy, 48.4c). */
+  --o-busy: 0.45;
+  /* The veil over a covered layer. */
+  --veil: color-mix(in srgb, var(--bg) 94%, transparent);
+  /* What a hovered primary or danger button brightens by. */
+  --hover-filter: brightness(1.12);
+
+  /* Sizes (48.4). --row-h (46px) and --control-h (40px, design's file of 2026-12-10) are in tokens.css with Quantum's value and the rows and buttons
+     read them; a group's header is a pixel taller than a row (its border). The rest are the ones design's file does not have. The icon buttons are 36px
+     and the list header's 36px too (34px until 63.2, H-047). (Until 2026-12-10 Quantum's text buttons had no height of their own, and this file said `--control-h: auto`.) */
+  --group-h: 47px;
+  --control-h-icon: 36px;
+  --control-h-list: 36px;
+
+  /* Widths (48.4). --layer-max (1280px since 58.0) is in tokens.css; the layers read it. Quantum's list and Preview are as wide as every layer (they stayed at 1080px
+     beside the 1280px others until the owner's look of 2026-12-11), so their own cap is a token of its own that is the same number: eX-Zed's is 1620. Since 61.4 (H-043) every layer is design's clamp: the screen less `--layer-margin` (360) between `--layer-min` (1080) and
+     that cap, so 1080 up to a 1440 screen and 1280 from 1920 (LayerCard.css; railPlacement.ts draws the same number). The stage's side gap is the 20px that was written twice, in the stage's CSS and in the rail's rule
+     (railPlacement.ts, which now reads both). */
+  --layer-max-list: 1280px;
+  /* The cap a layer is drawn under and how far a layer behind is inset: the defaults of two things the app sets on the layer itself (a list and a Preview take `--layer-max-list`; a layer behind the front one is inset by its depth),
+     so a stylesheet can read them with no fallback (eX-Zed's `.q-layer` rule, 61.4). */
+  --layer-cap: var(--layer-max);
+  --peek-inset: 0px;
+  --stage-gap: 20px;
+  /* Where the gap starts to shrink (--layer-min, an input to the gap and not a width on the layer; 1080px in tokens.css since 2026-12-10, where Quantum's
+     gap cannot shrink anyway, as it shrinks to the 20px it is) and what it shrinks to. */
+  --stage-gap-min: 20px;
+
+  /* The covered layer's tab (48.4): its height, which layerGeometry.ts also reads, since each layer behind rises by it. */
+  --tab-h: 34px;
+
+  /* The stage's offsets (50.1a). How far under the header the front layer starts: alone, and with layers covered behind it (the first covered layer's tab is
+     what stands at the top then, the front layer a rise below it). layerGeometry.ts reads both, so the layer's top is the page's number, not a literal in
+     TypeScript. Quantum has one number for both: 15px, from which a covered layer rises by --peek-rise. */
+  --stage-top: 15px;
+  --stage-top-stacked: 15px;
+  /* The gap between the layers' bottoms and the screen's (the stage's `bottom`), and the header's height: Quantum's is what its content makes it. */
+  --stage-bottom: 20px;
+  --header-h: auto;
+  /* How much lower everything under the header's separator starts, added to every top by layerGeometry.ts: a skin whose separator is taller than the
+     16px sets it (Ikigai's is 40px, so 24, in 50.4). Quantum has no separator. */
+  --ledge-shift: 0px;
+
+  /* The peek cascade of the covered layers (48.4c): what each step back rises by, the scale it recedes to and how far it is inset on each side. layerGeometry.ts
+     reads them, and so does the entering layer's first frame (`q-drumIn`). Quantum recedes by scale and insets nothing. */
+  --peek-rise: 37px;
+  --peek-scale-1: 0.959;
+  --peek-scale-2: 0.921;
+  --peek-inset-1: 0px;
+  --peek-inset-2: 0px;
+
+  /* The cap on the app's width (48.5): the shell stops growing there and is centred. Quantum has none. */
+  --app-max: none;
+
+  /* The header's side padding (48.5): the bar spans the screen and its content stands this far in. Quantum's fixed 26px. */
+  --header-gutter: 26px;
+
+  /* The width of the header's skin menu (49.9): Quantum's 220px, the width it always had. */
+  --skin-menu-w: 220px;
+
+  /* The API-key field's shortest and longest widths (eX-Zed measures its rows and sets the field between them, Checkpoint H, 2026-12-02). Quantum does not measure: its field is the fixed
+     400px of ApiKeysSection.css, so both are that. */
+  --key-field-min: 400px;
+  --key-field-max: 400px;
+
+  /* Type (59.1, design's H-038 and X-018): the ten roles. A component says which role its text is, and the theme gives the values. The naming: `--type-<role>` holds what a
+     `font:` shorthand holds, the weight and the size over the line height (`600 13px/1`), and the component keeps `var(--font-sans)` or `var(--font-mono)` after it, so the
+     shorthand still resets `font-variant-numeric` and a skin's font still reaches it; `--type-<role>-line` is the line alone, for a box that never wraps and takes another
+     role's line (design's rule: such a line is layout); `--type-<role>-tracking` is the letter spacing, only for the roles that have one. A value never holds a `var()`.
+     Quantum's values are design's `tokens.json` `type.groups` (the generated `.t-*` classes of quantum/tokens.css hold the same, and a guard holds the two equal);
+     `t-small` is 12px since H-043. eX-Zed gives its own in exzed.css. */
+  --type-title: 700 24px/1.1;
+  --type-title-line: 1.1;
+  --type-title-tracking: -0.022em;
+  --type-subtitle: 700 19px/1.2;
+  --type-subtitle-line: 1.2;
+  --type-subtitle-tracking: -0.012em;
+  --type-heading: 600 15px/1.3;
+  --type-heading-line: 1.3;
+  --type-name: 400 15px/1.25;
+  --type-name-line: 1.25;
+  --type-body: 400 14px/1.45;
+  --type-body-line: 1.45;
+  --type-small: 400 12px/1.4;
+  --type-small-line: 1.4;
+  --type-button: 600 13px/1;
+  --type-button-line: 1;
+  --type-figure: 500 14px/1.25;
+  --type-figure-line: 1.25;
+  --type-meta: 500 12px/1;
+  --type-meta-line: 1;
+  --type-caps: 500 11px/1;
+  --type-caps-line: 1;
+  --type-caps-tracking: 0.1em;
+  /* Off the roles, as design lists them (H-038): the ✓ glyph in the done box (DoneCheckbox.css, mono). eX-Zed draws its tick as a mask and sets this to 0. */
+  --glyph-done-size: 13px;
+}
+
+/*
+ * The colour roles (60.1, design's H-040 and H-041; the roles of design's file of 2026-12-13): one token a role and slot, `--<role>-<slot>`. Quantum's value is the palette
+ * token of `quantum/tokens.css` that role and slot name, so it follows the skin; `html.theme-exzed` in exzed.css gives eX-Zed's. Components read these in 60.2 and 60.3 and
+ * never a palette token. A slot design describes in words only (`(unchanged)`, `(none)`) is `initial`: no value, the element keeps what it has.
+ *
+ * **Today's value, where design's differs.** A line marked "today's" holds what Quantum draws now; the value after it is design's (H-042, H-044, H-045), which the phase named in
+ * `colourRoles.guard.test.ts` (`PENDING`) brings, and deletes the mark. The three temporary tokens below hold the second value of a role that merges two things the code draws
+ * differently today (design's answer, 2026-12-13); the phase that changes the value deletes the token.
+ */
+html {
+  /* Grounds */
+  --c-stage-ground: var(--bg);
+  --c-header-ground: var(--card);
+  --c-header-ink: var(--ink);
+  --c-surface-ground: var(--card);
+  --c-panel-ground: var(--fill);
+  --c-tint-ground: var(--fill);
+  --c-scrim-ground: var(--scrim);
+  --c-scrim-busy: var(--o-busy);
+  --c-veil-ground: var(--veil);
+
+  /* Lines */
+  --c-line-line: var(--line);
+  --c-field-line: var(--rule);
+  --c-field-invalid: var(--ink);
+  --c-divider-line: var(--line);
+  --c-rule-line: var(--rule);
+  --c-edge-line: var(--rule);
+  --c-frame-line: var(--rule);
+
+  /* Text */
+  --c-title-ink: var(--ink);
+  --c-text-ink: var(--ink);
+  --c-text-2-ink: var(--ink2);
+  --c-text-2-plate: var(--headSub);
+  --c-muted-ink: var(--ink3);
+  --c-label-ink: var(--ink3);
+  --c-link-ink: var(--ink);
+  --c-link-underline: var(--line);
+  --c-link-hover: var(--ink);
+  --c-link-quiet-ink: var(--ink2);
+
+  /* Controls */
+  --c-control-ink: var(--ink);
+  --c-control-line: var(--rule);
+  --c-control-quiet-ink: var(--ink2);
+  --c-toggle-ink: var(--ink2);
+  --c-toggle-line: var(--rule);
+  --c-toggle-choice-ink: var(--ink);
+  --c-toggle-plat-ground: var(--fill);
+  --c-tool-ink: var(--ink2);
+  --c-tool-line: var(--rule);
+  --c-tool-hover: var(--hover);
+  --c-tool-pressed: initial;
+  --c-icon-ink: var(--ink3);
+  --c-icon-hover: var(--ink);
+  --c-disabled-look: var(--o-disabled);
+
+  /* States */
+  --c-hover-ground: var(--hover);
+  --c-hover-ink: initial;
+  --c-hover-line: var(--rule);
+  --c-hover-quiet-ground: var(--hover);
+  --c-hover-quiet-ink: var(--ink);
+  --c-hover-quiet-line: initial;
+  --c-pick-line: var(--accent);
+  --c-pick-ground: initial;
+  --c-pick-ink: initial;
+  --c-selected-ground: var(--selected);
+  --c-selected-ink: var(--ink);
+  --c-selected-line: var(--accent);
+  --c-selected-hover: initial;
+  --c-current-ground: var(--fill);
+  --c-current-ink: initial;
+  --c-current-bar: var(--accent);
+  --c-pulse-ground: var(--pulseTint);
+  --c-pulse-bar: var(--accent);
+  --c-pulse-ink: initial;
+  --c-drag-look: var(--o-dragging);
+
+  /* Actions */
+  --c-primary-ground: var(--accent);
+  --c-primary-ink: var(--accentInk);
+  --c-primary-hover: var(--hover-filter);
+  --c-danger-ground: var(--danger);
+  --c-danger-ink: var(--accentInk);
+  --c-danger-hover: var(--hover-filter);
+  --c-check-ground: var(--accent);
+  --c-check-mark: var(--accentInk);
+  --c-check-line: var(--accent);
+  --c-accent-ink: var(--accent);
+
+  /* Marks */
+  --c-notice-ground: var(--fill);
+  --c-notice-line: var(--line);
+  --c-notice-ink: var(--ink);
+  --c-notice-narrow-ground: var(--fill);
+  --c-notice-narrow-ink: var(--ink);
+  --c-attribute-ground: initial;
+  --c-attribute-star: var(--star);
+  --c-attribute-hand: var(--ink3);
+  --c-mark-ongoing-ground: var(--fill);
+  --c-mark-ongoing-ink: var(--ink2);
+  --c-mark-new-ground: var(--info);
+  --c-mark-new-ink: var(--card);
+  --c-chip-ground: var(--fill);
+  --c-chip-ink: var(--ink2);
+  --c-mark-done-ground: var(--fill);
+  --c-mark-done-ink: var(--ink2);
+  --c-mark-ok-ground: var(--ok);
+  --c-mark-ok-ink: var(--card);
+  --c-mark-bad-ground: var(--ink);
+  --c-mark-bad-ink: var(--card);
+  --c-mark-bad-mark: var(--card);
+  --c-complete-ink: var(--gold);
+  --c-meter-filled: var(--accent);
+  --c-meter-empty: var(--barEmpty);
+  --c-meter-complete: linear-gradient(90deg, var(--goldDeep), var(--gold) 28%, var(--goldLite) 50%, var(--gold) 72%, var(--goldDeep));
+  --c-meter-frame: initial;
+  --c-meter-track: var(--bg);
+  --c-meter-spinner: var(--line);
+  --c-meter-spinner-head: var(--ink);
+
+  /* Temporary (60.1, 60.2): where a role merges two things the code draws differently today, or the role-slot is drawn in several values today, the second value has a token
+     of its own. Each is deleted by the phase `colourRoles.guard.test.ts` names (TEMPORARY), which changes the value. */
+  --c-meter-frame-rule: var(--rule);
+}

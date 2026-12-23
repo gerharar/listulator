@@ -1,0 +1,241 @@
+/*
+ * eX-Zed's buttons (Phase 51, 51.2a, X-007; design's Button card and `bundle.css`): the roles and their states, drawn on Quantum's own classes, so no call site changes here (the
+ * exceptions that need one, 51.2b: menu rows, choices, ghosts, Quit's confirm, the openers' `aria-expanded`). One shape, a 40px block with a 2px border, 16px type, no bold:
+ *  - primary (`.primary`): the `acc` block with `acc-ink`; hover swaps to `pri-hv` (yellow and white trade places; blue on Lotus);
+ *  - the bracketed secondary (the default button, `.quiet` and `.ghost`): no border at rest, `ink2`, `[Label]`; the brackets are CSS content with an empty alternative text, so
+ *    the label in the DOM and the locales is the whole accessible name; padding 16px and the 2px border put the "[" 18px in; hover is the highlight (`acc` block, `acc-ink`);
+ *  - danger (`.danger`): the `danger` block with `chip-ink`; hover swaps to `pri-hv`;
+ *  - disabled: no fill, the dotted 2px `ink2` outline (`--zx-dotted`, at the box's outer edge), `ink2` text, `not-allowed` (51.1), no hover; a disabled ICON has no outline, its icon
+ *    is a checkerboard of 2px cells (`--zx-icon-dither` as a mask) in `ink2`; busy (`aria-busy`) keeps the role's own look and shows the progress cursor;
+ *  - lit: an opener whose popover is open (`aria-expanded="true"`, or `.is-lit`) takes the hover look itself;
+ *  - icon buttons: 40x40, 48x40 in the header (`hdr-ink2` at rest), 32x32 borderless in a row; `ink2`; hover and lit = the highlight. The jump rail's own (`.rail`) are 51.8's.
+ * A hover rule keeps `:where(:not(:disabled))` (the disabled-hover guard). Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+/* The ground an icon button rests on: none, unless a place gives it a cell (the list header's, 50.15). */
+html.theme-exzed {
+  --zx-cell: transparent;
+}
+
+html.theme-exzed .q-btn {
+  gap: 8px;
+  padding: 0 16px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--zx-ctl);
+  /* The type (16px, no bold, a 16px line) is the role t-button (`--type-button`), set in exzed.css (59.1); the tracking stays here: Quantum's button inherits its own. */
+  letter-spacing: 0;
+}
+
+/* Primary. */
+html.theme-exzed .q-btn.primary,
+html.theme-exzed .q-btn.primary.sm {
+  padding: 0 16px;
+  background: var(--zx-acc);
+  border-color: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+html.theme-exzed .q-btn.primary:where(:not(:disabled)):hover,
+html.theme-exzed .q-btn.primary[aria-expanded='true'] {
+  background: var(--zx-pri-hv);
+  border-color: var(--zx-pri-hv-line);
+  color: var(--zx-pri-hv-ink);
+}
+
+/* The bracketed secondary: the default button, `quiet` and `ghost` (a ghost is a toolbar action on the window: the call sites that are one are 51.2b's). */
+html.theme-exzed .q-btn.ghost,
+html.theme-exzed .q-btn.quiet {
+  padding: 0 16px;
+}
+html.theme-exzed .q-btn:not(.primary):not(.danger)::before {
+  content: '[';
+  content: '[' / '';
+}
+html.theme-exzed .q-btn:not(.primary):not(.danger)::after {
+  content: ']';
+  content: ']' / '';
+}
+html.theme-exzed .q-btn:not(.primary):not(.danger):where(:not(:disabled)):hover,
+html.theme-exzed .q-btn:not(.primary):not(.danger)[aria-expanded='true'],
+html.theme-exzed .q-btn:not(.primary):not(.danger).is-lit {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+
+/* Danger: only the final confirm of a delete that takes work with it (the call sites: 51.2b). */
+html.theme-exzed .q-btn.danger {
+  padding: 0 16px;
+  background: var(--zx-danger);
+  border-color: var(--zx-danger);
+  color: var(--zx-chip-ink);
+}
+html.theme-exzed .q-btn.danger:where(:not(:disabled)):hover,
+html.theme-exzed .q-btn.danger[aria-expanded='true'] {
+  background: var(--zx-pri-hv);
+  border-color: var(--zx-pri-hv-line);
+  color: var(--zx-pri-hv-ink);
+}
+
+/* Disabled: a shape, never a fade: no fill and the dotted outline at the box's outer edge, `ink2`. Busy keeps the role's own look and shows the progress cursor. */
+html.theme-exzed .q-btn:disabled:not([aria-busy='true']) {
+  background: var(--zx-dotted);
+  background-origin: border-box;
+  border-color: transparent;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-btn[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Icon buttons. */
+html.theme-exzed .q-icon-btn:not(.rail) {
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  background: var(--zx-cell);
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-icon-btn.row {
+  width: 32px;
+  height: 32px;
+  border: 0;
+}
+html.theme-exzed .q-appheader .q-icon-btn {
+  width: 48px;
+  color: var(--zx-hdr-ink2);
+}
+html.theme-exzed .q-icon-btn:not(.rail):where(:not(:disabled)):hover,
+html.theme-exzed .q-icon-btn:not(.rail)[aria-expanded='true'],
+html.theme-exzed .q-icon-btn:not(.rail).is-lit {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-icon-btn:disabled:not([aria-busy='true']) {
+  background: transparent;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-icon-btn:disabled svg,
+html.theme-exzed .q-ends-half:disabled svg {
+  -webkit-mask: var(--zx-icon-dither);
+  mask: var(--zx-icon-dither);
+}
+
+/*
+ * The call sites (51.2b): the roles above fall on Quantum's own classes, and a few places have a role of their own, which these rules find from the structure that is already there, so
+ * Quantum's DOM and classes are as they were:
+ *  - the ⋯ menu's rows (a `.q-pop-menu` right after the popover's kicker) are MENU ITEMS, drawn as the skin menu's rows are (X-038 8, BL-219: both themes draw the two menus alike): a full-width
+ *    32px box with a 2px `frame` edge, 8px from the next, `ctl` words at the left, no brackets, hover = the `acc` block; the Delete List row is not red (the label was in the danger colour in
+ *    Quantum: red is the final confirm only);
+ *  - the export and Reorder answers (a `.q-pop-menu` after a note) are CHOICES, one under the other: a 2px `frame` box, `ink`, full width, left, hover = the highlight (the owner, at
+ *    Checkpoint G1: export is built as Reorder is, two like buttons stacked, not the board's primary and bracketed pair in a row);
+ *  - the Need-help helpers (Home) are GHOST buttons (no brackets, no box); they are 24px high with `0 8px` of padding, a 2px `frame`
+ *    separator between them (the previous button's `::after`, outside its hover box); the open one is lit by Quantum's own `.on` rule, whose accent is `acc` here.
+ * Specificity: the rest looks stay below the generic hover rule, so the hover wins; the bracket removals tie with the generic ones and come after them.
+ */
+html.theme-exzed .q-kicker + .q-pop-menu {
+  gap: 8px;
+}
+html.theme-exzed .q-kicker + .q-pop-menu .q-btn,
+html.theme-exzed .q-pop-note + .q-pop-menu .q-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+html.theme-exzed .q-kicker + .q-pop-menu .q-btn {
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-pop-note + .q-pop-menu .q-btn {
+  color: var(--zx-ink);
+  border-color: var(--zx-frame);
+}
+/*
+ * The ⋯ menu's card is a popover's own (16px inside its frame, 16px between the kicker and the first row), as the skin menu's is: its rows are the Menu card's `.zx-menu-item` (X-038 8; the board
+ * Menus-Boxed-X038). Until then they ran edge to edge (57.12e, LS2), which was wrong against Quantum. The height is exzed-owner-look.css's: at least 32px, more for a row that wraps.
+ */
+html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker + .q-pop-menu .q-btn {
+  padding-inline: 12px;
+  border: 2px solid var(--zx-frame);
+}
+/* A row is an action: no picked state, and under the pointer the `acc` block, edge and fill. (The skin menu's rows are choices: theirs is `acc-dim`, exzed.css.) */
+html.theme-exzed .q-pop.w240 > .q-pop-scroll > .q-kicker + .q-pop-menu:not(:has(.q-zx-swatch)) .q-btn:where(:not(:disabled)):hover {
+  background: var(--zx-acc);
+  border-color: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+html.theme-exzed .q-kicker + .q-pop-menu .q-btn::before,
+html.theme-exzed .q-kicker + .q-pop-menu .q-btn::after,
+html.theme-exzed .q-pop-note + .q-pop-menu .q-btn::before,
+html.theme-exzed .q-pop-note + .q-pop-menu .q-btn::after {
+  content: none;
+}
+
+html.theme-exzed .q-help-row {
+  gap: 8px;
+}
+html.theme-exzed .q-help-row .q-btn.quiet {
+  position: relative;
+  height: 24px;
+  padding: 0 8px;
+}
+html.theme-exzed .q-help-row .q-btn.quiet:not(:last-child) {
+  margin-right: 10px;
+}
+html.theme-exzed .q-help-row .q-btn.quiet::before,
+html.theme-exzed .q-help-row .q-btn.quiet::after {
+  content: none;
+}
+html.theme-exzed .q-help-row .q-btn.quiet:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: -10px;
+  width: 2px;
+  height: 16px;
+  background: var(--zx-frame);
+}
+
+/*
+ * Popover widths (51.2c, found by the owner at Checkpoint G1: the bracketed buttons at 16px did not fit the popovers' Quantum widths: [Don't Save] filled the popover, Copy To
+ * Clipboard ran out of the export one). The Popover card names the widths: 240 the list menu, 400 Quit, 480 item notes, 560 item edit, list edit, delete, reorder, export
+ * and reset (export is built as Reorder is, 560; the board's 640 held a row of two) (the skin menu's 288 is its own hook, 49.9). A width is a class of the popover (`w300` ...) that several popovers share, so each is found by what it holds: a popover with
+ * an actions row (a confirm, Reorder, Reset, Delete List, Delete group), an edit actions row (list edit, item edit), the export and Reorder answers, the item's notes.
+ * The rest (the filter dropdown, the platform card, the key notes, the helper picker) keep their own. Nothing is wider than the window, and an actions row wraps rather than overflows.
+ * The edge-to-edge menu rows, the padding, the gap and the tail are still 51.9's.
+ */
+html.theme-exzed .q-pop {
+  max-width: calc(100vw - 32px);
+}
+html.theme-exzed .q-pop.w300:has(.q-pop-actions) {
+  width: 400px;
+}
+html.theme-exzed .q-pop.w320:has(.q-pop-actions),
+html.theme-exzed .q-pop.w320:has(.q-edit-actions),
+html.theme-exzed .q-pop.w360:has(.q-edit-actions) {
+  width: 560px;
+}
+html.theme-exzed .q-pop.w360:has(.q-pop-actions) {
+  width: 480px;
+}
+html.theme-exzed .q-pop.w320:has(.q-info) {
+  width: 480px;
+}
+html.theme-exzed .q-pop.w320:has(.q-pop-note + .q-pop-menu) {
+  width: 560px;
+}
+html.theme-exzed .q-pop-actions,
+html.theme-exzed .q-edit-actions {
+  flex-wrap: wrap;
+}
+
+/*
+ * A confirm's Cancel and its action are one row, Cancel first (the owner at Checkpoint H, 2026-12-02: in Russian and German Delete List's [Keep List] stood above Delete List: "[Оставить Список]"
+ * and "Удалить Список" need 568px, "[Liste behalten]" and "Liste löschen" 536, and the 560px card holds 528 inside its padding). The actions row no longer wraps; the card is at least as
+ * wide as its buttons need (`min-content` is the row's), so in English it is still the card's width and in the long languages it grows by what they need, never past the window
+ * (`.q-pop`'s max-width). The edit popovers' Save / Cancel row still wraps.
+ */
+html.theme-exzed .q-pop .q-pop-actions {
+  flex-wrap: nowrap;
+}
+html.theme-exzed .q-pop:has(.q-pop-actions) {
+  min-width: min-content;
+}

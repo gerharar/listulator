@@ -5,11 +5,11 @@
  */
 .q-sheet {
   position: relative;
-  z-index: 90;
-  max-width: 640px;
-  background: var(--card);
-  border: 2px solid var(--rule);
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.14);
+  z-index: var(--z-sheet);
+  max-width: var(--sheet-max);
+  background: var(--c-surface-ground);
+  border: 2px solid var(--c-edge-line);
+  box-shadow: var(--e-sheet);
 }
 
 .q-sheet-head {
@@ -17,8 +17,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 18px 22px 14px;
-  border-bottom: 2px solid var(--rule);
+  padding: 18px var(--gutter) 14px;
+  border-bottom: 2px solid var(--c-rule-line);
   overflow: hidden;
 }
 .q-sheet-head > div {
@@ -32,17 +32,24 @@
 }
 
 .q-sheet-title {
-  font: 700 22px/1.2 var(--font-sans);
-  color: var(--ink);
+  /* The sheet's title already had a `font:` shorthand, so its figures were never the page's tabular ones: no `inherit` here (the identity compare caught it). */
+  font: var(--type-title) var(--font-sans);
+  letter-spacing: var(--type-title-tracking);
+  color: var(--c-title-ink);
 }
 .q-sheet-explain {
   margin-top: 2px;
-  font: 400 14px/1.4 var(--font-sans);
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  color: var(--c-text-2-ink);
+}
+/* The head's width less the ✕ and its gap (BL-213). eX-Zed's sheet is its own width. */
+html:not(.theme-exzed) .q-sheet-explain {
+  max-width: 568px;
 }
 
+/* Head, the extra row and the body on the one gutter (BL-213, design's answers of Checkpoint N: the sheet is 680 wide, the body 18px top and bottom and 28px at the sides). */
 .q-sheet-body {
-  padding: 18px 22px;
+  padding: 18px var(--gutter);
 }
 
 /* A full-width row under the head, before the body (prototype: the tired-of row). */
@@ -51,8 +58,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 12px 22px;
-  border-bottom: 1px solid var(--line);
-  background: var(--fill);
-  font: 400 14px/1.3 var(--font-sans);
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--c-line-line);
+  background: var(--c-tint-ground);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.3;
 }

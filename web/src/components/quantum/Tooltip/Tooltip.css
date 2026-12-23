@@ -3,22 +3,27 @@
  * ground and rim as the popovers, small type, no arrow. Above every popover (120) and dropdown (130).
  */
 .q-tooltip {
-  z-index: 200;
+  z-index: var(--z-tooltip);
   max-width: 320px;
   padding: 5px 9px;
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  font: 400 12px/1.4 var(--font-sans);
+  background: var(--c-surface-ground);
+  color: var(--c-text-ink);
+  border: 1px solid var(--c-edge-line);
+  box-shadow: var(--e-tooltip);
+  font: var(--type-small) var(--font-sans);
   overflow-wrap: anywhere;
   pointer-events: none;
 }
 
 /* A number or a time (H-024: My Lists' time left): mono, one line, as the design draws it. */
+/* A tooltip put together from more than one text (a cut name and its description) keeps its lines. */
+.q-tooltip.lines {
+  white-space: pre-line;
+}
 .q-tooltip.mono {
   padding: 6px 9px;
-  font: 500 12px/1.2 var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
   white-space: nowrap;
 }

@@ -12,8 +12,10 @@
     "windows": [
       {
         "title": "Listulator",
-        "width": 800,
+        "width": 1184,
         "height": 600,
+        "minWidth": 800,
+        "minHeight": 600,
         "resizable": true,
         "fullscreen": false,
         "dragDropEnabled": false,

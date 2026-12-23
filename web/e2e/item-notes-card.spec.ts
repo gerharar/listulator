@@ -107,3 +107,56 @@ test('clearing the note in the Edit window takes the ⓘ off the row', async ({ 
     await page.request.delete(`/api/lists/${id}`)
   }
 })
+
+test('the card’s ✎ is an in-line control: 28 × 28, no edge at rest or on hover, ink3 and then ink, no wash (H-047)', async ({ page }) => {
+  const title = `e2e item-notes-card pencil ${Date.now()}`
+  const id = await makeList(page.request, title)
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.getByRole('button', { name: text.noteFor(text.yourNote, 'Crime Story') }).click()
+
+    const pencil = page.locator('.q-pop .q-info').getByRole('button', { name: text.editYourNote })
+    await expect(pencil).toBeVisible()
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const read = () =>
+      pencil.evaluate((element) => {
+        const style = getComputedStyle(element)
+        const token = (name: string) => {
+          const probe = document.createElement('span')
+          probe.style.color = `var(${name})`
+          document.body.append(probe)
+          const color = getComputedStyle(probe).color
+          probe.remove()
+          return color
+        }
+        const { width, height } = element.getBoundingClientRect()
+
+        return {
+          width,
+          height,
+          edges: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+          color: style.color,
+          background: style.backgroundColor,
+          ink3: token('--ink3'),
+          ink: token('--ink'),
+        }
+      })
+
+    const rest = await read()
+    expect({ width: rest.width, height: rest.height }).toEqual({ width: 28, height: 28 })
+    expect(rest.edges, 'edges at rest').toEqual(['0px', '0px', '0px', '0px'])
+    expect(rest.color, 'ink3 at rest').toBe(rest.ink3)
+
+    await pencil.hover()
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const hover = await read()
+    expect(hover.edges, 'edges on hover').toEqual(['0px', '0px', '0px', '0px'])
+    expect(hover.color, 'ink on hover').toBe(hover.ink)
+    expect(hover.background, 'no wash on hover').toBe('rgba(0, 0, 0, 0)')
+    expect({ width: hover.width, height: hover.height }).toEqual({ width: 28, height: 28 })
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})

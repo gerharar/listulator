@@ -2,28 +2,32 @@
 .q-tabs {
   display: flex;
   gap: 2px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-tabs button {
-  padding: 11px 15px;
+  /* 40px (`control-h`, H-042, 61.1). */
+  height: var(--control-h);
+  padding: 0 15px;
   border: 0;
   background: transparent;
-  color: var(--ink3);
-  font: 600 14px/1 var(--font-sans);
+  color: var(--c-icon-ink);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
 }
 .q-tabs button:hover {
-  background: var(--fill);
-  color: var(--ink);
-  box-shadow: inset 0 -3px 0 var(--line);
+  /* The hover wash and `ink` words, no underline (H-045, design 2026-12-15): the old 3px `line` underline read as a partial edge, and a hover never changes the edge. */
+  background: var(--c-hover-ground);
+  color: var(--c-hover-quiet-ink);
 }
+/* The chosen tab is a selection and grows out of the strip (H-045): an accent edge on top and sides, none at the bottom, and the strip's 2px line turns accent under it. */
 .q-tabs button[aria-selected='true'] {
-  background: var(--accent);
-  color: var(--accentInk);
-  box-shadow: none;
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+  box-shadow: var(--e-selected-tab);
 }
 .q-tabs button[aria-selected='true']:hover {
-  filter: brightness(1.1);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }

@@ -1,5 +1,5 @@
 import './Spine.css'
-import { memo, type AnchorHTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { memo, useRef, type AnchorHTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { ArrowUpRight, Info, Pencil, Plus, Trash2 } from 'lucide-react'
 import { approximateDecade, formatYear } from '../../../../server/src/catalog/years.js'
 import { lengthLabel } from './lengthLabel.js'
@@ -11,9 +11,13 @@ import { DoneCheckbox } from '../../components/quantum/DoneCheckbox/DoneCheckbox
 import { KindTag, ManualMark, NewBadge } from '../../components/quantum/Marks/Marks.js'
 import type { TagChip } from '../../../../server/src/catalog/facets.js'
 import { PlatformChip } from '../../components/quantum/PlatformChip/PlatformChip.js'
+import { useYearFit } from '../../components/quantum/Marks/yearFit.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
 import { useTooltip } from '../../components/quantum/Tooltip/useTooltip.js'
 import { ExternalLink } from '../../components/quantum/ExternalLink/ExternalLink.js'
+
+/** The steps of eX-Zed's pulse after the hold: lit (the hover look), dim (`acc-dim`), checker (a 2px checker of `acc-dim` over `paper`); a row past them has none. */
+export type FlashStep = 'lit' | 'dim' | 'checker'
 
 export interface ItemRowProps {
   item: ListItem
@@ -31,6 +35,8 @@ export interface ItemRowProps {
   onRemove: (item: ListItem, anchor: HTMLElement) => void
   /** Just added, moved or restored: wash the row so the eye can find where it went. */
   pulse: boolean
+  /** eX-Zed's pulse (a stepped fade, design's D36): which step the row is at: lit as under the pointer, the dimmer highlight, the checker; none once it is paper again. */
+  flash?: FlashStep
   /** A drag starts here: the handle's own pointer-down (10.23). */
   onHandlePointerDown?: (event: PointerEvent, item: ListItem) => void
   /** This is the row being dragged. */
@@ -105,6 +111,7 @@ function ItemRowView({
   onEdit,
   onRemove,
   pulse,
+  flash,
   onHandlePointerDown,
   dragging = false,
   place,
@@ -125,6 +132,12 @@ function ItemRowView({
   // The ⓘ is only for an item with a note, named for whose it is (H-003); nothing keeps its place when there is none.
   const noteLabel = notesLabel(itemNotes(item), text)
 
+  const row = useRef<HTMLDivElement>(null)
+  const yearShown = useYearFit(row)
+  // A dropped year is said by the title's hover, cut or not (X-049); beside its year, only a cut title has one.
+  const titleHover = (element: HTMLElement) =>
+    !yearShown ? `${item.title} (${formatYear(item)})` : element.scrollWidth > element.clientWidth ? item.title : undefined
+
   /** A row button acts on its own: it must not also toggle the row it sits in. */
   const act =
     (handler: (item: ListItem, anchor: HTMLElement) => void) => (event: MouseEvent<HTMLElement>) => {
@@ -143,10 +156,13 @@ function ItemRowView({
 
   return (
     <div
+      ref={row}
       className={['q-item', grouped && 'in-group', done && 'is-done', pulse && 'pulse', dragging && 'dragging', hover && 'is-hover']
         .filter(Boolean)
         .join(' ')}
       data-row-id={item.id}
+      data-flash={flash === 'lit' ? '' : flash === 'dim' ? 'dim' : undefined}
+      data-checker={flash === 'checker' ? '' : undefined}
       data-drag-key={item.id}
       tabIndex={focusable ? 0 : -1}
       onClick={() => onToggle(item)}
@@ -176,7 +192,7 @@ function ItemRowView({
               onAdd={addTag && ((anchor) => addTag.onAdd(item, anchor))}
             />
           ) : kind ? (
-            <KindTag label={kind} kind flags={tagChip?.flags} />
+            <KindTag label={kind} flags={tagChip?.flags} />
           ) : (
             addTag && (
               <Tip
@@ -197,11 +213,11 @@ function ItemRowView({
       )}
       <span className="body">
         <span className="tt">
-          <Tip className="title" text={item.title} whenClipped>
+          <Tip className="title" text={titleHover}>
             {item.title}
           </Tip>
           {item.year ? (
-            <Tip className="q-year" text={yearTip} aria-label={yearTip}>
+            <Tip className={yearShown ? 'q-year' : 'q-year dropped'} text={yearTip} aria-label={yearTip}>
               ({formatYear(item)})
             </Tip>
           ) : null}

@@ -6,6 +6,10 @@ import { api, type MediaType } from '../../../lib/api.js'
 import { LayerStackProvider, useLayerStack } from '../layerStack/LayerStackContext.js'
 import { VaultBrowser } from './VaultBrowser.js'
 import { en } from '../../../locale/en.js'
+import { LIST_VAULT_CHANGELOG_URL } from '../../../lib/dataSources.js'
+import { hoverTooltip } from '../Tooltip/hoverTooltip.js'
+import { ThemeContext } from '../DocumentTheme/ThemeContext.js'
+import type { Theme } from '../../../lib/preferences/theme.js'
 
 vi.mock('../../../lib/api.js', () => ({ api: { library: vi.fn() } }))
 
@@ -50,16 +54,19 @@ function PathReader() {
   return <span data-testid="paths">{stack.map((layer) => layer.content).join(' | ')}</span>
 }
 
-function mount(answer: { entries: LibraryBrowserEntry[]; reachable: boolean } | Error) {
-  if (answer instanceof Error) vi.mocked(api.library).mockRejectedValue(answer)
+function mount(answer: { entries: LibraryBrowserEntry[]; reachable: boolean } | Error | 'never', theme: Theme = 'quantum') {
+  if (answer === 'never') vi.mocked(api.library).mockReturnValue(new Promise(() => {}))
+  else if (answer instanceof Error) vi.mocked(api.library).mockRejectedValue(answer)
   else vi.mocked(api.library).mockResolvedValue(answer)
 
   return render(
-    <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'My Lists', content: '/' }}>
-      <VaultBrowser mediaTypes={TYPES} />
-      <StackReader />
-      <PathReader />
-    </LayerStackProvider>,
+    <ThemeContext.Provider value={theme}>
+      <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'My Lists', content: '/' }}>
+        <VaultBrowser mediaTypes={TYPES} />
+        <StackReader />
+        <PathReader />
+      </LayerStackProvider>
+    </ThemeContext.Provider>,
   )
 }
 
@@ -566,5 +573,100 @@ describe('VaultBrowser', () => {
       expect(screen.getByRole('group', { name: 'Movies · 2 lists' })).toBeTruthy()
       expect(categoryButton('Games').getAttribute('aria-description')).toBe('No List Vault lists in this category yet')
     })
+  })
+})
+
+describe('VaultBrowser: the Changelog link at the foot of the column (H-036, X-016)', () => {
+  const link = () => screen.getByRole('link', { name: /Changelog/ })
+
+  it('is outside the categories’ nav and after it, in the column', async () => {
+    mount({ entries: LIBRARY, reachable: true })
+    await waitFor(() => expect(countOf('Movies')).toBe('2'))
+
+    expect(column().contains(link())).toBe(false)
+    expect(column().compareDocumentPosition(link()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(link().closest('.q-vb-column')).toBe(column().closest('.q-vb-column'))
+  })
+
+  it('opens the List Vault changelog, with the tooltip and the quiet ↗', async () => {
+    mount({ entries: LIBRARY, reachable: true })
+    await waitFor(() => expect(countOf('Movies')).toBe('2'))
+
+    expect(link().getAttribute('href')).toBe(LIST_VAULT_CHANGELOG_URL)
+    expect(link().textContent).toBe('Changelog↗')
+    expect(link().querySelector('[aria-hidden="true"]')?.textContent).toBe('↗')
+    expect(en.quantum.vaultBrowser.changelogTip).toBe('What changed in List Vault, on GitHub')
+    expect(link().getAttribute('target')).toBe('_blank')
+  })
+
+  it('says what it is for on hover: what changed in List Vault, on GitHub', async () => {
+    mount({ entries: LIBRARY, reachable: true })
+    await waitFor(() => expect(countOf('Movies')).toBe('2'))
+
+    expect(await hoverTooltip(link())).toBe('What changed in List Vault, on GitHub')
+  })
+
+  it('is there in every state of the browser: loading, out of reach, and answered', async () => {
+    const loading = mount('never')
+    expect(link()).toBeTruthy()
+    loading.unmount()
+
+    const out = mount({ entries: [], reachable: false })
+    await waitFor(() => expect(screen.getByText('List Vault is out of reach')).toBeTruthy())
+    expect(link()).toBeTruthy()
+    out.unmount()
+
+    mount({ entries: [], reachable: true })
+    await waitFor(() => expect(screen.getByText(en.quantum.vaultBrowser.chooseLine(0, 0))).toBeTruthy())
+    expect(link()).toBeTruthy()
+  })
+
+  it('is its own tab stop and no category: the arrow keys in the column never land on it', async () => {
+    mount({ entries: LIBRARY, reachable: true })
+    await waitFor(() => expect(countOf('Movies')).toBe('2'))
+    categoryButton('Movies').focus()
+    for (const key of ['ArrowDown', 'ArrowDown', 'End', 'ArrowDown', 'Home', 'ArrowUp']) {
+      fireEvent.keyDown(document.activeElement!, { key })
+      expect(document.activeElement).not.toBe(link())
+    }
+    expect(link().tabIndex).toBe(0)
+  })
+})
+
+describe('VaultBrowser: the vault door (X-006, eX-Zed only)', () => {
+  const door = () => document.querySelector('.q-vb-door')
+  const art = () => document.querySelector('.q-vb-art')
+
+  it.each([
+    ['loading', 'never' as const, undefined],
+    ['out of reach', { entries: [], reachable: false }, en.quantum.vaultBrowser.outTitle],
+    ['nothing picked', { entries: LIBRARY, reachable: true }, en.quantum.vaultBrowser.chooseTitle],
+  ])('draws the door in place of the line drawing in the empty pane, %s, with the words and the live region as they were', async (_name, answer, title) => {
+    mount(answer, 'exzed')
+    if (title) await waitFor(() => expect(screen.getByText(title)).toBeTruthy())
+
+    expect(door()).not.toBeNull()
+    expect(door()?.getAttribute('aria-hidden')).toBe('true')
+    expect(art(), 'the line drawing is Quantum’s').toBeNull()
+    const status = screen.getByRole('status')
+    expect(status.textContent?.length).toBeGreaterThan(0)
+    expect(door()?.nextElementSibling).toBe(status)
+    expect(status.contains(door())).toBe(false)
+  })
+
+  it('keeps Quantum’s own drawing and no door', async () => {
+    mount({ entries: LIBRARY, reachable: true }, 'quantum')
+    await waitFor(() => expect(screen.getByText(en.quantum.vaultBrowser.chooseTitle)).toBeTruthy())
+
+    expect(art()).not.toBeNull()
+    expect(door()).toBeNull()
+  })
+
+  it('is gone once a category is chosen (the empty pane is gone)', async () => {
+    mount({ entries: LIBRARY, reachable: true }, 'exzed')
+    await waitFor(() => expect(countOf('Movies')).toBe('2'))
+    fireEvent.click(categoryButton('Movies'))
+
+    expect(door()).toBeNull()
   })
 })

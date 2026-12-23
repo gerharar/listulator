@@ -15,7 +15,7 @@ const rule = (selector: string): string => {
 
 describe('the hint row’s styling', () => {
   it('draws its icon in ink, not accent and not the star’s gold', () => {
-    expect(rule('.q-hint-icon')).toMatch(/color:\s*var\(--ink\)/)
+    expect(rule('.q-hint-icon')).toMatch(/color:\s*var\(--c-text-ink\)/)
     expect(css).not.toMatch(/--star/)
   })
 
@@ -23,8 +23,8 @@ describe('the hint row’s styling', () => {
     expect(css).not.toMatch(/--accent/)
   })
 
-  it('shows the list titles one size below a result title (14px against 15px)', () => {
-    expect(rule('.q-hint-list .title')).toMatch(/font:\s*500 14px/)
+  it('shows the list titles in the name role, a result title’s size (H-038: they were 14px against 15px)', () => {
+    expect(rule('.q-hint-list .title')).toMatch(/font:\s*var\(--type-name\)/)
   })
 
   it('sets the row’s title in 600, one step heavier than a result title', () => {
@@ -32,12 +32,12 @@ describe('the hint row’s styling', () => {
   })
 
   it('sets the row off with the 2px rule of the results header instead of the light row rule', () => {
-    expect(rule('.q-result.q-hint')).toMatch(/border-bottom:\s*2px solid var\(--rule\)/)
+    expect(rule('.q-result.q-hint')).toMatch(/border-bottom:\s*2px solid var\(--c-rule-line\)/)
   })
 
   it('moves that rule below the open panel, so the open row is still one group', () => {
     expect(rule(".q-result.q-hint[aria-expanded='true']")).toMatch(/border-bottom:\s*0/)
-    expect(rule('.q-result-more.q-hint-more')).toMatch(/border-bottom:\s*2px solid var\(--rule\)/)
+    expect(rule('.q-result-more.q-hint-more')).toMatch(/border-bottom:\s*2px solid var\(--c-rule-line\)/)
   })
 
   it('keeps the subline to one line', () => {

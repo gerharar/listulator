@@ -51,7 +51,7 @@ export interface PlatformChipProps {
    * the chip is read-only (the Preview layer's): no button, the full names on hover instead.
    */
   onOpen?: (anchor: HTMLElement) => void
-  /** An untagged item's [+] (U5): shown instead of the empty slot; opens the Edit window. */
+  /** An untagged item's [+] (U5): shown instead of the empty slot; opens the Platform picker (H-048). */
   onAdd?: (anchor: HTMLElement) => void
 }
 

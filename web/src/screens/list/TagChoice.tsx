@@ -4,7 +4,7 @@ import { Triangle } from '../../components/quantum/Triangle/Triangle.js'
 import { compareShown, copy } from '../../locale/index.js'
 import { own } from '../../../../server/src/catalog/own.js'
 import { useDismissOnPress } from './dismissOnPress.js'
-import { aboveField, opensUp } from './dropDirection.js'
+import { aboveField, opensUp, roomToRowEnd } from './dropDirection.js'
 import type { Choice, TagField } from './tagFields.js'
 
 export interface TagChoiceProps {
@@ -26,10 +26,14 @@ export interface TagChoiceProps {
 export function TagChoice({ field, current, onChange }: TagChoiceProps) {
   const text = copy.quantum.list.tags
   const shownName = (label: string) => own(copy.quantum.list.filter.optionLabels, label) ?? label
+  // The facet's name in the app's language, as the list's filter says it (the owner at Checkpoint H, 2026-12-02: Russian showed the registry's "Medium").
+  const label = own(copy.quantum.list.filter.facetLabels, field.label) ?? field.label
   const listId = useId()
   const [open, setOpen] = useState(false)
   // Below, or — at the foot of a long list — just above the field.
   const [above, setAbove] = useState<CSSProperties | null>(null)
+  // In the add row, the room the list may take to the row's end (eX-Zed draws it as wide as its longest option, up to that).
+  const [room, setRoom] = useState<CSSProperties | null>(null)
   const fieldRef = useRef<HTMLDivElement>(null)
 
   const close = useCallback(() => setOpen(false), [])
@@ -89,20 +93,22 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
   const firstFlag = options.findIndex((option) => option.flag)
 
   return (
-    <div className="q-field q-combo" ref={fieldRef}>
+    // The longest option, in characters: eX-Zed's add row grows the field to it on a line of its own (D74.3).
+    <div className="q-field q-combo" ref={fieldRef} style={{ '--choice-ch': Math.max(...options.map((option) => [...option.name].length)) } as CSSProperties}>
       <span className="q-kicker" aria-hidden="true">
-        {field.label}
+        {label}
       </span>
       <button
         type="button"
         className="q-input sm q-tagchoice"
-        aria-label={text.fieldLabel(field.label, shown)}
+        aria-label={text.fieldLabel(label, shown)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         onClick={(event) => {
           const button = event.currentTarget
           setAbove(opensUp(button.getBoundingClientRect(), window.innerHeight) ? aboveField(button) : null)
+          setRoom(roomToRowEnd(button))
           setOpen((was) => !was)
         }}
         onBlur={() => setOpen(false)}
@@ -113,10 +119,10 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
       {open && (
         <ul
           className={above ? 'q-combo-list up' : 'q-combo-list'}
-          style={above ?? undefined}
+          style={above || room ? { ...above, ...room } : undefined}
           role="listbox"
           id={listId}
-          aria-label={field.label}
+          aria-label={label}
         >
           {options.map((option, index) => (
             <li
@@ -139,7 +145,7 @@ export function TagChoice({ field, current, onChange }: TagChoiceProps) {
                   {option.selected && <Check width={11} height={11} strokeWidth={3} />}
                 </span>
               )}
-              {option.name}
+              <span className="q-combo-text">{option.name}</span>
             </li>
           ))}
         </ul>

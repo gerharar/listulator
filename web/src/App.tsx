@@ -1,15 +1,30 @@
 import './App.css'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { api, type MediaType } from './lib/api.js'
 import { copy } from './locale/index.js'
 import { getPreferencesStore } from './lib/preferences/store.js'
 import { resolveSkin, setSkin as persistSkin, type Skin } from './lib/preferences/skin.js'
+import { effectiveTheme, resolveTheme, setTheme as persistTheme, type Theme } from './lib/preferences/theme.js'
+import { finePointer, subscribeFinePointer } from './lib/finePointer.js'
+import { isDesktop } from './lib/platform.js'
+import { narrowWindowMin, type NarrowMode } from './lib/narrowWindow.js'
+import { useNarrowWindowNotice } from './lib/useNarrowWindowNotice.js'
+import { maximizeWindow } from './lib/windowMaximize.js'
+import { useInnerWidth } from './lib/useInnerWidth.js'
+import { NarrowWindowBanner } from './components/quantum/NarrowWindowNotice/NarrowWindowNotice.js'
+import { resolveExzedSkin, setExzedSkin as persistExzedSkin } from './lib/preferences/exzedSkin.js'
+import { resolveSpectrumBorder } from './lib/preferences/spectrumBorder.js'
+import { SpectrumBorderProvider } from './components/quantum/DocumentTheme/SpectrumBorderSetting.js'
+import { activeSkin } from './lib/preferences/activeSkin.js'
+import type { ExzedSkin } from './lib/preferences/exzedSkins.js'
 import { resolveLanguage, type Language } from './lib/preferences/language.js'
 import { resolveReducedMotionSetting } from './lib/preferences/motion.js'
 import { resolveMarkOpenGroups } from './lib/preferences/groupLine.js'
 import { resolveShowTimeLeft } from './lib/preferences/timeLeft.js'
 import { GroupLineProvider } from './components/quantum/GroupTriangle/GroupTriangle.js'
 import { TimeLeftProvider } from './components/quantum/Home/TimeLeftSetting.js'
+import { AutoCheckProvider, useAutoCheckSetting } from './components/quantum/Home/AutoCheckSetting.js'
+import { resolveAutoCheck } from './lib/preferences/autoCheck.js'
 import { MotionProvider } from './components/quantum/Motion/MotionContext.js'
 import { useUpdatedToast } from './lib/useUpdatedToast.js'
 import { useFullscreenKey } from './lib/windowFullscreen.js'
@@ -22,8 +37,8 @@ import { CreateList } from './components/quantum/CreateList/CreateList.js'
 import { PreviewLayer } from './components/quantum/PreviewLayer/PreviewLayer.js'
 import { VaultBrowser } from './components/quantum/VaultBrowser/VaultBrowser.js'
 import { parsePreviewPath } from './lib/preview.js'
-import { Atmosphere } from './components/quantum/Atmosphere/Atmosphere.js'
-import { DocumentTheme } from './components/quantum/DocumentTheme/DocumentTheme.js'
+import { ThemeBackdrop } from './components/quantum/ThemeBackdrop/ThemeBackdrop.js'
+import { applyDocumentSkin, applyThemeClass, DocumentTheme } from './components/quantum/DocumentTheme/DocumentTheme.js'
 import { AppHeader } from './components/quantum/AppHeader/AppHeader.js'
 import { LayerCard } from './components/quantum/LayerCard/LayerCard.js'
 import { RailPlacementProvider, useWindowRailPlacement } from './screens/list/RailPlacementContext.js'
@@ -54,6 +69,12 @@ function homeLayer(): LayerDescriptor<string> {
 
 interface BootState {
   skin: Skin
+  /** eX-Zed's own skin (X-003), read at boot beside Quantum's: the page carries the active theme's (`activeSkin`). */
+  exzedSkin: ExzedSkin
+  /** Whether eX-Zed draws the Spectrum border (X-006), as stored: on unless a clear no. */
+  spectrumBorder: boolean
+  /** The theme (Phase 48), as stored at boot: the shell holds the live one in state (49.7). */
+  theme: Theme
   language: Language
   /** `undefined` until the user has ticked or unticked the box: the system setting decides then. */
   reducedSetting: boolean | undefined
@@ -61,6 +82,8 @@ interface BootState {
   markOpenGroups: boolean
   /** H-024: the preference `showTimeLeft`, off unless clearly on. */
   showTimeLeft: boolean
+  /** 58.8: the preference `updates:auto`, on unless clearly off. */
+  autoCheck: boolean
 }
 
 /** The header's Quit/Exit (task 16.2b): the desktop window, or none in the browser build. */
@@ -84,14 +107,21 @@ export function App() {
     const store = getPreferencesStore()
     Promise.all([
       resolveSkin(store),
+      resolveExzedSkin(store),
+      resolveTheme(store),
       resolveLanguage(store),
       resolveReducedMotionSetting(store),
       resolveMarkOpenGroups(store),
       resolveShowTimeLeft(store),
+      resolveAutoCheck(store),
+      resolveSpectrumBorder(store),
     ])
-      .then(([skin, language, reducedSetting, markOpenGroups, showTimeLeft]) =>
-        setBoot({ skin, language, reducedSetting, markOpenGroups, showTimeLeft }),
-      )
+      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder]) => {
+        // Before the first render of the shell: its sizes are read from the page as it lays out (themeSizes.ts). On a touch-only device the stored eX-Zed is not
+        // drawn (49.10) and is left as it is.
+        applyLook(effectiveTheme(theme, finePointer()), skin, exzedSkin)
+        setBoot({ skin, exzedSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck })
+      })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.app.unknownError),
       )
@@ -104,15 +134,72 @@ export function App() {
   return <QuantumShell initial={boot} />
 }
 
+/**
+ * The class and the skin on `<html>`, written before the state that makes the render which reads them (the layers' tops, the row model, the rail: all laid out from the
+ * page's tokens as they render, and `DocumentTheme`'s own effect writes the same things only after). A skin can move the layers (Ikigai's ledge shift, 50.4), so the skin goes
+ * with the class: without it a start in Ikigai lays the window out for the last skin and slides it 24px into place.
+ */
+function applyLook(drawn: Theme, quantum: Skin, exzed: ExzedSkin): void {
+  applyThemeClass(drawn)
+  applyDocumentSkin(activeSkin(drawn, { quantum, exzed }))
+}
+
 function QuantumShell({ initial }: { initial: BootState }) {
   const [skin, setSkinState] = useState<Skin>(initial.skin)
+  // The stored theme, live (49.7): switching it redraws every open layer and keeps what they hold. What is drawn is `shown`: eX-Zed only where the device has a
+  // fine pointer that can hover (49.10, design's answer 8); on a touch-only device the stored choice is left as it is, for a desktop that shares it.
+  const [theme, setThemeState] = useState<Theme>(initial.theme)
+  const [fine, setFine] = useState(finePointer)
+  const shown = effectiveTheme(theme, fine)
+  const storedTheme = useRef(theme)
+  storedTheme.current = theme
+  // eX-Zed's own skin (X-003): a second preference beside Quantum's, so each theme comes back with its last skin.
+  const [exzedSkin, setExzedSkinState] = useState<ExzedSkin>(initial.exzedSkin)
+  // The skins as of the last render, for the pointer subscription below, which outlives any one render.
+  const skins = useRef({ quantum: skin, exzed: exzedSkin })
+  skins.current = { quantum: skin, exzed: exzedSkin }
+  // A mouse plugged into a tablet, or taken off it, while the app runs: the class and the skin first, as in a switch (the layers read the page's sizes as they render),
+  // then the state. Nothing is written: the preference did not change.
+  useEffect(
+    () =>
+      subscribeFinePointer((next) => {
+        applyLook(effectiveTheme(storedTheme.current, next), skins.current.quantum, skins.current.exzed)
+        setFine(next)
+      }),
+    [],
+  )
   const store = getPreferencesStore()
+
+  // eX-Zed needs a window of a minimum width (49.12). Narrower, with eX-Zed drawn: one banner, whatever made it narrow (D49). Never blocking, nothing stored. The minimum is read from the theme's own tokens once it is the theme drawn; the width is the layers'.
+  const width = useInnerWidth()
+  const needed = useMemo(() => (shown === 'exzed' ? narrowWindowMin() : 0), [shown])
+  const notice = useNarrowWindowNotice({ exzed: shown === 'exzed', width, min: needed, desktop: isDesktop(), screenWidth: screen.availWidth, maximize: maximizeWindow })
   // F11 toggles full screen in the desktop app, wherever focus is (17.7); nothing in the browser.
   useFullscreenKey()
 
   function handleSkinChange(next: Skin): void {
+    applyLook(shown, next, exzedSkin)
     setSkinState(next)
     void persistSkin(store, next)
+  }
+
+  function handleExzedSkinChange(next: ExzedSkin): void {
+    applyLook(shown, skin, next)
+    setExzedSkinState(next)
+    void persistExzedSkin(store, next)
+  }
+
+  function handleThemeChange(next: Theme): void {
+    if (next === theme) return
+    // A fresh switch to eX-Zed is a fresh question: the banner asks again, whatever was dismissed before.
+    if (next === 'exzed') notice.reopen()
+    // The class goes on <html> first, as at boot: what is laid out from the page's sizes (the row model, the rail's placement, the layers' cascade) reads
+    // them while it renders, and DocumentTheme's own effect runs only after its children have rendered. Written at once, so a quit right after keeps it.
+    applyLook(effectiveTheme(next, fine), skin, exzedSkin)
+    setThemeState(next)
+    void persistTheme(store, next)
+      .then(() => store.flush?.())
+      .catch(() => undefined)
   }
 
   return (
@@ -120,17 +207,37 @@ function QuantumShell({ initial }: { initial: BootState }) {
       initialReducedSetting={initial.reducedSetting}
       store={store}
     >
-      <DocumentTheme skin={skin}>
-        <Atmosphere />
+      <DocumentTheme skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} theme={shown}>
+        <ThemeBackdrop />
         <LiveRegionProvider>
           <ToastProvider>
             <OverlayManagerProvider>
               <LanguageProvider initialLanguage={initial.language}>
                 <GroupLineProvider on={initial.markOpenGroups} store={store}>
                   <TimeLeftProvider on={initial.showTimeLeft} store={store}>
+                    <AutoCheckProvider on={initial.autoCheck} store={store}>
+                    <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
                     <LayerStackProvider home={homeLayer()}>
-                      <AppShellBody skin={skin} onSkinChange={handleSkinChange} />
+                      <AppShellBody
+                        skin={skin}
+                        onSkinChange={handleSkinChange}
+                        exzedSkin={exzedSkin}
+                        onExzedSkinChange={handleExzedSkinChange}
+                        theme={shown}
+                        canChooseTheme={fine}
+                        onThemeChange={handleThemeChange}
+                        narrow={{
+                          mode: notice.mode,
+                          min: needed,
+                          banner: notice.banner,
+                          onEmbiggen: notice.embiggen,
+                          onKeep: () => handleThemeChange('quantum'),
+                          onDismiss: notice.dismiss,
+                        }}
+                      />
                     </LayerStackProvider>
+                    </SpectrumBorderProvider>
+                    </AutoCheckProvider>
                   </TimeLeftProvider>
                 </GroupLineProvider>
               </LanguageProvider>
@@ -202,17 +309,36 @@ export function PathLayer({ path, mediaTypes, active = true }: { path: string; m
   return null
 }
 
-interface AppShellBodyProps {
-  skin: Skin
-  onSkinChange: (skin: Skin) => void
+/** What the narrow-window warning needs from the shell (49.12). */
+interface NarrowNotice {
+  mode: NarrowMode
+  min: number
+  banner: boolean
+  onEmbiggen: () => void
+  onKeep: () => void
+  onDismiss: () => void
 }
 
-function AppShellBody({ skin, onSkinChange }: AppShellBodyProps) {
+interface AppShellBodyProps {
+  narrow: NarrowNotice
+  skin: Skin
+  onSkinChange: (skin: Skin) => void
+  exzedSkin: ExzedSkin
+  onExzedSkinChange: (skin: ExzedSkin) => void
+  theme: Theme
+  /** False on a touch-only device: Settings does not offer the THEME choice there (49.10). */
+  canChooseTheme: boolean
+  onThemeChange: (theme: Theme) => void
+}
+
+function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme, canChooseTheme, onThemeChange, narrow }: AppShellBodyProps) {
   // Subscribes the whole shell (header, Home) to the language, so a switch in
   // Settings re-renders them live rather than at the next unrelated render.
   useLanguage()
   // The first screen of a newer version says so (canvas H-017).
   useUpdatedToast()
+  // 58.8: Settings → Updates; Home looks at its lists when it first shows them, if this is on.
+  const autoCheck = useAutoCheckSetting()
   const layerStack = useLayerStack()
   // Where the list's jump rail sits (H-019): one answer for the window, read by every list layer.
   const railWindow = useWindowRailPlacement()
@@ -254,7 +380,8 @@ function AppShellBody({ skin, onSkinChange }: AppShellBodyProps) {
 
   return (
     <div className="q-shell">
-      <AppHeader skin={skin} onSkinChange={onSkinChange} onSettings={openSettings} onAbout={openAbout} quit={appQuit} run={layerStack.navigationRun ?? undefined} />
+      <AppHeader skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} onSettings={openSettings} onAbout={openAbout} quit={appQuit} run={layerStack.navigationRun ?? undefined} />
+      {narrow.banner && <NarrowWindowBanner mode={narrow.mode} min={narrow.min} onEmbiggen={narrow.onEmbiggen} onKeep={narrow.onKeep} onDismiss={narrow.onDismiss} />}
       <div className="q-stage">
         {layerStack.visible.map((layer, index) => {
           const isTop = index === layerStack.visible.length - 1
@@ -265,19 +392,21 @@ function AppShellBody({ skin, onSkinChange }: AppShellBodyProps) {
           // the drum carousel's real peek cascade (task 10.9c), not 10.9's
           // fixed-37px-step placeholder.
           const depth = layerStack.visible.length - 1 - index
-          const { top, transform } = layerGeometry(layerStack.visible.length, depth)
+          const { top, transform, inset } = layerGeometry(layerStack.visible.length, depth)
           // The list's rail may lie outside the card (H-019): the card then lets it show, and gives up the odd pixel so the margins are whole.
           // Only then: inside, the card keeps clipping, so a layer taller than a short window still scrolls.
           const reach = (layer.kind === 'list' || layer.kind === 'preview') && railWindow.placement === 'outside'
           const width = reach ? listCardWidth(railWindow.windowWidth) : null
           // The card's border and the rail's offsets share one width, whole device pixels at any screen scale (`--q-bw`, see `layerBorderWidth`).
-          const border = reach ? { '--q-bw': `${layerBorderWidth(pixelRatio)}px` } : null
+          const border = reach ? { '--q-bw': `${layerBorderWidth(pixelRatio, theme === 'exzed' ? 4 : 2)}px` } : null
+          // A list and a Preview have their own cap (the same 1080px in Quantum, wider in a theme with a wider font): the rail's rule reads it too.
+          const cap = layer.kind === 'list' || layer.kind === 'preview' ? { '--layer-cap': 'var(--layer-max-list)' } : null
 
           return (
             <LayerCard
               key={layer.id}
               reach={reach}
-              style={{ top, transform, zIndex: 10 + fullIndex, ...(width !== null && { width }), ...border } as CSSProperties}
+              style={{ top, transform, zIndex: 10 + fullIndex, ...(width !== null && { width }), ...cap, ...(inset !== undefined && { '--peek-inset': `${inset}px` }), ...border } as CSSProperties}
               entering={layer.id === layerStack.enteringId}
               covered={!isTop}
               tabLabel={resolveTabLabel(layer.tabLabel)}
@@ -285,9 +414,9 @@ function AppShellBody({ skin, onSkinChange }: AppShellBodyProps) {
               onVeilClick={() => layerStack.pop()}
             >
               {layer.kind === 'home' ? (
-                <Home onMediaTypesLoaded={setMediaTypes} />
+                <Home onMediaTypesLoaded={setMediaTypes} startupCheck={autoCheck.on} />
               ) : layer.kind === 'settings' ? (
-                <SettingsScreen skin={skin} onSkinChange={onSkinChange} />
+                <SettingsScreen skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} theme={theme} canChooseTheme={canChooseTheme} onThemeChange={onThemeChange} />
               ) : layer.kind === 'about' ? (
                 <AboutScreen />
               ) : layer.kind === 'category-picker' ? (

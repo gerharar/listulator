@@ -44,3 +44,48 @@ test('the add band makes an empty group from a name alone, and refuses one the l
     await page.request.delete(`/api/lists/${list.id}`)
   }
 })
+
+test('"No group" reads as empty, not as a group’s name: muted italic in the list and in the empty field (design, Checkpoint N; BL-215)', async ({ page }) => {
+  const title = `e2e group none ${Date.now()}`
+  const list = await (await page.request.post('/api/lists', { data: { title, mediaType: 'tv' } })).json()
+  await page.request.post(`/api/lists/${list.id}/items/import`, {
+    data: { source: 'manual', items: [{ title: 'Pilot', timeToConsumeMinutes: 40, group: 'Season 1' }] },
+  })
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await expect(page.locator('.q-item', { hasText: 'Pilot' })).toBeVisible()
+    const muted = await page.evaluate(() => {
+      const probe = document.createElement('i')
+      probe.style.color = 'var(--c-muted-ink)'
+      document.body.append(probe)
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+
+      return colour
+    })
+    const field = page.locator('.q-add-item').getByLabel('Group')
+    await expect(field).toHaveAttribute('placeholder', 'No group')
+    const placeholder = await field.evaluate((element) => {
+      const style = getComputedStyle(element, '::placeholder')
+
+      return { color: style.color, style: style.fontStyle }
+    })
+    expect(placeholder, 'the empty field').toEqual({ color: muted, style: 'italic' })
+
+    await field.click()
+    const look = (name: string) =>
+      page.locator('.q-add-item .q-combo-list li', { hasText: name }).evaluate((element) => {
+        const style = getComputedStyle(element.querySelector('.q-combo-text')!)
+
+        return { color: style.color, style: style.fontStyle }
+      })
+    expect(await look('No group'), 'the list’s "No group"').toEqual({ color: muted, style: 'italic' })
+    const group = await look('Season 1')
+    expect(group.style, 'a group’s name is upright').toBe('normal')
+    expect(group.color, 'and not muted').not.toBe(muted)
+  } finally {
+    await page.request.delete(`/api/lists/${list.id}`)
+  }
+})

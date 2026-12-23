@@ -3,11 +3,8 @@ import { APP_VERSION } from './appVersion.js'
 import { isDesktop } from './platform.js'
 import { createTauriChecker, INSTALL_STUCK_AFTER_MS } from './tauriUpdater.js'
 
-/**
- * What a check for a new version of the app found. `unavailable` is not a failure: there is nothing to ask
- * (the app has no updater yet), so it says so rather than claim anything.
- */
-export type UpdateResult = { kind: 'latest' } | { kind: 'available'; version: string } | { kind: 'unavailable' }
+/** What a check for a new version of the app found. */
+export type UpdateResult = { kind: 'latest' } | { kind: 'available'; version: string }
 
 /**
  * The steps of an update the person asked for, after the press (task 20.11; owner: text only, no percentage).
@@ -19,7 +16,7 @@ export type UpdatePhase = 'downloading' | 'installing' | 'restarting'
  * What the About screen shows (the update block's states). `installError` is a download, a signature check or
  * an install that failed after a check had succeeded: `error` ("couldn't check") would be untrue there.
  */
-export type UpdateCheckState = 'checking' | 'latest' | 'available' | 'error' | 'unavailable' | 'installError' | 'installStuck' | UpdatePhase
+export type UpdateCheckState = 'checking' | 'latest' | 'available' | 'error' | 'installError' | 'installStuck' | UpdatePhase
 
 /**
  * An install that neither started the installer nor failed (BL-116): the screen stayed on "Installing" for good once, with the app alive and
@@ -34,7 +31,7 @@ export class InstallStuckError extends Error {
 
 /**
  * Where the About screen gets its answer. The desktop app's is `createTauriChecker` (task 20.11); every other
- * build ships `unavailableChecker`. A check that fails rejects; a checker that can report `available` also
+ * build has none (`appUpdateChecker` gives null). A check that fails rejects; a checker that can report `available` also
  * implements `download`.
  */
 export interface AppUpdateChecker {
@@ -44,14 +41,6 @@ export interface AppUpdateChecker {
    * when any step fails; on a successful update the app is replaced, so it may never resolve.
    */
   download?(version: string, onPhase: (phase: UpdatePhase) => void): Promise<void> | void
-}
-
-/**
- * The checker of a build that has no updater to ask (the browser build and a self-hosted server: a server's
- * app is updated by deploying it): it never claims "up to date" and offers nothing to download.
- */
-export const unavailableChecker: AppUpdateChecker = {
-  check: async () => ({ kind: 'unavailable' }),
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -102,10 +91,13 @@ export function devChecker(search: string, current: string = APP_VERSION): AppUp
 
 /**
  * The checker the app uses: in a development build the one the URL asked for; otherwise the plugin-backed one inside
- * the desktop shell, and the shipped one everywhere else. Building it sends nothing: a check runs only when the
- * About screen asks (`useUpdateCheck`).
+ * the desktop shell. Everywhere else (the browser build, a self-hosted server: a server's app is updated by deploying it)
+ * there is none, and About shows the version alone: no status, no button. It used to show a placeholder state there
+ * ("checking for updates comes later"), from before the app had an updater; the owner removed it at Checkpoint H
+ * (2026-12-02), and its sentence, the longest of the status lines, had kept the button off the row in German.
+ * Building it sends nothing: a check runs only when the About screen asks (`useUpdateCheck`).
  */
-export function appUpdateChecker(): AppUpdateChecker {
+export function appUpdateChecker(): AppUpdateChecker | null {
   if (import.meta.env.DEV) {
     const dev = devChecker(window.location.search)
     if (dev) return dev
@@ -118,5 +110,5 @@ export function appUpdateChecker(): AppUpdateChecker {
     return createTauriChecker({ relaunchAfterInstall: mac, ...(mac ? {} : { installTimeoutMs: INSTALL_STUCK_AFTER_MS }) })
   }
 
-  return unavailableChecker
+  return null
 }

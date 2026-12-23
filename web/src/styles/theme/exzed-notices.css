@@ -1,0 +1,158 @@
+/*
+ * eX-Zed's notices (Phase 51, 51.10, X-007; design's Toast and Banner cards), drawn on Quantum's own classes: no call site changes. None of them is red (red means destroy), and only the narrow-window notice has a fill of its own (the strip, the block and the banners sit on the `paper`).
+ *  - the toast: one line at the top centre, a 2px `frame-hi` border and the 4px `paper` ring (`--e-toast`, 49.5), 16px `ink` on 24px lines, 16px between the sentence and its one bracketed action (a 40px
+ *    button, so 4px of padding, 16px on the left; as high as that button, 52px, with or without it); it comes in with one FLASH step (320ms, inverse video, `steps(1)`) and goes with no animation at
+ *    all; under reduced motion it has no flash either. The durations are Quantum's, 3s and 5s with Undo (DECISIONS 2026-11-14): the owner shortened the card's 3.2s and 8s;
+ *  - the Banner (an update band, a sample list's): a 2px `info-line` border (blue on Lotus), on the `paper` (the card draws no fill, but a banner on the stage sits over the skin's art and was unreadable, 51.13), the sentence `ink2` with its name `ink`, 16px; its buttons are the card's
+ *    `sm` ones, 24px high with 8px of padding, 8px apart, so the banner is 32px high;
+ *  - the narrow-window notice (D49, 57.1): the one banner that asks for action, so it is the one that is filled: the `info` ground, `chip-ink` text, no border to see (the 2px border is the ground's own colour, so
+ *    it is 32px high like the others); its buttons are bracketed in `chip-ink` and take a `chip-ink` block with `info` text on hover, except Embiggen, the primary (a solid `chip-ink` block with `info` text; white and black on hover, D53), and focus inside it is a 2px `chip-ink` outline; it comes in with one FLASH step (320ms, inverse, `steps(1)`, as the toast), none under reduced motion;
+ *  - the error strip: a 2px `frame` border on the `paper` (the art stops behind it, D43, as behind a banner), 56px at least, one sentence in `ink`, [Retry] and [Dismiss] 40px high;
+ *  - the error block: a 2px `frame` border on the `paper` (D43), 16px of padding and 8px between its parts: the headline in `ink`, the explanation in `ink2`, at most one action, 24px lines;
+ *  - the refusal (Import's sentence under its box, a taken group name under the head): the ! icon before one sentence in `ink2`, 8px apart; the field's own (51.4) is the same.
+ * Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-toast {
+  gap: 16px;
+  min-height: 52px;
+  padding: 4px 4px 4px 16px;
+  border: 2px solid var(--zx-frame-hi);
+  line-height: 24px;
+}
+/* The waiting message's spinner is 8px from its words, the Spinner card's gap (D66, 2026-11-29): the toast's 16px between its parts less a margin of -8. */
+html.theme-exzed .q-toast > .q-spinner {
+  margin-right: -8px;
+}
+html.theme-exzed .q-toast:not(:has(.q-btn)) {
+  padding-right: 16px;
+}
+html.theme-exzed .q-toast.fixed {
+  animation: zx-toast-flash 320ms steps(1) 1;
+}
+html.theme-exzed .q-toast.fixed .q-btn {
+  animation: zx-toast-flash-ink 320ms steps(1) 1;
+}
+html.theme-exzed[data-reduced] .q-toast.fixed,
+html.theme-exzed[data-reduced] .q-toast.fixed .q-btn {
+  animation: none;
+}
+@keyframes zx-toast-flash {
+  0% {
+    background-color: var(--zx-acc);
+    color: var(--zx-acc-ink);
+  }
+}
+@keyframes zx-toast-flash-ink {
+  0% {
+    color: var(--zx-acc-ink);
+  }
+}
+
+html.theme-exzed .q-banner {
+  gap: 16px;
+  padding: 2px 2px 2px 16px;
+  border: 2px solid var(--zx-info-line);
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-banner b {
+  font-weight: 400;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-banner-actions {
+  gap: 8px;
+}
+html.theme-exzed .q-banner .q-btn {
+  height: 24px;
+  padding: 0 8px;
+}
+
+/* The narrow-window notice (D49): filled, because it asks for something. Only this banner is; the news banners above keep their paper. */
+html.theme-exzed .q-banner.q-banner-narrow {
+  border-color: var(--zx-info);
+  background: var(--zx-info);
+  color: var(--zx-chip-ink);
+  animation: zx-narrow-flash 320ms steps(1) 1;
+}
+html.theme-exzed .q-banner-narrow .q-btn:not(.primary):not(.danger) {
+  color: var(--zx-chip-ink);
+}
+html.theme-exzed .q-banner-narrow .q-btn:not(.primary):not(.danger):where(:not(:disabled)):hover {
+  background: var(--zx-chip-ink);
+  border-color: var(--zx-chip-ink);
+  color: var(--zx-info);
+}
+/* Embiggen is the primary (D53): on the cyan a solid chip-ink block with info text (yellow acc on cyan would barely show); hover is the primary's own, white block and black text. */
+html.theme-exzed .q-banner-narrow .q-btn.primary {
+  padding: 0 8px;
+  background: var(--zx-chip-ink);
+  border-color: var(--zx-chip-ink);
+  color: var(--zx-info);
+}
+html.theme-exzed .q-banner-narrow .q-btn.primary:where(:not(:disabled)):hover {
+  background: var(--zx-pri-hv);
+  border-color: var(--zx-pri-hv-line);
+  color: var(--zx-pri-hv-ink);
+}
+/* Focus inside the notice: a 2px chip-ink outline at the usual 2px offset, in every skin (the acc ring would barely show on cyan). Only here. */
+html.theme-exzed .q-banner-narrow :focus-visible {
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 2px;
+}
+html.theme-exzed .q-banner-narrow .q-btn {
+  animation: zx-narrow-flash-ink 320ms steps(1) 1;
+}
+html.theme-exzed[data-reduced] .q-banner-narrow,
+html.theme-exzed[data-reduced] .q-banner-narrow .q-btn {
+  animation: none;
+}
+@keyframes zx-narrow-flash {
+  0% {
+    background-color: var(--zx-chip-ink);
+    color: var(--zx-info);
+  }
+}
+@keyframes zx-narrow-flash-ink {
+  0% {
+    color: var(--zx-info);
+  }
+}
+
+html.theme-exzed .q-error-strip {
+  gap: 8px;
+  padding: 0 8px 0 16px;
+  border: 2px solid var(--zx-frame);
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-error-strip > span {
+  margin-right: 8px;
+}
+
+html.theme-exzed .q-error-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--zx-frame);
+  color: var(--zx-ink);
+  font-size: 16px;
+  line-height: 24px;
+}
+html.theme-exzed .q-error-block b {
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-error-block p {
+  margin: 0;
+}
+html.theme-exzed .q-error-block .q-btn {
+  margin-top: 0;
+}
+
+/* A taken group name, over the rows under the head: the sentence is the field's own refusal (51.4), in a box of its own. */
+html.theme-exzed .q-group-msg {
+  padding: 8px;
+  border: 2px solid var(--zx-frame);
+  color: var(--zx-ink2);
+  font-size: 16px;
+  line-height: 24px;
+}

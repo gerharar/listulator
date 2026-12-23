@@ -1,0 +1,109 @@
+/*
+ * eX-Zed's Preview rows (Phase 51, 51.8, X-007; design's Row card and the Preview board), drawn on Quantum's own classes: every row is 32px and flat (an item row is not interactive and takes no
+ * hover), indented 24px more inside a group, 16px apart; the title `ink`, the year and the runtime `ink2`, all 16px regular; the runtime column 96px, right-aligned. A group head is 32px with the 2px
+ * `frame` rule under it on `paper`, a chevron (the rows' drawing, `exzed-rows.css`), the name plain `ink` and the count `ink2`; it is a button, so hover fills it with the highlight. The windowing
+ * counts 32px rows under this theme (`PreviewLayer` picks `SPECTRUM_PREVIEW_HEIGHTS`). Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-preview-row {
+  height: 32px;
+  gap: 16px;
+  padding: 0 24px 0 8px;
+  border-bottom: 0;
+}
+html.theme-exzed .q-preview-row.in-group {
+  padding-left: 32px;
+}
+html.theme-exzed .q-preview-row .title {
+  line-height: 16px;
+  letter-spacing: 0;
+}
+html.theme-exzed .q-preview-row .tt {
+  gap: 8px;
+}
+html.theme-exzed .q-preview-row .mins.none {
+  width: 96px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+html.theme-exzed .q-preview-row .mins {
+  width: 96px;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+html.theme-exzed .q-preview-group {
+  height: 32px;
+  gap: 8px;
+  padding: 0 24px 0 8px;
+  border-bottom: 2px solid var(--zx-frame);
+  background: var(--zx-paper);
+  line-height: 16px;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-preview-group .name {
+  line-height: 16px;
+}
+html.theme-exzed .q-preview-group .count {
+  letter-spacing: 0;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-preview-group:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-preview-group:where(:not(:disabled)):hover .count {
+  color: var(--zx-hl-ink);
+}
+
+/*
+ * The Preview's head, footer, loading line and messages against the Preview board (57.12o, PV1 to PV4 and D65 answer 7; board lines 69-93 and 174-175). The head's rule and the footer's are their own
+ * 2px `frame` lines, inset 24px from the window by the paddings `exzed-layer-gutters.css` sets (a border runs the window's full width; Quantum's are borders): the head is `24px 24px 16px` (its top
+ * row's 16px of padding, then the rule), the footer a rule, 12px, its words, 16px. The title row has 24px between the titles and the buttons, the buttons 8px apart (Quantum 16 and 10), and the kicker
+ * stands 8px over the title (`exzed-titles.css`). The loading line has no box and no minimum height: a 24px spinner and its words 8px after it (the Spinner card's gap; the board's 16 is stale, as at
+ * 57.12l) in `ink2` (it only informs: D47; 57.12o drew it `ctl` from the board's `dim ctlc`, which design called its own error in D66, 2026-11-29) on a 24px line, 24px from every side. A message (an error, nothing to add) stops at 720px and is 24px from every side, its [Retry] 16px under its words (the
+ * block's 8px gap and 8px more).
+ */
+html.theme-exzed .q-preview-head {
+  border-bottom: 0;
+}
+html.theme-exzed .q-preview-head::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-preview-top {
+  gap: 24px;
+  padding-bottom: 16px;
+}
+html.theme-exzed .q-preview-actions {
+  gap: 8px;
+}
+html.theme-exzed .q-preview-footer {
+  border-top: 0;
+}
+html.theme-exzed .q-preview-footer::before {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-bottom: 12px;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-preview-progress {
+  gap: 8px;
+  min-height: 0;
+  margin: 24px;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-preview-body > .q-error-block {
+  max-width: 720px;
+  margin: 24px;
+}
+html.theme-exzed .q-preview-body > .q-error-block .q-btn {
+  margin-top: 8px;
+}

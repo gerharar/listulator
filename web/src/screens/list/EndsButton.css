@@ -1,12 +1,12 @@
-/* The split Up / Down button (H-019): 34x31px, the height of Collapse, split by a 1px line. */
+/* The split Up / Down button (H-019): 34 x 32px (`control-sm`, H-042, 61.1), the height of Collapse, split by a 1px line. */
 .q-ends {
   flex: none;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 34px;
-  height: 31px;
-  border: 1px solid var(--line);
+  height: var(--control-sm);
+  border: 1px solid var(--c-tool-line);
 }
 .q-ends-half {
   flex: 1;
@@ -16,10 +16,10 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink2);
+  color: var(--c-tool-ink);
   cursor: pointer;
 }
-.q-ends-half + .q-ends-half { border-top: 1px solid var(--line); }
-.q-ends-half:not(:disabled):hover { color: var(--ink); background: var(--hover); }
-.q-ends-half:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.q-ends-half:disabled { color: var(--ink3); opacity: 0.5; cursor: default; }
+.q-ends-half + .q-ends-half { border-top: 1px solid var(--c-tool-line); }
+.q-ends-half:not(:disabled):hover { color: var(--c-hover-quiet-ink); background: var(--c-hover-ground); }
+.q-ends-half:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
+.q-ends-half:disabled { color: var(--c-muted-ink); opacity: var(--c-disabled-look); cursor: default; }

@@ -17,10 +17,10 @@
 .q-search-form .q-field {
   flex: 1;
 }
-/* As tall as the query field beside it: .q-input's padding, one 15px × 1.2 line, and the borders. */
+/* As tall as the query field beside it: 40px (`control-h`). */
 .q-search-form > .q-btn {
   box-sizing: border-box;
-  height: calc(22px + 18px + 2px);
+  height: var(--control-h);
 }
 
 .q-search-facet {
@@ -42,10 +42,11 @@
   gap: 10px;
   min-height: 56px;
   padding: 0 14px;
-  border: 1px solid var(--line);
-  background: var(--fill);
-  font-size: 14px;
-  color: var(--ink2);
+  border: 1px solid var(--c-line-line);
+  background: var(--c-tint-ground);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
 }
 
 .q-search-results-head {
@@ -53,5 +54,5 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 2px 8px;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }

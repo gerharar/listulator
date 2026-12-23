@@ -1,0 +1,161 @@
+/*
+ * eX-Zed's toggle chips, tabs and facet toggles (Phase 51, 51.3, X-007; design's ToggleChip and Tabs cards and `bundle.css`), drawn on Quantum's own classes, so no call site changes:
+ *  - a chip (`.q-chip`: Settings' Theme and language chips, the helper sheets' chips; the Status picker's buttons; the filter popover's All and options) is a 40px box: 2px `frame`
+ *    border, `ink2`, 16px type, padding `0 12px`, 8px between its parts; hover (unpicked) is the `acc-dim` block with `acc-ink`; picked (`aria-pressed`) is the `acc` block with
+ *    `acc-ink`; chips wrap onto a second line with 8px gaps. **The joined segmented bar is retired**: the filter popover's options (`.q-facet-seg`) are chips with 8px between them;
+ *  - the skin chip keeps its half-bucket swatch (49.8) and is the same chip, picked = the `acc` block (the rule in SettingsScreen.css);
+ *  - a tab (`.q-tabs button`, New List's strip) is the same box without its bottom border, 8px from the next; the active tab is the `acc` block, hover on an inactive one `acc-dim`; the
+ *    strip's rule and the head's own rule under it are Quantum's (the `frame` here); the hover underline Quantum draws is not drawn;
+ *  - a disabled chip is the dotted 2px `ink2` outline (`--zx-dotted`) with no hover, as a disabled button is (51.2a); so is a shelf chip with nothing in it (`aria-disabled`, D52).
+ * A hover rule keeps `:where(:not(:disabled))` (the disabled-hover guard). Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-chip,
+html.theme-exzed .q-status-picker button,
+html.theme-exzed .q-facet button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 2px solid var(--zx-frame);
+  background: transparent;
+  color: var(--zx-ctl);
+  letter-spacing: 0;
+}
+html.theme-exzed .q-chip.choice.skin {
+  padding: 0 12px;
+  border-color: var(--zx-frame);
+  color: var(--zx-ctl);
+}
+
+html.theme-exzed .q-chip:where(:not(:disabled)):hover,
+html.theme-exzed .q-status-picker button:where(:not(:disabled)):hover,
+html.theme-exzed .q-facet button:where(:not(:disabled)):hover {
+  background: var(--zx-dim-bg);
+  border-color: var(--zx-dim-bg);
+  color: var(--zx-dim-ink);
+}
+html.theme-exzed .q-chip.choice.skin:not([aria-pressed='true']):where(:not(:disabled)):hover {
+  background: var(--zx-dim-bg);
+  border-color: var(--zx-dim-bg);
+  color: var(--zx-dim-ink);
+}
+
+/* Picked: after the hover rules, so a picked chip under the pointer stays picked. */
+html.theme-exzed .q-chip[aria-pressed='true'],
+html.theme-exzed .q-status-picker button[aria-pressed='true'],
+html.theme-exzed .q-facet button[aria-pressed='true'],
+html.theme-exzed .q-facet .q-facet-summary[data-on='true'] {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+  /* A selection (X-022, option C): a 2px paper gap inside the edge tells it from the plain block, the primary's and a lit opener's. */
+  box-shadow: var(--e-selected-gap);
+}
+/* Quantum lifts a pressed button of a joined run over its neighbour (H-045); here the chips stand apart. */
+html.theme-exzed .q-facet-seg button[aria-pressed='true'] {
+  position: static;
+  z-index: auto;
+}
+
+/* Chips wrap with 8px between them (Quantum's rows kept 6 and 7). */
+html.theme-exzed .q-status-picker,
+html.theme-exzed .q-shelves {
+  gap: 8px;
+}
+
+/* The joined bar is retired: the options are chips 8px apart, the line's own padding and the -1px overlaps gone. */
+html.theme-exzed .q-facet-seg {
+  gap: 8px;
+  padding: 0;
+  /* Quantum's joined run draws its first edge on the run (H-045, 62.2); these are chips 8px apart, each with its own 2px frame. */
+  border-left: 0;
+}
+/*
+ * A facet dropdown's button is a Field, not a chip (57.12j, D65 answer 3, X-012; it reverses 51.3's chip look): a 40px box with a 2px `frame` border on the `paper`, its label `ink` and its chevron `ctl`,
+ * `0 8px` of padding and 8px between them; under the pointer, while open and when something is picked it is the highlight block (the chevron follows the ink).
+ * It stops at 320px (20 characters) and the label is cut with an ellipsis before the chevron (Quantum: a chip, 180px). The popover's own chips are the chips above.
+ */
+html.theme-exzed .q-facet .q-facet-summary {
+  gap: 8px;
+  max-width: 320px;
+  padding: 0 8px;
+  background: var(--zx-paper);
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-facet .q-facet-summary:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+/* Open and unpicked it keeps the hover block, and its ▼ turns ▲ (X-022, O1; exzed-fields.css turns it). */
+html.theme-exzed .q-facet .q-facet-summary[aria-expanded='true']:not([data-on='true']) {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-facet-summary svg {
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-facet .q-facet-summary:where(:not(:disabled)):hover svg,
+html.theme-exzed .q-facet .q-facet-summary[aria-expanded='true'] svg,
+html.theme-exzed .q-facet .q-facet-summary[data-on='true'] svg {
+  color: inherit;
+}
+
+/* D52 (design, 2026-11-20): a shelf with nothing in it (`aria-disabled`, not `disabled`: it stays in the tab order and keeps its tooltip) is a disabled chip as a `disabled` one is: the dotted outline,
+   `ink2`, no hover (these come after the hover rules and are as specific, so they win under the pointer too), `not-allowed` (exzed-components.css), the 2px `acc` focus ring and its tooltip on Tab as any control has. */
+html.theme-exzed .q-chip:disabled,
+html.theme-exzed .q-chip[aria-disabled='true'] {
+  background: var(--zx-dotted);
+  background-origin: border-box;
+  border-color: transparent;
+  color: var(--zx-ink2);
+}
+
+/* D10 (design, 2026-11-12): a Hold My Beer shelf with candidates has its label in `ink`, bright = content. One with none is a disabled chip (D52, above), which supersedes D10 and D48 for it. */
+html.theme-exzed .q-shelves .q-chip:not(.none):not([aria-pressed='true']):where(:not(:disabled)):not(:hover) {
+  color: var(--zx-ink);
+}
+
+/* Tabs. */
+html.theme-exzed .q-tabs {
+  gap: 8px;
+  border-bottom-color: var(--zx-frame);
+}
+html.theme-exzed .q-tabs button {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--zx-frame);
+  border-bottom: 0;
+  background: transparent;
+  color: var(--zx-ctl);
+  box-shadow: none;
+  letter-spacing: 0;
+}
+html.theme-exzed .q-tabs button:where(:not(:disabled)):hover {
+  background: var(--zx-dim-bg);
+  border-color: var(--zx-dim-bg);
+  border-bottom: 0;
+  color: var(--zx-dim-ink);
+}
+html.theme-exzed .q-tabs button[aria-selected='true'],
+html.theme-exzed .q-tabs button[aria-selected='true']:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  border-bottom: 0;
+  color: var(--zx-hl-ink);
+  box-shadow: var(--e-selected-gap);
+}
+
+
+/* Settings' chip rows (the theme, the skin and the language) are 8px apart (57.12p, ST4: the language row had Quantum's 6px) and start 16px under their kicker, which the kicker's own margin gives. */
+html.theme-exzed .q-settings-row,
+html.theme-exzed .q-settings-row.tight {
+  gap: 8px;
+  margin-top: 0;
+}

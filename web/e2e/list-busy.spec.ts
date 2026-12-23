@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * A whole-list rewrite holds the list (H-012, Phase 28.3): the toolbar, the rail and the rows are inert and aria-busy, refresh and More are disabled,
+ * A whole-list rewrite holds the list (H-012, Phase 28.3): the toolbar, the rail and the rows are inert and aria-busy, refresh and List Actions are disabled,
  * the body dims once the run has lasted 300 ms (a CSS delay, no timer), and X still closes the list. The Reset is slowed by the browser so the
  * hold can be looked at; the server does the real work. Real writes on the dev server, removed in a `finally`.
  */
@@ -29,7 +29,7 @@ test('the toolbar, the rail and the rows are held while a Reset runs, the body d
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: title }).click()
     await expect(page.getByText('Alpha', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset', exact: true }).click()
 
@@ -39,7 +39,7 @@ test('the toolbar, the rail and the rows are held while a Reset runs, the body d
     await expect(toolbar).toHaveAttribute('inert', '')
     await expect(toolbar).toHaveAttribute('aria-busy', 'true')
     await expect(body).toHaveAttribute('inert', '')
-    await expect(page.getByRole('button', { name: 'More' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'List Actions' })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Close', exact: true })).toBeDisabled()
 
     // The delay is the CSS rule's: 300 ms before the dim starts, then 160 ms to .45. A quick run never shows it.
@@ -64,7 +64,7 @@ test('the toolbar, the rail and the rows are held while a Reset runs, the body d
     await expect(body).not.toHaveAttribute('inert', '')
     await expect(toolbar).not.toHaveAttribute('inert', '')
     await expect.poll(() => body.evaluate((node) => getComputedStyle(node).opacity)).toBe('1')
-    await expect(page.getByRole('button', { name: 'More' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'List Actions' })).toBeEnabled()
     const items = (await (await page.request.get(`/api/lists/${id}`)).json()).items as Array<{ consumedAt: string | null }>
     expect(items.every((entry) => entry.consumedAt === null)).toBe(true)
   } finally {
@@ -87,7 +87,7 @@ test('the list cannot be left while a Reset or its Undo runs, and after the Undo
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: title }).click()
     await expect(page.getByText('Alpha', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset', exact: true }).click()
     await expect(page.locator('.q-toast')).toHaveText('Resetting the list…')
@@ -126,13 +126,13 @@ test('the controls that wait say why when hovered, disabled as they are, in both
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: title }).click()
     await expect(page.getByText('Alpha', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'More' }).click()
+    await page.getByRole('button', { name: 'List Actions' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset List' }).click()
     await page.locator('.q-pop').getByRole('button', { name: 'Reset', exact: true }).click()
     await expect(page.locator('.q-toast')).toHaveText('Resetting the list…')
 
     // A disabled button gets no mouse events in some engines: the tooltip has to come from the pointer entering it.
-    for (const name of ['Close', 'More', 'Settings', 'About']) {
+    for (const name of ['Close', 'List Actions', 'Settings', 'About']) {
       const button = page.getByRole('button', { name, exact: true })
       await expect(button).toBeDisabled()
       await button.hover()

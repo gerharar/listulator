@@ -148,6 +148,73 @@ describe('VaultShelf', () => {
   })
 })
 
+/** H-033 (designed 2026-11-23): the shelf is a section of its own under the tiles: a heading, the description, the buttons on a lane of their own, a caption over the cards. */
+describe('VaultShelf as a section of its own (H-033)', () => {
+  const section = () => document.querySelector('.q-vault')!
+  const caption = () => document.querySelector('.q-vault-caption')
+  const follows = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('is a region named by its heading, an h2 reading "List Vault", above the description', () => {
+    mount({ entries: entries(['movie']), reachable: true })
+
+    const heading = screen.getByRole('heading', { level: 2, name: en.quantum.vaultShelf.label })
+    expect(screen.getByRole('region', { name: en.quantum.vaultShelf.label })).toBe(section())
+    expect(follows(heading, screen.getByText(en.quantum.vaultShelf.line))).toBe(true)
+  })
+
+  it('puts the buttons on a lane of their own after the description, with nothing else on it', () => {
+    mount({ entries: entries(['movie']), reachable: true })
+
+    const lane = document.querySelector('.q-vault-actions')!
+    expect(lane.parentElement).toBe(section())
+    expect(lane.previousElementSibling).toBe(screen.getByText(en.quantum.vaultShelf.line))
+    expect([...lane.children].map((child) => child.textContent)).toEqual([en.quantum.vaultShelf.browse, en.quantum.vaultShelf.trySample])
+    expect(document.querySelector('.q-vault-head')).toBeNull()
+  })
+
+  it('shows the caption between the lane and the cards, once the cards are there', async () => {
+    mount({ entries: entries(['movie', 'tv', 'game']), reachable: true })
+    expect(caption()).toBeNull()
+
+    await waitFor(() => expect(cards()).toHaveLength(3))
+
+    expect(caption()!.textContent).toBe(en.quantum.vaultShelf.samplesCaption)
+    expect(caption()!.previousElementSibling).toBe(document.querySelector('.q-vault-actions'))
+    expect(caption()!.nextElementSibling).toBe(document.querySelector('.q-vault-cards'))
+  })
+
+  it('shows no caption offline, or when the library has no list to show', async () => {
+    mount({ entries: [], reachable: false })
+    await screen.findByText(en.quantum.vaultShelf.offline)
+    expect(caption()).toBeNull()
+
+    cleanup()
+    mount({ entries: [], reachable: true })
+    await waitFor(() => expect(vi.mocked(api.libraryUntracked)).toHaveBeenCalled())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Try A Sample List' }).hasAttribute('disabled')).toBe(true))
+    expect(caption()).toBeNull()
+  })
+
+  it('keeps the sample-failed sentence under the lane', async () => {
+    vi.mocked(api.lists).mockResolvedValue([])
+    vi.mocked(api.createFromSource).mockRejectedValue(new Error('network'))
+    mount({ entries: entries(['movie']), reachable: true })
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Try A Sample List' }) as HTMLButtonElement).disabled).toBe(false))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try A Sample List' }))
+
+    const failed = await screen.findByRole('alert')
+    expect(failed.previousElementSibling).toBe(document.querySelector('.q-vault-actions'))
+  })
+
+  it('has the caption on New List too, where there is no sample button', async () => {
+    mount({ entries: entries(['movie']), reachable: true }, () => 0.3, false)
+
+    await waitFor(() => expect(cards()).toHaveLength(1))
+    expect(caption()!.textContent).toBe(en.quantum.vaultShelf.samplesCaption)
+  })
+})
+
 describe('VaultShelf without the sample button (New List, 34.3)', () => {
   it('has its label, its line and its cards, and no Try A Sample List', async () => {
     mount({ entries: entries(['movie', 'tv', 'game', 'book']), reachable: true }, () => 0.3, false)

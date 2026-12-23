@@ -12,9 +12,9 @@
 .q-list-head {
   position: relative;
   flex: none;
-  padding: 22px 26px 0;
-  background: var(--fill);
-  border-bottom: 2px solid var(--rule);
+  padding: 22px var(--gutter) 0;
+  background: var(--c-tint-ground);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-list-head > :not(.q-plate) {
   position: relative;
@@ -37,22 +37,87 @@
   margin: 0;
 }
 .q-list-title {
+  color: var(--c-title-ink);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   margin: 0;
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
+}
+.q-list-desc {
+  position: relative;
+  min-width: 0;
+  /* Open, the text is inline in this box and the control follows it: the box's own line must be the text's line, or the last one grows. */
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+}
+/* Folded (H-037): two lines. The fold is drawing only: the text node holds the whole description, and a screen reader reads it all. */
+.q-list-desc[data-open='false'] .q-list-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+/* Open: the text runs on, and the control follows its last word 4px after it. */
+.q-list-desc[data-open='true'] .q-list-description {
+  display: inline;
+}
+/* The end of the second line fades out under the control by a mask on the text, never a painted patch (the header sits on a plate and a wash): the last line goes from opaque to
+   transparent over its last 104px, fully transparent for the last 64. The first line is whole. A line is 1.45em of the text (the body role's line)'s own size. */
+.q-list-desc[data-fold='true'] .q-list-description {
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 104px), transparent calc(100% - 64px));
+  mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 104px), transparent calc(100% - 64px));
+  -webkit-mask-size: 100% 1.45em, 100% 1.45em;
+  mask-size: 100% 1.45em, 100% 1.45em;
+  -webkit-mask-position: 0 0, 0 100%;
+  mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* The control: a text button (600 13px, ink2, ink on hover, no underline, no border), the triangle before the label by 6px in its colour, centred on the capitals.
+   Folded it sits at the right of the second line; open it follows the last word. */
+.q-desc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* One line of the description (14px at 1.45, the body role). */
+  height: calc(14px * 1.45);
+  padding: 0 2px;
+  border: 0;
+}
+/* Quantum's control (design's answer of 2026-12-11, owner's choice): `ink`, not the `ink2` of the words before it (grey on grey it did not read as a control); no underline (it is a
+   control, not a link: links keep theirs); no edge at rest (it stands inside a line of text); on hover the ghost button's `hover` wash, 6px wider than the words at each side,
+   which stay where they are: the padding is 6px and the box is moved out by the same amount (folded 4px past the right edge, since the old 2px of padding was inside it; open, the box still
+   follows the last word by 4px, so its wash never touches the text: the words are 10px after it). The ghost button's own rule is one class heavier than `.q-desc-toggle`, so this names both. eX-Zed draws its own (a paper cell). */
+html:not(.theme-exzed) .q-btn.q-desc-toggle {
+  /* One line of the description, said again here: the ghost button's own 32px height (`.q-btn.ghost`, since 61.1) is heavier than `.q-desc-toggle` (BL-212, design's answer of
+     Checkpoint N: the wash is one line tall, never a taller pill that reaches into the lines above and below). */
+  height: calc(14px * 1.45);
+  color: var(--c-control-ink);
+  padding: 0 6px;
+}
+html:not(.theme-exzed) .q-list-desc[data-open='false'] .q-btn.q-desc-toggle {
+  right: -4px;
+}
+.q-list-desc[data-open='false'] .q-desc-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.q-list-desc[data-open='true'] .q-desc-toggle {
+  margin-left: 4px;
+  vertical-align: top;
 }
 .q-list-description {
   margin: 0;
   /* No column cap (owner, 2026-10-25): a long description runs as wide as the header allows, up to the action buttons, and takes fewer lines. */
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
   text-wrap: var(--q-text-wrap, pretty);
   overflow-wrap: anywhere;
@@ -68,11 +133,11 @@
    that is quicker never flickers, and no timer is needed. */
 .q-hold { flex: none; transition: opacity 160ms linear; }
 .q-list-cols.q-hold { flex: 1; }
-.q-hold.is-busy { opacity: .45; transition-delay: 300ms; }
+.q-hold.is-busy { opacity: var(--c-scrim-busy); transition-delay: 300ms; }
 
 .q-list-error {
   flex: none;
-  padding: 10px 26px 0;
+  padding: 10px var(--gutter) 0;
 }
 
 .q-list-body {
@@ -82,18 +147,18 @@
   /* The screen keeps the reader's place itself (scrollAfterChange). The browser's own scroll anchoring moved the view by a line when a row was
      moved under a group header at the top (BL-110: Chromium and WebKit), and it fights the windowed rows. */
   overflow-anchor: none;
-  padding: 0 22px 22px;
+  padding: 0 calc(var(--gutter) - 4px) 22px;
 }
 .q-list-progress {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 56px;
-  padding: 22px 26px;
+  padding: 22px var(--gutter);
 }
 .q-list-empty {
   margin: 22px 4px;
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }
 
 /* The refresh icon (prototype: 36x34, spins while it checks) and the dot that says the Home banner sent us here with news. */
@@ -112,10 +177,12 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 13px 26px 11px;
+  padding: 13px var(--gutter) 11px;
   /* The prototype's 1px line under the toolbar (H-019 relies on it: the outside rail's top border lies over it). */
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-line-line);
 }
+/* The right-hand group (the count, Hide Done, Collapse, the arrows) is one box in the markup so that eX-Zed's bar can wrap it whole (D71); Quantum draws it as before: no box of its own. */
+.q-filter-right { display: contents; }
 .q-filter-field {
   position: relative;
   flex: none;
@@ -125,13 +192,16 @@
 .q-filter-input {
   width: 100%;
   /* The right side is always the ✕'s room (H-008), so the text never shifts when it appears. */
-  padding: 9px 30px 9px 12px;
-  border: 1px solid var(--line);
-  background: var(--field);
-  color: var(--ink);
-  font: 400 14px/1.2 var(--font-sans);
+  /* 36px (`toolbar-h`, H-042, 61.1), the small field. */
+  height: var(--toolbar-h);
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--c-field-line);
+  background: var(--c-surface-ground);
+  color: var(--c-text-ink);
+  font: var(--type-body) var(--font-sans);
+  line-height: 1.2;
 }
-.q-filter-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.q-filter-input:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 1px; }
 /* The ✕ inside the field, at its right edge (H-008): the API-key reveal button's size and place, quiet until hovered. */
 .q-filter-clear {
   position: absolute;
@@ -144,11 +214,11 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
   cursor: pointer;
 }
-.q-filter-clear:hover { color: var(--ink); }
-.q-filter-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.q-filter-clear:hover { color: var(--c-icon-hover); }
+.q-filter-clear:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
 /* Hide Completed (18.1) wears fold-all's look. */
 .q-fold,
 .q-hide-done {
@@ -156,30 +226,35 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 11px;
-  border: 1px solid var(--line);
+  /* 32px (`control-sm`, H-042, 61.1): toggles are small controls; the bundle names no height for these two. */
+  height: var(--control-sm);
+  padding: 0 11px;
+  border: 1px solid var(--c-tool-line);
   background: transparent;
-  color: var(--ink2);
-  font: 600 12.5px/1 var(--font-sans);
+  color: var(--c-tool-ink);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 .q-fold:hover,
-.q-hide-done:hover { border-color: var(--rule); color: var(--ink); background: var(--hover); }
-/* On: the pressed look of the facet chips (ToggleChip.css). */
-.q-hide-done[aria-pressed='true'],
+.q-hide-done:hover { color: var(--c-hover-quiet-ink); background: var(--c-hover-ground); }
+/* On: a selection, as the facet chips (H-045). */
+.q-hide-done[aria-pressed='true'] {
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
 .q-hide-done[aria-pressed='true']:hover {
-  border-color: var(--rule);
-  background: var(--accent);
-  color: var(--accentInk);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
+  color: var(--c-selected-ink);
 }
 .q-filter-note {
   flex: none;
   margin-left: auto;
   /* A slot as wide as the longest form (the inline min-width, in ch: mono, so exact), the text at its right edge. */
   text-align: right;
-  font: 500 12px/1 var(--font-mono);
-  color: var(--ink3);
+  font: var(--type-meta) var(--font-mono);
+  color: var(--c-muted-ink);
 }
 /* A word that keeps the room of its other form (data-room), drawn invisibly in the same cell: fold-all's
    Collapse / Expand (owner, 2026-10-05). A pseudo-element, so it is neither read out nor found. */
@@ -194,12 +269,12 @@
 /* Under the add band of a fetched list: where it arrived from, linked (owner, 2026-09-30). Small and quiet. */
 .q-list-linkback {
   margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--ink3);
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-muted-ink);
 }
 .q-list-linkback a {
-  color: var(--ink2);
+  color: var(--c-link-quiet-ink);
   text-decoration: none;
 }
 .q-list-linkback a:hover {

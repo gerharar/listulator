@@ -1,0 +1,260 @@
+/*
+ * eX-Zed's tags, marks and chips (Phase 51, 51.6, X-007; design's Tag and Mark cards, the Choose Your Fighter board, answer 4), drawn on Quantum's own classes:
+ *  - X-022 (62.1, H-044: only a control has an outline): a fact (`.q-status` Complete and Ongoing, the kind tag `.q-tag`, In My Lists, Untested and Testing, the tile's count and Free key needed) is the `ink2` block
+ *    with `paper` words inside a 2px `chip-ink` ring, in every skin, Complete and Ongoing told apart by the word (the stock icon the chip draws in Quantum is not shown); NEW is `info` and a Test's result `ok` or `warn`, with
+ *    `chip-ink` text; the platform chip and the add chip are the only outlined chips (`ctl`). Before: Complete `ok`, Ongoing `info`, the medium tag an `ink2` outline.
+ *  - a status tag (`.q-status`, `.q-new`) is a 20px block of its colour with `chip-ink` text and a 2px
+ *    `chip-ink` ring outside it (an outline, so it takes no room), 16px capitals, `0 2px` of padding inside its 2px border, in every skin; a tag and a mark keep 2px each side outside their box, so the ring does not eat the gap to the words beside it;
+ *  - a mark (the curated star, also the one beside Hold My Beer's picked name (`.q-curated`, 57.12a), the by-hand and added-by-hand hand, the complete and ongoing marks on My Lists) is the Icons board's 8x8 drawing in its colour (`star`, `ink2`, `ok`, `info`) on a 16px
+ *    `chip-ink` cell with the same 2px ring, on Lotus too (an attribute cell is black, not ink); the drawing is a mask on a pseudo-element and the stock icon in the DOM is hidden;
+ *  - the medium tag (`.q-tag`, in a list row and in Preview) and the platform chip (`.q-plat`) are the Tag card's `medium`: a 20px box with a 2px `ink2` outline, no fill, centred text; a column
+ *    is as wide as the longest (the list gives its characters as `--kind-ch` and `--plat-ch`; each is that many advances plus the 8px of padding and border). A platform chip is a button, so its
+ *    hover is the highlight; the add chip an untagged row shows is the same box;
+ *  - the count chip and "free key needed" on a tile are the board's: 20px, `0 2px`, a 2px `frame` border, no fill on the count chip (the name's plate is behind it) and the paper on the key chip (it floats over the art), the border the highlight's ink on hover; the
+ *    key chip stands above the source line (the board's column, 6px between), so the source gets the tile's whole width (the map's overflow row);
+ *  - the add-tag chip carries the `add` pixel icon (D17), "all done" the `done` icon before its words (D19), the Music Live flag is a 4x4 square (D20);
+ *  - Settings' key states and List Vault's "In My Lists" are tags too: Working `ok`, Rejected, Offline and Failed `warn`, Untested, Testing and In My Lists the outline.
+ * Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-status,
+html.theme-exzed .q-new {
+  --tag: var(--zx-info);
+  box-sizing: border-box;
+  align-items: center;
+  height: 20px;
+  margin: 0 2px;
+  padding: 0 2px;
+  border: 2px solid var(--tag);
+  background: var(--tag);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-chip-ink);
+}
+/* A list's status is a fact (X-022): the `ink2` block with `paper` words, the same for Complete and Ongoing, told apart by the word; Quantum's icon is not drawn. */
+html.theme-exzed .q-status {
+  --tag: var(--zx-ink2);
+  color: var(--zx-paper);
+}
+html.theme-exzed .q-status > svg {
+  display: none;
+}
+
+/* Settings' key states: every one is as wide as the longest label (the app's `--pill-chars`) and the 16px (!) a refusal draws first, with its 8px; Untested and Testing are facts (the `ink2` block with `paper` words), Working
+   `ok`, the rest `warn`, each in the 2px `chip-ink` ring. */
+html.theme-exzed .q-key-pill {
+  --tag: var(--zx-ink2);
+  box-sizing: border-box;
+  gap: 8px;
+  width: calc(var(--pill-chars) * 1ch + 8px + 16px + 8px);
+  height: 20px;
+  padding: 0 2px;
+  border: 2px solid var(--tag);
+  background: var(--tag);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-paper);
+}
+html.theme-exzed .q-key-pill.working,
+html.theme-exzed .q-key-pill.rejected,
+html.theme-exzed .q-key-pill.failed,
+html.theme-exzed .q-key-pill.unreachable {
+  color: var(--zx-chip-ink);
+}
+html.theme-exzed .q-key-pill.working {
+  --tag: var(--zx-ok);
+}
+html.theme-exzed .q-key-pill.rejected,
+html.theme-exzed .q-key-pill.failed,
+html.theme-exzed .q-key-pill.unreachable {
+  --tag: var(--zx-warn);
+}
+/* The (!) of a refusal: the stock icon is not drawn, a pixel `!` is, 16px, in the role's mark colour (`c-mark-bad`). */
+html.theme-exzed .q-key-pill > svg {
+  display: none;
+}
+html.theme-exzed .q-key-pill.rejected::before,
+html.theme-exzed .q-key-pill.failed::before,
+html.theme-exzed .q-key-pill.unreachable::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--c-mark-bad-mark);
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+}
+
+/* A mark: the board's 8x8 drawing, 16px, in its colour on a black cell with a 2px ring. */
+html.theme-exzed .q-star,
+html.theme-exzed .q-curated,
+html.theme-exzed .q-byhand,
+html.theme-exzed .q-manual,
+html.theme-exzed .q-status-mark {
+  --mark: var(--zx-star);
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  background: var(--zx-chip-ink);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+}
+html.theme-exzed .q-star > svg,
+html.theme-exzed .q-curated > svg,
+html.theme-exzed .q-byhand > svg,
+html.theme-exzed .q-manual > svg,
+html.theme-exzed .q-status-mark > svg {
+  display: none;
+}
+html.theme-exzed .q-star::before,
+html.theme-exzed .q-curated::before,
+html.theme-exzed .q-byhand::before,
+html.theme-exzed .q-manual::before,
+html.theme-exzed .q-status-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mark);
+  -webkit-mask: var(--icon) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon) 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-star,
+html.theme-exzed .q-curated {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v2H3zM0 2h8v1H0zM1 3h6v1H1zM2 4h4v1H2zM1 5h6v1H1zM1 6h2v1H1zM5 6h2v1H5z'/%3E%3C/svg%3E");
+}
+html.theme-exzed .q-byhand,
+html.theme-exzed .q-manual {
+  --mark: var(--zx-hand);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v3H1zM3 0h1v4H3zM5 1h1v3H5zM7 3h1v2H7zM1 4h6v3H1zM2 7h4v1H2z'/%3E%3C/svg%3E");
+}
+html.theme-exzed .q-status-mark {
+  --mark: var(--zx-hand);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H0zM0 1h1v1H0zM7 1h1v1H7zM0 2h8v1H0zM1 3h1v3H1zM6 3h1v3H6zM3 4h2v1H3zM1 6h6v1H1z'/%3E%3C/svg%3E");
+}
+html.theme-exzed .q-status-mark.ongoing {
+  --mark: var(--zx-hand);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v4H1zM1 5h2v1H1zM5 2h2v4H5zM5 7h2v1H5z'/%3E%3C/svg%3E");
+}
+
+/* The platform chip: the Tag card's `medium`, a 2px outline on nothing, centred. The medium tag and In My Lists are facts (X-022): the `ink2` block with `paper` words inside the 2px `chip-ink` ring. */
+html.theme-exzed .q-plat,
+html.theme-exzed .q-plat-gap {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 2px;
+  border: 2px solid var(--zx-ink2);
+  background: transparent;
+  color: var(--zx-ink2);
+}
+html.theme-exzed .q-tag,
+html.theme-exzed .q-vb-mine {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 2px;
+  border: 2px solid var(--zx-ink2);
+  background: var(--zx-ink2);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-paper);
+}
+html.theme-exzed .q-tag.kind {
+  width: calc(var(--kind-ch) * 1ch + 8px);
+}
+/* The column's characters come from the row (`--plat-ch`, an inline style); without one a chip is five (the widest built-in code), declared here rather than as a fallback. */
+html.theme-exzed .q-plat,
+html.theme-exzed .q-plat-gap {
+  --plat-ch: 5;
+  width: calc(var(--plat-ch) * 1ch + 8px);
+}
+html.theme-exzed .q-plat-gap {
+  border: 0;
+}
+html.theme-exzed button.q-tag-add.q-tag-add {
+  padding: 0 2px;
+  border: 2px solid var(--zx-ctl);
+  outline: 0;
+  background: transparent;
+  color: var(--zx-ctl);
+}
+/* The add chip an untagged row shows (answer D17): the same box, the `add` pixel icon (a mask in the text colour, so the hover's ink follows) in place of the stock `+`. */
+html.theme-exzed button.q-tag-add.q-tag-add > svg {
+  display: none;
+}
+html.theme-exzed button.q-tag-add.q-tag-add::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v3H3zM0 3h8v2H0zM3 5h2v3H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v3H3zM0 3h8v2H0zM3 5h2v3H3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+/* A platform chip that is a button (a click opens the platform list) is a control, so its outline and text are `ctl`, not the `ink2` of a tag that only informs (D47; D66, 2026-11-29, BL-188). The read-only chip
+   (Preview's, no `onOpen`) and the empty slot are not buttons and stay `ink2`; the add chip is its own rule above, in `ctl` too (D68: it opens the platform list). Hover is the `acc` block below, which is more specific than this. */
+html.theme-exzed button.q-plat:where(:not(.q-tag-add)) {
+  border-color: var(--zx-ctl);
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-plat:where(:not(:disabled):not(.readonly)):hover,
+html.theme-exzed button.q-plat[aria-expanded='true'],
+html.theme-exzed button.q-tag-add.q-tag-add:where(:not(:disabled)):hover,
+html.theme-exzed button.q-tag-add.q-tag-add[aria-expanded='true'] {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+
+/* "All done" (answer D19): the `done` pixel icon, then the words, both `ink2`, where the time left would be. The copy's tick glyph is not in the font, so the components draw the icon (theme-gated, `LeftText`) and the words follow it 8px away; no bold, no tracking. */
+html.theme-exzed .q-left .q-done-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h1v1H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM0 4h1v1H0zM1 5h1v1H1zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h1v1H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM0 4h1v1H0zM1 5h1v1H1zM3 5h1v1H3zM2 6h1v1H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* The Music "Live" flag (answer D20): a 4x4 square, one 2x2 pixel block of the grid, in the colour Quantum's dot has (the highlight), centred on the 16px text line by its tag's flex, 8px from the text; square, never round. */
+html.theme-exzed .q-tag-mark {
+  width: 4px;
+  height: 4px;
+  margin-left: 8px;
+  border-radius: 0;
+}
+
+/* Choose Your Fighter: the count chip and "free key needed", the board's 20px boxes on the tile's plate; the key chip above the source line. */
+html.theme-exzed .q-count-chip,
+html.theme-exzed .q-key-chip {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 2px;
+  border: 2px solid var(--zx-ink2);
+  background: var(--zx-ink2);
+  outline: 2px solid var(--zx-chip-ink);
+  outline-offset: 0;
+  color: var(--zx-paper);
+}
+/* The count chip sets no tracking of Quantum's own; the key chip takes the caps role's (0 in this theme). */
+html.theme-exzed .q-count-chip {
+  letter-spacing: 0;
+}
+html.theme-exzed .q-tile-foot {
+  min-height: 20px;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+}

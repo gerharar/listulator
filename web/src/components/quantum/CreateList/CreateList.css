@@ -13,11 +13,11 @@
 .q-create-head {
   position: relative;
   flex: none;
-  padding: 22px 26px 0;
-  background: var(--fill);
+  padding: 22px var(--gutter) 0;
+  background: var(--c-tint-ground);
   /* The rule runs window edge to edge (prototype: it is the header block's own
      border), not just under the tabs inside the padding (F6). */
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-create-head .q-tabs {
   border-bottom: 0;
@@ -40,18 +40,18 @@
 }
 
 .q-create-title {
+  color: var(--c-title-ink);
   margin: 0;
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.02;
-  letter-spacing: -0.022em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 .q-create-sub {
   margin: 8px 0 0;
   /* No column cap (owner, 2026-10-25), as the list's own description: it runs as wide as the header allows, up to the close button. */
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--ink2);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-2-ink);
   /* Wraps only when longer than its box, with no one-word last line; a word that does not fit breaks rather than overlap the buttons (H-021). */
   text-wrap: var(--q-text-wrap, pretty);
   overflow-wrap: anywhere;
@@ -61,5 +61,5 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 22px 26px;
+  padding: 22px var(--gutter);
 }

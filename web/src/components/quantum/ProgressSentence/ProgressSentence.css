@@ -4,31 +4,57 @@
   align-items: center;
   gap: 8px;
 }
+/*
+ * A group head's sentence gives way before the group's name (H-050, X-041): its first column, the bar, is anything from the smallest bar to the whole one (`--bar-least`, `--bar-full`, set by
+ * the sentence), and every other column is its content. The shrink factor is large so that no sliver of the loss reaches the name while the bar can still give: a name a fraction of a pixel short is
+ * drawn with its "…".
+ */
+.q-progress.group {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(var(--bar-least), var(--bar-full));
+  grid-auto-columns: max-content;
+  flex: 0 100000 auto;
+}
+/* The head with no room for a bar at all (eX-Zed, X-042): the percentage takes no bar's column. */
+.q-progress.group.no-bar {
+  grid-template-columns: none;
+}
+.q-meter-slot {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
 .q-count {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--ink2);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--c-text-2-ink);
 }
 /* The list header's count reads in the title's colour (prototype: no colour of its own). */
 .q-progress.header .q-count {
-  color: var(--ink);
+  color: var(--c-text-ink);
 }
 .q-sep {
-  color: var(--ink3);
+  /* The dot between the parts had no type of its own: it took the page's root. Since 59.3 the root is the body role and the dot says so (14px, 1.45). Design (2026-12-12): its line is not kept at the old root's 21.75px, so the sentence is as tall
+     as its parts' roles make it, and what is under it moves up by under 1px. */
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-muted-ink);
 }
 .q-left {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--ink2);
+  font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--c-text-2-ink);
   white-space: nowrap;
 }
 .q-left.all-done {
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  /* The caps role (500 11px, 0.1em), in the header too: it was 600, and 12px there (the sentence sized it in code). The rule restates the line and the figures a shorthand resets. */
+  font: var(--type-caps) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
 }
 /*

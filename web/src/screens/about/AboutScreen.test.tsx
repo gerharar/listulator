@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 /** About on top of a Home layer, and a way to read the stack's depth. */
-function renderAbout(checker?: AppUpdateChecker) {
+function renderAbout(checker?: AppUpdateChecker | null) {
   const depth = { current: 0 }
 
   function Harness() {
@@ -94,22 +94,17 @@ describe('AboutScreen', () => {
       expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+/)
     })
 
-    it('shows the update block in its unavailable state: nothing claimed, the button disabled and explained', async () => {
+    // The owner removed the placeholder state ("checking for updates comes later") at Checkpoint H, 2026-12-02: an app with no updater has no checker.
+    it('where the app has no updater, the update block is the version line alone: no status, no button, nothing claimed', async () => {
       renderAbout()
-      // The shipped checker answers on the next tick; until then the block says Checking….
       await act(async () => {})
-      const check = screen.getByRole('button', { name: 'Check For Updates' }) as HTMLButtonElement
 
-      expect(check.disabled).toBe(true)
-      expect(await hoverTooltip(check)).toBe('Checking for updates is yet TBD')
-      // What a reader hears is the variants that are not hidden: never "up to date" without a check.
-      const heard = [...screen.getByRole('status').querySelectorAll('.q-about-stack')].map((stack) =>
-        [...stack.children]
-          .filter((variant) => variant.getAttribute('aria-hidden') !== 'true')
-          .map((variant) => variant.querySelector('.q-about-version-text')?.textContent ?? variant.textContent)
-          .join(''),
-      )
-      expect(heard).toEqual(['Checking for updates is yet TBD', `Version ${APP_VERSION}`])
+      expect(screen.queryByRole('button', { name: 'Check For Updates' })).toBeNull()
+      expect(document.querySelector('.q-about-update-block .q-btn')).toBeNull()
+      // What a reader hears is the variants that are not hidden: the version, never "up to date" without a check.
+      expect(heard()).toEqual([`Version ${APP_VERSION}`])
+      expect(screen.getByRole('status').textContent).not.toContain('up to date')
+      expect(screen.getByRole('link', { name: /Changelog/ })).toBeTruthy()
       expect(document.querySelector('.q-about-update-block > .q-plate.q-wash')).not.toBeNull()
     })
 
@@ -396,16 +391,14 @@ describe('checking for updates when About opens (task 13.3)', () => {
   })
 
   it('says nothing aloud when there is no updater to ask, and nothing about being up to date', async () => {
-    const { checker, answer } = controlledChecker()
-    renderAbout(checker)
+    renderAbout(null)
 
-    await act(async () => answer({ kind: 'unavailable' }))
     // The live region fills one animation frame after an announcement: wait that long before calling it silent.
     await act(async () => {
       await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
     })
 
-    expect(heard()).toEqual(['Checking for updates is yet TBD', `Version ${APP_VERSION}`])
+    expect(heard()).toEqual([`Version ${APP_VERSION}`])
     expect(spoken()).toBe('')
   })
 })

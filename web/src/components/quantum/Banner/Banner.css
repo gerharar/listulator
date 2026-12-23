@@ -7,10 +7,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 24px;
-  background: var(--fill);
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  padding: 11px var(--gutter);
+  background: var(--c-notice-ground);
+  border-bottom: 1px solid var(--c-notice-line);
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
 }
 .q-banner b {
   font-weight: 600;

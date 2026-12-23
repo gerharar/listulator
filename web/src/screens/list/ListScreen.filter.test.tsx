@@ -24,7 +24,7 @@ vi.mock('../../lib/preferences/store.js', () => ({
 
 vi.mock('../../lib/api.js', () => ({
   ApiError: class extends Error {},
-  api: { list: vi.fn(), restoreOrder: vi.fn(), resetOrder: vi.fn(), setConsumed: vi.fn(), setConsumedMany: vi.fn(), restoreConsumed: vi.fn(), itemSource: vi.fn() },
+  api: { list: vi.fn(), restoreOrder: vi.fn(), resetOrder: vi.fn(), setConsumed: vi.fn(), setConsumedMany: vi.fn(), restoreConsumed: vi.fn(), itemSource: vi.fn(), updateItem: vi.fn() },
 }))
 
 const TYPES: MediaType[] = [
@@ -432,7 +432,7 @@ describe('clearing the text (H-008)', () => {
     vi.mocked(api.resetOrder).mockReturnValue(new Promise((resolve) => (finish = resolve)))
     await open()
     type('assassin')
-    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(screen.getByRole('button', { name: 'List Actions' }))
     await waitFor(() => expect(document.querySelector('.q-pop')).not.toBeNull())
     fireEvent.click(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: 'Reorder List' }))
     fireEvent.click(within(document.querySelector('.q-pop') as HTMLElement).getByRole('button', { name: 'Restore Source Order' }))
@@ -854,27 +854,6 @@ describe('platform chips (Games)', () => {
     expect(document.querySelector('.q-plat, .q-tag-add, .q-plat-gap')).toBeNull()
   })
 
-  it('+ opens the Edit window with the Platform panel open, and never toggles the row', async () => {
-    await open()
-
-    fireEvent.click(addTag('p')!)
-
-    expect(await screen.findByRole('dialog', { name: 'Choose platforms' })).toBeTruthy()
-    expect(within(document.querySelector('.q-pop') as HTMLElement).getByLabelText('Title')).toBeTruthy()
-    expect(api.setConsumed).not.toHaveBeenCalled()
-  })
-
-  it('the platform card’s Edit opens the Edit window with the panel open', async () => {
-    await open()
-    fireEvent.click(chip('ac1')!)
-    await screen.findByText('Platforms · 3')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Edit platforms for Assassin’s Creed' }))
-
-    expect(await screen.findByRole('dialog', { name: 'Choose platforms' })).toBeTruthy()
-    expect(document.querySelector('.q-platcard')).toBeNull()
-  })
-
   it('a short fixed set (Mega) gets a + too, opening the Edit window with its Medium field', async () => {
     // Mega starts with its groups folded: keep every row loose so all are on screen.
     await open('mega', (detail) => {
@@ -931,7 +910,7 @@ describe('Mega mediums', () => {
 
     expect(row('ac1').querySelector('.q-tag')!.textContent).toBe('Game')
     expect(row('ac2').querySelector('.q-tag')!.textContent).toBe('Movie')
-    fireEvent.click(within(bar()).getByRole('button', { name: /^Category: / }))
+    fireEvent.click(within(bar()).getByRole('button', { name: /^Medium: / }))
     expect(Array.from(screen.getByRole('dialog').querySelectorAll('.q-facet button')).map((button) => button.textContent)).toEqual([
       'All',
       'Game',
@@ -1075,5 +1054,178 @@ describe('the box on a group head under a filter (H-026, 46.4)', () => {
 
     expect(rowIds()).not.toContain('gm')
     expect(document.querySelectorAll('.q-group [role="checkbox"]')).toHaveLength(1)
+  })
+})
+
+/** H-048 (2026-12-19): a row's [+] and the platform card's Edit open the platform picker alone, never the Edit window. */
+describe('the platform picker alone (H-048)', () => {
+  const addTag = (id: string) => row(id).querySelector('.q-tag-add') as HTMLElement | null
+  const chip = (id: string) => row(id).querySelector('.q-plat') as HTMLElement | null
+  const picker = () => screen.getByRole('dialog', { name: 'Choose platforms' })
+  const noPicker = () => screen.queryByRole('dialog', { name: 'Choose platforms' })
+  const pick = (code: string) => fireEvent.click(within(picker()).getByText(code, { selector: '.q-platpanel-code' }).closest('button')!)
+  const picked = () => Array.from(picker().querySelectorAll('.q-platpanel-row[aria-pressed="true"] .q-platpanel-code')).map((code) => code.textContent)
+  const outside = () => fireEvent.click(document.querySelector('.q-catcher')!)
+
+  /** A list the writes really change, as the server's would. */
+  async function openWritable(tweak?: (detail: MediaListDetail) => void) {
+    const detail = list('game')
+    tweak?.(detail)
+    vi.mocked(api.updateItem).mockImplementation(async (_listId, itemId, patch) => {
+      detail.items = detail.items.map((entry) => (entry.id === itemId ? { ...entry, ...patch, tags: patch.tags?.length ? patch.tags : null } : entry)) as ListItem[]
+
+      return {} as never
+    })
+    await open('game', tweak)
+    vi.mocked(api.list).mockImplementation(async () => ({ ...detail, items: detail.items.map((entry) => ({ ...entry })) }))
+  }
+
+  const writes = () => vi.mocked(api.updateItem).mock.calls.map(([, itemId, patch]) => [itemId, patch.tags])
+
+  it('[+] opens one window, the picker, never the Edit window, and never toggles the row', async () => {
+    await openWritable()
+
+    fireEvent.click(addTag('p')!)
+
+    expect(await screen.findByRole('dialog', { name: 'Choose platforms' })).toBeTruthy()
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(document.querySelector('.q-edit')).toBeNull()
+    expect(within(picker()).getByText('Prologue')).toBeTruthy()
+    expect(api.setConsumed).not.toHaveBeenCalled()
+  })
+
+  it('the platform card’s Edit opens the picker alone, with the item’s platforms ticked', async () => {
+    await openWritable()
+    fireEvent.click(chip('ac1')!)
+    await screen.findByText('Platforms · 3')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit platforms for Assassin’s Creed' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Choose platforms' })).toBeTruthy()
+    expect(document.querySelector('.q-platcard')).toBeNull()
+    expect(document.querySelector('.q-edit')).toBeNull()
+    expect(picked()).toEqual(expect.arrayContaining(['PS3', 'X360', 'WIN']))
+  })
+
+  it('writes each pick as it is made, shows it on the row, and stays open', async () => {
+    await openWritable()
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+
+    pick('PS3')
+
+    await waitFor(() => expect(chip('p')!.textContent).toBe('PS3'))
+    expect(writes()).toEqual([['p', ['PS3']]])
+    expect(picker()).toBeTruthy()
+    // The [+] it hung from became the chip: the chip is what stays lit (X-039).
+    await waitFor(() => expect(chip('p')!.getAttribute('aria-expanded')).toBe('true'))
+
+    pick('X360')
+
+    await waitFor(() => expect(chip('p')!.textContent).toBe('MULTI'))
+    expect(writes().at(-1)).toEqual(['p', ['PS3', 'X360']])
+  })
+
+  it('sends quick picks one after the other, each with everything picked so far', async () => {
+    await openWritable()
+    let release!: () => void
+    vi.mocked(api.updateItem).mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve({} as never))))
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+
+    pick('PS3')
+    pick('X360')
+
+    expect(picked()).toEqual(expect.arrayContaining(['PS3', 'X360']))
+    await act(async () => {})
+    expect(writes()).toEqual([['p', ['PS3']]])
+    await act(async () => release())
+    await waitFor(() => expect(writes()).toEqual([['p', ['PS3']], ['p', ['PS3', 'X360']]]))
+  })
+
+  it.each([
+    ['a click outside', () => outside()],
+    ['Esc', () => fireEvent.keyDown(document, { key: 'Escape' })],
+  ])('%s closes it and keeps the picks, with no Undo', async (_name, close) => {
+    await openWritable()
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+    pick('PS3')
+
+    close()
+
+    expect(noPicker()).toBeNull()
+    await waitFor(() => expect(chip('p')!.textContent).toBe('PS3'))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    expect(popLayer).not.toHaveBeenCalled()
+  })
+
+  it('keeps “From this list” as it was when it opened, so a pick moves no row', async () => {
+    await openWritable()
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+    const before = Array.from(picker().querySelectorAll('.q-platpanel-code')).map((code) => code.textContent)
+
+    pick('AND')
+
+    await waitFor(() => expect(chip('p')!.textContent).toBe('AND'))
+    expect(Array.from(picker().querySelectorAll('.q-platpanel-code')).map((code) => code.textContent)).toEqual(before)
+  })
+
+  it('stays open when the last platform in the list is unticked, and the column goes once it closes', async () => {
+    await openWritable((detail) => {
+      for (const entry of detail.items) entry.tags = entry.id === 'ch' ? ['NDS'] : null
+    })
+    fireEvent.click(chip('ch')!)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit platforms for Altaïr’s Chronicles' }))
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+
+    pick('DS')
+
+    await waitFor(() => expect(addTag('ch')).toBeTruthy())
+    expect(picker()).toBeTruthy()
+    outside()
+    expect(document.querySelector('.q-plat, .q-tag-add')).toBeNull()
+  })
+
+  it('keeps the row in view under the Untagged filter while its picker is open', async () => {
+    await openWritable()
+    fireEvent.click(facet('(unknown)'))
+    fireEvent.click(document.querySelector('.q-catcher')!)
+    expect(rowIds()).toEqual(['p'])
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+
+    pick('PS3')
+
+    await waitFor(() => expect(chip('p')!.textContent).toBe('PS3'))
+    expect(rowIds()).toContain('p')
+    expect(picker()).toBeTruthy()
+    outside()
+    expect(rowIds()).not.toContain('p')
+  })
+
+  it('says a write failed and unticks what was not saved', async () => {
+    await openWritable()
+    vi.mocked(api.updateItem).mockRejectedValueOnce(new Error('no'))
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+
+    pick('PS3')
+
+    await waitFor(() => expect(picked()).toEqual([]))
+    expect(screen.getByText(en.quantum.list.itemActions.editFailed)).toBeTruthy()
+  })
+
+  it('says what the source has and resets to it', async () => {
+    vi.mocked(api.itemSource).mockResolvedValue({ sourced: true, tags: ['PS3'] })
+    await openWritable()
+    fireEvent.click(addTag('p')!)
+    await screen.findByRole('dialog', { name: 'Choose platforms' })
+
+    fireEvent.click(await within(picker()).findByRole('button', { name: 'Reset' }))
+
+    await waitFor(() => expect(writes()).toEqual([['p', ['PS3']]]))
+    expect(api.itemSource).toHaveBeenCalledWith('L1', 'p')
   })
 })

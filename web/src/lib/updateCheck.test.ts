@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { MediaList } from './api.js'
 import type { PreferencesStore } from './preferences/store.js'
 import { createPendingUpdates } from './pendingUpdates.js'
-import { applyUpdate, CHECK_CONCURRENCY, checkList, checkLists } from './updateCheck.js'
+import { applyUpdate, CHECK_CONCURRENCY, checkList, checkLists, runStartCheck, startCheckDue } from './updateCheck.js'
 
 const memory = (): PreferencesStore => {
   const data = new Map<string, string>()
@@ -413,5 +413,320 @@ describe('applyUpdate', () => {
 
     await expect(applyUpdate('a', { api, pending })).rejects.toThrow('down')
     expect(pending.get()['a']?.count).toBe(2)
+  })
+})
+
+// 58.5 (the start-up check, slice 1): the automatic check drops what the reader dismissed; the explicit one shows everything.
+const upstream = (...refs: string[]) => ({
+  newItems: refs.map((ref) => ({ title: `Title of ${ref}`, externalRef: ref })),
+  upstreamCount: 10,
+  existingCount: 8,
+  dismissedCount: 0,
+})
+
+describe('dismissed findings (58.5)', () => {
+  it('records the keys of what it found: the item’s reference, or its title when it has none', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => ({ ...found(0), newItems: [{ title: 'No ref', externalRef: undefined }, { title: 'With ref', externalRef: 'x:1' }] })), importItems: vi.fn() }
+
+    await checkLists([list('a')], { api, pending })
+
+    expect(pending.get()['a']).toMatchObject({ count: 2, keys: ['No ref', 'x:1'] })
+  })
+
+  it('an automatic check after a dismissal, with the same upstream, raises no band', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+
+    const summary = await checkLists([list('a')], { api, pending }, 'automatic')
+
+    expect(pending.get()).toEqual({})
+    expect(summary).toEqual({ checked: 1, found: 0, failed: [] })
+  })
+
+  it('an automatic check with one more item upstream raises a band of 1, keyed by that item', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    api.checkForUpdates.mockImplementation(async () => upstream('x:1', 'x:2', 'x:3'))
+
+    const summary = await checkLists([list('a')], { api, pending }, 'automatic')
+
+    expect(pending.get()['a']).toMatchObject({ count: 1, keys: ['x:3'] })
+    expect(summary?.found).toBe(1)
+  })
+
+  it('an explicit check after the dismissal shows the full count again', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+
+    await checkLists([list('a')], { api, pending })
+
+    expect(pending.get()['a']).toMatchObject({ count: 2, keys: ['x:1', 'x:2'] })
+  })
+
+  it('a list’s own check follows the same two modes', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn() }
+    await checkList('a', { api, pending })
+    await pending.dismiss('a')
+
+    expect(await checkList('a', { api, pending }, 'automatic')).toBe(0)
+    expect(pending.get()).toEqual({})
+    expect(await checkList('a', { api, pending })).toBe(1)
+    expect(pending.get()['a']).toMatchObject({ count: 1 })
+  })
+
+  it('an automatic check that finds only dismissed items clears a stale entry the list had', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    await pending.set('a', 1, ['x:1'])
+
+    await checkLists([list('a')], { api, pending }, 'automatic')
+
+    expect(pending.get()).toEqual({})
+  })
+
+  it('applying clears the list’s dismissed keys, so a later item is a new finding again', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn(async () => []) }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    expect(pending.dismissedKeys('a')).toEqual(['x:1'])
+
+    await applyUpdate('a', { api, pending })
+
+    expect(pending.dismissedKeys('a')).toEqual([])
+  })
+
+  it('does not forget a dismissal when applying fails', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1')), importItems: vi.fn(async () => Promise.reject(new Error('no'))) }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+
+    await expect(applyUpdate('a', { api, pending })).rejects.toThrow('no')
+
+    expect(pending.dismissedKeys('a')).toEqual(['x:1'])
+  })
+})
+
+// 58.6 (the start-up check, slice 2): the run itself. Silent, automatic, applies nothing.
+describe('runStartCheck (58.6)', () => {
+  it('checks the lists that have a source and are not Complete, and no other', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+
+    await runStartCheck([list('a'), list('b', null), list('c', 'ref:c', 'C', 'complete'), list('d', 'ref:d', 'D', 'ongoing')], { api, pending })
+
+    expect(api.checkForUpdates.mock.calls).toEqual([['a', false], ['d', false]])
+  })
+
+  it('raises a band for what it finds, in the automatic mode: what the reader dismissed stays out', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => upstream('x:1', 'x:2')), importItems: vi.fn() }
+    await checkLists([list('a')], { api, pending })
+    await pending.dismiss('a')
+    api.checkForUpdates.mockImplementation(async () => upstream('x:1', 'x:2', 'x:3'))
+
+    await runStartCheck([list('a'), list('b')], { api, pending })
+
+    expect(pending.get()['a']).toMatchObject({ count: 1, keys: ['x:3'] })
+    expect(pending.get()['b']).toMatchObject({ count: 3 })
+  })
+
+  it('applies nothing: Update List stays the reader’s press', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn() }
+
+    await runStartCheck([list('a')], { api, pending })
+
+    expect(api.importItems).not.toHaveBeenCalled()
+  })
+
+  it('is silent when a source fails, and still checks the others', async () => {
+    const pending = await setup()
+    const api = {
+      checkForUpdates: vi.fn(async (id: string) => {
+        if (id === 'a') throw new Error('Source is down')
+
+        return found(1)
+      }),
+      importItems: vi.fn(),
+    }
+
+    await expect(runStartCheck([list('a'), list('b')], { api, pending })).resolves.toBeUndefined()
+
+    expect(pending.get()['b']).toMatchObject({ count: 1 })
+    expect(pending.get()['a']).toBeUndefined()
+  })
+
+  it('is silent when every source fails, and when the finding cannot be remembered', async () => {
+    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn() }
+    await expect(runStartCheck([list('a'), list('b')], { api: down, pending: await setup() })).resolves.toBeUndefined()
+
+    const broken = createPendingUpdates({ get: async () => undefined, set: async () => Promise.reject(new Error('disk full')) })
+    await broken.load()
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+    await expect(runStartCheck([list('a')], { api, pending: broken })).resolves.toBeUndefined()
+  })
+
+  it('does not start while a check is running: the explicit one wins', async () => {
+    const pending = await setup()
+    pending.setChecking(true)
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+
+    await runStartCheck([list('a')], { api, pending })
+
+    expect(api.checkForUpdates).not.toHaveBeenCalled()
+    expect(pending.isChecking()).toBe(true)
+  })
+
+  it('keeps BL-054’s pacing: two lists of one source are never asked at once', async () => {
+    const pending = await setup()
+    let running = 0
+    let most = 0
+    const api = {
+      checkForUpdates: vi.fn(async () => {
+        running += 1
+        most = Math.max(most, running)
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        running -= 1
+
+        return found(0)
+      }),
+      importItems: vi.fn(),
+    }
+
+    await runStartCheck([list('a'), list('b'), list('c')], { api, pending, sourceOf: () => 'TMDB' })
+
+    expect(api.checkForUpdates).toHaveBeenCalledTimes(3)
+    expect(most).toBe(1)
+  })
+})
+
+// 58.7 (the start-up check, slice 3): at most once a day.
+const HOUR = 3_600_000
+const at = (iso: string) => new Date(iso)
+const NOON = at('2026-05-10T12:00:00.000Z')
+
+describe('startCheckDue (58.7)', () => {
+  it('is due with no stamp', () => {
+    expect(startCheckDue(undefined, NOON)).toBe(true)
+  })
+
+  it('is not due within 24 hours, and due after more than 24', () => {
+    expect(startCheckDue(new Date(NOON.getTime() - 23 * HOUR), NOON)).toBe(false)
+    expect(startCheckDue(new Date(NOON.getTime() - 24 * HOUR), NOON)).toBe(false)
+    expect(startCheckDue(new Date(NOON.getTime() - 25 * HOUR), NOON)).toBe(true)
+  })
+
+  it('is due when the stamp is in the future (the clock was moved back)', () => {
+    expect(startCheckDue(new Date(NOON.getTime() + HOUR), NOON)).toBe(true)
+  })
+})
+
+describe('runStartCheck: at most once a day (58.7)', () => {
+  const ok = () => ({ checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() })
+
+  it('two starts within 24 hours run one check', async () => {
+    const pending = await setup()
+    const api = ok()
+
+    await runStartCheck([list('a')], { api, pending }, () => NOON)
+    await runStartCheck([list('a')], { api, pending }, () => new Date(NOON.getTime() + 2 * HOUR))
+
+    expect(api.checkForUpdates).toHaveBeenCalledTimes(1)
+  })
+
+  it('a start 25 hours after the last run runs again, and stamps again', async () => {
+    const pending = await setup()
+    const api = ok()
+    await runStartCheck([list('a')], { api, pending }, () => NOON)
+
+    await runStartCheck([list('a')], { api, pending }, () => new Date(NOON.getTime() + 25 * HOUR))
+
+    expect(api.checkForUpdates).toHaveBeenCalledTimes(2)
+    expect(pending.lastAuto()?.getTime()).toBe(NOON.getTime() + 25 * HOUR)
+  })
+
+  it('stamps when the run ends, with the time it ended', async () => {
+    const pending = await setup()
+    const times = [NOON, new Date(NOON.getTime() + 5000)]
+
+    await runStartCheck([list('a')], { api: ok(), pending }, () => times.shift() ?? NOON)
+
+    expect(pending.lastAuto()?.getTime()).toBe(NOON.getTime() + 5000)
+  })
+
+  it('a run in which every check failed leaves the day open', async () => {
+    const pending = await setup()
+    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn() }
+
+    await runStartCheck([list('a'), list('b')], { api: down, pending }, () => NOON)
+    expect(pending.lastAuto()).toBeUndefined()
+
+    const api = ok()
+    await runStartCheck([list('a')], { api, pending }, () => new Date(NOON.getTime() + HOUR))
+    expect(api.checkForUpdates).toHaveBeenCalledTimes(1)
+  })
+
+  it('a run in which only some checks failed uses the day up', async () => {
+    const pending = await setup()
+    const api = { checkForUpdates: vi.fn(async (id: string) => (id === 'a' ? Promise.reject(new Error('down')) : found(0))), importItems: vi.fn() }
+
+    await runStartCheck([list('a'), list('b')], { api, pending }, () => NOON)
+
+    expect(pending.lastAuto()?.getTime()).toBe(NOON.getTime())
+  })
+
+  it('a start with no list to check stamps, and runs nothing', async () => {
+    const pending = await setup()
+    const api = ok()
+
+    await runStartCheck([list('a', null), list('b', 'ref:b', 'B', 'complete')], { api, pending }, () => NOON)
+
+    expect(api.checkForUpdates).not.toHaveBeenCalled()
+    expect(pending.lastAuto()?.getTime()).toBe(NOON.getTime())
+  })
+
+  it('does not stamp when it could not start because the reader’s own check was running', async () => {
+    const pending = await setup()
+    pending.setChecking(true)
+
+    await runStartCheck([list('a')], { api: ok(), pending }, () => NOON)
+
+    expect(pending.lastAuto()).toBeUndefined()
+  })
+
+  it('does not stamp when a finding could not be stored (the day stays open)', async () => {
+    const broken = createPendingUpdates({ get: async () => undefined, set: async () => Promise.reject(new Error('disk full')) })
+    await broken.load()
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+
+    await runStartCheck([list('a')], { api, pending: broken }, () => NOON)
+
+    expect(broken.lastAuto()).toBeUndefined()
+  })
+
+  it('counts an unreadable stamp as none, and a stamp in the future as due', async () => {
+    const junk = createPendingUpdates({ get: async (key) => (key === 'updates:lastAuto' ? 'garbage' : undefined), set: async () => undefined })
+    await junk.load()
+    const api = ok()
+    await runStartCheck([list('a')], { api, pending: junk }, () => NOON)
+    expect(api.checkForUpdates).toHaveBeenCalledTimes(1)
+
+    const future = await setup()
+    await future.markAuto(new Date(NOON.getTime() + 48 * HOUR))
+    const second = ok()
+    await runStartCheck([list('a')], { api: second, pending: future }, () => NOON)
+    expect(second.checkForUpdates).toHaveBeenCalledTimes(1)
   })
 })

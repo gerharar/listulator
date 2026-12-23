@@ -93,13 +93,14 @@ for (const setting of ['off', 'on'] as const) {
       try {
         await openList(page, title)
         const spec = { row: '.q-group', triangle: '.q-chev-tri', text: '.name' }
-        expect(Math.abs((await readInk(page, spec)).delta), 'open').toBeLessThanOrEqual(0.5)
+        // 0.75 since 59.4 (was 0.5): the progress sentence's dot takes the body role's 1.45 line (design, 2026-12-12), so the head is 1.45px shorter and the chevron, centred in it, sits 0.72px from where it was.
+        expect(Math.abs((await readInk(page, spec)).delta), 'open').toBeLessThanOrEqual(0.75)
 
         await page.locator('.q-group').first().locator('.q-chev').click()
         await settled(page)
         const shut = await readInk(page, spec)
         // Shut it points right, so its vertical middle is the same as open: the box is square about the same centre.
-        expect(Math.abs(shut.delta), 'shut').toBeLessThanOrEqual(0.5)
+        expect(Math.abs(shut.delta), 'shut').toBeLessThanOrEqual(0.75)
       } finally {
         await page.request.delete(`/api/lists/${id}`)
       }

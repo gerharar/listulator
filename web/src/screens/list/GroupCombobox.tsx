@@ -2,8 +2,9 @@ import { NAME_MAX_LENGTH } from '../../../../server/src/catalog/limits.js'
 import './GroupCombobox.css'
 import { useCallback, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { copy } from '../../locale/index.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { useDismissOnPress } from './dismissOnPress.js'
-import { aboveField, opensUp } from './dropDirection.js'
+import { aboveField, opensUp, roomToRowEnd } from './dropDirection.js'
 
 export interface GroupComboboxProps {
   label: string
@@ -36,6 +37,7 @@ export function GroupCombobox({
   small = false,
 }: GroupComboboxProps) {
   const text = copy.quantum.list
+  const theme = useTheme()
   const listId = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -43,6 +45,8 @@ export function GroupCombobox({
   const [focused, setFocused] = useState(false)
   // Where the list opens: below, or — at the foot of a long list — just above the field.
   const [above, setAbove] = useState<CSSProperties | null>(null)
+  // In the add row, the room the list may take to the row's end (eX-Zed draws it as wide as its longest option, up to that).
+  const [room, setRoom] = useState<CSSProperties | null>(null)
   // A press past the open list only closes it, like every other picker (owner): typing a new
   // name and pressing Save closes the list first, and the next press saves.
   const fieldRef = useRef<HTMLDivElement>(null)
@@ -51,6 +55,7 @@ export function GroupCombobox({
 
   function openFrom(field: HTMLElement) {
     setAbove(opensUp(field.getBoundingClientRect(), window.innerHeight) ? aboveField(field) : null)
+    setRoom(roomToRowEnd(field))
     setOpen(true)
   }
 
@@ -72,6 +77,10 @@ export function GroupCombobox({
       ? [{ key: 'new', text: text.createGroup(typed), value: typed }]
       : []),
   ]
+
+  // eX-Zed (D13, design 2026-11-12): a typed field has no current option until what is typed is exactly one (a group, or nothing for "No group"): only then the listbox marks it with the
+  // pointer. Quantum draws no such mark, so the class is not set there.
+  const isCurrent = (option: Option) => theme === 'exzed' && option.key !== 'new' && option.value === value
 
   function pick(option: Option) {
     onChange(option.value)
@@ -102,7 +111,8 @@ export function GroupCombobox({
   }
 
   return (
-    <div className="q-field q-combo" ref={fieldRef}>
+    // The longest of "No group" and the groups, in characters (not what is typed): eX-Zed's add row grows the field to it on a line of its own (D74.3).
+    <div className="q-field q-combo" ref={fieldRef} style={{ '--group-ch': Math.max(...[text.noGroup, ...groups].map((name) => [...name].length)) } as CSSProperties}>
       <label className="q-combo-label">
         <span className="q-kicker">{label}</span>
         <input
@@ -133,18 +143,18 @@ export function GroupCombobox({
         />
       </label>
       {open && (
-        <ul className={above ? 'q-combo-list up' : 'q-combo-list'} style={above ?? undefined} role="listbox" id={listId}>
+        <ul className={above ? 'q-combo-list up' : 'q-combo-list'} style={above || room ? { ...above, ...room } : undefined} role="listbox" id={listId}>
           {options.map((option, index) => (
             <li
               key={option.key}
               role="option"
               aria-selected={index === active}
-              className={index === active ? 'active' : undefined}
+              className={[index === active ? 'active' : '', isCurrent(option) ? 'current' : '', option.key === 'none' ? 'none' : ''].filter(Boolean).join(' ') || undefined}
               // Before the input's blur, or the list would close under the click.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(option)}
             >
-              {option.text}
+              <span className="q-combo-text">{option.text}</span>
             </li>
           ))}
         </ul>

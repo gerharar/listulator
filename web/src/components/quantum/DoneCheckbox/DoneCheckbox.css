@@ -2,7 +2,7 @@
 .q-done {
   flex: none;
   width: 36px;
-  height: 46px;
+  height: var(--row-h);
   display: grid;
   place-items: center;
   border: 0;
@@ -11,20 +11,23 @@
   cursor: pointer;
 }
 .q-done > span {
-  width: 19px;
-  height: 19px;
+  width: var(--box);
+  height: var(--box);
   display: grid;
   place-items: center;
-  border: 1px solid var(--rule);
-  font: 600 13px/1 var(--font-mono);
-  color: var(--accentInk);
+  border: 1px solid var(--c-rule-line);
+  /* The ✓ is a glyph, off the roles (H-038): 600, 1, mono, and its size is the theme's (eX-Zed draws its tick as a mask and sets it to 0). */
+  font: 600 var(--glyph-done-size)/1 var(--font-mono);
+  color: var(--c-check-mark);
   background: transparent;
 }
 .q-done[aria-checked='true'] > span {
-  background: var(--accent);
+  background: var(--c-check-ground);
 }
-/* H-026: "some are done" is a bar drawn in the box, not a character. 9 x 3px, 4px from the box's inner left and 7px from its inner top, in
-   the 17px interior (19px less the 1px border): whole pixels on every side, so it cannot sit half a pixel off (a 2px bar could not centre). */
+/* H-026: "some are done" is a bar drawn in the box, not a character. 10 x 2px, 4px from the box's inner left and 8px from its inner top, in the 18px
+   interior (the 20px box less the 1px border): the same space either side on both axes, whole pixels, so it cannot sit half a pixel off. It was 9 x 3 at 4px
+   and 7px in the 17px interior of the 19px box (an odd bar centres in an odd interior); 61.5 (H-043) made the box 20 and the bar even. Design's bundle.css
+   still draws 9 x 3 there, half a pixel off the middle: 61.5 settled it (DECISIONS). */
 .q-done[aria-checked='mixed'] > span {
   position: relative;
 }
@@ -32,10 +35,10 @@
   content: '';
   position: absolute;
   left: 4px;
-  top: 7px;
-  width: 9px;
-  height: 3px;
-  background: var(--ink);
+  top: 8px;
+  width: 10px;
+  height: 2px;
+  background: var(--c-text-ink);
 }
 /* Windows High Contrast (forced colors) throws the page's colours away and a bar drawn as a background took the page's own, so the dash was white on a
    white page and the box looked empty. The system's text colour is the one the box's border and the tick are drawn in. */
@@ -45,7 +48,7 @@
     background: CanvasText;
   }
 }
-/* The box on a group head: 28 x 26, drawn the same 19px box; its 10px left margin takes back the head's gap so it lines up with the item boxes below. */
+/* The box on a group head: 28 x 26, drawn the same 20px box; its 10px left margin takes back the head's gap so it lines up with the item boxes below. */
 .q-done.q-group-done {
   width: 28px;
   height: 26px;

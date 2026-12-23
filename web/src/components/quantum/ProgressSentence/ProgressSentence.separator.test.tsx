@@ -30,12 +30,12 @@ describe('the percentage beside the bar (H-024)', () => {
     const pct = view.querySelector('.q-pct')!
 
     expect(pct.textContent).toBe('3%')
-    expect(pct.previousElementSibling?.classList.contains('q-meter')).toBe(true)
+    expect((pct.previousElementSibling?.querySelector('.q-meter') ?? pct.previousElementSibling)?.classList.contains('q-meter')).toBe(true)
     expect(pct.classList.contains('full')).toBe(false)
   })
 
-  it('sets its size per place: 15px in the header, 12px on a group head', () => {
-    expect((sentence('header').querySelector('.q-pct') as HTMLElement).style.fontSize).toBe('15px')
+  it('sets its size per place: 14px in the header (t-figure), 12px on a group head (t-meta)', () => {
+    expect((sentence('header').querySelector('.q-pct') as HTMLElement).style.fontSize).toBe('14px')
     cleanup()
     expect((sentence('group').querySelector('.q-pct') as HTMLElement).style.fontSize).toBe('12px')
   })
@@ -96,12 +96,12 @@ describe('the percentage beside the bar (H-024)', () => {
     const pct = view.querySelector('.q-pct')!
 
     expect(pct.textContent).toBe('3%')
-    expect(pct.previousElementSibling?.classList.contains('q-meter')).toBe(true)
+    expect((pct.previousElementSibling?.querySelector('.q-meter') ?? pct.previousElementSibling)?.classList.contains('q-meter')).toBe(true)
     expect(pct.classList.contains('full')).toBe(false)
   })
 
-  it('sets its size per place: 15px in the header, 12px on a group head', () => {
-    expect((sentence('header').querySelector('.q-pct') as HTMLElement).style.fontSize).toBe('15px')
+  it('sets its size per place: 14px in the header (t-figure), 12px on a group head (t-meta)', () => {
+    expect((sentence('header').querySelector('.q-pct') as HTMLElement).style.fontSize).toBe('14px')
     cleanup()
     expect((sentence('group').querySelector('.q-pct') as HTMLElement).style.fontSize).toBe('12px')
   })

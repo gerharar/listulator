@@ -123,14 +123,23 @@ test('nothing in the toolbar moves when Hide Completed or a filter changes the l
         }),
       )
     const before = await parts()
-
-    await page.getByRole('button', { name: q.list.filter.hideDone }).click()
+    // Rounded to a tenth, so a left edge that lies on a rounding boundary (859.359 and 859.344: the count's slot is 14ch and "10 of 30 shown" is 0.016px wider) must not fail the test: within a tenth is still.
+    const still = async () => {
+      const now = await parts()
+      expect(now.map(([selector]) => selector)).toEqual(before.map(([selector]) => selector))
+      now.forEach(([selector, left, width], at) => {
+        expect(Math.abs((left as number) - (before[at]![1] as number)), `${selector} left`).toBeLessThanOrEqual(0.11)
+        expect(Math.abs((width as number) - (before[at]![2] as number)), `${selector} width`).toBeLessThanOrEqual(0.11)
+      })
+    }
+    // Exact: another spec's list called "… hide done …" is a Home row and a button of that name in a whole parallel run (BL-202).
+    await page.getByRole('button', { name: q.list.filter.hideDone, exact: true }).click()
     await expect(page.locator('.q-filter-note')).toContainText('shown')
-    expect(await parts()).toEqual(before)
+    await still()
 
     await page.getByRole('textbox', { name: 'Filter items' }).fill('Issue 2')
     await expect(page.locator('.q-filter-note')).not.toHaveText('30 items')
-    expect(await parts()).toEqual(before)
+    await still()
   } finally {
     await page.request.delete(`/api/lists/${id}`)
   }

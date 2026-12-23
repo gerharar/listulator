@@ -60,7 +60,7 @@ const boxes = (page: Page) =>
   })
 
 test('in a window with no room the rail is inside the card, beside the rows', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.setViewportSize({ width: 1640, height: 900 })
   await openPreview(page)
 
   await expect(page.locator('.q-rail')).toHaveAttribute('data-placement', 'inside')
@@ -69,7 +69,7 @@ test('in a window with no room the rail is inside the card, beside the rows', as
   expect(rail.top).toBeCloseTo(cols.top, 1)
 })
 
-for (const width of [1728, 1729]) {
+for (const width of [1928, 1929]) {
   test(`at ${width}px the rail leaves the card, carries the header's rule and ends at the card's bottom`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await openPreview(page)
@@ -86,12 +86,12 @@ for (const width of [1728, 1729]) {
     // The rows take all the room the card has.
     expect(body.width).toBeCloseTo(cols.width, 1)
     expect(Number.isInteger(card.left)).toBe(true)
-    expect(card.width).toBe(width % 2 === 0 ? 1080 : 1079)
+    expect(card.width).toBe(width % 2 === 0 ? 1280 : 1279)
   })
 }
 
 test('the rail folds to a strip outside, a press brings it back, and a press on a group jumps to it', async ({ page }) => {
-  await page.setViewportSize({ width: 1728, height: 500 })
+  await page.setViewportSize({ width: 1928, height: 500 })
   await openPreview(page, 60, 10)
   const width = () => page.locator('.q-rail').evaluate((node) => node.getBoundingClientRect().width)
 

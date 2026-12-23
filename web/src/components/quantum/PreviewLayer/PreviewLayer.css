@@ -12,9 +12,9 @@
 .q-preview-head {
   position: relative;
   flex: none;
-  padding: 22px 26px 0;
-  background: var(--fill);
-  border-bottom: 2px solid var(--rule);
+  padding: 22px var(--gutter) 0;
+  background: var(--c-tint-ground);
+  border-bottom: 2px solid var(--c-rule-line);
 }
 .q-preview-head > :not(.q-plate) {
   position: relative;
@@ -30,20 +30,21 @@
   min-width: 0;
 }
 .q-preview-title {
+  color: var(--c-title-ink);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   margin: 4px 0 0;
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
+  font: var(--type-title) var(--font-sans);
+  font-variant-numeric: inherit;
+  letter-spacing: var(--type-title-tracking);
 }
 .q-preview-summary {
   margin: 8px 0 0;
-  font: 500 13px/1.3 var(--font-mono);
-  color: var(--ink2);
+  font: var(--type-figure) var(--font-mono);
+  line-height: 1.3;
+  color: var(--c-text-2-ink);
 }
 .q-preview-actions {
   display: flex;
@@ -59,7 +60,7 @@
   /* The screen moves the scroller itself (Home / End, a jump, a fold) and the window redraws the rows around it; the browser's own scroll
      anchoring would move the view again when the spacers change height (the list's body says the same, BL-110). */
   overflow-anchor: none;
-  padding: 0 22px;
+  padding: 0 calc(var(--gutter) - 4px);
 }
 /* Home / End leave focus on the scroller (see `onBodyKeyDown`); it is not a control, so it draws no ring. */
 .q-preview-body:focus { outline: none; }
@@ -74,6 +75,9 @@
   align-items: center;
   gap: 10px;
   min-height: 56px;
+  /* "Listing the items…" had no type of its own (the root's 15px); it is the body role now (14px), listed to design. The box's 56px holds its height. */
+  font: var(--type-body) var(--font-sans);
+  font-variant-numeric: inherit;
 }
 
 /* Group heads here are plain toggles: not sticky, not draggable. */
@@ -82,13 +86,15 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 40px;
+  height: var(--preview-row-h);
   padding: 0 18px 0 4px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--c-divider-line);
   background: none;
-  font: 600 14px/1.2 var(--font-sans);
-  color: var(--ink);
+  font: var(--type-heading) var(--font-sans);
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
+  line-height: 1.2;
+  color: var(--c-text-ink);
   text-align: left;
   cursor: pointer;
 }
@@ -97,15 +103,16 @@
 .q-preview-group .name {
   flex: 1;
   min-width: 0;
-  font: 600 15px/1.15 var(--font-sans);
-  letter-spacing: .01em;
+  font: var(--type-heading) var(--font-sans);
+  /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */
+  line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .q-preview-group .count {
-  font: 500 12.5px/1 var(--font-mono);
-  color: var(--ink3);
+  font: var(--type-meta) var(--font-mono);
+  color: var(--c-muted-ink);
 }
 
 /* Hidden text for a screen reader on a Preview drawn as a window (26.3): the list screen's `.q-place`, owned here so the Preview does not depend on its stylesheet. */
@@ -125,9 +132,9 @@
 .q-preview-footer {
   flex: none;
   margin: 0;
-  padding: 12px 26px;
-  border-top: 2px solid var(--rule);
-  color: var(--ink3);
+  padding: 12px var(--gutter);
+  border-top: 2px solid var(--c-rule-line);
+  color: var(--c-muted-ink);
 }
 
 /*

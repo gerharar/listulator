@@ -12,7 +12,12 @@ interface Active {
   source: HTMLElement
   /** A mouse waits `TOOLTIP_DELAY_MS`; keyboard focus shows it at once. */
   by: 'hover' | 'focus'
+  /** The text of a tooltip worked out as it was raised. */
+  resolved?: string
 }
+
+/** A text, or one worked out from the element as the pointer or focus reaches it (what is cut off is not known before); its lines are kept. */
+export type TooltipText = string | ((element: HTMLElement) => string | undefined) | undefined
 
 /**
  * Only one tooltip shows at a time. A pointer entering nested elements enters the outer one first,
@@ -48,7 +53,7 @@ export interface TooltipOptions {
   anchorTo?: () => HTMLElement | null
 }
 
-export function useTooltip(text: string | undefined, options: TooltipOptions = {}): TooltipHandle {
+export function useTooltip(text: TooltipText, options: TooltipOptions = {}): TooltipHandle {
   const [active, setActive] = useState<Active | null>(null)
   const enabled = text !== undefined && text !== ''
   const close = useCallback(() => {
@@ -56,9 +61,11 @@ export function useTooltip(text: string | undefined, options: TooltipOptions = {
     setActive(null)
   }, [])
   const activate = (next: Active) => {
+    const resolved = typeof text === 'function' ? text(next.source) : undefined
+    if (typeof text === 'function' && !resolved) return
     if (closeCurrent !== close) closeCurrent?.()
     closeCurrent = close
-    setActive(next)
+    setActive(resolved ? { ...next, resolved } : next)
   }
 
   return {
@@ -78,7 +85,10 @@ export function useTooltip(text: string | undefined, options: TooltipOptions = {
         }
       },
     }),
-    node: active && enabled ? <TooltipLayer key={active.by} active={active} text={text} options={options} onClose={close} /> : null,
+    node:
+      active && enabled ? (
+        <TooltipLayer key={active.by} active={active} text={typeof text === 'function' ? active.resolved! : text} lines={typeof text === 'function'} options={options} onClose={close} />
+      ) : null,
   }
 }
 
@@ -101,7 +111,7 @@ function focusIsVisible(element: HTMLElement): boolean {
   }
 }
 
-function TooltipLayer({ active, text, options, onClose }: { active: Active; text: string; options: TooltipOptions; onClose: () => void }) {
+function TooltipLayer({ active, text, lines, options, onClose }: { active: Active; text: string; lines: boolean; options: TooltipOptions; onClose: () => void }) {
   const id = useId()
   const [shown, setShown] = useState(active.by === 'focus')
   const { refs, floatingStyles, isPositioned } = useFloating({
@@ -151,7 +161,7 @@ function TooltipLayer({ active, text, options, onClose }: { active: Active; text
         ref={refs.setFloating}
         id={id}
         role="tooltip"
-        className={options.mono ? 'q-tooltip mono' : 'q-tooltip'}
+        className={['q-tooltip', options.mono && 'mono', lines && 'lines'].filter(Boolean).join(' ')}
         style={{ ...floatingStyles, opacity: isPositioned ? 1 : 0 }}
       >
         {text}

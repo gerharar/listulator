@@ -290,7 +290,6 @@ export const en = {
       keep: 'Keep',
       toggleDone: 'Toggle done',
       backToLayer: 'Back to this window',
-      clickToEdit: 'Click to edit',
       showKey: 'Show key',
       hideKey: 'Hide key',
     },
@@ -311,10 +310,10 @@ export const en = {
         other: { action: 'Exit', question: 'Exit Listulator?' },
         note: "Everything you've saved stays",
         cancel: 'Cancel',
-        /** While a whole-list run (Reset, Restore order, an Undo) goes on: leaving now leaves that list half-done. Design's words (H-015). */
+        /** While a whole-list run (Reset, Restore order, an Undo) goes on: leaving now cancels it and the list stays as it was (since 53.5 every rewrite is all-or-nothing; it used to leave the list half-done). Design's words (H-015), the note changed by the owner 2026-11-16. */
         running: {
           question: { mac: (name: string) => `Quit while “${name}” is being rewritten?`, other: (name: string) => `Exit while “${name}” is being rewritten?` },
-          note: 'Quitting now leaves it half-done. It needs juuuust a few more seconds.',
+          note: 'Quitting now cancels it, and the list stays as it was. It needs juuuust a few more seconds.',
           keep: 'Keep waiting',
           confirm: { mac: 'Quit anyway', other: 'Exit anyway' },
         },
@@ -331,8 +330,6 @@ export const en = {
       closeLabel: 'Close',
       version: 'Version',
       checkForUpdates: 'Check For Updates',
-      /** The button is a placeholder until the desktop updater exists (owner, 2026-09-30). */
-      updatesLater: 'Checking for updates is yet TBD',
       /** The update block's status lines and button labels (docs/design/about-updates); "Title Case" buttons as the owner's "Check For Updates". */
       upToDate: 'Listulator is up to date',
       checking: 'Checking…',
@@ -377,6 +374,8 @@ export const en = {
       closeLabel: 'Close',
       theme: 'Theme',
       themeQuantum: 'Quantum',
+      themeExzed: 'eX-Zed',
+      themeChanged: (label: string): string => `Switched to the ${label} theme`,
       skin: 'Skin',
       /** The group with full screen and reduced motion (owner, 2026-10-05: was "Motion"). */
       screen: 'Screen',
@@ -386,9 +385,20 @@ export const en = {
       /** The group triangle's line (H-022): the canvas's wording (owner, 2026-10-28). The tooltip's words are the canvas's too. */
       markOpenGroups: 'Enhance group arrows',
       markOpenGroupsTip: "Adds a visual aid beside each group's arrow indicator to help you understand faster if a group is expanded or collapsed",
+      /** H-031: the name of a setting's (?) for a screen reader and on hover (owner, 2026-11-16): "About <label>", the pattern for any later setting. */
+      aboutLabel: (label: string): string => `About ${label}`,
       /** The canvas's words (H-024, owner 2026-10-31). */
       showTimeLeft: 'Show time left in My Lists',
       showTimeLeftTip: "Time left is often estimated or still being looked up; off, it shows when you point at a list's progress",
+      /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
+      updates: 'Updates',
+      autoCheck: 'Check my lists for new items at start',
+      autoCheckTip: 'When Listulator starts, it looks once a day at the lists that come from a source and tells you which have something new. It never changes a list by itself: you choose Update List',
+      /** eX-Zed only (X-006). The label is the owner's (2026-11-11); the tooltip is design's proposal (the owner may change it). */
+      spectrumBorder: 'Show Spectrum border',
+      spectrumBorderTip: 'Above 2560px the app stops growing; the space around it shows dim tape-loading stripes. Off: plain black.',
+      /** Design answer 12 (2026-11-12): on Lotus the switch is disabled, and this is its tooltip. */
+      spectrumBorderLotusTip: "Lotus has no border: its paper runs to the screen's edges.",
       language: 'Interface Language',
       languages: {
         en: 'English',
@@ -477,6 +487,15 @@ export const en = {
         },
       },
     },
+    /** The warning that eX-Zed needs a wider window (Phase 49.12): one banner, whatever made the window narrow (D49). "Embiggen" is the owner's own label. */
+    narrow: {
+      embiggen: 'Embiggen',
+      keep: 'Keep Quantum',
+      dismiss: 'Dismiss',
+      embiggenLine: (min: number): string => `eX-Zed needs a window at least ${min}px wide.`,
+      screenLine: "Your screen isn't big enough to show eX-Zed in all its glory. Stick to Quantum, it fits better.",
+      browserLine: (min: number): string => `Make the browser window at least ${min}px wide, or switch back to Quantum.`,
+    },
     skin: {
       button: 'Skin',
       kicker: 'Skin',
@@ -512,6 +531,8 @@ export const en = {
       browseTip: 'Browse all List Vault lists, sorted by category',
       trySample: 'Try A Sample List',
       sampleFailed: 'The sample list could not be added. Try again',
+      /** Over the cards, only when they show (H-033; the owner's own copy). */
+      samplesCaption: 'Random bullshit go! Check out these random lists from List Vault',
     },
     /** The List Vault browser (H-020): a category column beside the lists of the one picked. */
     vaultBrowser: {
@@ -521,6 +542,8 @@ export const en = {
       closeLabel: 'Close List Vault',
       categoriesLabel: 'Categories',
       noListsTip: 'No List Vault lists in this category yet',
+      changelog: 'Changelog',
+      changelogTip: 'What changed in List Vault, on GitHub',
       chooseTitle: 'Categories are to your left, bro',
       chooseLine: (lists: number, categories: number): string =>
         `${lists} ${selectPlural(lists, 'en', { one: 'list', other: 'lists' })} in ${categories} ${selectPlural(categories, 'en', { one: 'category', other: 'categories' })}`,
@@ -665,7 +688,6 @@ export const en = {
 
         return `${itemText} in ${groups} ${selectPlural(groups, 'en', { one: 'group', other: 'groups' })}`
       },
-      noItems: 'No items (can add later)',
       assumedDuration: (duration: string): string =>
         `Each will get a default duration of ${duration}`,
       createFailed: 'Could not create the list for whatever reason',
@@ -814,7 +836,6 @@ export const en = {
         dragWithin: (group: string): string => `Drag to reorder within ${group}`,
         dragGroup: 'Drag to move the whole group across the list',
         /** An empty group's own delete button (prototype: "🗑 empty"). */
-        deleteGroupLabel: 'empty',
         deleteGroupAria: 'Delete this empty group',
         deleteGroupTip: 'Delete this empty group: it holds no items',
         groupRemoved: (name: string): string => `Deleted group ${name}`,
@@ -959,7 +980,9 @@ export const en = {
         reorder: 'Reorder List',
         reset: 'Reset List',
         delete: 'Delete List',
-        exportKicker: 'Export',
+        exportKicker: 'Export List',
+        /** H-032 (the owner's copy, 2026-11-20): the title line every mode of this menu but Edit List has. */
+        exportTitle: 'Export this list?',
         exportNote:
           'Save this list in YAML format (progress not included). Useful for canonical list submissions and list sharing',
         download: 'Download File',
@@ -967,8 +990,7 @@ export const en = {
         reorderKicker: 'Reorder',
         reorderQuestion: 'Reorder this list?',
         reorderHint:
-          '- Groups are ordered by their earliest item. Each group is also reordered inside',
-        reorderNote: '- This one-time action does not block manual reordering later',
+          '- Groups are moved by their earliest item. Each group is reordered inside too',
         cancel: 'Cancel',
         sortNow: 'Sort By Release Date',
         restoreSourceOrder: 'Restore Source Order',
@@ -1069,11 +1091,11 @@ export const en = {
         /** A dropdown with three or more picks says how many of its options (H-023): "3 of 4". */
         facetSome: (n: number, total: number): string => `${n} of ${total}`,
         facetDropdownLabel: (facet: string, summary: string): string => `${facet}: ${summary}`,
-        facetPickTip: 'Choose types to filter by',
+        facetPickTip: 'Choose what to show',
         facetCount: (facet: string, n: number): string => `${facet} · ${n}`,
         facetLabels: {
           Type: 'Type',
-          Medium: 'Category',
+          Medium: 'Medium',
           Language: 'Language',
           Platform: 'Platform',
           Recording: 'Recording',
@@ -1112,7 +1134,9 @@ export const en = {
       sourceCopyNotice: (p: { days: number; source: string }): string => `Source copy is refreshed every ${p.days} days, as ${p.source} requires`,
       checkForUpdates: 'Check for updates',
       order: 'Order',
-      more: 'More',
+      /** The fold of a long list description (H-037): opens the rest, closes it again. */
+      descMore: 'More',
+      descLess: 'Less',
       close: 'Close',
       /** Check for updates, the found band and the NEW marks (10.25, 10.22c). */
       updates: {

@@ -16,9 +16,11 @@ import { loadVirtualization } from '../../lib/listVirtualization.js'
 import { categoryLabel, copy, joinSentences } from '../../locale/index.js'
 import { Banner } from '../../components/quantum/Banner/Banner.js'
 import { IconButton } from '../../components/quantum/Button/Button.js'
+import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
 import { ErrorBlock } from '../../components/quantum/ErrorBlock/ErrorBlock.js'
 import { ErrorStrip } from '../../components/quantum/ErrorStrip/ErrorStrip.js'
 import { HeaderPlate } from '../../components/quantum/HeaderPlate/HeaderPlate.js'
+import { CategoryBanner } from '../../components/quantum/art/CategoryBanner.js'
 import { groupColumnChars, ProgressSentence } from '../../components/quantum/ProgressSentence/ProgressSentence.js'
 import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { useNavigationHold, type NavigationRun } from '../../components/quantum/layerStack/LayerStackContext.js'
@@ -57,25 +59,33 @@ import { GroupRow } from './GroupRow.js'
 import { ConfirmPopover } from '../../components/quantum/ConfirmPopover/ConfirmPopover.js'
 import { invertPatch, type ItemPatch } from './itemActions.js'
 import { invertListPatch, type ListFields, type ListPatch } from './listActions.js'
+import { RowPlatformPicker } from './RowPlatformPicker.js'
 import { ItemEditPopover } from './ItemEditPopover.js'
 import { minutesColumnWidth } from './lengthLabel.js'
 import { tagField } from './tagFields.js'
 import { ItemInfoCard } from './ItemInfoCard.js'
-import { ItemRow } from './ItemRow.js'
+import { ItemRow, type FlashStep } from './ItemRow.js'
 import { ByHandMark, CuratedStar } from '../../components/quantum/Marks/Marks.js'
+import { kindColumnChars } from '../../components/quantum/Marks/kindColumn.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
+import { useReducedMotion } from '../../components/quantum/Motion/MotionContext.js'
 import { listMark } from '../../lib/buckets.js'
 import { JumpRail, JumpRailStub, type RailEntry } from './JumpRail.js'
 import { endForKey, endRow, endScrollTop, wholeListInView, type ListEnd } from './listEnds.js'
 import { noteRoomFor } from './noteRoom.js'
 import { useScrollEnds } from './useScrollEnds.js'
 import { useRailLayout } from './useRailLayout.js'
+import { useNarrowList, useNarrowRail } from './useNarrowList.js'
+import { useGroupBar } from './useGroupBar.js'
 import { ListMorePopover, type MoreMode, type PreviewState } from './ListMorePopover.js'
-import { buildSpine, listTotals } from './spine.js'
+import { buildSpine, listTotals, yearSpanLabel } from './spine.js'
 import { dropPinEdge, type PinEdge } from './dropPin.js'
-import { buildRowModel, centreOn, offsetOf, revealScrollTop, scrollAfterChange, scrollAfterDrop, scrollKeepingUnit, shouldVirtualize, type VirtualizationMode } from './rowModel.js'
+import { useListHeights } from './useListHeights.js'
+import { buildRowModel, centreOn, offsetOf, revealScrollTop, scrollAfterChange, scrollAfterDrop, scrollAfterResize, scrollKeepingUnit, shouldVirtualize, type VirtualizationMode } from './rowModel.js'
 import { putBack } from './rollback.js'
 import { DEFAULT_VIEWPORT, WindowedRows } from './WindowedRows.js'
 import { useRowMoves } from './useRowMoves.js'
+import { ListDescription } from './ListDescription.js'
 import { useRowHover } from './useRowHover.js'
 
 export interface ListScreenProps {
@@ -236,6 +246,13 @@ interface ListViewProps {
 
 /** How long a row stays washed after it was added, moved or restored (design: row pulse). */
 const PULSE_MS = 1900
+/**
+ * eX-Zed's pulse is a stepped fade (design's D36, 57.8; the Row and Undo-flash cards): the row holds the hover look for 1.52s, then fades in three hard steps of 120ms, `acc-dim`,
+ * a 2px checker of `acc-dim` over `paper`, `paper`, and the pulse is over at 2s, 2s in all; no alpha. Under reduced motion it is lit steadily for the same 2s.
+ */
+const FLASH_HOLD_MS = 1520
+const FLASH_STEP_MS = 120
+const FLASH_PULSE_MS = 2000
 
 /** The reader's folds while text is typed (BL-156): none. A single empty map, so that "none" is the same value on every render. */
 const NO_FOLDS: ReadonlyMap<string, boolean> = new Map()
@@ -243,11 +260,10 @@ const NO_FOLDS: ReadonlyMap<string, boolean> = new Map()
 const RUNTIME_POLL_MS = 3000
 
 type OpenPopover = {
-  kind: 'info' | 'edit' | 'platform'
+  /** `picker` is the Platform picker alone (H-048: the row's [+], the platform card's Edit). */
+  kind: 'info' | 'edit' | 'platform' | 'picker'
   itemId: string
   anchor: HTMLElement
-  /** Edit only: open with the Platform panel already open (U5: the row's [+], the platform card's Edit). */
-  openPanel?: boolean
   /** Edit only: open with the cursor in Note (the ✎ on "Your note" in the ⓘ card, H-003). */
   focusNote?: boolean
 }
@@ -293,6 +309,10 @@ function ListView({
   const [popover, setPopover] = useState<OpenPopover | null>(null)
   const [groupDelete, setGroupDelete] = useState<{ group: ListGroup; anchor: HTMLElement } | null>(null)
   const [pulseIds, setPulseIds] = useState<ReadonlySet<string>>(new Set())
+  // eX-Zed only: which step of its fade the pulsing rows are at (none once they are paper again).
+  const [flashStep, setFlashStep] = useState<FlashStep | null>(null)
+  const theme = useTheme()
+  const reducedMotion = useReducedMotion()
   // What an explicit check found for this list and nobody has applied or dismissed (persisted).
   const pendingCount = usePendingMap(pending)[listId]?.count ?? 0
   const [checking, setChecking] = useState(false)
@@ -317,11 +337,18 @@ function ListView({
   const busyNow = useRef(false)
   const holdNavigation = useNavigationHold()
   const pulseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const flashTimers = useRef<ReturnType<typeof setTimeout>[]>([])
   // A row the screen should scroll to once it is in the list (an added or restored one), until its pulse is over.
   const revealId = useRef<string | null>(null)
   const spine = useRef<HTMLDivElement>(null)
 
-  useEffect(() => () => clearTimeout(pulseTimer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(pulseTimer.current)
+      flashTimers.current.forEach(clearTimeout)
+    },
+    [],
+  )
 
   const mediaType = mediaTypes.find((entry) => entry.key === loaded.mediaType)
   const mark = listMark(loaded)
@@ -334,13 +361,11 @@ function ListView({
   // The width every group head gives its count and time left, so their bars start in one column (BL-160): from the widest group at its
   // longest, over all groups, shown or not, so a filter, a fold or a tick never moves a bar.
   const headColumns = useMemo(() => {
-    const figures = units.flatMap((unit) =>
-      unit.kind === 'group' ? [{ total: unit.total, totalMinutes: unit.items.reduce((sum, item) => sum + item.timeToConsumeMinutes, 0) }] : [],
-    )
-    const { count, left } = groupColumnChars(figures)
+    const figures = units.flatMap((unit) => (unit.kind === 'group' ? [{ minutes: unit.items.map((item) => item.timeToConsumeMinutes) }] : []))
+    const { count, left } = groupColumnChars(figures, theme)
 
     return { '--q-count-ch': count, '--q-left-ch': left } as CSSProperties
-  }, [units])
+  }, [units, theme])
   // From every item, not the filtered ones: filtering must not make the hands come and go.
   const mixedSources = useMemo(
     () => items.some((entry) => entry.source === 'manual') && items.some((entry) => entry.source !== 'manual'),
@@ -350,14 +375,34 @@ function ListView({
   // U5: the category's tag field, and every tag the list carries (the Platform panel's "In this list").
   const tagEditor = useMemo(() => tagField(mediaType?.facets), [mediaType])
   const listTags = useMemo(() => items.flatMap((entry) => entry.tags ?? []), [items])
-  const pulseRows = useCallback((ids: readonly string[]) => {
-    clearTimeout(pulseTimer.current)
-    setPulseIds(new Set(ids))
-    pulseTimer.current = setTimeout(() => {
-      revealId.current = null
-      setPulseIds(new Set())
-    }, PULSE_MS)
-  }, [])
+  const pulseRows = useCallback(
+    (ids: readonly string[]) => {
+      clearTimeout(pulseTimer.current)
+      flashTimers.current.forEach(clearTimeout)
+      setPulseIds(new Set(ids))
+      const exzed = theme === 'exzed'
+      if (exzed) {
+        setFlashStep('lit')
+        // Lit at once and held, then the three hard steps of the fade; reduced motion keeps it lit.
+        flashTimers.current = reducedMotion
+          ? []
+          : [
+              setTimeout(() => setFlashStep('dim'), FLASH_HOLD_MS),
+              setTimeout(() => setFlashStep('checker'), FLASH_HOLD_MS + FLASH_STEP_MS),
+              setTimeout(() => setFlashStep(null), FLASH_HOLD_MS + 2 * FLASH_STEP_MS),
+            ]
+      }
+      pulseTimer.current = setTimeout(
+        () => {
+          revealId.current = null
+          setPulseIds(new Set())
+          setFlashStep(null)
+        },
+        exzed ? FLASH_PULSE_MS : PULSE_MS,
+      )
+    },
+    [theme, reducedMotion],
+  )
   const pulse = (itemId: string) => pulseRows([itemId])
   // An added or restored row is also scrolled to if it is not in view (25.4); a row that was only edited or renamed is where the reader is.
   const reveal = (itemId: string) => {
@@ -404,10 +449,14 @@ function ListView({
     void saveHideDone(getPreferencesStore(), listId, on)
   }
   const facetGroups = useMemo(() => deriveFacets(items, mediaType?.facets), [items, mediaType])
-  const shownIds = useMemo(
-    () => shownItemIds(items, mediaType?.facets, filter, doneThisVisit),
-    [items, mediaType, filter, doneThisVisit],
-  )
+  const picking = popover?.kind === 'picker' ? popover.itemId : null
+  const shownIds = useMemo(() => {
+    const ids = shownItemIds(items, mediaType?.facets, filter, doneThisVisit)
+    // A pick can take a row out of the filter that is on (Untagged): it stays while its picker hangs from it.
+    if (picking) ids.add(picking)
+
+    return ids
+  }, [items, mediaType, filter, doneThisVisit, picking])
   // What stays on the spine: a loose item that matches, and a group with a matching item (its items narrowed).
   const shownUnits = useMemo(
     () =>
@@ -471,7 +520,9 @@ function ListView({
   // The rows as pixels, and which of them to draw (Phase 25): a long list draws a window, short ones everything; `off` (the app's
   // preference or the server's setting, read before the first frame, 25.7) draws every row of any list.
   const virtualization = initialVirtualization
-  const rowModel = useMemo(() => buildRowModel(shownUnits, (name) => shut.has(name)), [shownUnits, shut])
+  // The rows' heights are the page's and follow the theme: a theme switched under this open list rebuilds the model, and the effect below keeps the reader's place.
+  const heights = useListHeights()
+  const rowModel = useMemo(() => buildRowModel(shownUnits, (name) => shut.has(name), heights), [shownUnits, shut, heights])
   const windowed = shouldVirtualize(rowModel.rowTops.size, virtualization)
   // Where each drawn row is, for a screen reader (Phase 25.6, option A): only on a list drawn as a window, which shows a fraction of its rows.
   // Counted among the rows there are (items, and groups; not the items of a folded group), in the order they are walked.
@@ -520,10 +571,10 @@ function ListView({
   // A category whose convention names platforms gets chips; the column is as wide as the widest label.
   const platformColumn = useMemo(
     () =>
-      anyTags && mediaType?.facets?.some((facet) => facet.key === 'platform')
+      (anyTags || picking) && mediaType?.facets?.some((facet) => facet.key === 'platform')
         ? { widthCh: Math.max(5, ...items.map((entry) => platformChipLabel(entry.tags ?? [])?.length ?? 0)) }
         : undefined,
-    [anyTags, mediaType, items],
+    [anyTags, picking, mediaType, items],
   )
 
   // A length still being looked up shows as "-" (15.7), so it counts for its own width, not the estimate's.
@@ -602,10 +653,16 @@ function ListView({
 
   const railLayout = useRailLayout(railEntries.length, active)
 
-  function setRail(hidden: boolean) {
+  // H-050: under a 960px list the rail starts folded, and what the reader does with it there is not saved.
+  const colsRef = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowList(colsRef)
+  // eX-Zed's one bar width for every group head (X-048), from every group's name and years, shown or not.
+  const groupTexts = useMemo(() => units.flatMap((unit) => (unit.kind === 'group' ? [{ name: unit.group.name, years: yearSpanLabel(unit.yearSpan) }] : [])), [units])
+  const groupBar = useGroupBar(colsRef, spine, groupTexts)
+  const [railShut, setRail] = useNarrowRail(narrow, railHidden, (hidden) => {
     setRailHidden(hidden)
     void saveRailHidden(getPreferencesStore(), listId, hidden)
-  }
+  })
 
   function jump(entry: RailEntry) {
     openGroup(entry.name)
@@ -656,7 +713,9 @@ function ListView({
     const kept =
       landed ??
       (carrying !== wasCarrying && carriedKey.current !== null ? scrollKeepingUnit(before, rowModel, carriedKey.current, scrolledTo.current) : undefined)
-    const next = kept ?? scrollAfterChange(before, rowModel, scrolledTo.current, viewportHeight)
+    // The rows changed height (a theme switched under this open list): the reader keeps their row, not the pixel offset into its group.
+    const resized = before.itemHeight !== rowModel.itemHeight || before.groupHeight !== rowModel.groupHeight
+    const next = kept ?? (resized ? scrollAfterResize(before, rowModel, scrolledTo.current) : undefined) ?? scrollAfterChange(before, rowModel, scrolledTo.current, viewportHeight)
     if (next !== scrolledTo.current) scrollBodyTo(next)
   }, [rowModel, moves.draggingUnit])
 
@@ -1381,9 +1440,9 @@ function ListView({
   const onRowHandle = useStableCallback((event: ReactPointerEvent, row: ListItem) => moves.startDrag(event, row.id))
   const onRowPlatform = useStableCallback((row: ListItem, anchor: HTMLElement) => setPopover({ kind: 'platform', itemId: row.id, anchor }))
   const platformKind = tagEditor?.kind
-  // The Edit window, not a dialog of its own (owner); Games open on the Platform panel.
+  // Games: the press asks for a platform, so the picker alone (H-048). A short fixed set is a field of the Edit window.
   const onRowAddTag = useStableCallback((row: ListItem, anchor: HTMLElement) =>
-    setPopover({ kind: 'edit', itemId: row.id, anchor, openPanel: platformKind === 'platform' }),
+    setPopover({ kind: platformKind === 'platform' ? 'picker' : 'edit', itemId: row.id, anchor }),
   )
   const platformWidthCh = platformColumn?.widthCh
   const rowPlatform = useMemo(
@@ -1392,9 +1451,12 @@ function ListView({
   )
   const addTagLabel = tagEditor ? (tagEditor.kind === 'choice' ? tagEditor.label : '') : undefined
   const rowAddTag = useMemo(
-    () => (anyTags && addTagLabel !== undefined ? { label: addTagLabel, onAdd: onRowAddTag } : undefined),
-    [anyTags, addTagLabel, onRowAddTag],
+    () => ((anyTags || picking) && addTagLabel !== undefined ? { label: addTagLabel, onAdd: onRowAddTag } : undefined),
+    [anyTags, picking, addTagLabel, onRowAddTag],
   )
+
+  // Under eX-Zed the kind tags are as wide as the longest in the list (design's Tag card); Quantum draws them at a fixed 58px and is not asked.
+  const kindChars = useMemo(() => (theme === 'exzed' ? kindColumnChars(items, mediaType?.facets) : undefined), [theme, items, mediaType])
 
   const itemRow = (entry: ListItem, grouped: boolean) => (
     <ItemRow
@@ -1406,6 +1468,7 @@ function ListView({
       noteMatch={noteOnlyMatch(entry, filter.text)}
       minutesWidth={minutesWidth}
       pulse={pulseIds.has(entry.id)}
+      flash={pulseIds.has(entry.id) ? (flashStep ?? undefined) : undefined}
       onHandlePointerDown={onRowHandle}
       dragging={moves.dragKey === entry.id}
       place={places && places.itemAt.has(entry.id) ? text.place.item(places.itemAt.get(entry.id)!, places.itemAt.size) : undefined}
@@ -1435,19 +1498,29 @@ function ListView({
   }
 
   return (
-    <div className="q-list">
+    <div className="q-list" data-narrow={narrow ? '' : undefined}>
       <div className="q-list-head">
         <HeaderPlate side="right" seed={1} marks />
+        {/* X-006, eX-Zed only: the category's banner at the header's bottom right, behind the header's own content. */}
+        {theme === 'exzed' && <CategoryBanner registryKey={loaded.mediaType} where="header" finished={totals.total > 0 && totals.done >= totals.total} />}
         <div className="q-list-top">
           <div className="q-list-titles">
             <p className="q-kicker">{mediaType ? categoryLabel(mediaType) : loaded.mediaType}</p>
             <h1 className="q-list-title">
               {mark === 'curated' && <CuratedStar large />}
               {mark === 'byHand' && <ByHandMark large />}
-              {meta.title}
+              {/* eX-Zed (50.15): the title's words sit on paper over the banner, each wrapped line its own cell, so they are inline runs in a box of their own. */}
+              {theme === 'exzed' ? (
+                <span className="q-run-box">
+                  <span className="q-run">{meta.title}</span>
+                </span>
+              ) : (
+                meta.title
+              )}
               <StatusChip status={meta.status} />
             </h1>
-            {meta.description && <p className="q-list-description">{meta.description}</p>}
+            {/* Keyed by the list: the fold is not kept, so every time a list opens its description is folded again (H-037). */}
+            {meta.description && <ListDescription key={listId} text={meta.description} />}
             <ProgressSentence
               done={totals.done}
               total={totals.total}
@@ -1469,15 +1542,15 @@ function ListView({
                 onClick={() => void checkForUpdates()}
               >
                 <span className={checking ? 'q-spin' : undefined} style={{ display: 'flex' }}>
-                  <RefreshCw width={16} height={16} strokeWidth={1.9} aria-hidden="true" />
+                  <ThemedIcon name="refresh" fallback={<RefreshCw width={16} height={16} strokeWidth={1.9} aria-hidden="true" />} />
                 </span>
               </IconButton>
             )}
-            <IconButton size="list" label={text.more} {...(busy ? { title: copy.quantum.hold.wait[busyKind] } : {})} disabled={busy} onClick={(event) => setMore({ anchor: event.currentTarget, mode: 'menu' })}>
-              <EllipsisVertical width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+            <IconButton size="list" label={moreText.kicker} aria-expanded={more !== null} {...(busy ? { title: copy.quantum.hold.wait[busyKind] } : {})} disabled={busy} onClick={(event) => setMore({ anchor: event.currentTarget, mode: 'menu' })}>
+              <ThemedIcon name="more" fallback={<EllipsisVertical width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
             </IconButton>
             <IconButton size="list" label={text.close} {...(busy ? { title: copy.quantum.hold.wait[busyKind] } : {})} disabled={busy} onClick={() => onClose?.()}>
-              <X width={16} height={16} strokeWidth={1.9} aria-hidden="true" />
+              <ThemedIcon name="close" fallback={<X width={16} height={16} strokeWidth={1.9} aria-hidden="true" />} />
             </IconButton>
           </div>
         </div>
@@ -1509,7 +1582,7 @@ function ListView({
 
         {pendingCount > 0 && (
           <Banner
-            onDismiss={() => void pending.remove(listId)}
+            onDismiss={() => void pending.dismiss(listId)}
             dismissLabel={updatesText.dismissFound}
             action={{ label: updatesText.updateList, onClick: () => void applyFound(), busy: applying }}
           >
@@ -1535,15 +1608,16 @@ function ListView({
         </div>
       )}
 
-      <div className={busy ? 'q-list-cols q-hold is-busy' : 'q-list-cols q-hold'} inert={busy} aria-busy={busy || undefined}>
+      <div ref={colsRef} className={busy ? 'q-list-cols q-hold is-busy' : 'q-list-cols q-hold'} inert={busy} aria-busy={busy || undefined}>
         {railLayout.show && railLayout.outside && (
-          <JumpRail {...railProps} placement="outside" maxWidth={railLayout.maxWidth} folded={railHidden} onShow={() => setRail(false)} />
+          <JumpRail {...railProps} placement="outside" maxWidth={railLayout.maxWidth} folded={railShut} onShow={() => setRail(false)} />
         )}
-        {railLayout.show && !railLayout.outside && !railHidden && <JumpRail {...railProps} />}
-        {railLayout.show && !railLayout.outside && railHidden && <JumpRailStub onShow={() => setRail(false)} />}
+        {railLayout.show && !railLayout.outside && !railShut && <JumpRail {...railProps} />}
+        {railLayout.show && !railLayout.outside && railShut && <JumpRailStub onShow={() => setRail(false)} />}
         <div
           className="q-list-body"
-          style={headColumns}
+          // The column widths the rows below read: the group heads' (BL-160) and, under eX-Zed, the kind tags' (`--kind-ch`, inherited by every tag, the add-tag button too).
+          style={kindChars === undefined ? headColumns : ({ ...headColumns, '--kind-ch': kindChars } as CSSProperties)}
           ref={spine}
           onKeyDown={onKeyDown}
           onBlur={moves.onBlur}
@@ -1593,7 +1667,9 @@ function ListView({
                         ? moves.over.pos
                         : null
                     }
+                    bar={groupBar}
                     pulse={pulseIds.has(unit.group.id)}
+                    flash={pulseIds.has(unit.group.id) ? (flashStep ?? undefined) : undefined}
                   />
                   {rows}
                   {/* An open group's "after" line is at its bottom edge, under its last row (H-009); a shut or empty group's is under its header. */}
@@ -1679,7 +1755,7 @@ function ListView({
         />
       )}
       {popover?.kind === 'info' && popoverItem && (
-        <Popover open anchorEl={popover.anchor} onDismiss={() => setPopover(null)} width={320}>
+        <Popover open anchorEl={popover.anchor} onDismiss={() => setPopover(null)} width={320} from="row">
           <ItemInfoCard
             item={popoverItem}
             onEditNote={() => setPopover({ kind: 'edit', itemId: popoverItem.id, anchor: popover.anchor, focusNote: true })}
@@ -1695,6 +1771,7 @@ function ListView({
               anchorEl={groupDelete.anchor}
               onDismiss={() => setGroupDelete(null)}
               width={320}
+              from="row"
               kicker={actions.groupDeleteKicker}
               cost={moreText.itemCount(inside.length)}
               question={actions.groupDeleteQuestion(groupDelete.group.name)}
@@ -1707,17 +1784,33 @@ function ListView({
           )
         })()}
       {popover?.kind === 'platform' && popoverItem && (
-        <Popover open anchorEl={popover.anchor} onDismiss={() => setPopover(null)} width="fit">
+        <Popover open anchorEl={popover.anchor} onDismiss={() => setPopover(null)} width="fit" from="row">
           <PlatformCard
             tags={popoverItem.tags ?? []}
             itemTitle={popoverItem.title}
             onEdit={
               tagEditor?.kind === 'platform'
-                ? () => setPopover({ kind: 'edit', itemId: popoverItem.id, anchor: popover.anchor, openPanel: true })
+                ? () => setPopover({ kind: 'picker', itemId: popoverItem.id, anchor: popover.anchor })
                 : undefined
             }
           />
         </Popover>
+      )}
+      {popover?.kind === 'picker' && popoverItem && (
+        <RowPlatformPicker
+          key={popoverItem.id}
+          item={popoverItem}
+          listTags={listTags}
+          anchorEl={popover.anchor}
+          save={async (tags) => {
+            setError(null)
+            await api.updateItem(listId, popoverItem.id, { tags })
+            await refresh()
+          }}
+          onFail={() => setError(actions.editFailed)}
+          onClose={() => setPopover(null)}
+          loadSource={() => api.itemSource(listId, popoverItem.id)}
+        />
       )}
       {popover?.kind === 'edit' && popoverItem && (
         <ItemEditPopover
@@ -1730,7 +1823,6 @@ function ListView({
           onDiscard={() => setPopover(null)}
           tagField={tagEditor}
           listTags={listTags}
-          openPanel={popover.openPanel}
           focusNote={popover.focusNote}
           loadSource={() => api.itemSource(listId, popoverItem.id)}
         />

@@ -6,6 +6,7 @@ mod close_hold;
 mod fullscreen;
 mod isolation_csp;
 mod navigation;
+mod sql_batch;
 mod vacuum;
 mod window_fit;
 mod window_save;
@@ -63,10 +64,11 @@ static FIT_STARTED: AtomicBool = AtomicBool::new(false);
 #[cfg(desktop)]
 static FIT_PENDING: AtomicBool = AtomicBool::new(false);
 
-/// Brings the window inside its monitor's usable area, once per run (BL-095): the window-state plugin restores a saved size
-/// without checking it fits, so a window saved on a bigger monitor or at another scale could come back with its bottom under the
+/// Grows the window to its configured minimum (H-049) and brings it inside its monitor's usable area, once per run (BL-095): the
+/// window-state plugin restores a saved size below the minimum, and without checking it fits, so a window saved on a bigger monitor or at another scale could come back with its bottom under the
 /// taskbar. Waits for the window's normal state: a window restored maximized is checked the first time it is un-maximized, because
-/// that is when the saved size takes effect. The decision is `window_fit::fit`; this only asks the window and applies the answer.
+/// that is when the saved size takes effect. The decisions are `window_fit::at_least` and `window_fit::fit`; this only asks the window
+/// and applies the answer. On a screen too small for the minimum it asks for the usable area (unverified where the system holds a set size to the minimum).
 /// Runs on the main thread (window events do) and calls no plugin; the plugin saves the new size by its own resize handler.
 #[cfg(desktop)]
 fn fit_window_once(window: &tauri::Window) {
@@ -87,19 +89,36 @@ fn fit_window_once(window: &tauri::Window) {
   };
   let work = monitor.work_area();
   let area = window_fit::Rect { x: work.position.x, y: work.position.y, width: work.size.width, height: work.size.height };
-  let now = window_fit::Rect { x: position.x, y: position.y, width: outer.width, height: outer.height };
+  let grown = minimum_size(window).map_or((inner.width, inner.height), |minimum| {
+    window_fit::at_least((inner.width, inner.height), minimum, window.scale_factor().unwrap_or(1.0))
+  });
+  // The frame grows with the inside; the monitor check is made on the size the window is about to have.
+  let width = outer.width + (grown.0 - inner.width);
+  let height = outer.height + (grown.1 - inner.height);
+  let fit = window_fit::fit(window_fit::Rect { x: position.x, y: position.y, width, height }, area);
 
-  if let Some(fit) = window_fit::fit(now, area) {
-    if fit.shrink_width > 0 || fit.shrink_height > 0 {
-      let size = PhysicalSize::new(inner.width.saturating_sub(fit.shrink_width), inner.height.saturating_sub(fit.shrink_height));
-      if let Err(error) = window.set_size(size) {
-        log::warn!("could not fit the window to its monitor: {error}");
-      }
+  let (shrink_width, shrink_height) = fit.map_or((0, 0), |fit| (fit.shrink_width, fit.shrink_height));
+  let size = PhysicalSize::new(grown.0.saturating_sub(shrink_width), grown.1.saturating_sub(shrink_height));
+  if size != inner {
+    if let Err(error) = window.set_size(size) {
+      log::warn!("could not fit the window to its monitor: {error}");
     }
+  }
+  if let Some(fit) = fit {
     if let Err(error) = window.set_position(PhysicalPosition::new(fit.x, fit.y)) {
       log::warn!("could not fit the window to its monitor: {error}");
     }
   }
+}
+
+/// The minimum size the config gives this window, in logical pixels.
+#[cfg(desktop)]
+fn minimum_size(window: &tauri::Window) -> Option<(f64, f64)> {
+  use tauri::Manager;
+
+  let config = window.app_handle().config().app.windows.iter().find(|config| config.label == window.label())?;
+
+  Some((config.min_width?, config.min_height?))
 }
 
 #[cfg(desktop)]
@@ -134,10 +153,16 @@ fn backups_info(app: tauri::AppHandle) -> Option<backup::Info> {
   app.path().app_config_dir().ok().and_then(|dir| backup::existing(&dir))
 }
 
+/// The app's configuration and permissions, compiled in. `generate_context!` can be used once per crate, so the tests that run the SQL
+/// plugin's own commands in a mock app (`sql_batch.rs`) take the context from here too, with the capability file that lets them through.
+fn app_context<R: tauri::Runtime>() -> tauri::Context<R> {
+  tauri::generate_context!()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   // The page's CSP must allow this build's own isolation frame, whose scheme is made at compile time: see `isolation_csp`.
-  let mut context = tauri::generate_context!();
+  let mut context = app_context::<tauri::Wry>();
   let isolation_scheme = isolation_csp::allow_isolation_frame(&mut context);
 
   let builder = tauri::Builder::default();
@@ -211,7 +236,7 @@ pub fn run() {
   });
 
   builder
-    .invoke_handler(tauri::generate_handler![relaunch, hold_close, backups_info])
+    .invoke_handler(tauri::generate_handler![relaunch, hold_close, backups_info, sql_batch::sql_batch])
     // Keeps the window on the app's own page: nothing else may be navigated to (SR-015, navigation.rs).
     .plugin(navigation::guard(isolation_scheme))
     .plugin(tauri_plugin_sql::Builder::default().build())

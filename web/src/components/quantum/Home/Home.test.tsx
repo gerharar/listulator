@@ -113,8 +113,8 @@ function TimeLeftToggle() {
   )
 }
 
-function renderHome(onMediaTypesLoaded = vi.fn(), pending?: PendingUpdates, timeLeft?: { on: boolean }) {
-  const home = <Home onMediaTypesLoaded={onMediaTypesLoaded} {...(pending ? { pendingUpdates: pending } : {})} />
+function renderHome(onMediaTypesLoaded = vi.fn(), pending?: PendingUpdates, timeLeft?: { on: boolean }, startupCheck = false) {
+  const home = <Home onMediaTypesLoaded={onMediaTypesLoaded} {...(pending ? { pendingUpdates: pending } : {})} {...(startupCheck ? { startupCheck } : {})} />
 
   return render(
     <LiveRegionProvider>
@@ -554,6 +554,90 @@ describe('Home updates (task 10.22c)', () => {
   const bands = () => Array.from(document.querySelectorAll('.q-banner')) as HTMLElement[]
   const bandFor = (title: string) => bands().find((b) => b.textContent?.includes(title))
 
+  describe('the check at start (58.6)', () => {
+    const toasts = () => document.querySelectorAll('.q-toast')
+
+    it('with the prop on, checks every eligible list once after the lists load, and a band appears with no press', async () => {
+      setupLists([two('a', 'Alpha'), list({ id: 'b', title: 'Bravo', externalRef: null }), two('c', 'Charlie', { status: 'complete' }), two('d', 'Delta')])
+      vi.mocked(api.checkForUpdates).mockImplementation(async (id) => found(id === 'a' ? 2 : 0))
+      const { pending } = await pendingWith()
+
+      renderHome(vi.fn(), pending, undefined, true)
+
+      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
+      expect(bandFor('Alpha')!.textContent).toMatch(/has 2 new items/)
+      expect(vi.mocked(api.checkForUpdates).mock.calls).toEqual([['a', false], ['d', false]])
+    })
+
+    it('says nothing in any outcome: found, nothing new, one list failing, every list failing', async () => {
+      for (const outcome of ['found', 'nothing', 'one fails', 'all fail'] as const) {
+        setupLists([two('a', 'Alpha'), two('b', 'Bravo')])
+        vi.mocked(api.checkForUpdates).mockImplementation(async (id) => {
+          if (outcome === 'all fail' || (outcome === 'one fails' && id === 'a')) throw new Error('Source is down')
+
+          return found(outcome === 'nothing' ? 0 : 1)
+        })
+        const { pending } = await pendingWith()
+        renderHome(vi.fn(), pending, undefined, true)
+        await waitFor(() => expect(api.checkForUpdates).toHaveBeenCalledTimes(2))
+        await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+
+        expect(toasts(), outcome).toHaveLength(0)
+        cleanup()
+        vi.clearAllMocks()
+      }
+    })
+
+    it('does not run again when Home becomes the top layer again', async () => {
+      setupLists([two('a', 'Alpha')])
+      vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
+      const { pending } = await pendingWith()
+
+      function Harness() {
+        const layerStack = useLayerStack()
+
+        return (
+          <>
+            <button onClick={() => layerStack.push({ id: 'x', kind: 'list', tabLabel: 'x', content: '/x' })}>cover home</button>
+            <button onClick={() => layerStack.popToIndex(0)}>back to home</button>
+            <Home onMediaTypesLoaded={vi.fn()} pendingUpdates={pending} startupCheck />
+          </>
+        )
+      }
+
+      render(
+        <LiveRegionProvider>
+          <ToastProvider>
+            <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'My Lists', content: '/' }}>
+              <Harness />
+            </LayerStackProvider>
+          </ToastProvider>
+        </LiveRegionProvider>,
+      )
+      await waitFor(() => expect(api.checkForUpdates).toHaveBeenCalledTimes(1))
+      vi.mocked(api.lists).mockClear()
+
+      act(() => screen.getByText('cover home').click())
+      act(() => screen.getByText('back to home').click())
+      await waitFor(() => expect(api.lists).toHaveBeenCalled())
+      await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+
+      expect(api.checkForUpdates).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not start while the reader’s own check is running', async () => {
+      setupLists([two('a', 'Alpha')])
+      const { pending } = await pendingWith()
+      pending.setChecking(true)
+
+      renderHome(vi.fn(), pending, undefined, true)
+
+      await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
+      await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+      expect(api.checkForUpdates).not.toHaveBeenCalled()
+    })
+  })
+
   it('checks nothing by itself when it opens', async () => {
     setupLists([two('a', 'Alpha')])
     const { pending } = await pendingWith()
@@ -619,6 +703,22 @@ describe('Home updates (task 10.22c)', () => {
 
     await waitFor(() => expect(bands()).toHaveLength(3))
     expect(bands().map((b) => b.querySelector('b')!.textContent)).toEqual(['Movie One', 'Alpha', 'Bravo'])
+  })
+
+  it('dismissing remembers the items the band covered, across a restart, so an automatic check leaves them out (58.5)', async () => {
+    setupLists([two('a', 'Alpha')])
+    const { pending, store } = await pendingWith({})
+    await pending.set('a', 2, ['x:1', 'x:2'])
+    renderHome(vi.fn(), pending)
+    await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
+
+    act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Dismiss' }).click())
+    await waitFor(() => expect(bands()).toHaveLength(0))
+
+    expect(pending.dismissedKeys('a')).toEqual(['x:1', 'x:2'])
+    const restarted = createPendingUpdates(store)
+    await restarted.load()
+    expect(restarted.dismissedKeys('a')).toEqual(['x:1', 'x:2'])
   })
 
   it('dismissing forgets the update, and it stays gone after a restart', async () => {
@@ -910,6 +1010,40 @@ describe('Home updates (task 10.22c)', () => {
       expect(screen.queryByText('And Now For Something Completely Different')).toBeNull()
       expect(tired().getAttribute('aria-pressed')).toBe('false')
       expect(document.querySelectorAll('.q-sheet')).toHaveLength(1)
+    })
+
+    it('draws the scrim (H-028) in the anchor, before the sheet and hidden from a screen reader, only while a sheet is open', async () => {
+      preferences.set('lastOpenedList', 'list-1')
+      await ready()
+      expect(document.querySelector('.q-scrim')).toBeNull()
+
+      fireEvent.click(finalizer())
+      await screen.findByText('Finish Him!')
+
+      const scrim = document.querySelector('.q-help-anchor > .q-scrim')!
+      expect(scrim).not.toBeNull()
+      expect(scrim.getAttribute('aria-hidden')).toBe('true')
+      expect(scrim.nextElementSibling?.classList.contains('q-sheet')).toBe(true)
+      expect(document.querySelectorAll('.q-scrim')).toHaveLength(1)
+
+      fireEvent.click(finalizer())
+      await waitFor(() => expect(screen.queryByText('Finish Him!')).toBeNull())
+      expect(document.querySelector('.q-scrim')).toBeNull()
+    })
+
+    it('keeps the very same scrim while one sheet replaces another, so its fade is not run again (H-028)', async () => {
+      preferences.set('lastOpenedList', 'list-1')
+      await ready()
+
+      fireEvent.click(tired())
+      await screen.findByText('And Now For Something Completely Different')
+      const before = document.querySelector('.q-scrim')
+      expect(before).not.toBeNull()
+
+      fireEvent.click(finalizer())
+      await screen.findByText('Finish Him!')
+
+      expect(document.querySelector('.q-scrim')).toBe(before)
     })
 
     it('Open The List opens that list’s layer and closes the sheet', async () => {

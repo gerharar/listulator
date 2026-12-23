@@ -2,7 +2,7 @@
 .q-add-item {
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 2px solid var(--rule);
+  border-top: 2px solid var(--c-rule-line);
 }
 .q-add-item-row {
   display: flex;
@@ -13,10 +13,17 @@
   flex: 1;
   min-width: 0;
 }
-/* As tall as the small fields beside it: .q-input.sm's padding, one 14px × 1.2 line, and the borders. */
+/* As tall as the small fields beside it: 36px (`toolbar-h`), which a `.sm` button of 32 would not be (H-042: a button beside a field takes the field's height). */
 .q-add-item-row > .q-btn {
   box-sizing: border-box;
-  height: calc(18px + 16.8px + 2px);
+  height: var(--toolbar-h);
+}
+/* Under a 960px list the title takes the whole first line and the other fields and Add go under it (H-050). eX-Zed steps by its own measure (exzed-fields.css). */
+html:not(.theme-exzed) .q-list[data-narrow] .q-add-item-row {
+  flex-wrap: wrap;
+}
+html:not(.theme-exzed) .q-list[data-narrow] .q-add-item-row > .q-field:first-child {
+  flex-basis: 100%;
 }
 .q-add-item-msgs {
   display: flex;
@@ -52,27 +59,30 @@
 }
 .q-add-plat:hover,
 .q-add-plat.open {
-  border-color: var(--rule);
+  border-color: var(--c-hover-line);
 }
 .q-add-plat-value {
-  /* The small inputs' line box (14px × 1.2), so this field is exactly as tall as its neighbours. */
-  line-height: 16.8px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font: 500 13px/1.2 var(--font-mono);
+  /* The small inputs' line box (14px × 1.2), so this field is exactly as tall as its neighbours. After the `font` shorthand, which resets the line height: before it, the picks'
+     mono line was 15.6px and the field 1.2px shorter than its inputs (BL-190). */
+  line-height: 16.8px;
   letter-spacing: 0.04em;
 }
 .q-add-plat-value.empty {
   /* A helper, like the Edit window's "Not set" (owner). */
-  font: italic 400 14px/1.2 var(--font-sans);
+  font: var(--type-body) var(--font-sans);
+  font-style: italic;
+  line-height: 1.2;
   letter-spacing: 0;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 .q-add-plat-caret {
   flex: none;
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 .q-add-item-row > .q-combo + .q-combo {
   width: 160px;

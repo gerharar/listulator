@@ -2,18 +2,18 @@
 .q-catcher {
   position: fixed;
   inset: 0;
-  z-index: 119;
+  z-index: var(--z-catcher);
 }
 
 .q-pop {
   position: relative;
-  z-index: 120;
+  z-index: var(--z-pop);
   display: flex;
   flex-direction: column;
   padding: 14px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  background: var(--c-surface-ground);
+  border: 1px solid var(--c-edge-line);
+  box-shadow: var(--e-pop);
 }
 /* The content sits here so it can scroll without clipping the tail (outside .q-pop's box). It scrolls only
    once Popover has capped the card to the screen (data-capped): otherwise overflow stays visible, and a
@@ -28,10 +28,11 @@
   overflow-y: auto;
 }
 .q-pop.w220 {
-  width: 220px;
+  /* The skin menu's width, which a theme sets (--skin-menu-w: 220px in Quantum, 288px in eX-Zed): the only popover that asks for 220. */
+  width: var(--skin-menu-w);
 }
 .q-pop.w240 {
-  width: 240px;
+  width: var(--pop-plat);
 }
 .q-pop.wfit {
   width: max-content;
@@ -39,16 +40,24 @@
   max-width: calc(100vw - 16px);
 }
 .q-pop.w300 {
-  width: 300px;
+  width: var(--pop-key);
 }
 .q-pop.w320 {
-  width: 320px;
+  width: var(--pop-md);
 }
 .q-pop.w340 {
-  width: 340px;
+  width: var(--pop-reset);
 }
 .q-pop.w360 {
-  width: 360px;
+  width: var(--pop-lg);
+}
+/* eX-Zed's explanation of a setting (D63, the Popover card): HelpButton asks for it under that theme only. */
+.q-pop.w480 {
+  width: 480px;
+}
+/* eX-Zed's API-key explanation (D65 answer b, the Popover card: 560, not the board's 720): ApiKeysSection asks for it under that theme only. */
+.q-pop.w560 {
+  width: 560px;
 }
 
 /* The tail is one SVG (popoverTail.ts): the `rule` triangle for the outline and the `card` one 1px further in, in one coordinate system.
@@ -57,7 +66,7 @@
 .q-pop-tail {
   position: absolute;
   display: block;
-  width: 9px;
+  width: var(--tail);
   height: 18px;
   top: var(--tail-y, 8px);
   left: -9px;
@@ -67,21 +76,26 @@
   overflow: visible;
 }
 .q-pop-tail-rim {
-  fill: var(--rule);
+  fill: var(--c-edge-line);
 }
 .q-pop-tail-fill {
-  fill: var(--card);
+  fill: var(--c-surface-ground);
 }
 .q-pop-tail.right {
   left: auto;
   right: -9px;
 }
+/* The Edit window slid sideways to make room for its Platform panel (H-048, X-039): a tail that touches no button is dropped. */
+.q-pop[data-slid] > .q-pop-tail {
+  display: none;
+}
+
 /* side="below": the tail on the top edge pointing up (or, flipped above, on the bottom edge pointing down); --tail-x from the arrow
    middleware centres it on the anchor. */
 .q-pop-tail.up,
 .q-pop-tail.down {
   width: 18px;
-  height: 9px;
+  height: var(--tail);
   left: var(--tail-x, 12px);
 }
 .q-pop-tail.up {
@@ -98,12 +112,12 @@
   justify-content: space-between;
 }
 .q-pop-q {
-  font: 600 15px/1.3 var(--font-sans);
-  color: var(--ink);
+  font: var(--type-heading) var(--font-sans);
+  color: var(--c-text-ink);
 }
 .q-pop-note {
-  font: 400 12.5px/1.4 var(--font-sans);
-  color: var(--ink2);
+  font: var(--type-small) var(--font-sans);
+  color: var(--c-text-2-ink);
 }
 .q-pop-actions {
   display: flex;

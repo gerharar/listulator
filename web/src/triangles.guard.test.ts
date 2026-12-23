@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { declared, plain, read } from './styles/theme/cssGuard.js'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -66,6 +67,31 @@ describe('no text triangle in the UI', () => {
 
     expect(find(/M0 0H[\d$]/, others)).toEqual([])
     expect(find(/M0 0H[\d$]/, [join(SRC, TRIANGLE_FILE)])).toHaveLength(1)
+  })
+})
+
+describe('eX-Zed draws one triangle (57.12h, X1, H-027)', () => {
+  const theme = read('styles/theme/exzed-triangles.css')
+  const CHEVRON = 'M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z'
+
+  it('is a stylesheet main.tsx imports', () => {
+    expect(readFileSync(join(SRC, 'main.tsx'), 'utf8')).toMatch(/import '\.\/styles\/theme\/exzed-triangles\.css'/)
+  })
+
+  it('draws every Triangle as the board’s 16px pixel chevron: a mask over currentColor, the stock path hidden, no turn animation', () => {
+    const rule = 'html.theme-exzed .q-triangle'
+    expect(declared(theme, rule, 'width')).toBe('16px')
+    expect(declared(theme, rule, 'height')).toBe('16px')
+    expect(declared(theme, rule, 'background')).toBe('currentColor')
+    expect(declared(theme, rule, 'transition')).toBe('none')
+    expect(plain(declared(theme, rule, 'mask') ?? '')).toContain(encodeURIComponent(CHEVRON).replace(/%20/g, ' ').replace(/'/g, "'"))
+    expect(/html\.theme-exzed \.q-triangle > \* {\s*display:\s*none;\s*}/.test(theme)).toBe(true)
+  })
+
+  it('is for eX-Zed alone', () => {
+    for (const [, selectors] of theme.matchAll(/([^{}]+){[^{}]*}/g)) {
+      for (const selector of selectors!.split(',')) expect(selector.trim()).toMatch(/^html\.theme-exzed /)
+    }
   })
 })
 

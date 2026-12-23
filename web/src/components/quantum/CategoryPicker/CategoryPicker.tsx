@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { api, type MediaType } from '../../../lib/api.js'
 import { categoryLabel, copy, sortCategories, sourceLabel } from '../../../locale/index.js'
 import { CategoryArt } from '../art/CategoryArt.js'
+import { CategoryBanner } from '../art/CategoryBanner.js'
 import { IconButton } from '../Button/Button.js'
 import { HeaderPlate } from '../HeaderPlate/HeaderPlate.js'
 import { useLayerStack } from '../layerStack/LayerStackContext.js'
@@ -15,6 +16,9 @@ import { KeyCard } from '../KeyCard/KeyCard.js'
 import { VaultShelf } from '../VaultShelf/VaultShelf.js'
 import { tmdbCalloutSetting } from '../../../lib/onboardingConfig.js'
 import { keyNeeded, tmdbKeyNeeded } from './keyNeeded.js'
+import { BottomScene } from './BottomScene.js'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 
 export interface CategoryPickerProps {
   /** The live registry, lifted up from Home (task 10.10) — the tile grid is exactly this, A–Z by the name shown. */
@@ -82,6 +86,7 @@ export function CategoryPicker({ mediaTypes, first, tmdbCallout = tmdbCalloutSet
     }
   }, [first])
 
+  const theme = useTheme()
   const ordered = sortCategories(mediaTypes)
   const text = copy.quantum.categoryPicker
   const desktop = isDesktop()
@@ -96,7 +101,7 @@ export function CategoryPicker({ mediaTypes, first, tmdbCallout = tmdbCalloutSet
         </div>
         {!first && (
           <IconButton label={text.closeLabel} onClick={() => layerStack.pop()}>
-            <X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+            <ThemedIcon name="close" fallback={<X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
           </IconButton>
         )}
       </div>
@@ -129,7 +134,8 @@ export function CategoryPicker({ mediaTypes, first, tmdbCallout = tmdbCalloutSet
                   })
                 }
               >
-                <CategoryArt registryKey={mediaType.key} />
+                {/* Quantum's line art in the corner; eX-Zed's banner (X-006), a registry key with none draws nothing. */}
+                {theme === 'exzed' ? <CategoryBanner registryKey={mediaType.key} where="tile" /> : <CategoryArt registryKey={mediaType.key} />}
                 <span className="q-tile-name">
                   <b>{categoryLabel(mediaType)}</b>
                   {count > 0 && (
@@ -152,6 +158,8 @@ export function CategoryPicker({ mediaTypes, first, tmdbCallout = tmdbCalloutSet
         </div>
         {/* One screen for the first run and New List (H-018, 2026-10-26): the shelf shows in both, the sample button only with no lists. */}
         <VaultShelf mediaTypes={mediaTypes} sample={first} />
+        {/* X-006, eX-Zed only: the bottom scene, the last thing in the scroll area; on the window's bottom edge when there is room, else under the shelf. */}
+        {theme === 'exzed' && <BottomScene />}
       </div>
     </div>
   )

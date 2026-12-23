@@ -7,6 +7,8 @@ import { copy } from '../../locale/index.js'
 import { getPreferencesStore, type PreferencesStore } from '../../lib/preferences/store.js'
 import { LANGUAGES, setLanguage as persistLanguage, type Language } from '../../lib/preferences/language.js'
 import { SKINS, type Skin } from '../../lib/preferences/skin.js'
+import { THEMES, type Theme } from '../../lib/preferences/theme.js'
+import { EXZED_SKINS, EXZED_SKIN_NAMES, type ExzedSkin } from '../../lib/preferences/exzedSkins.js'
 import { IconButton } from '../../components/quantum/Button/Button.js'
 import { HeaderPlate } from '../../components/quantum/HeaderPlate/HeaderPlate.js'
 import { useLayerStack } from '../../components/quantum/layerStack/LayerStackContext.js'
@@ -14,37 +16,64 @@ import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js
 import { useMotion } from '../../components/quantum/Motion/MotionContext.js'
 import { useGroupLineSetting } from '../../components/quantum/GroupTriangle/GroupTriangle.js'
 import { useTimeLeftSetting } from '../../components/quantum/Home/TimeLeftSetting.js'
-import { Tip } from '../../components/quantum/Tooltip/Tip.js'
+import { useAutoCheckSetting } from '../../components/quantum/Home/AutoCheckSetting.js'
+import { useSpectrumBorder } from '../../components/quantum/DocumentTheme/SpectrumBorderSetting.js'
+import { HelpButton } from '../../components/quantum/HelpButton/HelpButton.js'
 import { useWindowFullscreen } from '../../lib/windowFullscreen.js'
-import { SkinSwatch } from '../../components/quantum/SkinSwatch/SkinSwatch.js'
+import { ExzedSkinSwatch, SkinSwatch } from '../../components/quantum/SkinSwatch/SkinSwatch.js'
 import { ToggleChip } from '../../components/quantum/ToggleChip/ToggleChip.js'
+import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
 
 export interface SettingsScreenProps {
+  /** Quantum's skin, and eX-Zed's own (they are two preferences: switching theme restores each theme's last skin). */
   skin: Skin
   onSkinChange: (skin: Skin) => void
+  exzedSkin: ExzedSkin
+  onExzedSkinChange: (skin: ExzedSkin) => void
+  /** The theme in force, and the shell's switch (49.7): applied at once and stored there; this announces it. */
+  theme: Theme
+  onThemeChange: (theme: Theme) => void
+  /** False on a touch-only device (49.10): eX-Zed is not offered there, so the THEME row is not drawn and Quantum's skin row stays. */
+  canChooseTheme: boolean
   /** Where the language is remembered; the skin and reduced motion are persisted by their owners. */
   store?: PreferencesStore
 }
 
 /**
  * The Settings layer (task 10.30; prototype `isSettings`, plate left seed 5).
- * Theme is Quantum only and lit — the prototype's other themes are not part of
- * this app — and there is no atmosphere control (Q4). The API keys section is
- * desktop only (task 10.31).
+ * THEME has two choices, Quantum and eX-Zed (49.8); SKIN shows the skins of the theme in force: Quantum's five with the hexagon, eX-Zed's six with the
+ * half-bucket swatch (design X-003). There is no atmosphere control (Q4). The API keys section is desktop only (task 10.31).
  */
-export function SettingsScreen({ skin, onSkinChange, store }: SettingsScreenProps) {
+export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme, onThemeChange, canChooseTheme, store }: SettingsScreenProps) {
   const layerStack = useLayerStack()
   const { announce } = useLiveRegion()
   const { language, setLanguage } = useLanguage()
   const { reduced, setReducedMotion } = useMotion()
   const groupLine = useGroupLineSetting()
   const timeLeft = useTimeLeftSetting()
+  const autoCheck = useAutoCheckSetting()
+  const spectrumBorder = useSpectrumBorder()
   const fullscreen = useWindowFullscreen()
   const text = copy.quantum.settings
 
   function pickSkin(next: Skin): void {
     onSkinChange(next)
     announce(copy.quantum.skin.changed(copy.quantum.skin.labels[next]))
+  }
+
+  function pickExzedSkin(next: ExzedSkin): void {
+    onExzedSkinChange(next)
+    announce(copy.quantum.skin.changed(EXZED_SKIN_NAMES[next]))
+  }
+
+  // The names of the themes are names: not translated.
+  const themeNames: Record<Theme, string> = { quantum: text.themeQuantum, exzed: text.themeExzed }
+
+  function pickTheme(next: Theme): void {
+    // The lit one is not a switch: nothing to apply, and nothing to announce.
+    if (next === theme) return
+    onThemeChange(next)
+    announce(text.themeChanged(themeNames[next]))
   }
 
   function pickLanguage(next: Language): void {
@@ -58,30 +87,59 @@ export function SettingsScreen({ skin, onSkinChange, store }: SettingsScreenProp
         <HeaderPlate side="left" seed={5} />
         <h1 className="q-settings-title">{text.title}</h1>
         <IconButton label={text.closeLabel} onClick={() => layerStack.pop()}>
-          <X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />
+          <ThemedIcon name="close" fallback={<X width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
         </IconButton>
       </div>
 
       <div className="q-settings-body">
         <div className="q-settings-sections">
-          <section>
-            <span className="q-kicker">{text.theme}</span>
-            <div className="q-settings-row">
-              <ToggleChip variant="choice" pressed>
-                {text.themeQuantum}
-              </ToggleChip>
-            </div>
-          </section>
+          {canChooseTheme && (
+            <section>
+              <span className="q-kicker">{text.theme}</span>
+              <div className="q-settings-row">
+                {THEMES.map((id) => (
+                  <ToggleChip key={id} variant="choice" pressed={id === theme} onClick={() => pickTheme(id)}>
+                    {themeNames[id]}
+                  </ToggleChip>
+                ))}
+              </div>
+              {/* X-006, eX-Zed only: the stripes around the app on a screen wider than 2560px, on unless turned off; applied at once. Under the theme chips (design's answer 15 of 2026-11-13: a theme's own options live under Theme; it was last in Screen). On Lotus (50.13, design
+                  answer 12) there is no border at all, so the switch is disabled, keeps the stored choice for the other skins and says why. */}
+              {theme === 'exzed' && (
+                <div className="q-settings-line">
+                  <label className="q-settings-check" data-disabled={exzedSkin === 'exzed-1l' ? '' : undefined}>
+                    <input
+                      type="checkbox"
+                      aria-description={exzedSkin === 'exzed-1l' ? text.spectrumBorderLotusTip : text.spectrumBorderTip}
+                      checked={spectrumBorder.on}
+                      disabled={exzedSkin === 'exzed-1l'}
+                      onChange={(event) => spectrumBorder.setOn(event.target.checked)}
+                    />
+                    {text.spectrumBorder}
+                  </label>
+                  {/* 57.10, rule 6 (the owner, 2026-11-20): an option with an explanation has a (?) after its label and no hover tooltip on it. On Lotus the box is disabled, the (?) is not (design's answer 13) and says the Lotus words. */}
+                  <HelpButton label={text.spectrumBorder} text={exzedSkin === 'exzed-1l' ? text.spectrumBorderLotusTip : text.spectrumBorderTip} />
+                </div>
+              )}
+            </section>
+          )}
 
           <section>
             <span className="q-kicker">{text.skin}</span>
             <div className="q-settings-row">
-              {SKINS.map((id) => (
-                <ToggleChip key={id} variant="choice" className="skin" pressed={id === skin} onClick={() => pickSkin(id)}>
-                  <SkinSwatch skin={id} small />
-                  {copy.quantum.skin.labels[id]}
-                </ToggleChip>
-              ))}
+              {theme === 'exzed'
+                ? EXZED_SKINS.map((id) => (
+                    <ToggleChip key={id} variant="choice" className="skin" pressed={id === exzedSkin} onClick={() => pickExzedSkin(id)}>
+                      <ExzedSkinSwatch skin={id} />
+                      {EXZED_SKIN_NAMES[id]}
+                    </ToggleChip>
+                  ))
+                : SKINS.map((id) => (
+                    <ToggleChip key={id} variant="choice" className="skin" pressed={id === skin} onClick={() => pickSkin(id)}>
+                      <SkinSwatch skin={id} small />
+                      {copy.quantum.skin.labels[id]}
+                    </ToggleChip>
+                  ))}
             </div>
           </section>
 
@@ -102,26 +160,49 @@ export function SettingsScreen({ skin, onSkinChange, store }: SettingsScreenProp
               <input type="checkbox" checked={reduced} onChange={(event) => setReducedMotion(event.target.checked)} />
               {text.reduceMotion}
             </label>
-            {/* H-022, on every platform (owner, 2026-10-28): the line beside each group's arrow, applied at once. */}
-            <Tip as="label" className="q-settings-check" text={text.markOpenGroupsTip}>
-              <input
-                type="checkbox"
-                aria-description={text.markOpenGroupsTip}
-                checked={groupLine.on}
-                onChange={(event) => groupLine.setOn(event.target.checked)}
-              />
-              {text.markOpenGroups}
-            </Tip>
+            {/* H-022, on every platform (owner, 2026-10-28): the line beside each group's arrow, applied at once. The explanation is behind its (?) (H-031), not a tooltip on the label. */}
+            <div className="q-settings-line">
+              <label className="q-settings-check">
+                <input
+                  type="checkbox"
+                  aria-description={text.markOpenGroupsTip}
+                  checked={groupLine.on}
+                  onChange={(event) => groupLine.setOn(event.target.checked)}
+                />
+                {text.markOpenGroups}
+              </label>
+              <HelpButton label={text.markOpenGroups} text={text.markOpenGroupsTip} />
+            </div>
             {/* H-024 (canvas, owner 2026-10-31): the time left on My Lists, off unless asked for; applied at once. */}
-            <Tip as="label" className="q-settings-check" text={text.showTimeLeftTip}>
-              <input
-                type="checkbox"
-                aria-description={text.showTimeLeftTip}
-                checked={timeLeft.on}
-                onChange={(event) => timeLeft.setOn(event.target.checked)}
-              />
-              {text.showTimeLeft}
-            </Tip>
+            <div className="q-settings-line">
+              <label className="q-settings-check">
+                <input
+                  type="checkbox"
+                  aria-description={text.showTimeLeftTip}
+                  checked={timeLeft.on}
+                  onChange={(event) => timeLeft.setOn(event.target.checked)}
+                />
+                {text.showTimeLeft}
+              </label>
+              <HelpButton label={text.showTimeLeft} text={text.showTimeLeftTip} />
+            </div>
+          </section>
+
+          {/* 58.8 (the owner's request of 2026-12-10): the check of the lists at start, on unless turned off; applied at once. The explanation is behind its (?) (H-031). */}
+          <section>
+            <span className="q-kicker">{text.updates}</span>
+            <div className="q-settings-line">
+              <label className="q-settings-check">
+                <input
+                  type="checkbox"
+                  aria-description={text.autoCheckTip}
+                  checked={autoCheck.on}
+                  onChange={(event) => autoCheck.setOn(event.target.checked)}
+                />
+                {text.autoCheck}
+              </label>
+              <HelpButton label={text.autoCheck} text={text.autoCheckTip} />
+            </div>
           </section>
 
           <section>

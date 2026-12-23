@@ -1,14 +1,17 @@
 /* design-system/components/AppHeader, ported verbatim from bundle.css. */
 .q-appheader {
   position: relative;
-  z-index: 60;
+  z-index: var(--z-header);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 26px;
-  border-bottom: 2px solid var(--rule);
-  background: var(--card);
+  /* The sides are --header-gutter: 26px in Quantum; eX-Zed puts the logo and the last button on the window's outer edges. */
+  padding: 14px var(--header-gutter);
+  /* Quantum's bar is as tall as its content (auto); eX-Zed's is the board's 64px. */
+  height: var(--header-h);
+  border-bottom: 2px solid var(--c-rule-line);
+  background: var(--c-header-ground);
 }
 .q-appheader .tools {
   display: flex;
@@ -18,24 +21,25 @@
 
 .q-skin-btn {
   width: 52px;
-  height: 36px;
+  /* As tall as the icon buttons beside it (--control-h-icon: 36px in Quantum, 40px in eX-Zed). */
+  height: var(--control-h-icon);
   padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-toggle-line);
   background: transparent;
   cursor: pointer;
 }
-.q-skin-btn:hover {
-  border-color: var(--rule);
-  background: var(--hover);
+.q-skin-btn:hover,
+.q-skin-btn[aria-expanded='true'] {
+  background: var(--c-hover-ground);
 }
 /* The picker triangle of canvas H-027 (6 x 5, Triangle.tsx), centred by the button, which centres its children. Design's answer of 2026-11-06 withdrew the
    whole-device-pixel top this used to be pinned to (a margin-top and align-self), so it follows the button if the header's padding or border change. */
 .q-skin-caret {
-  color: var(--ink3);
+  color: var(--c-icon-ink);
 }
 
 .q-pop-menu {
@@ -46,20 +50,26 @@
 .q-pop-menu button {
   display: flex;
   align-items: center;
+  /* A menu row is 36px, `toolbar-h` (H-045). */
+  height: var(--toolbar-h);
   gap: 9px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--c-control-line);
   background: transparent;
-  color: var(--ink);
-  font: 600 13px/1 var(--font-sans);
+  color: var(--c-control-ink);
+  font: var(--type-button) var(--font-sans);
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
 }
 .q-pop-menu button:hover {
-  background: var(--hover);
-  border-color: var(--rule);
+  background: var(--c-hover-ground);
 }
 .q-pop-menu button[aria-current='true'] {
-  border-color: var(--rule);
+  border-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
+.q-pop-menu button[aria-current='true']:hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);
 }

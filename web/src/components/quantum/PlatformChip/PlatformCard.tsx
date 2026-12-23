@@ -8,7 +8,7 @@ export interface PlatformCardProps {
   tags: readonly string[]
   /** The item's title, for the Edit link's name. */
   itemTitle?: string
-  /** "Edit" beside the kicker (U5, owner): the item's Edit window with the Platform panel open. */
+  /** "Edit" beside the kicker (U5, owner): the Platform picker for this item (alone since H-048). */
   onEdit?: () => void
 }
 

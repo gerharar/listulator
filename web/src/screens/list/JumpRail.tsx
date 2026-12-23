@@ -1,8 +1,10 @@
 import './JumpRail.css'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { copy } from '../../locale/index.js'
-import { RAIL_WIDTH_DEFAULT, RAIL_WIDTH_MAX, RAIL_WIDTH_MIN } from './railLimits.js'
+import { QUANTUM_RAIL_LIMITS, RAIL_WIDTH_MAX } from './railLimits.js'
+import { useRailPlacement } from './RailPlacementContext.js'
 import { Tip } from '../../components/quantum/Tooltip/Tip.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 
 export interface RailEntry {
   id: string
@@ -47,6 +49,8 @@ export type JumpRailProps = JumpRailBase & (InsideRail | OutsideRail)
 const STEP = 16
 /** The folded strip outside the card (H-019); the one inside the card is still `JumpRailStub`'s 36px. */
 export const RAIL_FOLDED_WIDTH = 38
+/** Under eX-Zed the folded strip is design's 40px (D27). */
+export const SPECTRUM_RAIL_FOLDED_WIDTH = 40
 /** How long the width animates when the rail folds or unfolds (`JumpRail.css`, plus a frame). */
 const FOLD_MS = 240
 
@@ -66,6 +70,8 @@ export function JumpRail(props: JumpRailProps) {
   const outside = out !== null
   const folded = out?.folded ?? false
   const limit = out ? Math.min(RAIL_WIDTH_MAX, out.maxWidth) : RAIL_WIDTH_MAX
+  // The narrowest and the starting width: under eX-Zed never narrower than the title (D76).
+  const limits = useRailPlacement().limits ?? QUANTUM_RAIL_LIMITS
   // Dragging left widens it outside, right inside: the grip is on the other edge.
   const direction = outside ? -1 : 1
   const [dragging, setDragging] = useState(false)
@@ -83,7 +89,7 @@ export function JumpRail(props: JumpRailProps) {
   }, [folded])
 
   function fit(next: number): number {
-    return Math.round(Math.min(limit, Math.max(RAIL_WIDTH_MIN, next)))
+    return Math.round(Math.min(limit, Math.max(limits.min, next)))
   }
 
   function set(next: number) {
@@ -128,8 +134,10 @@ export function JumpRail(props: JumpRailProps) {
     .filter(Boolean)
     .join(' ')
 
+  const exzed = useTheme() === 'exzed'
+
   return (
-    <nav className={className} data-placement={outside ? 'outside' : 'inside'} aria-label={text.title} style={{ width: outside && folded ? RAIL_FOLDED_WIDTH : width }}>
+    <nav className={className} data-placement={outside ? 'outside' : 'inside'} aria-label={text.title} style={{ width: outside && folded ? (exzed ? SPECTRUM_RAIL_FOLDED_WIDTH : RAIL_FOLDED_WIDTH) : width }}>
       {outside && folded ? (
         // The whole strip is the way back (as `JumpRailStub`); the » inside is a real button for the keyboard, its click reaches the strip's handler.
         <Tip as="div" className="q-rail-fold" text={text.show} onClick={out?.onShow}>
@@ -147,12 +155,12 @@ export function JumpRail(props: JumpRailProps) {
             aria-label={text.resize}
             text={text.resize}
             aria-valuenow={width}
-            aria-valuemin={RAIL_WIDTH_MIN}
+            aria-valuemin={limits.min}
             aria-valuemax={limit}
             tabIndex={0}
             onPointerDown={startResize}
             onKeyDown={onGripKey}
-            onDoubleClick={() => set(RAIL_WIDTH_DEFAULT)}
+            onDoubleClick={() => set(limits.default)}
           />
           <div className="q-rail-scroll">
             <div className="q-rail-head">

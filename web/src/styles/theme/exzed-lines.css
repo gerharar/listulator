@@ -1,0 +1,136 @@
+/*
+ * eX-Zed draws no 1px line (57.9c, design's D59 and D61, X-004 and X-008): every rule and box the theme draws is a 2px cell, and the sweep's rule `line` (a border drawn thinner than 2px) keeps it so.
+ * Drawn on Quantum's own classes, so no call site changes; Quantum is as it was: every rule is under `html.theme-exzed`.
+ *  - the filter bar's line is 2px `frame`: its row is 12 + 40 + 12 + 2 = 66px (it was 65 with the 1px line);
+ *  - Hide Done and Collapse / Expand are ghost buttons (the Button card's `.zx-btn`, toolbar actions on the window itself): no box, a 2px transparent border at rest so the size never changes
+ *    (40px, the toolbar's row; 8px at the sides and 8px between icon and word, D62). They are toggles, as chips are: hover is the `acc-dim` block, pressed (Hide Done on) the `acc` block, focus the
+ *    foundation's ring (exzed-owner-look.css; design's D62 agrees with the owner's 51.13 look);
+ *  - the toolbar's dividers are the board's `.sep` (D62): 2px wide, 16px high, `frame`, centred on the 40px row, 8px either side, one before each group of the right-hand cluster (Hide Done,
+ *    Collapse / Expand, To Top / To Bottom). They are the `::before` of the button or group they stand before, so the DOM is Quantum's; the board draws two, D62's text three (one after the
+ *    filter's group): the third is before Hide Done, after the count (reported to design);
+ *  - To Top / To Bottom are two 40px icon buttons, no box round them and no line between them (the split box of H-019 is retired here, the same two buttons, order, names,
+ *    tooltips and disabled rules: DESIGN.md section 4); a disabled one is dithered (exzed-buttons.css);
+ *  - the tooltip is a 2px `frame-hi` box on `paper`, with no ring, tail or shadow (`--e-tooltip` is none): the 4px / 8px padding keeps its outside size;
+ *  - About's TMDB line is the link underline's dotted rule: 2px dots 2px apart in `frame`, drawn as a background on the top edge, not a border.
+ */
+html.theme-exzed .q-filterbar {
+  border-bottom: 2px solid var(--zx-frame);
+}
+
+html.theme-exzed .q-hide-done,
+html.theme-exzed .q-fold {
+  position: relative;
+  box-sizing: border-box;
+  height: 40px;
+  gap: 8px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 2px solid transparent;
+  background: transparent;
+}
+
+html.theme-exzed .q-ends {
+  position: relative;
+  flex-direction: row;
+  width: auto;
+  height: 40px;
+  margin-left: 8px;
+  border: 0;
+}
+
+/* The divider before a group: 8px of the flex gap's 18 (the bar's 10 and the 8 above) each side of its 2px. A button's box starts 2px inside its border, the group's does not. */
+html.theme-exzed .q-hide-done::before,
+html.theme-exzed .q-fold::before,
+html.theme-exzed .q-ends::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 12px;
+  width: 2px;
+  height: 16px;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-hide-done::before,
+html.theme-exzed .q-fold::before {
+  left: -8px;
+  top: 10px;
+}
+html.theme-exzed .q-ends-half,
+html.theme-exzed .q-ends-half + .q-ends-half {
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  background: var(--zx-cell);
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-ends-half:where(:not(:disabled)):hover {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-ends-half:disabled {
+  background: transparent;
+  color: var(--zx-ink2);
+}
+
+html.theme-exzed .q-tooltip {
+  padding: 4px 8px;
+  border: 2px solid var(--zx-frame-hi);
+}
+
+html.theme-exzed .q-about-attribution {
+  border-top: 0;
+  background: repeating-linear-gradient(90deg, var(--zx-frame) 0 2px, transparent 2px 4px) 0 0 / 100% 2px no-repeat;
+}
+
+/*
+ * D71 (2026-11-30, the owner: the list toolbar wraps and doubles its height). The 16px-per-character face makes the toolbar longer than the 1080 window's body, so it climbs a ladder, each step only
+ * when the one before is not enough (the hook measures: `data-fit` on the bar, the field's width in `--q-field-w`; Quantum's proportional face fits and is not touched):
+ * the field shrinks from 250px, never under 160px (`field`); then Hide Done and Collapse / Expand drop their words and are 40x40 icon blocks, both at once (`icons`), the word being the tooltip and
+ * the accessible name. If even that does not fit, the right-hand group (the count, Hide Done, Collapse, the arrows) goes to the next line whole, right-aligned: it is one box, so no line starts or ends
+ * with a divider (the count, which has none, opens the group; the dividers sit between its parts).
+ */
+html.theme-exzed .q-filterbar {
+  --q-field-w: 250px;
+}
+
+html.theme-exzed .q-filter-field {
+  width: var(--q-field-w);
+}
+
+html.theme-exzed .q-filter-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+html.theme-exzed .q-filter-right .q-filter-note {
+  margin-left: 0;
+}
+
+/* While the hook asks whether the bar is one line, it must not wrap, and nothing in it may shrink to make room (a facet's label can, by its ellipsis): the answer is what the boxes need. */
+html.theme-exzed .q-filterbar[data-measuring] {
+  flex-wrap: nowrap;
+}
+
+html.theme-exzed .q-filterbar[data-measuring] > * {
+  flex-shrink: 0;
+}
+
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-hide-done,
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-fold {
+  box-sizing: border-box;
+  width: 40px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-btn-word,
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-steady {
+  display: none;
+}
+

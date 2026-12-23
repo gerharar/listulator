@@ -71,6 +71,14 @@ describe('ListMorePopover', () => {
       ])
     })
 
+    it('draws every row alike: none is red, Delete List included (H-029: red is only the final confirm of a delete)', () => {
+      renderPopover()
+
+      for (const row of screen.getAllByRole('button').filter((b) => b.textContent !== 'anchor')) {
+        expect(row.className, row.textContent ?? '').not.toMatch(/danger|warn/)
+      }
+    })
+
     it('has no Reset on a hand-made list: it has no arrived state to return to', () => {
       renderPopover({ source: 'manual' })
 
@@ -90,6 +98,18 @@ describe('ListMorePopover', () => {
   })
 
   describe('export', () => {
+    it('shows its head, then its title, then the note and both buttons, as the other modes do (H-032)', () => {
+      renderPopover({ mode: 'export' })
+
+      const body = document.querySelector('.q-pop-scroll')!
+      const order = Array.from(body.children).map((child) => `${child.className.split(' ')[0]}: ${child.textContent}`)
+      expect(order[0]).toMatch(/^q-pop-head: Export List/)
+      expect(order[1]).toBe('q-pop-q: Export this list?')
+      expect(order[2]).toMatch(/^q-pop-note: .*progress not included/i)
+      expect(order[3]).toBe('q-pop-menu: Download FileCopy To Clipboard')
+      expect(order).toHaveLength(4)
+    })
+
     it('says what a file holds, and offers Download and Copy', () => {
       const { onDownload, onCopy } = renderPopover({ mode: 'export' })
 
@@ -103,12 +123,15 @@ describe('ListMorePopover', () => {
   })
 
   describe('reorder', () => {
-    it('asks first, says what sorting does and that it is one-off, and only then sorts', () => {
+    it('asks first, says what sorting does, and only then sorts; it no longer adds that the action is one-time (the owner, 2026-11-20)', () => {
       const { onSortNow, onResetOrder, onDismiss } = renderPopover({ mode: 'reorder', source: 'canonical' })
 
       expect(screen.getByText('Reorder this list?')).toBeTruthy()
-      expect(screen.getByText(/Groups are ordered by their earliest item/)).toBeTruthy()
-      expect(screen.getByText(/does not block manual reordering later/)).toBeTruthy()
+      expect(screen.getByText(/Groups are moved by their earliest item/)).toBeTruthy()
+      expect(screen.queryByText(/one-time action/)).toBeNull()
+      expect(screen.queryByText(/does not block manual reordering later/)).toBeNull()
+      // What is said under the question: what sorting does, and where Restore goes back to. Nothing else.
+      expect(document.querySelectorAll('.q-pop-note')).toHaveLength(2)
       expect(onSortNow).not.toHaveBeenCalled()
 
       fireEvent.click(button('Cancel'))
@@ -223,6 +246,13 @@ describe('ListMorePopover', () => {
       expect(screen.getByText('7 items (3 done) will be gone like a turd in the wind')).toBeTruthy()
     })
 
+    it('the final confirm is the danger button, the one place red stays (H-029)', () => {
+      renderPopover({ mode: 'delete' })
+
+      expect(button('Delete List').className.split(' ')).toContain('danger')
+      expect(button('Keep List').className.split(' ')).not.toContain('danger')
+    })
+
     it('says so for a single item, and for an empty list', () => {
       renderPopover({ mode: 'delete', itemCount: 1, doneCount: 1 })
       expect(screen.getByText(/^1 item \(1 done\) will be gone/)).toBeTruthy()
@@ -242,6 +272,18 @@ describe('ListMorePopover', () => {
       fireEvent.click(button('Delete List'))
       expect(onDelete).toHaveBeenCalledTimes(1)
     })
+  })
+
+  it('every mode of the menu but Edit List has a title line under its head, drawn alike (H-032)', () => {
+    for (const mode of ['export', 'reorder', 'reset', 'delete'] as const) {
+      renderPopover({ mode })
+
+      const body = document.querySelector('.q-pop-scroll')!
+      expect(body.children[0]!.className, mode).toContain('q-pop-head')
+      expect(body.children[1]!.className, mode).toBe('q-pop-q')
+      expect(body.children[1]!.textContent, mode).toMatch(/\?$/)
+      cleanup()
+    }
   })
 
   it('shows how many items the list has on the popover’s head row, in every mode', () => {

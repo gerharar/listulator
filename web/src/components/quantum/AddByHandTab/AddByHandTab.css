@@ -8,7 +8,7 @@
 
 .q-hand-hint {
   margin: 6px 0 0;
-  color: var(--ink3);
+  color: var(--c-muted-ink);
 }
 
 .q-hand-actions {
@@ -17,5 +17,5 @@
   gap: 14px;
 }
 .q-hand-count {
-  color: var(--ink2);
+  color: var(--c-text-2-ink);
 }

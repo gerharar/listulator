@@ -1,0 +1,164 @@
+/*
+ * eX-Zed's popovers (Phase 51, 51.9, X-007; design's Popover and Menu cards), drawn on Quantum's own classes: a `paper` box with a 2px `frame-hi` border and the 4px `paper` ring (`--e-pop`, 49.5),
+ * 16px of padding and 16px between its parts, 24px leading; the tail is the card's 8x5 hollow staircase at 2px (16x10; 10x16 on a side), in the border's colour, its last row lying on the border row so
+ * the fill breaks the border into one outline, its tip 8px from the button that opened the popover (`Popover` offsets 8px under this theme; the button is lit while it is open, 51.2). The widths are
+ * 51.2c's. Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-pop {
+  padding: 16px;
+  border: 2px solid var(--zx-frame-hi);
+  color: var(--zx-ink);
+  line-height: 24px;
+}
+html.theme-exzed .q-pop-scroll {
+  gap: 16px;
+}
+/*
+ * The item notes card (ⓘ, 57.12g, LS5; the List-Popovers board, the Popover card): its parts are 16px apart; the item's title and the notes are 16px on 24px lines, regular, in `ink` (Quantum's
+ * 15px/600 and 14px); a rule is the 2px `frame` line of the card's drawing, never a 1px hairline (under the title, and between the curator's note and the user's); a kicker, or the "Your note" head, is
+ * 8px over its note (the gap's 16 less a margin of -8: the notes are siblings in the column, as in Quantum); the ✎ on "Your note" is the row's 32x32 pencil, `ctl`, the pixel drawing as a mask in place
+ * of the stock icon, the highlight on hover (Quantum's 28px, `ink3`, and its own hover colour).
+ */
+html.theme-exzed .q-info {
+  gap: 16px;
+}
+/* The title's line is a rule: Quantum's one-line box keeps its 1.25 (design's list changes the heading's size only), and eX-Zed's note beside it wraps on 24px lines. */
+html.theme-exzed .q-info-title {
+  line-height: 24px;
+}
+/* The note is body text, a role of 59.3: its type stays here until that task reads the role (only the title above is a heading of 59.2). */
+html.theme-exzed .q-info-text {
+  letter-spacing: 0;
+}
+html.theme-exzed .q-info hr {
+  height: 2px;
+  margin: 0;
+  border: 0;
+  background: var(--zx-frame);
+}
+html.theme-exzed .q-info > .q-kicker,
+html.theme-exzed .q-info-head {
+  margin-bottom: -8px;
+}
+html.theme-exzed .q-info-head {
+  min-height: 32px;
+}
+html.theme-exzed .q-info-head .q-icon-btn {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border: 0;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-info-head .q-icon-btn > svg {
+  display: none;
+}
+html.theme-exzed .q-info-head .q-icon-btn::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v1H6zM5 1h1v1H5zM7 1h1v1H7zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM3 5h1v1H3zM0 6h1v2H0zM2 6h1v1H2zM1 7h1v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v1H6zM5 1h1v1H5zM7 1h1v1H7zM4 2h1v1H4zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM3 5h1v1H3zM0 6h1v2H0zM2 6h1v1H2zM1 7h1v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html.theme-exzed .q-info-head .q-icon-btn:not(:disabled):hover {
+  color: var(--zx-acc-ink);
+}
+
+/* The edit popovers (the item's and the list's, 57.12d, LS1; the List-Popovers board): a column of parts 16px apart as the Popover card says (Quantum's 10px), Year and Duration 16px apart, and
+   the actions row 16px under the last field with no margin of its own (Quantum's 4px). The kicker 8px over its field is the Field's. */
+html.theme-exzed .q-edit {
+  gap: 16px;
+}
+html.theme-exzed .q-edit-pair {
+  gap: 16px;
+}
+html.theme-exzed .q-edit-actions {
+  margin-top: 0;
+}
+html.theme-exzed .q-pop-note {
+  letter-spacing: 0;
+}
+
+/* The tail: the staircase's own box (its base row is the border row, so the box ends at the padding edge); `--tail-x` and `--tail-y` are set inline by `Popover` from the arrow middleware (no fallback: they are always there). */
+html.theme-exzed .q-pop-tail {
+  width: 10px;
+  height: 16px;
+  top: calc(var(--tail-y) - 2px);
+  left: -10px;
+}
+html.theme-exzed .q-pop-tail.right {
+  left: auto;
+  right: -10px;
+}
+html.theme-exzed .q-pop-tail.up,
+html.theme-exzed .q-pop-tail.down {
+  width: 16px;
+  height: 10px;
+  left: calc(var(--tail-x) - 2px);
+}
+html.theme-exzed .q-pop-tail.up {
+  top: -10px;
+}
+html.theme-exzed .q-pop-tail.down {
+  top: auto;
+  bottom: -10px;
+}
+
+/*
+ * The skin button, an opener like the icon buttons (the board's `.zx-skin-btn`): as wide as its swatch and caret (12px at the left, 8px at the right, 8px between), 2px of transparent border, `hdr-ink2`
+ * at rest; hover and the lit state while its menu is open take the highlight (`acc` fill, `acc-ink`, the swatch's rim too).
+ */
+html.theme-exzed .q-skin-btn {
+  width: auto;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  border: 2px solid transparent;
+  color: var(--zx-hdr-ink2);
+}
+html.theme-exzed .q-skin-btn:where(:not(:disabled)):hover,
+html.theme-exzed .q-skin-btn[aria-expanded='true'] {
+  background: var(--zx-hl-bg);
+  border-color: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+html.theme-exzed .q-skin-btn:where(:not(:disabled)):hover .q-zx-swatch,
+html.theme-exzed .q-skin-btn[aria-expanded='true'] .q-zx-swatch {
+  border-color: var(--zx-hl-ink);
+}
+
+/*
+ * The second layer (the Popover card: "a side panel joined to the popover (one shared frame, one 2px divider)"): the Platform panel is the same kind of box (2px `frame-hi`, 16px padding, the 4px
+ * `paper` ring), and `PlatformPanel` places it overlapping the popover's 2px border (`offset(-2)`), so the two frames meet in one 2px line, as tall as the Edit window (X-038 9).
+ * 560px wide, not the card's 400 (X-038 9 lets the rows ask for more). Measured 2026-12-19 over all 186 platforms: at 400, 71 names wrap ("PlayStation 3" among them) and so does the heading; at
+ * 560, 12 still wrap; all on one line would take 824px.
+ */
+html.theme-exzed .q-platpanel {
+  width: 560px;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid var(--zx-frame-hi);
+  line-height: 24px;
+}
+
+/* The picker alone (X-039 3): the joined panel's gap and line. */
+html.theme-exzed .q-rowpicker {
+  gap: 12px;
+  line-height: 24px;
+}
+
+/* One frame round both (X-038 9, BL-220): the panel's ring stops at the edge it shares, or it paints 4px of paper over the Edit window's frame line beside the divider. */
+html.theme-exzed .q-platpanel[data-side='right'] {
+  clip-path: inset(-4px -4px -4px 0);
+}
+html.theme-exzed .q-platpanel[data-side='left'] {
+  clip-path: inset(-4px 0 -4px -4px);
+}
+
+/* A row's or a group head's button whose popover is open (`Popover` marks it `aria-expanded` while open, under this theme): lit, the highlight block with its icon in `acc-ink`. */
+html.theme-exzed .q-item .q-icon-btn.row[aria-expanded='true'],
+html.theme-exzed .q-group .q-icon-btn.row[aria-expanded='true'] {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}

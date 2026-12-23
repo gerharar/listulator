@@ -49,7 +49,7 @@ export function CrossHintRow({ lists, categoryLabel, expanded, onToggle, onOpen 
   }
 
   return (
-    <>
+    <div className="q-hint-group">
       <div
         className="q-result q-hint"
         role="button"
@@ -107,6 +107,6 @@ export function CrossHintRow({ lists, categoryLabel, expanded, onToggle, onOpen 
           )}
         </div>
       )}
-    </>
+    </div>
   )
 }

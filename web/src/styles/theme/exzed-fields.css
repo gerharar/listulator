@@ -1,0 +1,371 @@
+/*
+ * eX-Zed's fields and listboxes (Phase 51, 51.4, X-007; design's Field card, the Popover board and `bundle.css`), drawn on Quantum's own classes:
+ *  - a field (`.q-input`, with its `sm`, `key` and `code` sizes; the filter bar's `.q-filter-input`; the dropdown fields that are buttons: Platform, Type/Medium) is a 40px box: 2px `frame`
+ *    border on `paper`, text `ink`, the placeholder `ink2`, padding `0 8px`, 16px type; its label above it is the kicker, 8px off. A multi-line field (`textarea.q-input`) grows from
+ *    64px with 24px leading and 8px padding and has no grip. A read-only field is the same box with `ink2` text;
+ *  - focus, and an open dropdown field, turn the border `acc`, with no outline (the field's own focus: the foundation's ring is for everything else);
+ *  - an invalid field keeps Quantum's rule (the border in `ink`, never red) in the 2px border it already has;
+ *  - a dropdown field's chevron flips up while its menu is open: the Group field draws the card's pixel chevron (a mask), the Type/Medium and facet dropdowns turn their triangle;
+ *  - the listbox that drops from a field (`.q-combo-list`) is exactly field-wide, a 2px `frame-hi` border and the 4px `paper` ring (the `--e-pop` token), 4px from the field, 40px
+ *    options; hover, and the keyboard's pick in the Group list, are the highlight; in the Type/Medium list the picked options carry the ▶ pointer and keep their text;
+ *  - the buttons beside fields (the add row's Add, a key row's Test, the Search tab's Search) are 40px, level with them.
+ * Quantum is as it was: every rule is under `html.theme-exzed`.
+ */
+html.theme-exzed .q-field {
+  gap: 8px;
+}
+html.theme-exzed .q-combo-label {
+  position: relative;
+  gap: 8px;
+}
+
+html.theme-exzed .q-input,
+html.theme-exzed .q-filter-input {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 8px;
+  border: 2px solid var(--zx-frame);
+  line-height: 24px;
+  letter-spacing: 0;
+}
+/* The key field (a mono 500 14px in Quantum) is off the roles (59.5 maps it): it was 16px in `html.theme-exzed .q-input`'s size and weight, which the role gave up in 59.3, and Quantum's heavier selector (`.q-input.key`) would win; so the
+   16px, one weight, is said here. (The import buffer, `.q-input.code`, is the figure role since 59.4 and has eX-Zed's.) */
+html.theme-exzed .q-input.key {
+  font-size: 16px;
+  font-weight: 400;
+}
+html.theme-exzed .q-filter-input::placeholder {
+  color: var(--zx-ink2);
+  font-size: 16px;
+}
+html.theme-exzed textarea.q-input {
+  height: auto;
+  min-height: 64px;
+  padding: 8px;
+  resize: none;
+}
+/* D12: a multi-line field is its lines x 24 + 16 inside its border; the note grows to eight lines and then scrolls. */
+html.theme-exzed .q-edit-note {
+  max-height: 212px;
+}
+html.theme-exzed .q-input.key {
+  padding: 0 40px 0 8px;
+}
+html.theme-exzed .q-filter-input {
+  padding: 0 40px 0 8px;
+}
+html.theme-exzed .q-combo-label .q-input {
+  padding-right: 32px;
+}
+
+/* Invalid (Quantum: a 2px `ink` border, never red): the same 2px border, in `ink`; the padding is the field's own. */
+html.theme-exzed .q-input[aria-invalid='true'] {
+  border-color: var(--zx-ink);
+}
+html.theme-exzed .q-input.sm[aria-invalid='true'] {
+  padding: 0 8px;
+}
+html.theme-exzed .q-input.key[aria-invalid='true'] {
+  padding: 0 40px 0 8px;
+}
+html.theme-exzed textarea.q-input[aria-invalid='true'] {
+  padding: 8px;
+}
+
+html.theme-exzed {
+  /* design's `refusal.svg` (the Icons set: "Refusal (!)", X-033, 2026-12-15): an 8 x 8 bar and dot that starts a refusal, never a button and never red. One source for the invalid field's icon, Import's and a taken name's refusal line, the Search tab's, and a refused key's chip; each draws it as a 16px mask in its own colour. */
+  --icon-refusal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v5H3zM3 6h2v2H3z'/%3E%3C/svg%3E");
+}
+
+/* D14 (design, 2026-11-12): the refusal icon (an 8x8 bar and dot) at the invalid field's right end, in `ink`; the border alone would not show on Lotus, where `frame` and `ink` are both
+   black. Drawn on the field's label (the sentence is a sibling outside it), vertically in the middle of a one-line field and at the foot of a multi-line one; a masked key's sits left
+   of its eye. */
+html.theme-exzed .q-field {
+  position: relative;
+}
+html.theme-exzed .q-field:has(> .q-input[aria-invalid='true'])::after,
+html.theme-exzed .q-key:has(> .q-input[aria-invalid='true'])::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  width: 16px;
+  height: 16px;
+  background: var(--zx-ink);
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html.theme-exzed .q-field:has(> textarea.q-input[aria-invalid='true'])::after {
+  bottom: 8px;
+}
+html.theme-exzed .q-key:has(> .q-input[aria-invalid='true'])::after {
+  top: 12px;
+  right: 46px;
+  bottom: auto;
+}
+html.theme-exzed .q-input[aria-invalid='true'] {
+  padding-right: 34px;
+}
+html.theme-exzed .q-input.key[aria-invalid='true'] {
+  padding-right: 72px;
+}
+/* The sentence under the field: `ink`, as the field's own border and icon (X-020, X-038 6; BL-217: it was `ink2`, D14), the same icon before it in place of the stock alert icon. A sentence of several lines keeps the icon on its first (57.12k, NL18: design's D65, answer 4): at the top of the row and 4px down, which centres 16px on a 24px line, so one line looks as it did. */
+html.theme-exzed .q-field-msg {
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 0;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-field-msg svg {
+  display: none;
+}
+html.theme-exzed .q-field-msg::before {
+  content: '';
+  flex: none;
+  margin-top: 4px;
+  width: 16px;
+  height: 16px;
+  background: var(--zx-ink);
+  -webkit-mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+  mask: var(--icon-refusal) 0 0 / 100% 100% no-repeat;
+}
+
+/* Focus and open: the border turns `acc`, with no outline. */
+html.theme-exzed .q-input:focus,
+html.theme-exzed .q-input:focus-visible,
+html.theme-exzed .q-filter-input:focus,
+html.theme-exzed .q-filter-input:focus-visible,
+html.theme-exzed .q-input.open,
+html.theme-exzed .q-input[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--zx-acc);
+}
+
+/* The reveal button inside a key field (D66, 2026-11-29; BL-187): the 32x32 block of the other icon buttons in a field, 4px from its top, right and bottom edge (2px inside the border), `ctl`, the highlight
+   on hover. Its icon is design's pixel eye (`show-done` while the key is masked, `hide-done`, the eye with the slash, while it is shown), the same 16px drawing as the row buttons. */
+html.theme-exzed .q-key button {
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-key button:where(:not(:disabled)):hover {
+  background: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+
+/* The ✕ inside the filter field (57.12d, LS7; the List-Popovers board): 32x32, 4px in from the field's top, right and bottom edge (2px inside its border), `ctl`; hover is the highlight block. */
+html.theme-exzed .q-filter-clear {
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
+  color: var(--zx-ctl);
+}
+html.theme-exzed .q-filter-clear:hover {
+  background: var(--zx-acc);
+  color: var(--zx-acc-ink);
+}
+
+/* The add-item form under the rows (57.12d, LS6; the List-Popovers board): its 2px rule directly under the rows, 16px above and below its fields, 8px between them. */
+html.theme-exzed .q-add-item {
+  margin-top: 0;
+  padding: 16px 0;
+}
+html.theme-exzed .q-add-item-row {
+  gap: 8px;
+}
+
+/*
+ * The add row's steps (design's D74.3, 2026-12-02; useAddRowFit measures which): `one` is one line as drawn; `two` puts Title alone on line 1, the row's full width, and the rest on line 2, 16px
+ * under it (`space-2`), Add at its right end. On line 2 Group and Type / Medium grow to their longest option (16px a character and the field's 44px: its padding, or its value's gap and chevron,
+ * and the 2px border; Group at most 320px), so their lists are field-wide, and give room back when line 2 cannot hold them grown, never under 96px (a basis of 0, so the line does not break
+ * before they shrink); their lists are then find 3's wider ones. While it is measured Add is drawn at its widest label (`--add-ch`; its 32px of padding and 2px border), so a new group's
+ * longer label never moves the row from one step to the other.
+ */
+html.theme-exzed .q-add-item-row[data-measuring] > .q-btn {
+  min-width: calc(var(--add-ch) * 16px + 36px);
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] {
+  flex-wrap: wrap;
+  row-gap: 16px;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-field:first-child {
+  flex: 0 0 100%;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-btn {
+  margin-left: auto;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-combo {
+  flex: 1 1 0;
+  min-width: 96px;
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-combo:not(:has(.q-tagchoice)) {
+  width: auto;
+  max-width: min(320px, max(200px, calc(var(--group-ch) * 16px + 44px)));
+}
+html.theme-exzed .q-add-item-row[data-fit='two'] > .q-combo:has(.q-tagchoice) {
+  width: auto;
+  max-width: max(160px, calc(var(--choice-ch) * 16px + 44px));
+}
+
+/* The dropdown fields that are buttons: their value in the field's type. */
+html.theme-exzed .q-platfield-value,
+html.theme-exzed .q-add-plat-value {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+html.theme-exzed .q-platfield-caret,
+html.theme-exzed .q-add-plat-caret,
+html.theme-exzed .q-tagchoice svg {
+  color: var(--zx-ctl);
+}
+
+/* The chevron flips up while the menu is open. */
+html.theme-exzed .q-tagchoice[aria-expanded='true'] .q-triangle,
+html.theme-exzed .q-facet-summary[aria-expanded='true'] .q-triangle,
+html.theme-exzed .q-skin-btn[aria-expanded='true'] .q-triangle {
+  transform: rotate(180deg);
+}
+html.theme-exzed .q-combo-label::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  width: 16px;
+  height: 16px;
+  background: var(--zx-ink2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 3h1v1H1zM2 4h1v1H2zM3 5h2v1H3zM5 4h1v1H5zM6 3h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 3h1v1H1zM2 4h1v1H2zM3 5h2v1H3zM5 4h1v1H5zM6 3h1v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html.theme-exzed .q-combo-label:has(input[aria-expanded='true'])::after {
+  transform: scaleY(-1);
+}
+
+/* The listbox. */
+html.theme-exzed .q-combo-list {
+  margin: 4px 0 0;
+  padding: 4px 0;
+  border: 2px solid var(--zx-frame-hi);
+}
+html.theme-exzed .q-combo-list.up {
+  margin: 0 0 2px;
+}
+html.theme-exzed .q-combo-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--zx-ink);
+}
+html.theme-exzed .q-combo-list li:hover,
+html.theme-exzed .q-combo:not(:has(.q-tagchoice)) .q-combo-list li.active {
+  background: var(--zx-hl-bg);
+  color: var(--zx-hl-ink);
+}
+/* A flag's tick box is drawn in `frame`, which is the highlight itself on Lode and Glemt: under the pointer it takes the highlight's ink, ticked or not (BL-171). */
+html.theme-exzed .q-combo-list li.q-tagchoice-flag:hover .q-tagchoice-box {
+  border-color: var(--zx-hl-ink);
+}
+/*
+ * The add row's lists (the owner at Checkpoint H, 2026-12-02, his choice A): at 16px a character the fields' Quantum widths (Group 200px, Type / Medium 160px) hold seven to nine characters of an
+ * option, so "Documentary", "Dokumentation", "Keine Gruppe" and any longer group name took two lines or four. The fields cannot grow: at a 1080px window the row is 776px and Title already
+ * has nothing left in German and Russian. So the open list is as wide as its longest option, never narrower than its field and never wider than the room from the field's left edge to the
+ * row's end (`--room`, measured when it opens); every option is one 40px line, and a group name longer than that room ends in an ellipsis. This departs from the Field card's "exactly
+ * field-wide" (reported in HANDOFF-STATUS). The item edit popover's lists are as they were; Quantum's wrap inside the field (11.18).
+ */
+html.theme-exzed .q-add-item-row .q-combo-list {
+  box-sizing: border-box;
+  right: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: var(--room);
+}
+html.theme-exzed .q-add-item-row .q-combo-list li {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+html.theme-exzed .q-add-item-row .q-combo-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.theme-exzed .q-combo-list li.q-tagchoice-flag-first {
+  margin-top: 4px;
+  border-top: 2px solid var(--zx-frame);
+  padding-top: 0;
+}
+/* The Type/Medium list: a 16px slot before each value, the ▶ pointer in it for a picked one. The Group list (D13, design 2026-11-12) is a typed field: its pointer marks the option the
+   typed value matches exactly (`.current`, set by the component under eX-Zed), and nothing else. */
+html.theme-exzed .q-combo .q-combo-list li:not(.q-tagchoice-flag)::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+html.theme-exzed .q-combo:has(.q-tagchoice) .q-combo-list li.active:not(.q-tagchoice-flag)::before,
+html.theme-exzed .q-combo .q-combo-list li.current::before {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* The add row's Year (72px in Quantum's 14px type) cannot hold its own placeholder at 16px; four 16px characters need 84px. */
+html.theme-exzed .q-add-item-year {
+  width: 88px;
+}
+
+/* The edit popover's Year (96px in Quantum's 14px type) cannot hold its placeholder, "1994, 19??", at 16px: ten characters need 180px. */
+html.theme-exzed .q-edit-year {
+  width: 184px;
+}
+
+/* The buttons beside fields: as tall as they are (Quantum worked their height out from its padding). */
+html.theme-exzed .q-add-item-row > .q-btn,
+html.theme-exzed .q-key-row > .q-btn,
+html.theme-exzed .q-search-form > .q-btn {
+  height: 40px;
+}
+
+/*
+ * Use Hands (57.7, design's D37, the owner's call): Title, Description, Items and the Items' help text stop at 980px, neither the window's full width nor a narrow column. A line of the
+ * Items box (a title and its " (year)") fits 60 characters of this font for 99.1% of the List Vault's 9,570 items; 60 x 16px is 960px of text, plus the 8px of padding and the 2px border
+ * on each side is 980, and the help text then wraps at about 60 characters, a comfortable measure. Below that they simply fill the body: the form is a column
+ * as wide as the Create layer's body up to this cap (design says "below a 1028px body", counting 24px of padding on each side; the layer's is Quantum's 26px, so the fields start to fill
+ * below 1032px: 4px, reported to design). The status chips and Create List are the form's other children and keep their own widths. Quantum's 640px is as it was.
+ */
+html.theme-exzed .q-hand {
+  max-width: 980px;
+}
+
+/*
+ * Use Hands and Import against their boards (57.12k, NL15 to NL18; NewList-Hand and NewList-Import): each tab is a column of parts 24px apart (Quantum's 14px), Use Hands' help text 8px under
+ * its box (Quantum 6px; the Items block's `margin-top`) and Create List 24px before its count; Import's column stops at 1100px (Quantum 640px; Use Hands' 980px is D37's and stays), its hint and
+ * Import share a centre line 24px apart at the two ends of the row, and the pull-up that put the hint 6px under the box in Quantum is gone: the column's gap is the whole space. The pick row's
+ * own 12px gap is not drawn by the board (it has the button alone; the read-out beside it is the app's) and stays. The read-out's type is in `exzed-type.css`.
+ */
+html.theme-exzed .q-hand,
+html.theme-exzed .q-import {
+  gap: 24px;
+}
+html.theme-exzed .q-hand-hint {
+  margin-top: 8px;
+}
+html.theme-exzed .q-hand-actions {
+  gap: 24px;
+}
+html.theme-exzed .q-import {
+  max-width: 1100px;
+}
+html.theme-exzed .q-import-actions {
+  align-items: center;
+  gap: 24px;
+  margin-top: 0;
+}

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { ThemeContext } from '../DocumentTheme/ThemeContext.js'
 import { AppHeader } from './AppHeader.js'
 import type { AppQuit } from '../../../lib/appQuit.js'
 import { LiveRegionProvider } from '../LiveRegion/LiveRegion.js'
@@ -31,7 +32,7 @@ describe('AppHeader while a whole-list run goes on (H-015)', () => {
     const onAbout = vi.fn()
     const view = (kind?: 'reset' | 'order' | 'undo') => (
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} onSettings={onSettings} onAbout={onAbout} run={kind ? { kind, listName: 'Loki' } : undefined} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={onSettings} onAbout={onAbout} run={kind ? { kind, listName: 'Loki' } : undefined} />
       </Providers>
     )
     const { rerender } = render(view('reset'))
@@ -62,7 +63,7 @@ describe('AppHeader', () => {
     const onSettings = vi.fn()
     render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} onSettings={onSettings} onAbout={vi.fn()} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={onSettings} onAbout={vi.fn()} />
       </Providers>,
     )
 
@@ -79,7 +80,7 @@ describe('AppHeader', () => {
     const onAbout = vi.fn()
     render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={onAbout} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={onAbout} />
       </Providers>,
     )
 
@@ -92,11 +93,24 @@ describe('AppHeader', () => {
     expect(onAbout).toHaveBeenCalledOnce()
   })
 
+  it('draws About as a (?), a 17px circle-help, not an (i) (H-031: (?) is about the app)', () => {
+    render(
+      <Providers>
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
+      </Providers>,
+    )
+
+    const icon = screen.getByRole('button', { name: 'About' }).querySelector('svg')!
+    expect(icon.getAttribute('class')).toMatch(/lucide-circle-(help|question-mark)/)
+    expect(icon.getAttribute('class')).not.toMatch(/lucide-info/)
+    expect([icon.getAttribute('width'), icon.getAttribute('height')]).toEqual(['17', '17'])
+  })
+
   it('opens the skin menu, picks a skin, and announces it in the live region', async () => {
     const onSkinChange = vi.fn()
     const { container } = render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={onSkinChange} onSettings={vi.fn()} onAbout={vi.fn()} />
+        <AppHeader skin="dark-orange" onSkinChange={onSkinChange} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
       </Providers>,
     )
 
@@ -119,7 +133,7 @@ describe('AppHeader', () => {
       const run = running ? ({ kind: 'reset', listName: 'Loki' } as const) : undefined
       render(
         <Providers>
-          <AppHeader skin="dark-orange" onSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={run} />
+          <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={run} />
         </Providers>,
       )
     }
@@ -158,6 +172,41 @@ describe('AppHeader', () => {
       expect(quit).not.toHaveBeenCalled()
     })
 
+    it('while a run goes on the confirm is the primary button in both themes: Quit is never red (design, H-029 and D4)', () => {
+      const confirmOf = (theme: 'quantum' | 'exzed') => {
+        const quit = { platform: 'mac' as const, quit: vi.fn(() => Promise.resolve()), ...held() }
+        const view = render(
+          <Providers>
+            <ThemeContext.Provider value={theme}>
+              <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={{ kind: 'reset', listName: 'Loki' }} />
+            </ThemeContext.Provider>
+          </Providers>,
+        )
+        act(() => screen.getByRole('button', { name: 'Quit' }).click())
+        const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: 'Quit anyway' })
+        const classes = confirm.className
+        view.unmount()
+
+        return classes
+      }
+
+      for (const theme of ['quantum', 'exzed'] as const) {
+        const classes = confirmOf(theme).split(' ')
+        expect(classes, theme).not.toContain('danger')
+        expect(classes, theme).toContain('primary')
+      }
+    })
+
+    it('the Quit button says whether its question is open, so an opener that is lit can be told from one at rest', () => {
+      renderWith({ platform: 'mac', quit: vi.fn(() => Promise.resolve()), ...held() })
+
+      const opener = () => screen.getAllByRole('button', { name: 'Quit' })[0]!
+
+      expect(opener().getAttribute('aria-expanded')).toBe('false')
+      act(() => opener().click())
+      expect(opener().getAttribute('aria-expanded')).toBe('true')
+    })
+
     it('warns while a whole-list run goes on, in design\'s words and naming the list; Keep waiting leaves the app running (H-015)', () => {
       const quit = vi.fn(() => Promise.resolve())
       renderWith({ platform: 'mac', quit, ...held() }, true)
@@ -166,7 +215,7 @@ describe('AppHeader', () => {
 
       const dialog = screen.getByRole('dialog')
       expect(within(dialog).getByText('Quit while “Loki” is being rewritten?')).not.toBeNull()
-      expect(within(dialog).getByText('Quitting now leaves it half-done. It needs juuuust a few more seconds.')).not.toBeNull()
+      expect(within(dialog).getByText('Quitting now cancels it, and the list stays as it was. It needs juuuust a few more seconds.')).not.toBeNull()
       expect(within(dialog).getByRole('button', { name: 'Quit anyway' })).not.toBeNull()
       expect(within(dialog).queryByText("Everything you've saved stays")).toBeNull()
 
@@ -193,7 +242,7 @@ describe('AppHeader', () => {
       const mount = (extra: ReturnType<typeof held>, run: typeof RUN | undefined, quit = vi.fn(() => Promise.resolve())) => {
         const view = (r: typeof RUN | undefined) => (
           <Providers>
-            <AppHeader skin="dark-orange" onSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={{ platform: 'mac', quit, ...extra }} run={r} />
+            <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={{ platform: 'mac', quit, ...extra }} run={r} />
           </Providers>
         )
         const rendered = render(view(run))
@@ -329,7 +378,7 @@ describe('AppHeader', () => {
   it('marks the current skin with aria-current in the menu', () => {
     render(
       <Providers>
-        <AppHeader skin="dark-blue" onSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
+        <AppHeader skin="dark-blue" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
       </Providers>,
     )
 

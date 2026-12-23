@@ -19,6 +19,11 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },
+  build: {
+    // eX-Zed's art (X-006) is asked for only where a rule names it, and never by a Quantum user. Vite's default inlines a file under 4 KB into the stylesheet as a data URI, which
+    // every user would then download: the category banners are 1 to 3 KB each. So no picture in the art folder is inlined; the build leaves each a file of its own.
+    assetsInlineLimit: (file) => (file.includes('/styles/theme/art/') ? false : undefined),
+  },
   // Excludes `e2e/` on top of vitest's own defaults, not instead of them —
   // an `include` override here once silently dropped `scripts/`'s own test
   // file from every run (caught by a file-count regression, task 10.9b).
@@ -27,7 +32,7 @@ export default defineConfig({
   test: {
     // `*.perf.test.ts` are the by-hand performance runs (`vitest.perf.config.ts`), not part of the suite.
     // `e2e-desktop/` is the Windows update test's Playwright specs (31.7), driven by `npm run test:desktop-update`.
-    exclude: [...defaultExclude, 'e2e/**', 'e2e-desktop/**', '**/*.perf.test.ts'],
+    exclude: [...defaultExclude, 'e2e/**', 'e2e-desktop/**', 'e2e-tools/**', '**/*.perf.test.ts'],
   },
   plugins: [
     react(),
@@ -82,7 +87,27 @@ export default defineConfig({
          */
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
-        globPatterns: ['**/*.{js,css,html,woff2}'],
+        // The Spectrum font (`.ttf`, 94 KB) is in the shell since eX-Zed can be chosen (49.13): an offline start in eX-Zed draws in it from the first start. Quantum's
+        // users download it with the install too; the alternative, a runtime cache, would leave a first offline start in eX-Zed without it.
+        globPatterns: ['**/*.{js,css,html,woff2,ttf}'],
+        /**
+         * eX-Zed's art (X-006, 50.11; the owner: "Runtime cache is OK"): about 530 KB of pictures (and the finished bar's two SVGs, 57.11b), **not** in the precache, which would make every Quantum user download them for a
+         * theme they never pick. They are cached the first time they are drawn (a skin's the first time it is used; the list header, the picker and the vault door likewise) and served
+         * from the cache after that. The art is decoration: the layout and the text work without it, so a first offline start in a skin never used online draws without its art, and
+         * that is accepted. The built app's pictures are all under `/assets/` (its icons are in the root); the build never inlines them into the stylesheet (`assetsInlineLimit`).
+         */
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/[^/?#]+\.(?:png|svg)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'listulator-art',
+              // The files are named by content (a hash), so an old build's pictures only age out: a year, and a ceiling above the 31 there are now.
+              expiration: { maxEntries: 96, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
       devOptions: {
         // Off in dev: a service worker caching a hot-reloading build is a

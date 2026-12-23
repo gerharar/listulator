@@ -1,0 +1,33 @@
+/* The (?) after a setting (H-031): 20x20, a 14px icon in `ink3`, `ink` on hover, while its popover is open and on focus (the focus ring is every control's). */
+.q-help {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-icon-ink);
+  cursor: pointer;
+}
+.q-help:hover,
+.q-help[aria-expanded='true'],
+.q-help:focus-visible {
+  color: var(--c-icon-hover);
+}
+
+/* Its popover is the API-key marks' (300px): the label in 600 / 14px, then the explanation in 12.5px `ink`. */
+.q-help-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font: var(--type-small) var(--font-sans);
+  font-variant-numeric: inherit;
+  color: var(--c-text-ink);
+}
+.q-help-pop strong {
+  font: var(--type-heading) var(--font-sans);
+  font-variant-numeric: inherit;
+  line-height: inherit;
+}
