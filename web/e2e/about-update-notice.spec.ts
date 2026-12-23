@@ -30,7 +30,7 @@ async function box(locator: Locator): Promise<Box> {
   return found
 }
 
-async function openAbout(page: Page, mode: 'available' | 'installError', language: keyof typeof LOCALES): Promise<void> {
+async function openAbout(page: Page, mode: 'available' | 'installError' | 'slow', language: keyof typeof LOCALES): Promise<void> {
   await useHomeFixture(page)
   await page.addInitScript((code) => localStorage.setItem('language', code), language)
   await page.goto(`/?aboutUpdate=${mode}`)
@@ -54,20 +54,23 @@ for (const platform of ['windows', 'mac'] as const) {
       test(`${language}: the row appears with the offer without moving the status line or the button, or widening the card`, async ({ page }) => {
         const t = LOCALES[language].quantum.about
         const words = platform === 'mac' ? t.updateNoticeRestart : t.updateNoticeWindows
-        await openAbout(page, 'available', language)
         const card = page.locator('.q-about-update-block')
         const text = page.locator('.q-about-update-text')
         const button = card.getByRole('button')
-        await settle(page)
 
-        // Checking: no row.
+        // Checking: no row. The `slow` checker holds Checking for 5 s, so the reads below cannot meet the row. (`available`
+        // answers after 600 ms, and on a loaded runner the row arrived before or during these reads: BL-238.)
+        await openAbout(page, 'slow', language)
+        await settle(page)
         await expect(label(button)).toHaveText(t.checking)
         await expect(page.locator('.q-about-update-notice')).toHaveCount(0)
         const before = { card: await box(card), text: await box(text), button: await box(button) }
 
-        // Available: the row arrives.
+        // Available: the row arrives. The card's layout while Checking is the same on this page as on the one above.
+        await openAbout(page, 'available', language)
         await expect(page.locator('.q-about-update-notice')).toHaveText(words)
         await expect(label(button)).toHaveText(t.download)
+        await settle(page)
         const after = { card: await box(card), text: await box(text), button: await box(button) }
         const row = page.locator('.q-about-update-notice')
         const rowBox = await box(row)
