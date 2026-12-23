@@ -187,6 +187,8 @@ test('after a jump to a group, moving its top item one step does not move the vi
 })
 
 test('a long list that is opened again scrolls to the row it remembers, and that row is its tab stop', async ({ page }) => {
+  // 1,500 key presses: 17 s on a normal runner, past the default 30 s on a slow one (BL-240).
+  test.setTimeout(180_000)
   const title = `e2e list-keys reopen ${Date.now()}`
   const id = await makeList(page.request, title, 3000)
 
