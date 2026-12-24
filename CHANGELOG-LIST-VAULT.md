@@ -2,6 +2,14 @@
 
 This changelog tracks changes in the List Vault, since canonical lists are updated separately from Listulator app itself
 
+
+## 24 December 2026
+
+### Updated lists
+
+- [mega] Marvel Cinematic Universe (MCU) franchise (extended; release order): added "Avengers: Doomsday" entry
+
+
 ## 13 December 2026
 
 ### New lists
@@ -12,6 +20,7 @@ This changelog tracks changes in the List Vault, since canonical lists are updat
 - [game] Ratchet & Clank franchise games
 - [game] Yakuza / Like a Dragon franchise games (release order)
 - [game] Yakuza / Like a Dragon franchise games (recommended order)
+
 
 ## 11 December 2026
 
@@ -47,6 +56,7 @@ This changelog tracks changes in the List Vault, since canonical lists are updat
 - [game] The Legend of Zelda franchise games (grouped by type): updated list description to be more consistent with other game lists
 - [game] Teenage Mutant Ninja Turtles franchise games: updated list description to be more consistent with other game lists
 - [tv] Yellowstone franchise (series appearance order): added new episodes for Marshals Season 2
+
 
 ## 01 December 2026
 
