@@ -1,5 +1,4 @@
 import { SPECTRUM_FULL, SPECTRUM_SHORT, type SpectrumBar } from '../../components/quantum/MeterBar/GroupMeter.js'
-import type { Language } from '../../lib/preferences/language.js'
 
 /**
  * What a narrow list does to its group heads, decided once for the whole list from every group's head (X-044, H-050 amended): rows never fall out of alignment, so only a name's own "…" is per head. Pure: it takes
@@ -16,20 +15,15 @@ export interface HeadRoom {
   years: number
 }
 
-/**
- * eX-Zed's group bars shorten only in a list narrower than this, one figure a language (X-047, X-048): the narrowest list where, the rail open and every bar 160, a head has room for about 20 characters of name beside
- * the language's longest time text. Design's figures (X-050 item 2: X-048's 1408 and 1536 less the 32px a row no longer indents); measured in 64.4 (1404 and 1532) and again in BL-245 (a head's room grew by exactly 32px: 1372 and 1500, on the 8px grid of windows 1376 and 1504), and the measured numbers win. A language without a figure does not type-check.
- */
-export const EXZED_BAR_CUTOFF = { en: 1376, de: 1504, ru: 1504 } satisfies Record<Language, number>
-
 const fits = (head: HeadRoom, width: number) => width <= head.room + 0.5
 
 /**
- * eX-Zed (X-044 as restated by X-048): the list decides only the bar, from every head. Every bar 160 while each head shows its name and years whole beside it; else every bar 80 while each head keeps nine characters of
- * name beside it; else every bar gone (the % stays). A head's years never decide it: they drop on that head alone (`fitHeadYears`), as its name's "…" is its own. At and above the cutoff nothing is taken.
+ * eX-Zed (X-044 as restated by X-048, X-052: no cutoff, the owner, 2026-12-24; BL-254): the list decides only the bar, from every head, at any list width in any language. Every bar 160 while each head shows its name and
+ * years whole beside it; else every bar 80 while each head keeps nine characters of name beside it (a shorter name whole); else every bar gone (the % stays). A head's years never decide it: they drop on that head
+ * alone (`fitHeadYears`), as its name's "…" is its own. The one step that can lose text while a list widens is the bars' return, none to 80: a name gives back up to 5 characters there (X-052 item 3), which no width
+ * between 80 and none could draw away. The rail folds at 960 (`NARROW_LIST_WIDTH`), which is not the bar's.
  */
-export function fitExzedBar(heads: readonly HeadRoom[], { listWidth, language }: { listWidth: number; language: Language }): SpectrumBar {
-  if (listWidth >= EXZED_BAR_CUTOFF[language]) return 'full'
+export function fitExzedBar(heads: readonly HeadRoom[]): SpectrumBar {
   if (heads.every((head) => fits(head, head.name + head.years + SPECTRUM_FULL))) return 'full'
 
   return heads.every((head) => fits(head, Math.min(head.name, head.floor) + SPECTRUM_SHORT)) ? 'short' : 'none'

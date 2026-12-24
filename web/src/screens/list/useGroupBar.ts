@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { groupBarFit, groupBarLimits, type GroupBar } from '../../components/quantum/MeterBar/GroupMeter.js'
-import { useActiveLanguage } from '../../locale/LanguageProvider.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
+import { fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
 import { HEAD_GAP, measureHead, NAME_FLOOR } from './groupHeadFit.js'
 
 /** What the list needs of a group to decide the bar: its name, and its years as they read (null: none). Every group, shown, folded or filtered away. */
@@ -60,15 +59,14 @@ function createProbe() {
 
 /**
  * The one bar width the list gives every group head (X-044 as restated by X-048; Quantum's H-050 as restated), decided from every group's data and never from the heads drawn, so that a long list picks the same bar
- * with its hardest head out of view. eX-Zed: 160, 80 or none, in a list narrower than its language's cutoff. Quantum: at any list width one width in whole pixels, from the whole bar (178) down to the smallest (59), the one the head with the least room needs, so the whole bar while every head fits (H-050 as changed 2026-12-24, BL-253: no cutoff, every width is measured). The room is the least any drawn head has; the widths are the probe's (and, in eX-Zed, the years' character count). Worked out again
+ * with its hardest head out of view. eX-Zed: 160, 80 or none at any list width in any language (X-052, BL-254: no cutoff). Quantum: at any list width one width in whole pixels, from the whole bar (178) down to the smallest (59), the one the head with the least room needs, so the whole bar while every head fits (H-050 as changed 2026-12-24, BL-253: no cutoff, every width is measured). The room is the least any drawn head has; the widths are the probe's (and, in eX-Zed, the years' character count). Worked out again
  * when the width, the groups, their names or years, or the language change, never on a tick: the time column's reservation (BL-160) does not move with one.
  *
- * `cols` is the element `useNarrowList` measures, the list as the cutoffs count it; `body` holds the drawn heads.
+ * `cols` is the element `useNarrowList` measures, the list as the rail's 960 counts it; `body` holds the drawn heads.
  */
 export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject<HTMLElement | null>, groups: readonly GroupText[]): GroupBar | undefined {
   const theme = useTheme()
   const exzed = theme === 'exzed'
-  const language = useActiveLanguage()
   const [bar, setBar] = useState<GroupBar>(exzed ? 'full' : groupBarLimits().full)
   const current = useRef<GroupBar>(bar)
   const probe = useRef<ReturnType<typeof createProbe> | null>(null)
@@ -81,37 +79,34 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
     if (width === 0 || drawn.length === 0) return
 
     const { full, least } = groupBarLimits()
-    let next: GroupBar = exzed ? 'full' : full
-    // eX-Zed takes nothing at its cutoff and above, so nothing is measured there (X-052 and BL-254 take that away too); Quantum has no cutoff: every width is measured.
-    if (!exzed || width < EXZED_BAR_CUTOFF[language]) {
-      probe.current ??= createProbe()
-      const { cell } = drawn[0]!
-      // The gap before the bar is not the head's to spend on text.
-      const room = Math.min(...drawn.map((entry) => entry.room)) - HEAD_GAP
-      const names = probe.current.widths(
-        groups.map((group) => group.name),
-        'name',
-        theme,
-      )
-      const spanned = groups.flatMap((group) => (group.years ? [group.years] : []))
-      const spans = probe.current.widths(spanned, 'years', theme)
-      const gap = exzed ? HEAD_GAP : parseFloat(getComputedStyle(body.current!.querySelector('.q-group > .name')!).columnGap)
-      let at = 0
-      const heads: HeadRoom[] = groups.map((group, index) => ({
-        room,
-        name: names[index]!,
-        floor: NAME_FLOOR * cell,
-        // eX-Zed's face is a fixed pitch, so the years are their characters' count; Quantum's are read.
-        years: group.years ? gap + (exzed ? group.years.length * cell : spans[at++]!) : 0,
-      }))
-      next = exzed ? fitExzedBar(heads, { listWidth: width, language }) : groupBarFit(fitQuantumBar(heads, { full, least }))
-    }
+    // Every width is measured, in both themes: no cutoff takes the bars back to whole (X-052 and H-050 as changed 2026-12-24; BL-253, BL-254).
+    probe.current ??= createProbe()
+    const { cell } = drawn[0]!
+    // The gap before the bar is not the head's to spend on text.
+    const room = Math.min(...drawn.map((entry) => entry.room)) - HEAD_GAP
+    const names = probe.current.widths(
+      groups.map((group) => group.name),
+      'name',
+      theme,
+    )
+    const spanned = groups.flatMap((group) => (group.years ? [group.years] : []))
+    const spans = probe.current.widths(spanned, 'years', theme)
+    const gap = exzed ? HEAD_GAP : parseFloat(getComputedStyle(body.current!.querySelector('.q-group > .name')!).columnGap)
+    let at = 0
+    const heads: HeadRoom[] = groups.map((group, index) => ({
+      room,
+      name: names[index]!,
+      floor: NAME_FLOOR * cell,
+      // eX-Zed's face is a fixed pitch, so the years are their characters' count; Quantum's are read.
+      years: group.years ? gap + (exzed ? group.years.length * cell : spans[at++]!) : 0,
+    }))
+    const next: GroupBar = exzed ? fitExzedBar(heads) : groupBarFit(fitQuantumBar(heads, { full, least }))
     if (next === current.current) return
     current.current = next
     setBar(next)
   }
 
-  // After every render: the groups, their names and years, and the language are in it, and so are the heads it reads the room from.
+  // After every render: the groups, their names and years, and the language are in it (a language change re-renders the list and so re-measures), and so are the heads it reads the room from.
   useLayoutEffect(() => {
     decide.current()
   })

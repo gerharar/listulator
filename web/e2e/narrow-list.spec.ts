@@ -424,7 +424,8 @@ test('quantum at 1600: a list of 1500 groups gets the bar its longest name needs
     group: g === 0 ? 'Group 0000 of a very long franchise, the longest of all, part 0' : `Group ${String(g).padStart(4, '0')} of a very long franchise`,
     title: `Episode ${g}`,
     orderIndex: g,
-    year: 2000 + (g % 20),
+    // One year for all: a hidden head's years must not be wider than the drawn first head's, or its need decides a bar the drawn heads' rule cannot see.
+    year: 2000,
   }))
   await home(page, 'quantum', QUANTUM_BAR_WINDOW, {}, items)
   await page.locator('.q-home-row').first().click()
@@ -601,12 +602,8 @@ const spectrumHeads = (page: Page) =>
 const listWidth = (page: Page) => page.evaluate(() => document.querySelector('.q-list-cols')!.clientWidth)
 const BAR_STEP = { none: 0, 84: 1, 164: 2 } as const
 const stepOf = (bar: number | null) => BAR_STEP[bar === null ? 'none' : (bar as 84 | 164)]
-/** design's cutoffs (X-048, moved by X-050 item 2: a head's fixed parts are 32px narrower), measured in 64.4 and again in BL-245: the head's room grew by exactly 32px in all three languages, so 1404 and 1532 became 1372 and 1500, and the 8px grid of windows gives 1376 and 1504. */
-const EXZED_CUTOFF_EN = 1376
-const EXZED_CUTOFF_DE = 1504
-
-/** The list owes one bar width, in one column, and it is the one X-048 gives: 160 while every head fits whole, else 80 while every head keeps nine characters, else none; at the cutoff and above 160. */
-async function expectList(page: Page, cutoff = EXZED_CUTOFF_EN, checkRule = true) {
+/** The list owes one bar width, in one column, and it is the one X-048 and X-052 give, at any list width in any language (no cutoff): 160 while every head fits whole, else 80 while every head keeps nine characters, else none. */
+async function expectList(page: Page, checkRule = true) {
   await expect
     .poll(async () => {
       const drawn = await spectrumHeads(page)
@@ -618,11 +615,10 @@ async function expectList(page: Page, cutoff = EXZED_CUTOFF_EN, checkRule = true
       if (!checkRule) return problems
 
       const bar = drawn[0]!.bar
-      const wide = (await listWidth(page)) >= cutoff
       const allWhole = drawn.every((head) => head.wholeBeside160)
       const allFloor = drawn.every((head) => head.floorBeside80)
-      if (bar === 164 && !wide && !allWhole) problems.push('the 160 bar although a head cannot show its title whole beside it')
-      if (bar !== 164 && (wide || allWhole)) problems.push(`a ${bar} bar although every head fits beside 160`)
+      if (bar === 164 && !allWhole) problems.push('the 160 bar although a head cannot show its title whole beside it')
+      if (bar !== 164 && allWhole) problems.push(`a ${bar} bar although every head fits beside 160`)
       if (bar === 84 && !allFloor) problems.push('the 80 bar although a head cannot keep nine characters beside it')
       if (bar === null && allFloor) problems.push('no bar although every head keeps nine characters beside 80')
 
@@ -672,30 +668,38 @@ test('exzed at 1184 x 600: with "200h left" every head shares one bar, and a lon
   expect(new Set(drawn.map((head) => head.bar)).size).toBe(1)
 })
 
-test('exzed: widening takes the list’s steps back in reverse, never undoing one on the way', async ({ page }) => {
-  await open(page, 'exzed', EXZED_WINDOW, {}, ranged(3015))
-  const first = await expectList(page)
+for (const language of ['en', 'de', 'ru']) {
+  test(`exzed in ${language}: widening takes the list’s steps back in reverse, never undoing one on the way, from 1184 to 1920 (X-052: no cutoff)`, async ({ page }) => {
+    test.setTimeout(240_000)
+    // German and Russian have no room for nine characters of a name at the narrowest list, 1128 (a head's room is 120px of the 144 the floor asks): not this test's to settle (BL-255), so they start where the floor holds, a 1380 window.
+    const start = language === 'en' ? EXZED_WINDOW : { width: 1380, height: 900 }
+    await open(page, 'exzed', start, { language }, ranged(3015))
+    const first = await expectList(page)
 
-  let before = first
-  for (const width of [1280, 1440, 1600, 1920]) {
-    await page.setViewportSize({ width, height: 900 })
-    const drawn = await expectList(page)
-    expect(stepOf(drawn[0]!.bar), `the bar at ${width}`).toBeGreaterThanOrEqual(stepOf(before[0]!.bar))
-    drawn.forEach((head, at) => expect(Number(head.years), `${head.name}’s years at ${width}`).toBeGreaterThanOrEqual(Number(before[at]!.years)))
-    before = drawn
-  }
-  // From the cutoff up nothing is taken from the list: every bar 160. "Part 1" has its years; a long name that does not fit with them drops them itself.
-  expect(before.map((head) => head.bar)).toEqual([164, 164, 164])
-  expect(before[0]!.years).toBe(true)
+    let before = first
+    for (const width of [1280, 1330, 1380, 1430, 1504, 1600, 1704, 1920].filter((at) => at > start.width)) {
+      await page.setViewportSize({ width, height: 900 })
+      const drawn = await expectList(page)
+      await expectFloors(page)
+      expect(stepOf(drawn[0]!.bar), `the bar at ${width}`).toBeGreaterThanOrEqual(stepOf(before[0]!.bar))
+      // X-052 item 3: the one step that may give text back while a list widens is the bars' return, none to 80 (a name gives back up to 5 characters); no other.
+      const returned = before[0]!.bar === null && drawn[0]!.bar !== null
+      if (!returned) drawn.forEach((head, at) => expect(Number(head.years), `${head.name}’s years at ${width}`).toBeGreaterThanOrEqual(Number(before[at]!.years)))
+      if (!returned) drawn.forEach((head, at) => expect(head.cut && !before[at]!.cut, `${head.name} is cut at ${width} and was whole narrower`).toBe(false))
+      before = drawn
+    }
+    // No cutoff: the long name's head still holds the list's bars at 80 in the widest list, and every % stays.
+    expect(new Set(before.map((head) => head.bar)).size).toBe(1)
+    expect(before[0]!.bar).not.toBeNull()
 
-  await page.setViewportSize(EXZED_WINDOW)
-  await expect.poll(async () => (await spectrumHeads(page)).map((head) => [head.bar, head.years])).toEqual(first.map((head) => [head.bar, head.years]))
-})
+    await page.setViewportSize(start)
+    await expect.poll(async () => (await spectrumHeads(page)).map((head) => [head.bar, head.years])).toEqual(first.map((head) => [head.bar, head.years]))
+  })
+}
 
 test('exzed: one long name takes the bar of every head down, and a list of short names keeps 160 at the same width', async ({ page }) => {
   await open(page, 'exzed', WIDE_WINDOW)
   const long = await expectList(page)
-  expect(await listWidth(page)).toBeLessThan(EXZED_CUTOFF_EN)
   expect(new Set(long.map((head) => head.bar)).size).toBe(1)
   expect(long[0]!.bar).not.toBe(164)
 
@@ -725,7 +729,7 @@ test('exzed at 1440: the bar is a function of the list’s data, not of the head
   expect(await page.locator('.q-group').count(), 'a windowed list draws only the heads in view').toBeLessThan(60)
   await expect(page.locator('.q-group', { hasText: LONG_GROUP })).toHaveCount(0)
   // Only the drawn heads are read: the bar is the list's, and the head that decided it is not among them.
-  const atTop = await expectList(page, EXZED_CUTOFF_EN, false)
+  const atTop = await expectList(page, false)
 
   await page.locator('.q-list-body').evaluate((body) => body.scrollTo(0, body.scrollHeight))
   await expect(page.locator('.q-group', { hasText: LONG_GROUP })).toHaveCount(1)
@@ -754,27 +758,52 @@ test('exzed: a tick changes nothing the list or a head decided', async ({ page }
   expect(shape(await expectList(page))).toEqual(shape(before))
 })
 
-test('exzed: the cutoff follows the language, and the list is counted as useNarrowList counts it', async ({ page }) => {
-  // English at a 1576 window: a list of 1376, so no step is taken whatever a head needs.
-  await open(page, 'exzed', { width: 1576, height: 900 })
-  expect(await listWidth(page)).toBe(1376)
-  expect((await expectList(page)).map((head) => head.bar)).toEqual([164, 164, 164])
+for (const language of ['en', 'de', 'ru']) {
+  test(`exzed in ${language} has no cutoff: where the old one was (1376 in English, 1504 in German and Russian) and wider, the long name still holds every bar at 80, and short names keep 160 (X-052, BL-254)`, async ({ page }) => {
+    test.setTimeout(240_000)
+    const widths = language === 'en' ? [1576, 1577, 1920] : [1704, 1705, 1920]
+    await open(page, 'exzed', { width: widths[0]!, height: 900 }, { language })
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 })
+      const drawn = await expectList(page)
+      await expectFloors(page)
+      expect(new Set(drawn.map((head) => head.bar)).size, `one bar width at ${width}`).toBe(1)
+      expect(drawn[0]!.bar, `the long name keeps the bars at 80 at ${width}`).toBe(84)
+    }
 
-  // One pixel less and the long name takes the bars down.
-  await page.setViewportSize({ width: 1575, height: 900 })
-  await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
-  expect(await listWidth(page)).toBe(1375)
-})
+    await page.route('**/api/lists/L1', (route) =>
+      route.fulfill({ json: { ...SUMMARY, items: itemsOf([{ group: 'Part 1', titles: ['Unity'] }, { group: 'Part 2', titles: ['Saga Two'] }]), groups: [] } }),
+    )
+    await page.reload()
+    await page.locator('.q-home-row').first().click()
+    await expect(page.locator('.q-group')).toHaveCount(2)
+    await page.evaluate(() => document.fonts.ready)
+    // (In German and Russian the time text is longer: a short name has no room for 160 at 1440 either, and expectList holds that to the rule.)
+    for (const width of language === 'en' ? [1440, widths[0]!, 1920] : [widths[0]!, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect((await expectList(page)).map((head) => head.bar), `short names at ${width}`).toEqual([164, 164])
+    }
+  })
+}
 
-test('exzed in German: a list of 1408 is below its cutoff (1504), and a list of 1504 is not', async ({ page }) => {
-  await open(page, 'exzed', { width: 1608, height: 900 }, { language: 'de' })
-  expect(await listWidth(page)).toBe(1408)
-  await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
-  await expectList(page, EXZED_CUTOFF_DE)
+test('exzed at 1440: a list of 1500 groups gets the bar its longest name needs, however many names the probe measures at once (BL-254)', async ({ page }) => {
+  test.setTimeout(120_000)
+  const items = Array.from({ length: 1500 }, (_, g) => ({
+    ...ITEMS[0]!,
+    id: `s${g}`,
+    group: g === 0 ? 'Group 0000 of a long franchise, longest' : `Group ${String(g).padStart(4, '0')} of a franchise`,
+    title: `Episode ${g}`,
+    orderIndex: g,
+    year: 2000,
+  }))
+  await home(page, 'exzed', WIDE_WINDOW, {}, items)
+  await page.locator('.q-home-row').first().click()
+  await page.locator('.q-group').first().waitFor()
+  await page.evaluate(() => document.fonts.ready)
 
-  await page.setViewportSize({ width: 1704, height: 900 })
-  expect(await listWidth(page)).toBe(1504)
-  await expect.poll(async () => (await spectrumHeads(page)).map((head) => head.bar)).toEqual([164, 164, 164])
+  const drawn = await expectList(page)
+  expect(drawn.length, 'a windowed list draws only the heads in view').toBeLessThan(100)
+  expect(drawn[0]!.bar, 'the longest name does not fit whole beside 160, so the list has 80').toBe(84)
 })
 
 test('exzed: the bar is worked out again when a group is renamed to a long name', async ({ page }) => {

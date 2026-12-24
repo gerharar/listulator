@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LANGUAGES } from '../../lib/preferences/language.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
+import { fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
 import * as groupListFit from './groupListFit.js'
 
 /**
@@ -9,11 +8,11 @@ import * as groupListFit from './groupListFit.js'
  */
 const head = (room: number, over: Partial<HeadRoom> = {}): HeadRoom => ({ room, name: 300, floor: 150, years: 100, ...over })
 
-describe('fitExzedBar (X-044, X-048): the list decides only the bar', () => {
+describe('fitExzedBar (X-044, X-048, X-052): the list decides only the bar, at any list width in any language', () => {
   /** The room a head with a 300px name and 100px of years needs for each bar: the bars are framed, 164 and 84. */
   const FULL = 300 + 100 + 164
   const SHORT_FLOOR = 150 + 84
-  const fit = (heads: HeadRoom[], listWidth = 1184) => fitExzedBar(heads, { listWidth, language: 'en' })
+  const fit = (heads: HeadRoom[]) => fitExzedBar(heads)
   const roomy = head(2000)
 
   it('keeps full bars while every head shows its name and years whole beside them', () => {
@@ -49,14 +48,14 @@ describe('fitExzedBar (X-044, X-048): the list decides only the bar', () => {
     expect(fit([head(FULL - 0.4)])).toBe('full')
   })
 
-  it.each(LANGUAGES)('takes no step at or above the cutoff in %s, whatever a head needs', (language) => {
-    const cutoff = EXZED_BAR_CUTOFF[language]
-    expect(fitExzedBar([head(0)], { listWidth: cutoff, language })).toBe('full')
-    expect(fitExzedBar([head(0)], { listWidth: cutoff - 1, language })).toBe('none')
-  })
-
-  it('has design’s cutoffs: 1376 in English, 1504 in German and Russian (X-050 item 2: X-048’s 1408 and 1536 less the 32px rows no longer indent; measured in BL-245)', () => {
-    expect(EXZED_BAR_CUTOFF).toEqual({ en: 1376, de: 1504, ru: 1504 })
+  it('has no cutoff (X-052, the owner, 2026-12-24; BL-245’s 1376 and 1504 are gone): a head with no room drops the bars, and a list with room for all keeps them, whatever the list’s width', () => {
+    expect(groupListFit).not.toHaveProperty('EXZED_BAR_CUTOFF')
+    // A list's width and language are not inputs any more: stray ones change nothing.
+    const withStray = fitExzedBar as (heads: HeadRoom[], stray: object) => ReturnType<typeof fitExzedBar>
+    const wide = { listWidth: 5000, language: 'de' }
+    expect(withStray([head(0)], wide)).toBe('none')
+    expect(withStray([roomy, head(FULL - 1)], wide)).toBe('short')
+    expect(withStray([roomy], wide)).toBe('full')
   })
 })
 
