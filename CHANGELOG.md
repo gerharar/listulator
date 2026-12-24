@@ -2,7 +2,7 @@
 
 Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [2.0.1] - 24 October 2026
+## [2.0.1] - 24 December 2026
 
 ### Fixes
 
