@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from '../../lib/preferences/language.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, QUANTUM_BAR_CUTOFF, type HeadRoom } from './groupListFit.js'
+import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
+import * as groupListFit from './groupListFit.js'
 
 /**
  * A head, in pixels: `room` is what its name, its years and its bar share (the gaps between them already taken off), `name` the whole name, `floor` its first nine characters, `years` the years with the gap before
@@ -59,10 +60,10 @@ describe('fitExzedBar (X-044, X-048): the list decides only the bar', () => {
   })
 })
 
-describe('fitQuantumBar (H-050 as restated): the list decides only the bar, one width for every head', () => {
+describe('fitQuantumBar (H-050 as changed 2026-12-24, BL-253): the list decides only the bar, one width for every head, at any list width', () => {
   const full = 180
   const least = 59
-  const fit = (heads: HeadRoom[], listWidth = 800) => fitQuantumBar(heads, { listWidth, full, least })
+  const fit = (heads: HeadRoom[]) => fitQuantumBar(heads, { full, least })
   const roomy = head(2000)
   /** A head with a 300px name and 100px of years needs this for a bar of `bar` pixels. */
   const needs = (bar: number) => 300 + 100 + bar
@@ -95,10 +96,11 @@ describe('fitQuantumBar (H-050 as restated): the list decides only the bar, one 
     expect(fit([head(needs(100), { floor: 290 })])).toBe(100)
   })
 
-  it('takes no step at 1080 and wider, whatever a head needs; the rail’s 960 is not the bar’s', () => {
-    expect(QUANTUM_BAR_CUTOFF).toBe(1080)
-    expect(fit([head(0)], 1080)).toBe(full)
-    expect(fit([head(0)], 1079)).toBe(least)
-    expect(fit([head(0)], 960)).toBe(least)
+  it('has no cutoff: a head short of room shortens the bars in a list as wide as you like (the owner, 2026-12-24; the 1080 of 2.0.0 is gone)', () => {
+    expect(groupListFit).not.toHaveProperty('QUANTUM_BAR_CUTOFF')
+    // A list's width is not an input any more: a stray one changes nothing.
+    const widest = { full, least, listWidth: 5000 } as Parameters<typeof fitQuantumBar>[1]
+    expect(fitQuantumBar([head(0)], widest)).toBe(least)
+    expect(fitQuantumBar([roomy, head(needs(120))], widest)).toBe(120)
   })
 })

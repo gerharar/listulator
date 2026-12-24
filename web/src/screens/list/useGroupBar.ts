@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { groupBarFit, groupBarLimits, type GroupBar } from '../../components/quantum/MeterBar/GroupMeter.js'
 import { useActiveLanguage } from '../../locale/LanguageProvider.js'
-import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, QUANTUM_BAR_CUTOFF, type HeadRoom } from './groupListFit.js'
+import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
 import { HEAD_GAP, measureHead, NAME_FLOOR } from './groupHeadFit.js'
 
 /** What the list needs of a group to decide the bar: its name, and its years as they read (null: none). Every group, shown, folded or filtered away. */
@@ -39,6 +39,8 @@ function createProbe() {
         const nodes = missing.map((text) => {
           const node = document.createElement(kind === 'name' ? 'b' : 'span')
           if (kind === 'years') node.className = 'q-year'
+          // Never shrunk: a few hundred names side by side are wider than the row they share, and a flex item would give way to fit, so every name read narrower the longer the list (BL-253).
+          node.style.flex = 'none'
           node.textContent = text
           name.appendChild(node)
 
@@ -58,8 +60,7 @@ function createProbe() {
 
 /**
  * The one bar width the list gives every group head (X-044 as restated by X-048; Quantum's H-050 as restated), decided from every group's data and never from the heads drawn, so that a long list picks the same bar
- * with its hardest head out of view. eX-Zed: 160, 80 or none, in a list narrower than its language's cutoff. Quantum: below a 1080px list one width in whole cells, from the whole bar down to the smallest, the one the head
- * with the least room needs; at 1080 and wider the whole bar, with nothing measured. The room is the least any drawn head has; the widths are the probe's (and, in eX-Zed, the years' character count). Worked out again
+ * with its hardest head out of view. eX-Zed: 160, 80 or none, in a list narrower than its language's cutoff. Quantum: at any list width one width in whole pixels, from the whole bar (178) down to the smallest (59), the one the head with the least room needs, so the whole bar while every head fits (H-050 as changed 2026-12-24, BL-253: no cutoff, every width is measured). The room is the least any drawn head has; the widths are the probe's (and, in eX-Zed, the years' character count). Worked out again
  * when the width, the groups, their names or years, or the language change, never on a tick: the time column's reservation (BL-160) does not move with one.
  *
  * `cols` is the element `useNarrowList` measures, the list as the cutoffs count it; `body` holds the drawn heads.
@@ -81,8 +82,8 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
 
     const { full, least } = groupBarLimits()
     let next: GroupBar = exzed ? 'full' : full
-    // Nothing is taken at the cutoff and above, so nothing is measured there.
-    if (width < (exzed ? EXZED_BAR_CUTOFF[language] : QUANTUM_BAR_CUTOFF)) {
+    // eX-Zed takes nothing at its cutoff and above, so nothing is measured there (X-052 and BL-254 take that away too); Quantum has no cutoff: every width is measured.
+    if (!exzed || width < EXZED_BAR_CUTOFF[language]) {
       probe.current ??= createProbe()
       const { cell } = drawn[0]!
       // The gap before the bar is not the head's to spend on text.
@@ -103,7 +104,7 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
         // eX-Zed's face is a fixed pitch, so the years are their characters' count; Quantum's are read.
         years: group.years ? gap + (exzed ? group.years.length * cell : spans[at++]!) : 0,
       }))
-      next = exzed ? fitExzedBar(heads, { listWidth: width, language }) : groupBarFit(fitQuantumBar(heads, { listWidth: width, full, least }))
+      next = exzed ? fitExzedBar(heads, { listWidth: width, language }) : groupBarFit(fitQuantumBar(heads, { full, least }))
     }
     if (next === current.current) return
     current.current = next

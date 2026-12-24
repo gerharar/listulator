@@ -22,12 +22,6 @@ export interface HeadRoom {
  */
 export const EXZED_BAR_CUTOFF = { en: 1376, de: 1504, ru: 1504 } satisfies Record<Language, number>
 
-/**
- * Quantum's group bars shorten only in a list narrower than this, in every language (H-050 as changed 2026-12-23, the owner). The rail and the Add row keep `NARROW_LIST_WIDTH` (960): this is the bar's own figure,
- * where a head has room for its name and years beside the whole bar (1010 German and Russian with the longest time, 990 with an ordinary one, measured 2026-12-23; room for about 20 characters of name from 1020).
- */
-export const QUANTUM_BAR_CUTOFF = 1080
-
 const fits = (head: HeadRoom, width: number) => width <= head.room + 0.5
 
 /**
@@ -42,11 +36,12 @@ export function fitExzedBar(heads: readonly HeadRoom[], { listWidth, language }:
 }
 
 /**
- * Quantum (H-050 as restated): below a 1080px list (`QUANTUM_BAR_CUTOFF`) every bar shortens to one width, the one the head with the least room needs for its whole name and years beside it, never under `least`; at 1080 and wider every bar is
- * `full`. The list decides only this width; a head's years and name are its own (`fitHeadYears`). The width is a figure in pixels, which the caller rounds to whole cells (`groupBarFit`).
+ * Quantum (H-050 as changed 2026-12-24, the owner; BL-253): at any list width every bar has one width, the one the head with the least room needs for its whole name and years beside it, never over `full` and never
+ * under `least`; so it is `full` while every head fits and shortens only when one does not. There is no cutoff: any cutoff makes a list that gets wider lose text where the bars jump back to full. The list decides
+ * only this width; a head's years and name are its own (`fitHeadYears`). The width is a figure in pixels, which the caller rounds to a whole pixel (`groupBarFit`). The rail and the Add row's second line keep
+ * `NARROW_LIST_WIDTH` (960); that is not the bar's.
  */
-export function fitQuantumBar(heads: readonly HeadRoom[], { listWidth, full, least }: { listWidth: number; full: number; least: number }): number {
-  if (listWidth >= QUANTUM_BAR_CUTOFF) return full
+export function fitQuantumBar(heads: readonly HeadRoom[], { full, least }: { full: number; least: number }): number {
   const spare = heads.reduce((smallest, head) => Math.min(smallest, head.room - head.name - head.years), full)
 
   return Math.max(least, spare)
