@@ -374,13 +374,24 @@ test('quantum: widening takes the bar back, never undoing a step on the way', as
     await expectQuantumList(page)
     // Wider takes steps back, never forward: read again until it has settled (the years are decided a render after the bar; on a loaded WebKit runner the first read can still be the narrower list's, run 51393644384).
     const previous = before
-    await expect
-      .poll(async () => {
-        const read = await quantumHeads(page)
+    try {
+      await expect
+        .poll(async () => {
+          const read = await quantumHeads(page)
 
-        return read[0]!.bar >= previous[0]!.bar - 0.5 && read.every((head, at) => Number(head.years) >= Number(previous[at]!.years))
-      }, { message: `the bar and the years at ${width} are not behind those of the narrower list` })
-      .toBe(true)
+          return read[0]!.bar >= previous[0]!.bar - 0.5 && read.every((head, at) => Number(head.years) >= Number(previous[at]!.years))
+        }, { message: `the bar and the years at ${width} are not behind those of the narrower list` })
+        .toBe(true)
+    } catch (error) {
+      // BL-232, a second face (run 51575385269, WebKit, 2026-12-24: this poll, at 1600, never held for 5s; it passed on the retry): the message said only "behind the narrower list". Which head was behind, in what,
+      // and whether two drawn frames change it (the observer is delivered when the page draws) is what tells a stale reading of the narrower list from a decision that is stuck.
+      const shown = (heads: Awaited<ReturnType<typeof quantumHeads>>) => heads.map((head) => `${head.bar}${head.years ? '+years' : ''}`).join(' ')
+      const stale = await quantumHeads(page)
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+      const kicked = await quantumHeads(page)
+      const inner = await page.evaluate(() => [window.innerWidth, window.innerHeight])
+      throw new Error(`${error instanceof Error ? error.message : String(error)}\nthe window is ${inner.join(' x ')}, the list ${await listWidth(page)}px wide; the narrower list had [${shown(previous)}], now [${shown(stale)}], after two frames [${shown(kicked)}]; heads: ${JSON.stringify(kicked)}`, { cause: error })
+    }
     before = await quantumHeads(page)
   }
   expect(before[0]!.bar).toBeCloseTo(QUANTUM_FULL, 0)
