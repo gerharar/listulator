@@ -235,6 +235,7 @@ html {
   --c-mark-bad-ink: var(--card);
   --c-mark-bad-mark: var(--card);
   --c-complete-ink: var(--gold);
+  --c-meter-start: var(--accentDeep);
   --c-meter-filled: var(--accent);
   --c-meter-empty: var(--barEmpty);
   --c-meter-complete: linear-gradient(90deg, var(--goldDeep), var(--gold) 28%, var(--goldLite) 50%, var(--gold) 72%, var(--goldDeep));

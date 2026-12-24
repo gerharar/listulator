@@ -21,6 +21,7 @@ html.theme-exzed {
   --selected: var(--zx-acc);
   --barEmpty: var(--zx-prog-dim);
   --accent: var(--zx-acc);
+  --accentDeep: var(--zx-prog);
   --accentInk: var(--zx-acc-ink);
   --pulseTint: var(--zx-paper);
   --info: var(--zx-info);

@@ -27,6 +27,7 @@ const MAPPING = {
   selected: 'acc',
   barEmpty: 'prog-dim',
   accent: 'acc',
+  accentDeep: 'prog',
   accentInk: 'acc-ink',
   pulseTint: 'paper',
   info: 'info',
@@ -65,8 +66,8 @@ function quantumColourTokens(): string[] {
 }
 
 describe('eX-Zed’s colour mapping', () => {
-  it('is read: 32 Quantum colour tokens (`field` and `done` retired in 61.2), 32 roles', () => {
-    expect(Object.keys(MAPPING)).toHaveLength(32)
+  it('is read: 33 Quantum colour tokens (`field` and `done` retired in 61.2, `accentDeep` added by H-053), 32 roles', () => {
+    expect(Object.keys(MAPPING)).toHaveLength(33)
     expect(roles.size).toBe(32)
     expect(mapped.length).toBeGreaterThan(0)
   })
@@ -81,7 +82,7 @@ describe('eX-Zed’s colour mapping', () => {
     expect(values).toEqual([`var(--zx-${role})`])
   })
 
-  it('maps nothing but the 32 tokens, so no stray override hides in the file', () => {
+  it('maps nothing but the 33 tokens, so no stray override hides in the file', () => {
     expect(mapped.map((d) => d.property.slice(2)).sort()).toEqual(Object.keys(MAPPING).sort())
   })
 

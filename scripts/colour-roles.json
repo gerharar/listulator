@@ -1,7 +1,7 @@
 {
   "source": {
     "what": "design's tokens.json `color.roles`: the Quantum design system and the eX-Zed design system",
-    "quantumUsage": "H-040 (owner, 2026-12-03; H-041, 2026-12-05: three splits, c-veil, c-meter and c-scrim's busy slot; H-042, 2026-12-05: c-done-row merged into c-surface, c-field a line role, c-current's bar; H-044, 2026-12-07: chips by kind, c-mark-new added, c-mark-info is c-mark-ongoing, c-chip-line is c-chip; H-045, 2026-12-07: every control at rest on rule, c-selected a tint (selected) with an accent edge, ruleSolid): every element takes one colour role by what it is; each theme fills every slot. Quantum's slots name its colour tokens (or a non-colour treatment in brackets). eX-Zed and Moebius fill the same names in their own design systems. 60.0 (2026-12-13): the map's unexplained rows take today's value: slots added (c-control and c-link quiet ink, c-toggle choice ink and plat ground, c-text-2 plate, c-field invalid, c-check line, c-danger hover, c-meter track and spinner, c-pulse ink), elements moved (menu rows to c-control; a finished group, the rail and the chevron to c-text-2; the strong kicker and the platform caret to c-text; the vault card to c-line), c-header ink is ink. X-031 (2026-12-13): the tile's words to text roles, an informing icon to c-muted, the lit helper button stays c-selected in Quantum (owner).",
+    "quantumUsage": "H-040 (owner, 2026-12-03; H-041, 2026-12-05: three splits, c-veil, c-meter and c-scrim's busy slot; H-042, 2026-12-05: c-done-row merged into c-surface, c-field a line role, c-current's bar; H-044, 2026-12-07: chips by kind, c-mark-new added, c-mark-info is c-mark-ongoing, c-chip-line is c-chip; H-045, 2026-12-07: every control at rest on rule, c-selected a tint (selected) with an accent edge, ruleSolid): every element takes one colour role by what it is; each theme fills every slot. Quantum's slots name its colour tokens (or a non-colour treatment in brackets). eX-Zed and Moebius fill the same names in their own design systems. 60.0 (2026-12-13): the map's unexplained rows take today's value: slots added (c-control and c-link quiet ink, c-toggle choice ink and plat ground, c-text-2 plate, c-field invalid, c-check line, c-danger hover, c-meter track and spinner, c-pulse ink), elements moved (menu rows to c-control; a finished group, the rail and the chevron to c-text-2; the strong kicker and the platform caret to c-text; the vault card to c-line), c-header ink is ink. X-031 (2026-12-13): the tile's words to text roles, an informing icon to c-muted, the lit helper button stays c-selected in Quantum (owner). 62.2 (2026-12-15): the read-only platform chip to c-chip; tab, Home row and rail item hover to c-hover (no underline).",
     "exzedUsage": "H-040 to H-045 (owner, 2026-12-03/05/07): every element takes one colour role by what it is. eX-Zed's values for Quantum's 45 roles; names, groups, meanings and slots are Quantum's design system's (1797180329-66d8, v81). Each slot names the eX-Zed token it takes, or the drawing in words where eX-Zed draws a pattern. X-020, X-021, X-022, X-030.",
     "tokens": [
       "bg",
@@ -13,11 +13,10 @@
       "rule",
       "ruleSolid",
       "fill",
-      "field",
       "hover",
-      "done",
       "barEmpty",
       "accent",
+      "accentDeep",
       "accentInk",
       "selected",
       "pulseTint",
@@ -278,7 +277,7 @@
         "ink": "ctl",
         "line": "(none: a secondary in a box wears brackets, and the brackets are its edge, X-022)",
         "quiet ink": "ctl (eX-Zed has no quieter control: `ink2` is text and never reacts, D47)",
-        "menu row": "words `ctl` (X-030); the skin menu's rows keep the chip's 2px `frame` (X-022), the ⋯ menu's rows have no edge (items in a list)"
+        "menu row": "words `ctl` (X-030); the skin menu's rows and the ⋯ menu's rows are both boxes with a 2px `frame` edge (X-022, X-038)"
       }
     },
     "c-toggle": {
@@ -325,7 +324,7 @@
       },
       "exzed": {
         "ink": "ctl",
-        "hover": "acc block, acc-ink (also open and focused)"
+        "hover": "acc block, acc-ink (also while its popover is open); keyboard focus is the 2px acc ring, not the block (X-035)"
       }
     },
     "c-disabled": {
@@ -342,7 +341,7 @@
     "c-hover": {
       "group": "States",
       "meaning": "Under the pointer: a row, an option, a link, a button.",
-      "elements": ".q-item[data-pointer], .q-combo-list li:hover, About rows and links, secondary buttons, the jump rail stub and fold on hover (moved from c-current, H-042), an opener whose popover is open ([aria-expanded=true]: the facet dropdown, the platform chip, the skin button, an icon button, a secondary or quiet button), kept while it is open (H-045 addendum)",
+      "elements": ".q-item[data-pointer], .q-combo-list li:hover, About rows and links, secondary buttons, the jump rail stub and fold on hover (moved from c-current, H-042), an opener whose popover is open ([aria-expanded=true]: the facet dropdown, the platform chip, the skin button, an icon button, a secondary or quiet button), kept while it is open (H-045 addendum); a tab, a Home row and a rail item under the pointer (the wash, no tab underline; owner, 2026-12-15)",
       "quantum": {
         "ground": "hover",
         "ink": "(unchanged)",
@@ -442,7 +441,7 @@
         "look": "opacity (--o-dragging)"
       },
       "exzed": {
-        "look": "dither: the dragged row's content (and a dragged group head's) through the 2px checker, every other pixel, in its own colours on the paper: mask repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0/4px 4px. No colour of its own, no alpha (X-020 Q1, the owner: option A)."
+        "look": "dither: the dragged row's content (and a dragged group head's) through a 1px checker, so every 2px font pixel is half drawn, in its own colours on the paper: mask repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0/2px 2px. No colour of its own, no alpha (X-020 Q1, the owner: option A; X-036, the owner: the 1px checker)."
       }
     },
     "c-primary": {
@@ -567,7 +566,7 @@
     "c-chip": {
       "group": "Marks",
       "meaning": "A chip that only informs: an attribute, a count, a key not tested yet. Filled, no edge: an edge means a control (H-044; was c-chip-line, an outline).",
-      "elements": ".q-tag.kind, In My Lists (.q-vb-mine), Free key needed (.q-key-chip), .q-count-chip, .q-vb-count, .q-key-pill (untested, testing)",
+      "elements": ".q-tag.kind, In My Lists (.q-vb-mine), Free key needed (.q-key-chip), .q-count-chip, .q-vb-count, .q-key-pill (untested, testing), Preview's read-only platform chip (.q-plat.readonly; owner, 2026-12-15)",
       "quantum": {
         "ground": "fill",
         "ink": "ink2"
@@ -636,10 +635,11 @@
     },
     "c-meter": {
       "group": "Marks",
-      "meaning": "The progress meter's colours (its shape stays each theme's: 20 cells, the four-band bar).",
-      "elements": "MeterBar (.q-meter), its cells and its finished state (H-041); track: the import bar's track (.q-pbar-track); spinner: .q-spinner (60.0)",
+      "meaning": "The progress meter's colours (its shape is each theme's: Quantum's is a solid bar, H-053).",
+      "elements": "MeterBar (.q-meter): the fill runs one way from start to filled; its finished state (H-041); track: the import bar's track (.q-pbar-track); spinner: .q-spinner (60.0)",
       "quantum": {
         "filled": "accent",
+        "start": "accentDeep",
         "empty": "barEmpty",
         "complete": "gold ramp (goldDeep → gold → goldLite → gold → goldDeep)",
         "frame": "(none)",

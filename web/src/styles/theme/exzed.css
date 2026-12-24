@@ -491,6 +491,7 @@ html.theme-exzed {
   --c-mark-bad-ink: var(--zx-chip-ink);
   --c-mark-bad-mark: var(--zx-paper);
   --c-complete-ink: var(--zx-ink);
+  --c-meter-start: var(--zx-prog);
   --c-meter-filled: var(--zx-prog);
   --c-meter-empty: var(--zx-prog-dim);
   --c-meter-complete: linear-gradient(90deg, var(--zx-ok), var(--zx-ok) 28%, var(--zx-ok) 50%, var(--zx-ok) 72%, var(--zx-ok));
