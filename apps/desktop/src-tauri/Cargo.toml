@@ -16,13 +16,13 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.1", features = ["isolation"] }
+tauri-build = { version = "2.8.1", features = ["isolation"] }
 
 [dependencies]
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
-tauri = { version = "2.12.1", features = ["isolation"] }
+tauri = { version = "2.13.1", features = ["isolation"] }
 tauri-plugin-log = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
 # The SQL plugin's own database library, named here only so `src/vacuum.rs` can give a database file its free space back at start (BL-151):
@@ -45,10 +45,11 @@ tauri-plugin-window-state = "2"
 # 2.13.3 is 2.13.2 (the version the design read) with `minisign-verify` 0.3, which also rejects a non-canonical signature.
 # 2.14.0 (BL-116, 2026-10-20) was read the same way: `permissions/`, `commands.rs` and `lib.rs` are identical to 2.13.3, so the webview's
 # reach is unchanged; Windows differs only in the text of the error when `ShellExecuteW` refuses to start the installer.
+# 2.14.1 asks for `tauri` 2.12 or newer and was kept when `tauri` went to 2.13.1 (Phase 65.2, 2026-12-24); its own source did not change.
 tauri-plugin-updater = "~2.14.0"
 
 
 [dev-dependencies]
 # Only for the tests of `sql_batch.rs`: a mock app that runs the SQL plugin's own commands, so the batch command can be compared with
 # them value for value (53.1). The feature adds no crate; it only compiles `tauri::test`.
-tauri = { version = "2.12.1", features = ["isolation", "test"] }
+tauri = { version = "2.13.1", features = ["isolation", "test"] }
