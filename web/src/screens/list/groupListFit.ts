@@ -18,9 +18,9 @@ export interface HeadRoom {
 
 /**
  * eX-Zed's group bars shorten only in a list narrower than this, one figure a language (X-047, X-048): the narrowest list where, the rail open and every bar 160, a head has room for about 20 characters of name beside
- * the language's longest time text. Design's figures; 64.4 measures them and the measured numbers win. A language without a figure does not type-check.
+ * the language's longest time text. Design's figures (X-050 item 2: X-048's 1408 and 1536 less the 32px a row no longer indents); measured in 64.4 (1404 and 1532) and again in BL-245 (a head's room grew by exactly 32px: 1372 and 1500, on the 8px grid of windows 1376 and 1504), and the measured numbers win. A language without a figure does not type-check.
  */
-export const EXZED_BAR_CUTOFF = { en: 1408, de: 1536, ru: 1536 } satisfies Record<Language, number>
+export const EXZED_BAR_CUTOFF = { en: 1376, de: 1504, ru: 1504 } satisfies Record<Language, number>
 
 /**
  * Quantum's group bars shorten only in a list narrower than this, in every language (H-050 as changed 2026-12-23, the owner). The rail and the Add row keep `NARROW_LIST_WIDTH` (960): this is the bar's own figure,

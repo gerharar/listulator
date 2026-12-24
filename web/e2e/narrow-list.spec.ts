@@ -560,9 +560,9 @@ const spectrumHeads = (page: Page) =>
 const listWidth = (page: Page) => page.evaluate(() => document.querySelector('.q-list-cols')!.clientWidth)
 const BAR_STEP = { none: 0, 84: 1, 164: 2 } as const
 const stepOf = (bar: number | null) => BAR_STEP[bar === null ? 'none' : (bar as 84 | 164)]
-/** design's cutoffs (X-048), measured in 64.4. */
-const EXZED_CUTOFF_EN = 1408
-const EXZED_CUTOFF_DE = 1536
+/** design's cutoffs (X-048, moved by X-050 item 2: a head's fixed parts are 32px narrower), measured in 64.4 and again in BL-245: the head's room grew by exactly 32px in all three languages, so 1404 and 1532 became 1372 and 1500, and the 8px grid of windows gives 1376 and 1504. */
+const EXZED_CUTOFF_EN = 1376
+const EXZED_CUTOFF_DE = 1504
 
 /** The list owes one bar width, in one column, and it is the one X-048 gives: 160 while every head fits whole, else 80 while every head keeps nine characters, else none; at the cutoff and above 160. */
 async function expectList(page: Page, cutoff = EXZED_CUTOFF_EN, checkRule = true) {
@@ -714,25 +714,25 @@ test('exzed: a tick changes nothing the list or a head decided', async ({ page }
 })
 
 test('exzed: the cutoff follows the language, and the list is counted as useNarrowList counts it', async ({ page }) => {
-  // English at a 1608 window: a list of 1408, so no step is taken whatever a head needs.
-  await open(page, 'exzed', { width: 1608, height: 900 })
-  expect(await listWidth(page)).toBe(1408)
+  // English at a 1576 window: a list of 1376, so no step is taken whatever a head needs.
+  await open(page, 'exzed', { width: 1576, height: 900 })
+  expect(await listWidth(page)).toBe(1376)
   expect((await expectList(page)).map((head) => head.bar)).toEqual([164, 164, 164])
 
   // One pixel less and the long name takes the bars down.
-  await page.setViewportSize({ width: 1607, height: 900 })
+  await page.setViewportSize({ width: 1575, height: 900 })
   await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
-  expect(await listWidth(page)).toBe(1407)
+  expect(await listWidth(page)).toBe(1375)
 })
 
-test('exzed in German: a list of 1408 is below its cutoff (1536), and a list of 1536 is not', async ({ page }) => {
+test('exzed in German: a list of 1408 is below its cutoff (1504), and a list of 1504 is not', async ({ page }) => {
   await open(page, 'exzed', { width: 1608, height: 900 }, { language: 'de' })
   expect(await listWidth(page)).toBe(1408)
   await expect.poll(async () => (await spectrumHeads(page))[0]!.bar).not.toBe(164)
   await expectList(page, EXZED_CUTOFF_DE)
 
-  await page.setViewportSize({ width: 1736, height: 900 })
-  expect(await listWidth(page)).toBe(1536)
+  await page.setViewportSize({ width: 1704, height: 900 })
+  expect(await listWidth(page)).toBe(1504)
   await expect.poll(async () => (await spectrumHeads(page)).map((head) => head.bar)).toEqual([164, 164, 164])
 })
 

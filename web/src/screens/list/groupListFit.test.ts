@@ -54,8 +54,8 @@ describe('fitExzedBar (X-044, X-048): the list decides only the bar', () => {
     expect(fitExzedBar([head(0)], { listWidth: cutoff - 1, language })).toBe('none')
   })
 
-  it('has design’s cutoffs: 1408 in English, about 1536 in German and Russian (X-048; to be measured in 64.4)', () => {
-    expect(EXZED_BAR_CUTOFF).toEqual({ en: 1408, de: 1536, ru: 1536 })
+  it('has design’s cutoffs: 1376 in English, 1504 in German and Russian (X-050 item 2: X-048’s 1408 and 1536 less the 32px rows no longer indent; measured in BL-245)', () => {
+    expect(EXZED_BAR_CUTOFF).toEqual({ en: 1376, de: 1504, ru: 1504 })
   })
 })
 
