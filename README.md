@@ -8,23 +8,24 @@ Listulator is a personal **progress tracker** for media franchises and (pseudo-)
 
 ## Why?
 
-Because I got tired of forgetting which Boards Of Canada album I should listen to next, figuring out which LEGO game comes next chronologically, and constantly looking up which Jackie Chan movie I should watch after the one I just finished. There are apps for tracking reading orders and watchlists, but they're all built around a single medium: movies, comic books, games, and so on. The thing is, all these forms of media compete for the same limited amount of your entertainment time, and your choice lies across many categories, not just within one. The app also has four helper buttons, each offering suggestions tailored to a specific need.
+Because I got tired of forgetting which Boards Of Canada album I should listen to next, figuring out which LEGO game comes next chronologically, and constantly looking up which Jackie Chan movie I should watch after the one I just finished. There are apps for tracking reading orders and watchlists, but they're all built around a single medium: movies, comic books, games, and so on. Meanwhile, all these forms of media compete for the same limited amount of your entertainment time, and your choice lies across many categories, not just within one.
 
 For neuroscience nerds, here are two specific things the app helps with:
 1. [Cognitive offloading](https://pubmed.ncbi.nlm.nih.gov/27542527/)
 2. Overcoming the [paradox of choice](https://en.wikipedia.org/wiki/The_Paradox_of_Choice)
 
-This is what a real list looks like:
+This is what a real list looks like in the default Quantum theme:
 
-![List screen](app-screen-list.png)
+![List screen, Quantum](app-screen-list.png)
+
 
 ### Was this made by AI or a human?
 
-Both. I'm a Product Manager with 17+ years of PM experience. Over the years, I've worked with engineers to take several products from zero to being used by millions of websites. I've learned many things from working alongside smart people, and I wanted to see what I could build on my own with modern LLM tools -- without any extra meatbags. This is the result. Along the way, I've picked up a lot about different tools and frameworks, and I'm happy with how Listulator turned out so far.
+Both. I'm a Product Manager with 17+ years of PM experience. Over the years, I've worked with engineers to take several products from zero to being used by millions of websites. I've learned many things from working alongside smart people, and I wanted to see what I could build on my own with modern LLM tools -- without any extra meatbags. This is the result. 
 
-My main tools for building Listulator are Claude Code, Claude Design, and my own experience, not "vibes". I'm using [production-grade SDLC framework](https://skills.addy.ie/) with time-tested TDD approach to make sure the app is stable, works properly and can be updated in the future without coming apart at the seams. The app passed several AI-assisted security and code audits plus my own review on its way to the first release, and I've already got some juicy plans for the next versions.
+My main tools for building Listulator are Claude Code, Claude Design, and my own experience, not "vibes". I'm using [production-grade SDLC framework](https://skills.addy.ie/) with time-tested BDD/TDD approach to make sure the app is stable, works properly, and can be updated in the future without coming apart at the seams.
 
-If you need a Senior Product Manager that can built stuff 0-to-1 using LLMs, or just want to talk about agentic product building, ping me on [LinkedIn](https://www.linkedin.com/in/akugaevskiy). With that out of the way, let's get back to the app, shall we?
+If you need a Principal / Senior Product Manager that can built stuff 0-to-1 using LLMs, or just want to talk about agentic product building, ping me on [LinkedIn](https://www.linkedin.com/in/akugaevskiy). With that out of the way, let's get back to the app, shall we?
 
 
 ## How does Listulator work?
@@ -90,7 +91,7 @@ Bottom line: I can add either/both if there's demand and someone presents a clea
 <details>
 <summary><strong>Q: Is Listulator free?</strong></summary>
 
-A: Listulator is free to use and will remain so. Most APIs used by Listulator connectors have a hard requirement of non-commercial use only, so I couldn't monetize Listulator app itself, even if I wanted to.
+A: Listulator is free to use and will remain so. Most APIs used by Listulator connectors have a hard requirement of non-commercial use only, so I couldn't monetize Listulator app itself even if I wanted to.
  
 </details>
 
@@ -125,7 +126,7 @@ If someone **really** needs this and is willing to share their PodChaser API key
 <details>
 <summary><strong>Q: Does the app collect any usage data?</strong></summary>
 
-A: The app collects no usage telemetry -- I see no reason to collect usage data that wouldn't inform any meaningful decisions. Everything stays on your computer; see [Your local data](#your-local-data) for data location and removal.
+A: The app collects no usage telemetry -- I see no reason for it at the moment. Everything stays on your computer; see [Your local data](#your-local-data) for data location and removal.
 </details>
 
 <a name="list-vault"></a>

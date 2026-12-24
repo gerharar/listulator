@@ -296,7 +296,7 @@ export const en = {
     /** The three-way status picker and the sentence under it (the same words the status chip's hover uses). */
     statusPicker: {
       notKnown: 'Schrödinger',
-      notKnownNote: 'When you have no idea if new stuff is coming our or not',
+      notKnownNote: 'When you have no idea if new stuff is coming out or not',
       ongoingNote: 'New stuff is coming out',
       completeNote: 'Nothing new will come out',
     },
@@ -393,10 +393,10 @@ export const en = {
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
       autoCheck: 'Check my lists for new items at start',
-      autoCheckTip: 'When Listulator starts, it looks once a day at the lists that come from a source and tells you which have something new. It never changes a list by itself: you choose Update List',
+      autoCheckTip: 'When Listulator starts, it checks once a day if the lists that come from a source have an update',
       /** eX-Zed only (X-006). The label is the owner's (2026-11-11); the tooltip is design's proposal (the owner may change it). */
       spectrumBorder: 'Show Spectrum border',
-      spectrumBorderTip: 'Above 2560px the app stops growing; the space around it shows dim tape-loading stripes. Off: plain black.',
+      spectrumBorderTip: 'Above 2560px the app stops growing. You can fill the space around it with classic tape-loading stripes. Off: plain black.',
       /** Design answer 12 (2026-11-12): on Lotus the switch is disabled, and this is its tooltip. */
       spectrumBorderLotusTip: "Lotus has no border: its paper runs to the screen's edges.",
       language: 'Interface Language',
