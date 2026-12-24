@@ -16,10 +16,12 @@ import { TOKENS_JSON_PATH } from './generateTokens.js'
  * The Quantum file again on 2026-12-16, at version `1797425024-cc41` (design system v89, its answers to H-042 to H-045): `field` and `done` are gone from it. The eX-Zed file has not changed.
  * The Quantum file again on 2026-12-19, at version `1797703566-23fe`: `sheet-max` is 680 (it was 640), the one change. The eX-Zed file has not changed.
  * The eX-Zed file on 2026-12-20 (64.1), at version `1797775099-7958`: `window-min` is 1136 (it was 1080, X-046), the one change.
+ * Both on 2026-12-24 (BL-251, H-053 and X-053): the Quantum file at version `1798132547-b83a` (`accentDeep`, `c-meter`'s `start` slot, `meter-w`, `meter-w-lg` and `meter-w-min` in place of the cell tokens), the eX-Zed file at
+ * version `1798133922-00ec` (wording only: the progress meter's meaning, two usage lines).
  */
 const SNAPSHOTS = [
-  { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 50_418, sha256: 'a008ac6e3b1a16358f7f1f2214f68ad5ea5b63b9beee02b94800badcf485f582' },
-  { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_352, sha256: '1e7130f7bc7fa3b39969c18a809d82830229a0a4900fb1718748fe7218056a20' },
+  { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 51_038, sha256: '8e679bcaaf66c0a6d6522fe3c99e3dfd050ac8a321df7f09b2cd405b7ab1559c' },
+  { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_313, sha256: '66a13cefb037db12d336151159c6437a2da2005f77c50c5ab3f31eb7f6d7002c' },
 ] as const
 
 describe('the token snapshots are design’s files, byte for byte (62.0)', () => {

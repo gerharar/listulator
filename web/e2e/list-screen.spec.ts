@@ -71,7 +71,7 @@ for (const [mediaType, arrives] of [
   })
 }
 
-test('the header bar is 20 cells with the percentage beside it, and is no button (H-024)', async ({ page }) => {
+test('the header bar is one solid bar with the percentage beside it, and is no button (H-024, H-053)', async ({ page }) => {
   const title = `e2e list-screen bar ${Date.now()}`
   const id = await makeList(page.request, 'tv', title)
 
@@ -82,7 +82,7 @@ test('the header bar is 20 cells with the percentage beside it, and is no button
 
     const bar = page.locator('.q-progress.header .q-meter')
     await expect(bar).toHaveAttribute('role', 'img')
-    await expect(bar).toHaveAttribute('style', /--n:\s*20\b/)
+    await expect(bar).toHaveClass(/\bnone\b/)
     await expect(page.locator('.q-progress.header .q-pct')).toHaveText('0%')
 
     // It explains nothing and is not a control: no button, no dialog on a click, not in the tab order.
@@ -90,10 +90,10 @@ test('the header bar is 20 cells with the percentage beside it, and is no button
     await bar.click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
-    // Ticking one of three items lights floor(1/3 × 20) = 6 cells and reads 33%.
+    // Ticking one of three items fills a third of the bar, exactly (318 / 3 = 106px), and reads 33%.
     await page.getByText('Episode 1').click()
     await expect(page.locator('.q-progress.header .q-pct')).toHaveText('33%')
-    await expect(bar).toHaveAttribute('style', /--f:\s*6\b/)
+    expect((await bar.locator('.q-meter-fill').boundingBox())!.width).toBeCloseTo(106, 1)
   } finally {
     await page.request.delete(`/api/lists/${id}`)
   }

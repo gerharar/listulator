@@ -1,36 +1,29 @@
 /*
- * design-system/components/MeterBar, ported from `barStyle()` in the
- * reference engine. ONE masked element: a fill gradient cut into segments
- * by a repeating mask, driven entirely by the `--n`/`--f` custom
- * properties the component sets inline. Twelve separately-boxed cells
- * snap to device pixels independently — that's what made the gaps read
- * as 1px here, 3px there; a single masked element can't drift. On a screen
- * at a fractional scale (125%) the cell and the gap are sized in whole device
- * pixels too, or the 8.75px cells still alternate between 8 and 9.
+ * design-system/components/MeterBar (H-053, owner 2026-12-24): one solid bar, filled to the exact share done. No cells, no gaps, no frame, no rounded ends.
+ *  - 178 x 14 in a row, 318 x 18 in the list header, the same at every screen scale (`--meter-w`, `--meter-w-lg`); a group head's bar is any whole pixel from 59 to 178, its slot's width (`.q-meter-slot`).
+ *  - the track is `barEmpty`; the fill is a child element, `--p` percent of the bar (MeterBar sets it, unrounded), at least 3px once anything is done and leaving at least 3px empty until
+ *    everything is: a started list never looks empty and an unfinished one never looks full. It runs one way, `accentDeep` at its start to `accent` at its end, over the filled part.
+ *  - finished (`.full`): the gold ramp over the whole bar, no fill element. No other bar has a light middle: gold stays the reward.
  */
 .q-meter {
-  /* `--w` and `--pitch` are set inline by MeterBar: whole device pixels at this screen's scale (see `meterCellSizes`). These are the design's own, for 100%. */
-  --w: 7px;
-  --pitch: calc(var(--w) + 2px);
   display: block;
-  width: calc(var(--n) * var(--pitch) - (var(--pitch) - var(--w)));
+  width: var(--meter-w);
   height: var(--cell-h);
-  background-image: linear-gradient(
-    90deg,
-    var(--c-meter-filled) 0 calc(var(--f) * var(--pitch)),
-    var(--c-meter-empty) calc(var(--f) * var(--pitch))
-  );
-  /* Hard edges: the tile is a whole number of device pixels, so there is nothing left to soften. */
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) var(--pitch));
-  mask-image: repeating-linear-gradient(90deg, #000 0 var(--w), transparent var(--w) var(--pitch));
+  background: var(--c-meter-empty);
 }
 .q-meter.lg {
-  --w: 14px;
+  width: var(--meter-w-lg);
   height: var(--cell-h-lg);
+}
+.q-meter-fill {
+  display: block;
+  height: 100%;
+  width: clamp(3px, calc(var(--p) * 1%), calc(100% - 3px));
+  background: linear-gradient(90deg, var(--c-meter-start), var(--c-meter-filled));
 }
 .q-meter.full {
   /* The gold ramp is the role's: goldDeep, gold 28%, goldLite 50%, gold 72%, goldDeep (`--c-meter-complete`). */
-  background-image: var(--c-meter-complete);
+  background: var(--c-meter-complete);
 }
 
 /* The percentage right after the bar (H-024): the gap to the bar is the sentence's own 8px. */

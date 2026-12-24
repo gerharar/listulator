@@ -57,11 +57,12 @@ describe('HomeRow', () => {
     expect(document.querySelector('.q-meter')?.classList.contains('full')).toBe(true)
   })
 
-  it('reads “0%” with 20 empty cells on an empty list (owner, 2026-10-31)', () => {
+  it('reads “0%” with an empty bar on an empty list (owner, 2026-10-31)', () => {
     render(<HomeRow title="A" description={null} mark={null} status={null} done={0} total={0} minutesLeft={0} onOpen={vi.fn()} />)
 
     expect(document.querySelector('.q-pct')?.textContent).toBe('0%')
-    expect((document.querySelector('.q-meter') as HTMLElement).style.getPropertyValue('--f')).toBe('0')
+    expect(document.querySelector('.q-meter')?.classList.contains('none')).toBe(true)
+    expect(document.querySelector('.q-meter-fill')).toBeNull()
   })
 
   describe('the time left, on hover or keyboard focus of the bar, percentage and count (H-024)', () => {

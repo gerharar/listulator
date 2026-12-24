@@ -304,11 +304,12 @@ describe('ListScreen header', () => {
     expect(screen.getByText('✓ Done (for now)')).toBeTruthy()
   })
 
-  it('draws the header bar as 20 cells with the percentage beside it, and nothing to explain on hover (H-024)', async () => {
+  it('draws the header bar as one solid bar with the percentage beside it, and nothing to explain on hover (H-024, H-053)', async () => {
     await open(detail({ items: [item(), item()] }))
 
     const bar = document.querySelector('.q-meter') as HTMLElement
-    expect(bar.style.getPropertyValue('--n')).toBe('20')
+    expect(bar.classList.contains('none')).toBe(true)
+    expect(bar.querySelector('.q-meter-fill')).toBeNull()
     expect(bar.nextElementSibling?.textContent).toBe('0%')
     expect(bar.closest('button')).toBeNull()
     expect(bar.getAttribute('aria-label')).toBe('0 of 2 done')

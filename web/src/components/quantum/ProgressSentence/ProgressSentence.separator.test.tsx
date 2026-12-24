@@ -52,7 +52,7 @@ describe('the percentage beside the bar (H-024)', () => {
     expect(container.querySelector('.q-meter')?.classList.contains('full')).toBe(true)
   })
 
-  it('draws the same 20 cells for a 7-item and a 598-item list', () => {
+  it('draws the same bar for a 7-item and a 598-item list at the same share, filled to the exact share (H-053, X-053)', () => {
     const cells = (done: number, total: number) => {
       const { container } = render(
         <OverlayManagerProvider>
@@ -62,14 +62,16 @@ describe('the percentage beside the bar (H-024)', () => {
       const style = (container.querySelector('.q-meter') as HTMLElement).style
       cleanup()
 
-      return [style.getPropertyValue('--n'), style.getPropertyValue('--f')]
+      return [Number(style.getPropertyValue('--p')), style.getPropertyValue('--fill')] as const
     }
 
-    expect(cells(3, 7)).toEqual(['20', '8'])
-    expect(cells(299, 598)).toEqual(['20', '10'])
-    expect(cells(1, 598)).toEqual(['20', '1'])
-    expect(cells(597, 598)).toEqual(['20', '19'])
-    expect(cells(598, 598)).toEqual(['20', '20'])
+    expect(cells(3, 7)[0]).toBeCloseTo(42.857, 3)
+    expect(cells(3, 7)[1]).toBe('138px')
+    expect(cells(299, 598)).toEqual([50, '160px'])
+    expect(cells(3, 6)).toEqual([50, '160px'])
+    expect(cells(1, 598)[1]).toBe('4px')
+    expect(cells(597, 598)[1]).toBe('316px')
+    expect(cells(598, 598)).toEqual([100, '320px'])
   })
 
   it('reads “<1%” for 1 of 598 and “99%” for 597 of 598', () => {
@@ -118,7 +120,7 @@ describe('the percentage beside the bar (H-024)', () => {
     expect(container.querySelector('.q-meter')?.classList.contains('full')).toBe(true)
   })
 
-  it('draws the same 20 cells for a 7-item and a 598-item list', () => {
+  it('draws the same bar for a 7-item and a 598-item list at the same share, filled to the exact share (H-053, X-053)', () => {
     const cells = (done: number, total: number) => {
       const { container } = render(
         <OverlayManagerProvider>
@@ -128,14 +130,16 @@ describe('the percentage beside the bar (H-024)', () => {
       const style = (container.querySelector('.q-meter') as HTMLElement).style
       cleanup()
 
-      return [style.getPropertyValue('--n'), style.getPropertyValue('--f')]
+      return [Number(style.getPropertyValue('--p')), style.getPropertyValue('--fill')] as const
     }
 
-    expect(cells(3, 7)).toEqual(['20', '8'])
-    expect(cells(299, 598)).toEqual(['20', '10'])
-    expect(cells(1, 598)).toEqual(['20', '1'])
-    expect(cells(597, 598)).toEqual(['20', '19'])
-    expect(cells(598, 598)).toEqual(['20', '20'])
+    expect(cells(3, 7)[0]).toBeCloseTo(42.857, 3)
+    expect(cells(3, 7)[1]).toBe('138px')
+    expect(cells(299, 598)).toEqual([50, '160px'])
+    expect(cells(3, 6)).toEqual([50, '160px'])
+    expect(cells(1, 598)[1]).toBe('4px')
+    expect(cells(597, 598)[1]).toBe('316px')
+    expect(cells(598, 598)).toEqual([100, '320px'])
   })
 
   it('reads “<1%” for 1 of 598 and “99%” for 597 of 598', () => {

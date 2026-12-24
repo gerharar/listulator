@@ -3,8 +3,8 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 import { decodePng } from './pngPixels.js'
 
 /**
- * The progress bar in eX-Zed (57.11a; X-008 and the ProgressBar card, with D22), on the real screens, in both engines and all six skins. One fixed-width bar for every list: 20 steps of 5% (`floor(done / total x 20)`, at
- * least one once started, at most 19 until done), a 2px black frame (`chip-ink`) round a 160 by 16 inside (8px a step) on a Home row and a group head, and 320 by 24 (16px a step) in the list header; the fill is solid
+ * The progress bar in eX-Zed (57.11a; X-008 and the ProgressBar card, with D22), on the real screens, in both engines and all six skins. One fixed-width bar for every list: filled to the exact share, to the nearest 2px (X-053: `2 × round(done / total × width / 2)`, at
+ * least 4px once started, at least 4px empty until done), a 2px black frame (`chip-ink`) round a 160 by 16 inside on a Home row and a group head, and 320 by 24 in the list header; the fill is solid
  * `prog`, the rest a 2px dither of `prog-dim` and `paper` (D22: Glemt's 1.4:1 is fixed by texture, not by colour). The percentage is 8px after it, 4 characters right-aligned, 16px, and stays `ink` at 100%. Read in pixels:
  * every 2px cell of the inside is named and compared. The finished bar (57.11b) is the four-band stripe, read cell by cell against design's two SVG files themselves (`art/finished-bar-*.svg`, byte for byte), in the Home row, the
  * list header and a group head; a bar that BECOMES finished is the stripe at once (its 320ms FLASH step, 57.11b, was dropped by the owner at Checkpoint H: it read as a slow load).
@@ -73,12 +73,12 @@ function lettered(line: Rgb[], roles: { prog: Rgb; dim: Rgb; paper: Rgb }): stri
 }
 
 /**
- * A bar read by structure (see `driftingRaster`): the fill is solid `prog` up to its steps (its last cell may read as the dither's); past it every cell is `dim` or `paper`; every dither cell differs from the one under it; a row has at most one
+ * A bar read by structure (see `driftingRaster`): the fill is solid `prog` up to its fill (its last cell may read as the dither's); past it every cell is `dim` or `paper`; every dither cell differs from the one under it; a row has at most one
  * place where two neighbours are alike (a slip of the tile); and where the tile has not slipped yet (the first 56 columns) the phase is the card's: `dim` where column plus row is odd.
  */
-function expectBarByStructure(read: Rgb[][], step: number, steps: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
+function expectBarByStructure(read: Rgb[][], fill: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
   const bad: string[] = []
-  const first = (steps * step) / 2
+  const first = fill / 2
   read.forEach((line, row) => {
     let alike = 0
     line.forEach((got, col) => {
@@ -100,13 +100,13 @@ function expectBarByStructure(read: Rgb[][], step: number, steps: number, roles:
   expect(bad.slice(0, 5), `${what}: ${bad.length} faults; row 0 reads ${lettered(read[0]!, roles)}`).toEqual([])
 }
 
-/** Names the inside of a bar of `steps` filled steps: the fill solid `prog`; the rest the 2px checker of `prog-dim` (the cell right of or under a `paper` one) and `paper`, as the card's tile starts at the inside's corner. */
-function expectBar(read: Rgb[][], step: number, steps: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
-  if (driftingRaster()) return expectBarByStructure(withoutLastColumn(read), step, steps, roles, what)
+/** Names the inside of a bar whose fill is `fill` px wide (X-053): the fill solid `prog`; the rest the 2px checker of `prog-dim` (the cell right of or under a `paper` one) and `paper`, as the card's tile starts at the inside's corner. */
+function expectBar(read: Rgb[][], fill: number, roles: { prog: Rgb; dim: Rgb; paper: Rgb }, what: string) {
+  if (driftingRaster()) return expectBarByStructure(withoutLastColumn(read), fill, roles, what)
   const bad: string[] = []
   read.forEach((line, row) =>
     line.forEach((got, col) => {
-      const want = col * 2 < steps * step ? roles.prog : (col + row) % 2 === 1 ? roles.dim : roles.paper
+      const want = col * 2 < fill ? roles.prog : (col + row) % 2 === 1 ? roles.dim : roles.paper
       if (!same(got, want)) bad.push(`(${col},${row}) got ${got} want ${want}`)
     }),
   )
@@ -116,7 +116,7 @@ function expectBar(read: Rgb[][], step: number, steps: number, roles: { prog: Rg
 const frameOf = (bar: Locator) => bar.evaluate((el) => { const s = getComputedStyle(el); return { width: s.borderTopWidth, style: s.borderTopStyle, colour: s.borderTopColor } })
 
 for (const skin of SKINS) {
-  test(`${skin}: a Home row's bar is 160 by 16 in a 2px frame, 8px a step: 0, 1 step when started, 8 of 20, 19 until done; the percentage is 8px after it`, async ({ page }) => {
+  test(`${skin}: a Home row's bar is 160 by 16 in a 2px frame, filled to the nearest 2px: none, 4px when started, 68px for 3 of 7, 156px until done; the percentage is 8px after it`, async ({ page }) => {
     const stamp = `${skin}-${test.info().project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     const made = {
       none: [`Prog none ${stamp}`, 7, 0],
@@ -134,14 +134,14 @@ for (const skin of SKINS) {
       const chipInk = rgbOf(await token(page, '--zx-chip-ink'))
       expect(contrast(roles.prog, roles.paper), 'the fill reads against the paper (D22)').toBeGreaterThanOrEqual(3)
 
-      for (const [kind, steps] of [['none', 0], ['first', 1], ['third', 8], ['almost', 19]] as const) {
+      // 1 of 300 is 0.5px, so the 4px floor; 3 of 7 is 68.57px, so 68; 299 of 300 is 159.47px, so the 156px ceiling (4px stay empty).
+      for (const [kind, fill] of [['none', 0], ['first', 4], ['third', 68], ['almost', 156]] as const) {
         const row = page.locator('.q-home-row', { hasText: made[kind][0] })
         const bar = row.locator('.q-meter')
         const box = (await bar.boundingBox())!
         expect([box.width, box.height], `${kind}: 160 by 16 inside a 2px frame`).toEqual([164, 20])
         expect(await frameOf(bar), `${kind}: the frame`).toEqual({ width: '2px', style: 'solid', colour: `rgb(${chipInk.join(', ')})` })
-        expect(await bar.evaluate((el) => getComputedStyle(el).maskImage), `${kind}: no cells cut by a mask`).toBe('none')
-        expectBar(await cells(bar, 2, 160, 16), 8, steps, roles, kind)
+        expectBar(await cells(bar, 2, 160, 16), fill, roles, kind)
         const pct = (await row.locator('.q-pct').boundingBox())!
         expect(pct.x - (box.x + box.width), `${kind}: 8px between the bar and the percentage`).toBe(8)
       }
@@ -150,7 +150,7 @@ for (const skin of SKINS) {
     }
   })
 
-  test(`${skin}: the list header's bar is 320 by 24 in a 2px frame, 16px a step, and a group head's is the row size`, async ({ page }) => {
+  test(`${skin}: the list header's bar is 320 by 24 in a 2px frame, filled to the nearest 2px (138px for 3 of 7), and a group head's is the row size`, async ({ page }) => {
     const title = `Prog header ${skin}-${test.info().project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     const id = await makeList(page.request, title, 7, 3)
     try {
@@ -164,7 +164,8 @@ for (const skin of SKINS) {
       const header = page.locator('.q-progress.header .q-meter')
       const box = (await header.boundingBox())!
       expect([box.width, box.height], 'the header bar: 320 by 24 inside the frame').toEqual([324, 28])
-      expectBar(await cells(header, 2, 320, 24), 16, 8, roles, 'the header bar')
+      // 3 of 7 of 320 is 137.14px; the nearest 2px is 138 (it was 128 in 5% steps).
+      expectBar(await cells(header, 2, 320, 24), 138, roles, 'the header bar')
 
       // The line is as tall as its bar (28px), so no part of it sits on a half pixel (the dot's own line was 23.188px high and its box fell on .406).
       const parts = await page.locator('.q-progress.header > *').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [el.className, r.top % 1, r.height % 1] }))
@@ -173,7 +174,7 @@ for (const skin of SKINS) {
       const group = page.locator('.q-group .q-meter').first()
       const small = (await group.boundingBox())!
       expect([small.width, small.height], 'the group head: the row size').toEqual([164, 20])
-      expectBar(await cells(group, 2, 160, 16), 8, 8, roles, 'the group head')
+      expectBar(await cells(group, 2, 160, 16), 68, roles, 'the group head')
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }

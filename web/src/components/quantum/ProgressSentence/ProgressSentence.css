@@ -25,6 +25,10 @@
   justify-content: flex-end;
   min-width: 0;
 }
+/* Quantum's group bar is its slot's whole width, anything from 59 to 178px (H-053); eX-Zed's has a width of its own (`exzed-progress.css`, higher in specificity). */
+.q-meter-slot > .q-meter {
+  width: 100%;
+}
 .q-count {
   font: var(--type-figure) var(--font-mono);
   font-variant-numeric: tabular-nums;

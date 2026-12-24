@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { groupBarFit, groupBarLimits, type GroupBar } from '../../components/quantum/MeterBar/GroupMeter.js'
-import { useDevicePixelRatio } from '../../lib/useDevicePixelRatio.js'
 import { useActiveLanguage } from '../../locale/LanguageProvider.js'
 import { EXZED_BAR_CUTOFF, fitExzedBar, fitQuantumBar, QUANTUM_BAR_CUTOFF, type HeadRoom } from './groupListFit.js'
 import { HEAD_GAP, measureHead, NAME_FLOOR } from './groupHeadFit.js'
@@ -69,8 +68,7 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
   const theme = useTheme()
   const exzed = theme === 'exzed'
   const language = useActiveLanguage()
-  const scale = useDevicePixelRatio()
-  const [bar, setBar] = useState<GroupBar>(exzed ? 'full' : groupBarLimits(scale).full)
+  const [bar, setBar] = useState<GroupBar>(exzed ? 'full' : groupBarLimits().full)
   const current = useRef<GroupBar>(bar)
   const probe = useRef<ReturnType<typeof createProbe> | null>(null)
 
@@ -81,7 +79,7 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
     // Nothing laid out, or no head drawn to read the room from: the decision stays what it was.
     if (width === 0 || drawn.length === 0) return
 
-    const { full, least } = groupBarLimits(scale)
+    const { full, least } = groupBarLimits()
     let next: GroupBar = exzed ? 'full' : full
     // Nothing is taken at the cutoff and above, so nothing is measured there.
     if (width < (exzed ? EXZED_BAR_CUTOFF[language] : QUANTUM_BAR_CUTOFF)) {
@@ -105,7 +103,7 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
         // eX-Zed's face is a fixed pitch, so the years are their characters' count; Quantum's are read.
         years: group.years ? gap + (exzed ? group.years.length * cell : spans[at++]!) : 0,
       }))
-      next = exzed ? fitExzedBar(heads, { listWidth: width, language }) : groupBarFit(fitQuantumBar(heads, { listWidth: width, full, least }), scale)
+      next = exzed ? fitExzedBar(heads, { listWidth: width, language }) : groupBarFit(fitQuantumBar(heads, { listWidth: width, full, least }))
     }
     if (next === current.current) return
     current.current = next

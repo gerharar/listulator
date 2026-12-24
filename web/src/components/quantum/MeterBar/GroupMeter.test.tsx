@@ -1,59 +1,32 @@
 // @vitest-environment jsdom
-import { act, cleanup, render } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
 import { ThemeContext } from '../DocumentTheme/ThemeContext.js'
-import { GroupMeter, meterFit } from './GroupMeter.js'
+import { GroupMeter, groupBarFit, groupBarLimits, METER_WIDTH, METER_WIDTH_MIN } from './GroupMeter.js'
 
-/** jsdom lays nothing out: the slot's width is given, and the observer is called by hand. */
-let width = 0
-let resized: (() => void)[] = []
-beforeEach(() => {
-  width = 0
-  resized = []
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width)
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(private readonly callback: () => void) {}
-      observe() {
-        resized.push(this.callback)
-      }
-      disconnect() {}
-    },
-  )
-})
-afterEach(() => {
-  cleanup()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
+afterEach(cleanup)
 
-const resize = (next: number) => {
-  width = next
-  act(() => resized.forEach((callback) => callback()))
-}
-const px = (sizes: { cell: number; gap: number }) => 20 * (sizes.cell + sizes.gap) - sizes.gap
-
-describe('meterFit (H-050): a group head’s bar, shortened in whole cells', () => {
-  it('is the designed 7px cell and 2px gap when there is room', () => {
-    expect(meterFit(178, 1)).toEqual({ cell: 7, gap: 2 })
-    expect(meterFit(500, 1)).toEqual({ cell: 7, gap: 2 })
+describe('groupBarFit (H-050, H-053): a group head’s bar is any whole pixel from 59 to 178', () => {
+  it('is the whole bar, 178, when there is room', () => {
+    expect(groupBarFit(178)).toBe(178)
+    expect(groupBarFit(500)).toBe(178)
   })
 
-  it('takes the widest whole-pixel cells that fit, down to 2px cells with 1px gaps (59px)', () => {
-    expect(px(meterFit(177, 1))).toBe(158)
-    expect(px(meterFit(100, 1))).toBe(98)
-    expect(meterFit(59, 1)).toEqual({ cell: 2, gap: 1 })
-    expect(meterFit(10, 1)).toEqual({ cell: 2, gap: 1 })
+  it('takes the width itself, a whole pixel, between the two limits', () => {
+    expect(groupBarFit(177)).toBe(177)
+    expect(groupBarFit(100)).toBe(100)
+    expect(groupBarFit(59)).toBe(59)
   })
 
-  it('keeps every cell and gap a whole number of device pixels at 125%', () => {
-    for (const slot of [63.2, 90, 140, 173.6]) {
-      const { cell, gap } = meterFit(slot, 1.25)
-      expect(Number.isInteger(Math.round(cell * 1.25 * 1000) / 1000)).toBe(true)
-      expect(Number.isInteger(Math.round(gap * 1.25 * 1000) / 1000)).toBe(true)
-      expect(px({ cell, gap })).toBeLessThanOrEqual(slot + 0.01)
-    }
+  it('never goes under 59, and rounds a fraction to the pixel', () => {
+    expect(groupBarFit(10)).toBe(59)
+    expect(groupBarFit(120.4)).toBe(120)
+    expect(groupBarFit(120.6)).toBe(121)
+  })
+
+  it('has the tokens’ limits: 178 and 59 at every screen scale', () => {
+    expect(groupBarLimits()).toEqual({ full: 178, least: 59 })
+    expect([METER_WIDTH, METER_WIDTH_MIN]).toEqual([178, 59])
   })
 })
 
@@ -68,17 +41,16 @@ const drawn = (theme: 'quantum' | 'exzed', done: number, short?: boolean) => {
 }
 
 describe('GroupMeter', () => {
-  it('is the whole bar before it has a width, and follows the slot under Quantum', () => {
+  it('is a solid bar in its slot under Quantum, never short', () => {
     const bar = drawn('quantum', 1)
-    expect(bar().style.getPropertyValue('--w')).toBe('7px')
-    resize(100)
-    expect(bar().style.getPropertyValue('--w')).toBe('3px')
+
+    expect(bar().querySelectorAll('.q-meter-fill')).toHaveLength(1)
     expect(bar().classList.contains('short')).toBe(false)
+    expect(bar().parentElement?.classList.contains('q-meter-slot')).toBe(true)
   })
 
-  it('is 160 or 80 under eX-Zed as its head says, whatever its slot measures (X-042)', () => {
+  it('is 160 or 80 under eX-Zed as its head says (X-042)', () => {
     const full = drawn('exzed', 1)
-    resize(100)
     expect(full().classList.contains('short')).toBe(false)
     expect(full().querySelector('svg')).toBeNull()
 

@@ -3,7 +3,7 @@ import { HINTED_COLUMN_SLACK, hintedByRunner } from './runnerHinting.js'
 
 /**
  * H-050 (Quantum) and X-041 (eX-Zed), design's answers to the 800 x 600 check (2026-12-19): what gives way in a narrow list, in order: the jump rail starts folded under a 960px list; a group head's bar gets
- * shorter (Quantum 178 down to 59 in whole cells, eX-Zed 160 then 80) before a name is cut, so a group name keeps 9 characters and an item title 12 wherever they fit; counts, times, chips and icons never
+ * shorter (Quantum 178 down to 59, any whole pixel, eX-Zed 160 then 80) before a name is cut, so a group name keeps 9 characters and an item title 12 wherever they fit; counts, times, chips and icons never
  * shrink, and nothing scrolls sideways. There is no CSS minimum on a name: where the floor cannot fit (eX-Zed at 1184 beside a 256 rail) a minimum would push the row sideways. Quantum's Add row wraps under 960.
  * eX-Zed is designed from 1184, so its narrow case is measured there. Mocked API, so no list is written.
  */
@@ -195,8 +195,6 @@ const heads = (page: Page, full: number) =>
           bar,
           short: name.scrollWidth - name.getBoundingClientRect().width,
           lost: name.scrollWidth - name.getBoundingClientRect().width - head.querySelector('.q-group-fill')!.getBoundingClientRect().width + (whole - bar),
-          cell: parseFloat(meter.style.getPropertyValue('--w')),
-          pitch: parseFloat(meter.style.getPropertyValue('--pitch')),
         }
       }),
     full,
@@ -261,7 +259,7 @@ const QUANTUM_LEAST = 59
 /** Quantum's group bars shorten only in a list narrower than this (H-050, 2026-12-23): the bar's own cutoff, not the rail's 960. */
 const QUANTUM_BAR_CUTOFF = 1080
 
-/** The list owes one bar width, in one column; below the cutoff it is the width the head with the least room needs, in whole cells (a step is 20px), and at the cutoff and wider the whole bar. */
+/** The list owes one bar width, in one column; below the cutoff it is the width the head with the least room needs, to the pixel (H-053; it was whole cells, a step of 20px), and at the cutoff and wider the whole bar. */
 async function expectQuantumList(page: Page) {
   await expect
     .poll(async () => {
@@ -279,7 +277,7 @@ async function expectQuantumList(page: Page) {
       } else {
         const least = Math.min(...drawn.map((head) => head.spare))
         if (bar > Math.max(QUANTUM_LEAST, least) + 0.5) problems.push(`a ${bar}px bar, but the head with the least room leaves ${least}`)
-        if (bar < Math.min(QUANTUM_FULL, least) - 20.5 && bar > QUANTUM_LEAST + 0.5) problems.push(`a ${bar}px bar, shorter than the ${least} the least head leaves allows`)
+        if (bar < Math.min(QUANTUM_FULL, least) - 1.5 && bar > QUANTUM_LEAST + 0.5) problems.push(`a ${bar}px bar, shorter than the ${least} the least head leaves allows`)
       }
 
       return problems
@@ -295,7 +293,7 @@ test('quantum at 800 x 600: names keep their floors, every head has one bar widt
   await expectNoSidewaysScroll(page, SHORT_WINDOW.width)
   const drawn = await expectQuantumList(page)
 
-  // The long name leaves no room for even the smallest bar beside it, so every head has the smallest: 20 whole cells, never under 59.
+  // The long name leaves no room for even the smallest bar beside it, so every head has the smallest: 59px, never under.
   expect(drawn.map((head) => head.bar)).toEqual([QUANTUM_LEAST, QUANTUM_LEAST, QUANTUM_LEAST])
   // A head's years are its own: "Part 1" keeps them, the long name drops them whole before it is cut.
   expect(drawn[0]).toMatchObject({ years: true, cut: false })

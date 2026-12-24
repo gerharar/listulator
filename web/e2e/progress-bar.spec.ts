@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { settled } from './groupLineMarks.js'
 
 /**
- * Canvas H-024 (owner, 2026-10-31) in a real browser, in both engines: every bar is 20 cells of 5% whatever the list's size, the percentage sits
+ * Canvas H-024 (owner, 2026-10-31) in a real browser, in both engines: every bar is one solid bar filled to the exact share whatever the list's size (H-053; it was 20 cells of 5%), the percentage sits
  * beside it, the count is the count alone, and My Lists reads "41% (25/60)" in columns that line up across categories, with the time left in a
  * tooltip above the cluster. The unit tests have the rules; this has what only a browser's layout and a real list can say. (The header bar
  * is no button, the box and the column have their own specs: `list-screen`, `time-left-setting`, `time-left-column`.) Real writes on the dev
@@ -31,7 +31,7 @@ const stampFor = (browserName: string) => `${browserName}-${Date.now()}-${Math.r
 
 const remove = (page: Page, ...lists: Made[]) => Promise.all(lists.map((list) => page.request.delete(`/api/lists/${list.id}`)))
 
-/** What a row's cluster shows: the lit cells, the percentage text, its colour, the count text, and where each sits. */
+/** What a row's cluster shows: the bar and its fill, the percentage text, its colour, the count text, and where each sits. */
 const cluster = (page: Page, title: string) =>
   page
     .locator('.q-home-row', { hasText: title })
@@ -47,8 +47,8 @@ const cluster = (page: Page, title: string) =>
       probe.remove()
 
       return {
-        cells: meter.style.getPropertyValue('--n').trim(),
-        lit: meter.style.getPropertyValue('--f').trim(),
+        fill: meter.querySelector('.q-meter-fill')?.getBoundingClientRect().width ?? 0,
+        none: meter.classList.contains('none'),
         full: meter.classList.contains('full'),
         percent: pct.textContent,
         percentIsGold: getComputedStyle(pct).color === gold,
@@ -60,7 +60,7 @@ const cluster = (page: Page, title: string) =>
       }
     })
 
-test('a 7-item and a 150-item list draw the same 20-cell bar, on My Lists and in the list header, with floor-rounded cells and percentage', async ({ page, browserName }) => {
+test('a 7-item and a 150-item list draw the same solid bar, on My Lists and in the list header, filled to the exact share, with a floored percentage', async ({ page, browserName }) => {
   const stamp = stampFor(browserName)
   const small = await makeList(page.request, 'tv', `Zz bar small ${stamp}`, 7, 3)
   const large = await makeList(page.request, 'game', `Zz bar large ${stamp}`, 150, 75)
@@ -71,25 +71,28 @@ test('a 7-item and a 150-item list draw the same 20-cell bar, on My Lists and in
     const a = await cluster(page, small.title)
     const b = await cluster(page, large.title)
 
-    // 20 cells for both, the same width; 3 of 7 is 42% and floor(3/7 x 20) = 8 cells (rounding would give 43% and 9), 75 of 150 is 50% and 10.
-    expect([a.cells, b.cells]).toEqual(['20', '20'])
-    expect(a.meterWidth).toBeCloseTo(b.meterWidth, 1)
-    expect([a.percent, a.lit, a.count]).toEqual(['42%', '8', '(3/7)'])
-    expect([b.percent, b.lit, b.count]).toEqual(['50%', '10', '(75/150)'])
+    // The same 178px for both; 3 of 7 reads 42% (rounding would give 43%) and fills 3/7 of the bar exactly, 76.3px; 75 of 150 reads 50% and fills 89px.
+    expect(a.meterWidth).toBeCloseTo(178, 1)
+    expect(b.meterWidth).toBeCloseTo(178, 1)
+    expect([a.percent, a.count]).toEqual(['42%', '(3/7)'])
+    expect([b.percent, b.count]).toEqual(['50%', '(75/150)'])
+    expect(a.fill).toBeCloseTo((178 * 3) / 7, 1)
+    expect(b.fill).toBeCloseTo(89, 1)
 
-    // Opened, the header bar is the same width again, and a group head's bar is 20 cells with its own percentage.
+    // Opened, the header bar is the same width again (318px), and a group head's bar is solid with its own percentage.
     const headerWidths: number[] = []
-    for (const [list, percent] of [[small, '42%'], [large, '50%']] as const) {
+    for (const [list, percent, share] of [[small, '42%', 3 / 7], [large, '50%', 0.5]] as const) {
       await page.locator('.q-home-row', { hasText: list.title }).click()
       await expect(page.getByRole('heading', { name: new RegExp(list.title) })).toBeVisible()
       const header = page.locator('.q-progress.header .q-meter')
       // The layer drums in: a measurement made while it moves is of a scaled bar.
       await settled(page)
       headerWidths.push((await header.boundingBox())!.width)
-      await expect(header).toHaveAttribute('style', /--n:\s*20\b/)
+      expect((await header.boundingBox())!.width).toBeCloseTo(318, 1)
+      expect((await header.locator('.q-meter-fill').boundingBox())!.width).toBeCloseTo(318 * share, 1)
       await expect(page.locator('.q-progress.header .q-pct')).toHaveText(percent)
       await expect(header).not.toHaveAttribute('tabindex', /.*/)
-      await expect(page.locator('.q-group').first().locator('.q-meter')).toHaveAttribute('style', /--n:\s*20\b/)
+      await expect(page.locator('.q-group').first().locator('.q-meter .q-meter-fill')).toHaveCount(1)
       await expect(page.locator('.q-group').first().locator('.q-pct')).toHaveText(percent)
       await page.locator('.q-layer-tab').first().click()
       await expect(page.locator('.q-home-row', { hasText: list.title })).toBeVisible()
@@ -103,7 +106,7 @@ test('a 7-item and a 150-item list draw the same 20-cell bar, on My Lists and in
   }
 })
 
-test('the edges: one done reads <1% and lights one cell, one short of all lights 19 and reads 99%, all done is 20 gold cells and a gold 100%', async ({ page, browserName }) => {
+test('the edges: one done reads <1% and shows 3px, one short of all reads 99% and leaves 3px empty, all done is the gold bar and a gold 100%, an empty list has no fill', async ({ page, browserName }) => {
   const stamp = stampFor(browserName)
   const started = await makeList(page.request, 'game', `Zz edge started ${stamp}`, 150, 1)
   const almost = await makeList(page.request, 'game', `Zz edge almost ${stamp}`, 150, 149)
@@ -115,16 +118,18 @@ test('the edges: one done reads <1% and lights one cell, one short of all lights
     await expect(page.locator('.q-home-row', { hasText: `${stamp}` })).toHaveCount(4)
 
     const one = await cluster(page, started.title)
-    expect([one.lit, one.percent, one.full, one.percentIsGold]).toEqual(['1', '<1%', false, false])
+    expect([one.percent, one.full, one.percentIsGold]).toEqual(['<1%', false, false])
+    expect(one.fill).toBeCloseTo(3, 1)
 
     const nearly = await cluster(page, almost.title)
-    expect([nearly.lit, nearly.percent, nearly.full, nearly.percentIsGold]).toEqual(['19', '99%', false, false])
+    expect([nearly.percent, nearly.full, nearly.percentIsGold]).toEqual(['99%', false, false])
+    expect(nearly.fill).toBeCloseTo(178 - 3, 1)
 
     const all = await cluster(page, done.title)
-    expect([all.lit, all.cells, all.percent, all.full, all.percentIsGold]).toEqual(['20', '20', '100%', true, true])
+    expect([all.percent, all.full, all.percentIsGold, all.fill]).toEqual(['100%', true, true, 0])
 
     const none = await cluster(page, empty.title)
-    expect([none.lit, none.cells, none.percent, none.count, none.full]).toEqual(['0', '20', '0%', '(0/0)', false])
+    expect([none.none, none.fill, none.percent, none.count, none.full]).toEqual([true, 0, '0%', '(0/0)', false])
   } finally {
     await remove(page, started, almost, done, empty)
   }
