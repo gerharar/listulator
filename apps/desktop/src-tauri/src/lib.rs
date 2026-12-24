@@ -3,6 +3,8 @@ use std::sync::Mutex;
 
 mod backup;
 mod close_hold;
+#[cfg(test)]
+mod database_upgrade;
 mod fullscreen;
 mod isolation_csp;
 mod navigation;

@@ -1,0 +1,10 @@
+[package]
+name = "make-old-stack-databases"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+sqlx = { version = "=0.8.6", default-features = false, features = ["sqlite", "runtime-tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

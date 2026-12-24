@@ -1,0 +1,113 @@
+//! Makes the two fixture databases of Phase 65.5 with the OLD stack: sqlx 0.8.6 on libsqlite3-sys 0.30.1, which is SQLite 3.46.0, the
+//! engine the 2.0.x app shipped. The files are what the app leaves behind: WAL mode, the schema in the main file, the newest rows only in the
+//! `-wal` beside it (the app was not closed cleanly, or the checkpoint had not run).
+//!
+//! Usage: make-old-stack-databases <the repo's server/drizzle folder> <output folder>
+use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode};
+use sqlx::{Connection, SqliteConnection};
+use std::path::{Path, PathBuf};
+
+const USERS: usize = 1;
+const LISTS: usize = 12;
+const ITEMS_PER_LIST: usize = 60;
+const T0: i64 = 1_767_225_600_000; // 2026-01-01T00:00:00Z
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+  let args: Vec<String> = std::env::args().collect();
+  let migrations_dir = PathBuf::from(&args[1]);
+  let out = PathBuf::from(&args[2]);
+  let work = out.join("work");
+  let _ = std::fs::remove_dir_all(&work);
+  std::fs::create_dir_all(&work)?;
+
+  let mut files: Vec<PathBuf> = std::fs::read_dir(&migrations_dir)?.map(|entry| entry.unwrap().path()).filter(|path| path.extension().is_some_and(|e| e == "sql")).collect();
+  files.sort();
+  assert_eq!(files.len(), 24, "the migrations changed: this recipe knows 0000 to 0023");
+
+  let database = work.join("listulator.sqlite");
+  let mut c = SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(&database).create_if_missing(true).journal_mode(SqliteJournalMode::Wal)).await?;
+  let version: String = sqlx::query_scalar("select sqlite_version()").fetch_one(&mut c).await?;
+  println!("SQLite {version}");
+  assert_eq!(version, "3.46.0", "this must run on the old stack");
+  // Nothing is moved from the log into the file unless this script says so.
+  sqlx::query("PRAGMA wal_autocheckpoint = 0").execute(&mut c).await?;
+  sqlx::query("CREATE TABLE IF NOT EXISTS __local_migrations (tag text PRIMARY KEY NOT NULL, applied_at integer NOT NULL)").execute(&mut c).await?;
+
+  // Up to 0014: where an older install (the 1.x lists, before groups) stood.
+  for file in &files[..15] {
+    apply(&mut c, file).await?;
+  }
+  checkpoint(&mut c).await?;
+  insert_lists(&mut c).await?;
+  copy_out(&work, &out, "v1.4.1-mid")?;
+
+  checkpoint(&mut c).await?;
+  for file in &files[15..] {
+    apply(&mut c, file).await?;
+  }
+  // A last change the app made in this session: progress, which stays in the log.
+  sqlx::query("UPDATE list_items SET consumed_at = $1, updated_at = $1 WHERE id IN ('l01-i001', 'l01-i002', 'l02-i001')").bind(T0 + 9_000_000).execute(&mut c).await?;
+  copy_out(&work, &out, "v1.4.1")?;
+
+  c.close().await?;
+  let _ = std::fs::remove_dir_all(&work);
+  println!("lists {LISTS}, items {}, users {USERS}", LISTS * ITEMS_PER_LIST);
+
+  Ok(())
+}
+
+async fn apply(c: &mut SqliteConnection, file: &Path) -> Result<(), Box<dyn std::error::Error>> {
+  let sql = std::fs::read_to_string(file)?;
+  let tag = file.file_stem().unwrap().to_string_lossy().to_string();
+  let mut tx = c.begin().await?;
+  for statement in sql.split("--> statement-breakpoint").map(str::trim).filter(|s| !s.is_empty()) {
+    assert!(!statement.to_uppercase().contains("PRAGMA FOREIGN_KEYS"), "{tag}: a rebuild file: this recipe does not know it");
+    sqlx::query(statement).execute(&mut *tx).await?;
+  }
+  sqlx::query("INSERT INTO __local_migrations (tag, applied_at) VALUES ($1, $2)").bind(&tag).bind(T0).execute(&mut *tx).await?;
+  tx.commit().await?;
+
+  Ok(())
+}
+
+async fn checkpoint(c: &mut SqliteConnection) -> Result<(), sqlx::Error> {
+  sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)").execute(c).await.map(|_| ())
+}
+
+/// One user, twelve lists of sixty items: made-up titles, some in groups, a third of them consumed, notes on some, one dismissed item.
+async fn insert_lists(c: &mut SqliteConnection) -> Result<(), sqlx::Error> {
+  let mut tx = c.begin().await?;
+  sqlx::query("INSERT INTO users (id, is_default_local_user, created_at) VALUES ('u1', 1, $1)").bind(T0).execute(&mut *tx).await?;
+  for list in 1..=LISTS {
+    let list_id = format!("l{list:02}");
+    let media = ["movie", "tv", "game", "music"][list % 4];
+    sqlx::query("INSERT INTO lists (id, user_id, title, media_type, source, created_at, updated_at) VALUES ($1, 'u1', $2, $3, 'manual', $4, $4)")
+      .bind(&list_id).bind(format!("Fixture list {list:02} ({media})")).bind(media).bind(T0 + list as i64).execute(&mut *tx).await?;
+    for item in 1..=ITEMS_PER_LIST {
+      let consumed: Option<i64> = (item % 3 == 0).then_some(T0 + 1_000_000 * item as i64);
+      let group = (item % 5 != 0).then(|| format!("Part {}", (item - 1) / 12 + 1));
+      let notes = (item % 7 == 0).then(|| format!("A note on item {item} of list {list}: made up for the fixture, with an é, a ß and a 日本語 title elsewhere."));
+      sqlx::query(
+        "INSERT INTO list_items (id, list_id, title, order_index, time_to_consume_minutes, time_to_consume_is_estimated, consumed_at, created_at, updated_at, year, \"group\", notes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8, $9, $10, $11)",
+      )
+      .bind(format!("{list_id}-i{item:03}")).bind(&list_id)
+      .bind(if item % 11 == 0 { format!("Item {item} — Ünïcode 日本語 {list}") } else { format!("Item {item} of list {list}") })
+      .bind(item as i64).bind(20 + (item as i64 % 140)).bind(item % 4 != 0).bind(consumed).bind(T0 + item as i64)
+      .bind(1950 + (item as i64 * 7) % 75).bind(group).bind(notes)
+      .execute(&mut *tx).await?;
+    }
+  }
+  sqlx::query("INSERT INTO dismissed_items (id, list_id, external_ref, title_key, created_at) VALUES ('d1', 'l01', NULL, 'dismissed title', $1)").bind(T0).execute(&mut *tx).await?;
+  tx.commit().await
+}
+
+fn copy_out(work: &Path, out: &Path, name: &str) -> Result<(), Box<dyn std::error::Error>> {
+  std::fs::copy(work.join("listulator.sqlite"), out.join(format!("{name}.db")))?;
+  let wal = work.join("listulator.sqlite-wal");
+  assert!(std::fs::metadata(&wal)?.len() > 0, "{name}: nothing in the log");
+  std::fs::copy(wal, out.join(format!("{name}.db-wal")))?;
+
+  Ok(())
+}

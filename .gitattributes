@@ -1,2 +1,6 @@
 # The generated eX-Zed colour roles are written with LF by scripts/generateExzedTokens.ts; a checkout must read them the same way, or a Windows clone with autocrlf sees the file changed.
 web/src/styles/theme/exzed-tokens.css text eol=lf
+
+# Databases the old SQL stack wrote (Phase 65.5): bytes, never converted, on any checkout.
+apps/desktop/src-tauri/tests/fixtures/old-stack/*.db binary
+apps/desktop/src-tauri/tests/fixtures/old-stack/*.db-wal binary
