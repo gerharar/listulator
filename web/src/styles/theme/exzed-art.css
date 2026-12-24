@@ -440,13 +440,14 @@ html.theme-exzed .q-list-head .q-list-title .q-run {
   background-clip: text, border-box;
   color: transparent;
 }
-/* BL-248: the title's mark and chip stand in the run of words (the title is inline flow, not a flex row), and the marks' and the chip's own 2px margins stay: what was a 10px flex gap is
+/* BL-248, and BL-250 for the Preview's title (it has the chip only): the title's mark and chip stand in the run of words (the title is inline flow, not a flex row), and the marks' and the chip's own 2px margins stay: what was a 10px flex gap is
    10px more on the side that faces the words. */
 html.theme-exzed .q-list-title > .q-star,
 html.theme-exzed .q-list-title > .q-byhand {
   margin: 0 12px 0 2px;
 }
-html.theme-exzed .q-list-title > .q-status {
+html.theme-exzed .q-list-title > .q-status,
+html.theme-exzed .q-preview-title .q-status {
   margin: 0 2px 0 12px;
 }
 html.theme-exzed .q-list-head .q-progress.header .q-pct,

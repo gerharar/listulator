@@ -31,14 +31,20 @@
 }
 .q-preview-title {
   color: var(--c-title-ink);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  /* BL-250, as a list's title since BL-248: a run of words with the status chip after the last, so a title that wraps has its chip on its last line. It was a wrapping flex row, where a title
+     wider than the row took a line of its own and left the chip alone below it. The Preview has no star or hand. */
+  display: block;
   margin: 4px 0 0;
   font: var(--type-title) var(--font-sans);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
+}
+.q-preview-title > .q-title-tail {
+  white-space: nowrap;
+}
+.q-preview-title .q-status {
+  vertical-align: middle;
+  margin: 0 0 0 10px;
 }
 .q-preview-summary {
   margin: 8px 0 0;

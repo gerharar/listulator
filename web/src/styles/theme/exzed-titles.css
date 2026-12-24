@@ -81,7 +81,7 @@ html.theme-exzed .q-create-body {
 }
 
 /* A list's name has the gradient too (X-018, Q1: the Window card's plain `.zx-list-name` is superseded); its words sit on the header's paper cells, so the rule is in exzed-art.css (`.q-run`: the gradient is the
-   first background layer clipped to the glyphs, the paper the second). The Preview's title (a flex row of the title and its chip) is as a screen's, the chip keeping its own colour. */
+   first background layer clipped to the glyphs, the paper the second). The Preview's title (a run of words with its chip after the last, BL-250) is as a screen's, the chip keeping its own colour; its margin is with the list title's, in exzed-art.css. */
 html.theme-exzed .q-preview-title {
   margin-top: 8px;
   background: var(--title-fill);

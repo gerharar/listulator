@@ -32,6 +32,7 @@ import { useLayerStack } from '../layerStack/LayerStackContext.js'
 import { untitledListLayer } from '../layerStack/listLayer.js'
 import { useLiveRegion } from '../LiveRegion/LiveRegion.js'
 import { endForKey, endScrollTop } from '../../../screens/list/listEnds.js'
+import { titleLead, titleTail } from './titleTail.js'
 import { PREVIEW_HEIGHTS, SPECTRUM_PREVIEW_HEIGHTS, previewUnits } from './previewRows.js'
 import { GroupTriangle } from '../GroupTriangle/GroupTriangle.js'
 import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
@@ -264,8 +265,18 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
           <div className="q-preview-titles">
             <p className="q-kicker">{text.title}</p>
             <h1 className="q-preview-title">
-              {source.title}
-              {load.state === 'done' && <StatusChip status={load.preview.status ?? null} />}
+              {load.state === 'done' ? (
+                <>
+                  {titleLead(source.title)}
+                  {/* The last word and the chip stand together (BL-250): where the words fill a line the chip does not wrap alone below them, the last word goes down with it. */}
+                  <span className="q-title-tail">
+                    {titleTail(source.title)}
+                    <StatusChip status={load.preview.status ?? null} />
+                  </span>
+                </>
+              ) : (
+                source.title
+              )}
             </h1>
             {load.state === 'done' && (
               <p className="q-preview-summary">
