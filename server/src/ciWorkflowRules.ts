@@ -86,6 +86,7 @@ export interface Job {
   'continue-on-error'?: unknown
   'timeout-minutes'?: unknown
   outputs?: unknown
+  strategy?: unknown
   steps?: Step[]
 }
 
@@ -105,6 +106,32 @@ function strings(value: unknown, key = ''): [string, string][] {
   }
 
   return []
+}
+
+/**
+ * A CI job's `strategy` may do one thing: split one test run into shards (BL-243). A matrix is where a job runs (a runner, an operating
+ * system, a list read from an expression), so the only one allowed has a single key, `shard`, holding every part "1/N" to "N/N" exactly
+ * once: a part left out would silently leave that share of the tests unrun, and a part twice would run it twice. `fail-fast` is the only
+ * other key. Returns why a strategy is refused, or undefined.
+ */
+function shardStrategyProblem(strategy: unknown): string | undefined {
+  const refuse = 'may only split one test run into shards: a matrix of one key, shard, holding "1/N" to "N/N" once each (and fail-fast)'
+  if (typeof strategy !== 'object' || strategy === null || Array.isArray(strategy)) return refuse
+  const keys = Object.keys(strategy)
+  if (keys.some((key) => key !== 'fail-fast' && key !== 'matrix')) return refuse
+  const failFast = (strategy as { 'fail-fast'?: unknown })['fail-fast']
+  if (failFast !== undefined && typeof failFast !== 'boolean') return refuse
+  const matrix = (strategy as { matrix?: unknown }).matrix
+  if (typeof matrix !== 'object' || matrix === null || Array.isArray(matrix)) return refuse
+  if (Object.keys(matrix).length !== 1 || !('shard' in matrix)) return refuse
+  const shards = (matrix as { shard: unknown }).shard
+  if (!Array.isArray(shards) || shards.length < 2 || !shards.every((shard) => typeof shard === 'string' && /^[1-9]\d?\/[1-9]\d?$/.test(shard))) return refuse
+  const parts = (shards as string[]).map((shard) => shard.split('/').map(Number) as [number, number])
+  const total = parts[0]![1]
+  if (total !== shards.length || parts.some(([, of]) => of !== total)) return refuse
+  if (new Set(parts.map(([index]) => index)).size !== total || parts.some(([index]) => index < 1 || index > total)) return refuse
+
+  return undefined
 }
 
 /** Every rule a workflow breaks, as sentences; empty when it breaks none. */
@@ -249,6 +276,14 @@ export function workflowProblems(workflow: Workflow, profile: Profile = 'manual'
       const minutes = job['timeout-minutes']
       if (typeof minutes !== 'number' || minutes < 1 || minutes > MAX_CI_MINUTES) {
         problems.push(`job ${name}: timeout-minutes is ${JSON.stringify(minutes)}, not 1 to ${MAX_CI_MINUTES}`)
+      }
+    }
+  }
+  if (profile === 'ci') {
+    for (const [name, job] of jobs) {
+      if (job.strategy !== undefined) {
+        const problem = shardStrategyProblem(job.strategy)
+        if (problem) problems.push(`job ${name}: strategy ${problem}`)
       }
     }
   }

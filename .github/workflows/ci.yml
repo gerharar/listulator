@@ -84,11 +84,20 @@ jobs:
           git diff --exit-code -- THIRD-PARTY-NOTICES.txt
 
   # The browser tests, one job per engine (2026-11-22): in one job they took 51 to 58 minutes, over the 60-minute limit once the eX-Zed specs ran in every skin
-  # (BL-179); an engine each runs in parallel, in about half the time. Each starts its own app and seeds its own database. The Chromium job is the Windows app's WebView2,
-  # the WebKit job the Mac app's WKWebView.
+  # (BL-179); an engine each runs in parallel, in about half the time. The Chromium job is the Windows app's WebView2, the WebKit job the Mac app's WKWebView.
+  # BL-243 (2026-12-24): each engine is split again into six shards, `playwright test --shard=i/6`, each on its own runner with its own app and its own seeded
+  # database. Measured on the CI logs of three runs: two workers per job, no spec over 5 minutes, runner speed varying by 40%. Playwright cuts contiguous ranges of the sorted
+  # files and the heavy early ones fill shard 1, so the split is not a sixth each: projected from the measured test times the longest WebKit shard is about 27 minutes of tests at
+  # four shards, 24 at five and 20 at six (the others 11 to 14). With about 1.5 minutes of setup, WebKit's 63 to 88 minutes become about 15 to 21 and Chromium's 35 to 50 about 8 to 12;
+  # the runner minutes stay about the same (public repository: free). `server/src/ciWorkflows.guard.test.ts` pins the matrix: every part from 1/6 to 6/6, once, in both engines,
+  # and the shard handed over through `env`, never pasted into the script. `fail-fast: false` so one red shard does not hide what the others found.
   browser-chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     permissions:
       contents: read
     steps:
@@ -113,7 +122,9 @@ jobs:
           nohup sh -c 'while :; do echo "$(date +%T) $(free -m | sed -n 2p) | 5173:$(ss -ltn | grep -c ":5173 ") 3001:$(ss -ltn | grep -c ":3001 ") | $(ps -eo rss,comm --sort=-rss | sed -n 2,4p | tr -s " " | tr "\n" ";")"; sleep 5; done' > "$RUNNER_TEMP/watch.log" 2>&1 &
 
       - name: Browser tests (Chromium)
-        run: npm run test:e2e -w @listulator/web -- --project=chromium
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run test:e2e -w @listulator/web -- --project=chromium --shard="$SHARD"
 
       - name: What the runner saw (memory, ports, kills)
         if: always()
@@ -121,11 +132,16 @@ jobs:
           cat "$RUNNER_TEMP/watch.log" || true
           sudo dmesg | grep -iE 'out of memory|oom|killed process' | tail -n 20 || true
 
-  # 90 minutes, the most the CI rules allow (BL-226): at 2,439 tests the job needs about 52 minutes at the rate of the last green run, before setup and retries, and the run of
-  # 2026-12-19 was cancelled at 60 with 14 tests not run, so the report that names every failure was never printed. Chromium ran the same 2,439 in 32 minutes.
+  # WebKit is the slow engine (BL-226: 90 minutes was the most the CI rules allow, and the run of 2026-12-19 was cancelled at 60 with 14 tests not run, so the report that
+  # names every failure was never printed; the 2.0.0 release commit lost its WebKit job to the 90-minute cap). Six shards need about 15 to 21 minutes each at the speeds
+  # measured, so 45 minutes is twice what the longest needs (BL-243).
   browser-webkit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     permissions:
       contents: read
     steps:
@@ -150,7 +166,9 @@ jobs:
           nohup sh -c 'while :; do echo "$(date +%T) $(free -m | sed -n 2p) | 5173:$(ss -ltn | grep -c ":5173 ") 3001:$(ss -ltn | grep -c ":3001 ") | $(ps -eo rss,comm --sort=-rss | sed -n 2,4p | tr -s " " | tr "\n" ";")"; sleep 5; done' > "$RUNNER_TEMP/watch.log" 2>&1 &
 
       - name: Browser tests (WebKit)
-        run: npm run test:e2e -w @listulator/web -- --project=webkit
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run test:e2e -w @listulator/web -- --project=webkit --shard="$SHARD"
 
       - name: What the runner saw (memory, ports, kills)
         if: always()

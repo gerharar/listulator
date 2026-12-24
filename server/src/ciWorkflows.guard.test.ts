@@ -381,6 +381,16 @@ describe('the rules for a CI workflow, proven on hostile workflows', () => {
     expect(workflowProblems(parse(GOOD_CI), 'ci')).toEqual([])
   })
 
+  it('accept a job split into shards of one test run: one matrix key, shard, holding every part from 1/N to N/N once', () => {
+    const sharded = GOOD_CI.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        shard: ["1/3", "2/3", "3/3"]\n').replace(
+      '        run: npm ci --ignore-scripts',
+      '        env:\n          SHARD: ${{ matrix.shard }}\n        run: npm ci --ignore-scripts',
+    )
+
+    expect(sharded).not.toBe(GOOD_CI)
+    expect(workflowProblems(parse(sharded), 'ci')).toEqual([])
+  })
+
   const hostile: [string, (text: string) => string, RegExp][] = [
     ['a pull request trigger (a stranger\'s change would run here)', (t) => t.replace('  workflow_dispatch:', '  pull_request:\n  workflow_dispatch:'), /not only by a push to main/],
     ['pull_request_target (runs a stranger\'s change with this repository\'s rights)', (t) => t.replace('  workflow_dispatch:', '  pull_request_target:\n  workflow_dispatch:'), /not only by a push to main/],
@@ -412,6 +422,17 @@ describe('the rules for a CI workflow, proven on hostile workflows', () => {
     ['a secret hidden behind a } inside an expression', (t) => t.replace('        run: npm ci --ignore-scripts', "        env:\n          T: ${{ format('{0}', secrets.T) }}\n        run: npm ci --ignore-scripts"), /secret or the token/],
     ['a variable hidden behind a } inside an expression', (t) => t.replace('        run: npm ci --ignore-scripts', "        env:\n          V: ${{ format('{0}', vars.X) }}\n        run: npm ci --ignore-scripts"), /reads a repository variable/],
     ['the token spelled with brackets', (t) => t.replace('        run: npm ci --ignore-scripts', "        env:\n          T: ${{ github['token'] }}\n        run: npm ci --ignore-scripts"), /secret or the token/],
+    // BL-243: a CI job may be split into shards of one test run, and into nothing else: a matrix is where a job runs, so each of these is a decision that has to change this test.
+    ['a matrix over runners', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        os: [windows-2025]\n'), /strategy/],
+    ['a matrix that adds combinations (include)', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        shard: ["1/2", "2/2"]\n        include:\n          - shard: "9/9"\n'), /strategy/],
+    ['a matrix read from an expression', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        shard: ${{ fromJSON(github.event.inputs.x) }}\n'), /strategy/],
+    ['a shard that is not a part of a total', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        shard: ["one"]\n'), /strategy/],
+    ['shards of different totals', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        shard: ["1/2", "2/3"]\n'), /strategy/],
+    ['a shard missing (2 of 3 would leave a third of the tests unrun)', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        shard: ["1/3", "2/3"]\n'), /strategy/],
+    ['a shard twice', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      matrix:\n        shard: ["1/2", "1/2"]\n'), /strategy/],
+    ['a strategy key other than fail-fast and matrix', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      max-parallel: 1\n      matrix:\n        shard: ["1/2", "2/2"]\n'), /strategy/],
+    ['a strategy with no matrix', (t) => t.replace('    timeout-minutes: 60\n', '    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n'), /strategy/],
+    ['a shard pasted into a script', (t) => t.replace('run: npm ci --ignore-scripts', 'run: echo ${{ matrix.shard }}'), /contains \$\{\{/],
   ]
 
   it.each(hostile)('refuse %s', (_name, change, expected) => {
@@ -431,6 +452,9 @@ describe('the CI workflow (31.1)', () => {
   const workflow = loadYaml(text) as Workflow
   const runs = Object.values(workflow.jobs).flatMap((job) => (job.steps ?? []).map((step) => step.run ?? ''))
   const lines = runs.flatMap((run) => run.split('\n').map((line) => line.trim()))
+  /** The browser tests of one engine run as `npm run test:e2e … --project=<engine> --shard="$SHARD"` (BL-243: the matrix hands the shard over through env, never pasted). */
+  const testCommand = (project: string) => `npm run test:e2e -w @listulator/web -- --project=${project} --shard="$SHARD"`
+  const engineJobs = (project: string) => Object.entries(workflow.jobs).filter(([, job]) => (job.steps ?? []).some((step) => (step.run ?? '').trim() === testCommand(project)))
 
   // What it promises (docs/tasks/plan-complete.md Phase 31, 31.1): a rule that is dropped from the file must fail here.
   it.each([
@@ -454,12 +478,8 @@ describe('the CI workflow (31.1)', () => {
 
   // 2026-11-22: all of it in one job took 51 to 58 minutes (the 60-minute limit cancelled the third run, BL-179); an engine each is about half, and the limit stays.
   it('runs the browser tests in one job per engine, each on its own project, and in no other job', () => {
-    const jobsWith = (project: string) =>
-      Object.entries(workflow.jobs)
-        .filter(([, job]) => (job.steps ?? []).some((step) => (step.run ?? '').trim() === `npm run test:e2e -w @listulator/web -- --project=${project}`))
-        .map(([name]) => name)
-    const chromium = jobsWith('chromium')
-    const webkit = jobsWith('webkit')
+    const chromium = engineJobs('chromium').map(([name]) => name)
+    const webkit = engineJobs('webkit').map(([name]) => name)
 
     expect(chromium).toHaveLength(1)
     expect(webkit).toHaveLength(1)
@@ -467,24 +487,50 @@ describe('the CI workflow (31.1)', () => {
     for (const [name, job] of Object.entries(workflow.jobs)) {
       for (const step of job.steps ?? []) {
         const run = (step.run ?? '').trim()
-        if (run.startsWith('npm run test:e2e')) expect(run, `job ${name}`).toMatch(/ -- --project=(chromium|webkit)$/)
+        if (run.startsWith('npm run test:e2e')) expect(run, `job ${name}`).toMatch(/ -- --project=(chromium|webkit) --shard="\$SHARD"$/)
       }
     }
   })
 
   it('installs only the engine a browser job runs', () => {
     for (const project of ['chromium', 'webkit']) {
-      const [name] = Object.entries(workflow.jobs).find(([, job]) => (job.steps ?? []).some((step) => (step.run ?? '').trim() === `npm run test:e2e -w @listulator/web -- --project=${project}`))!
+      const [name] = engineJobs(project)[0]!
       const installs = (workflow.jobs[name]!.steps ?? []).map((step) => (step.run ?? '').trim()).filter((run) => run.includes('playwright install'))
 
       expect(installs, `job ${name}`).toEqual([`npm exec -w @listulator/web -- playwright install --with-deps ${project}`])
     }
   })
 
+  // BL-243 (step A measured it: two workers per job, no spec above 5 minutes): the whole run was 63 to 88 minutes in WebKit. Playwright cuts contiguous ranges of the sorted spec files, and the
+  // heavy early files make shard 1 the longest at any count: projected from the measured test times, the longest WebKit shard is about 27 minutes of tests at four shards, 24 at five and 20 at six.
+  // A shard that is left out silently leaves its share of the tests unrun, so the matrix is pinned to every part, once, and the same for both engines.
+  it('splits each engine\'s browser tests into six shards that together run every test once, whichever shard fails', () => {
+    for (const project of ['chromium', 'webkit']) {
+      const jobs = engineJobs(project)
+      expect(jobs, project).toHaveLength(1)
+      const [name, job] = jobs[0]!
+      const strategy = (job as { strategy?: { 'fail-fast'?: unknown; matrix?: { shard?: unknown } } }).strategy
+      const step = (job.steps ?? []).find((candidate) => (candidate.run ?? '').trim() === testCommand(project))!
+
+      expect(strategy?.matrix?.shard, `job ${name}`).toEqual(['1/6', '2/6', '3/6', '4/6', '5/6', '6/6'])
+      expect(Object.keys(strategy?.matrix ?? {}), `job ${name}`).toEqual(['shard'])
+      expect(strategy?.['fail-fast'], `job ${name}: one red shard must not hide the others' failures`).toBe(false)
+      expect(step.env, `job ${name}`).toEqual({ SHARD: '${{ matrix.shard }}' })
+    }
+  })
+
+  it('gives a shard a time limit for its share (about a sixth of an engine\'s run, 21 minutes at the slowest measured), not for the whole run', () => {
+    for (const project of ['chromium', 'webkit']) {
+      const [name, job] = engineJobs(project)[0]!
+
+      expect(job['timeout-minutes'], `job ${name}`).toBeLessThanOrEqual(45)
+    }
+  })
+
   // BL-179: the dev server died in two of five runs with nothing in the log; each browser job notes memory and the ports while it runs and prints the notes (and the kernel's kills) last, pass or fail.
   it('has each browser job watch memory and the app’s ports, and print what it saw whatever the result', () => {
     for (const project of ['chromium', 'webkit']) {
-      const [name] = Object.entries(workflow.jobs).find(([, job]) => (job.steps ?? []).some((step) => (step.run ?? '').trim() === `npm run test:e2e -w @listulator/web -- --project=${project}`))!
+      const [name] = engineJobs(project)[0]!
       const steps = workflow.jobs[name]!.steps ?? []
       const test = steps.findIndex((step) => (step.run ?? '').trim().startsWith('npm run test:e2e'))
       const watch = steps.findIndex((step) => (step.run ?? '').includes('watch.log') && (step.run ?? '').includes('nohup'))
