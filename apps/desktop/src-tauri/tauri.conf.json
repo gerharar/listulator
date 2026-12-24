@@ -27,7 +27,7 @@
         "default-src": "'self'",
         "script-src": "'self'",
         "style-src": "'self' 'sha256-YEercZJImS+vUX2bz7vkQ0aA4rtBIPLuCEWz+yraQ/g='",
-        "img-src": "'self'",
+        "img-src": "'self' data:",
         "font-src": "'self' data:",
         "connect-src": "'self' ipc: http://ipc.localhost https://api.themoviedb.org https://openlibrary.org https://en.wikipedia.org https://www.googleapis.com https://raw.githubusercontent.com",
         "object-src": "'none'",

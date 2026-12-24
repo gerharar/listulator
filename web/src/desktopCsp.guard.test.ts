@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -61,6 +61,20 @@ describe('the desktop window’s Content-Security-Policy', () => {
     expect(sources('style-src')[0]).toBe("'self'")
     expect(sources('style-src')[1]).toMatch(/^'sha256-[A-Za-z0-9+/]{43}='$/)
     expect(sources('object-src')).toEqual(["'none'"])
+  })
+
+  it('allows a data: image exactly when the stylesheets draw one (eX-Zed’s pixel icons are masks over data: SVGs)', () => {
+    // 2.0.0 shipped with `img-src 'self'` while eX-Zed drew its carets, chevrons and ticks from `data:` masks: the installed app refused them all and the icons were not drawn.
+    // The dev window and the browser specs do not apply this policy, so only this test sees it. The other way round too: when the masks move into files, `data:` goes from `img-src`.
+    const stylesheets = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name)
+
+        return statSync(path).isDirectory() ? stylesheets(path) : path.endsWith('.css') ? [path] : []
+      })
+    const drawingFromData = stylesheets(join(REPO, 'web/src')).filter((path) => /url\(\s*["']?data:image\//i.test(readFileSync(path, 'utf8')))
+
+    expect(drawingFromData.length > 0, `stylesheets with a data: image: ${drawingFromData.join(', ')}`).toBe(sources('img-src').includes('data:'))
   })
 
   it('names no wildcard anywhere', () => {
