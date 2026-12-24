@@ -46,6 +46,18 @@ describe.skipIf(!existsSync(RUNBOOK))('the release runbook', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at)
   })
 
+  it('types release:prepare as two steps, --bump and then --tag, and never without one of them (BL-243 step C)', () => {
+    const prepares = commands.filter((command) => command.script === 'release:prepare')
+    const bumpAt = text.indexOf('release:prepare -- 1.1.1 --bump`')
+    const tagAt = text.indexOf('release:prepare -- 1.1.1 --tag`')
+
+    expect(prepares.length).toBeGreaterThanOrEqual(3)
+    expect(prepares.filter(({ rest }) => !/ --(bump|tag)\b/.test(rest))).toEqual([])
+    expect(bumpAt).toBeGreaterThanOrEqual(0)
+    expect(tagAt).toBeGreaterThan(bumpAt)
+    expect(text.indexOf('npm run release:audit')).toBeGreaterThan(tagAt)
+  })
+
   it('uses only flags the tool knows', () => {
     const unknown: string[] = []
     for (const { script, rest } of commands) {

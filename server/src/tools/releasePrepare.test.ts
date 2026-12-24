@@ -5,7 +5,8 @@ import type { Runner } from './releaseSign.js'
 import { VERSION_SOURCES } from './versionSources.js'
 
 /**
- * `npm run release:prepare -- X.Y.Z [--dry-run] [--tag]` (31.3): everything before the tag of a release that a command can check or do.
+ * `npm run release:prepare -- X.Y.Z (--bump | --tag) [--dry-run]` (31.3, split in two by BL-243 step C): everything before the Release run that a command can check or do.
+ * `--bump` makes the version commit and pushes `main` (CI then runs once, on that commit); `--tag` tags that commit once CI on it is green.
  * Tested against a fake host that keeps a working tree in memory (what `git status` would say after each step), so the order of the
  * steps and what each one leaves behind is pinned. The property that matters most: a refusal, and a dry run, change NOTHING.
  */
@@ -37,6 +38,8 @@ interface World {
   /** `git status --porcelain` before anything is done. */
   status: string
   head: string
+  /** The subject of the commit HEAD points at: the changelog commit before `--bump`, "Version X" before `--tag`. */
+  headSubject: string
   remoteMain: string | Error
   ciRuns: CiRun[] | Error
   canaryRuns: CiRun[] | Error
@@ -71,6 +74,7 @@ function world(over: Partial<World> = {}): World {
     branch: 'main',
     status: '',
     head: HEAD,
+    headSubject: `Changelog for ${VERSION}`,
     remoteMain: HEAD,
     ciRuns: [green()],
     canaryRuns: [canaryGreen()],
@@ -118,6 +122,7 @@ function fake(w: World): Fake {
     branch: async () => w.branch,
     status: async () => status(),
     headCommit: async () => w.head,
+    headSubject: async () => w.headSubject,
     remoteMain: async () => {
       if (w.remoteMain instanceof Error) throw w.remoteMain
 
@@ -172,8 +177,16 @@ function fake(w: World): Fake {
       calls.push(`deleteTag ${tag}`)
       if (w.deleteTagFails) throw new Error('tag is locked')
     },
-    push: async (tag) => {
-      calls.push(`push ${tag}`)
+    pushMain: async () => {
+      calls.push('pushMain')
+      if (w.pushFails) {
+        // An error that does not say the server refused: the commit may have arrived (it is the one the fake's commit() returned).
+        if (w.pushLanded) w.remoteMain = 'c'.repeat(40)
+        throw new Error('remote rejected the push')
+      }
+    },
+    pushTag: async (tag) => {
+      calls.push(`pushTag ${tag}`)
       if (w.pushFails) {
         if (w.pushLanded) w.remoteTags = [...w.remoteTags, tag]
         throw new Error('remote rejected the push')
@@ -184,13 +197,17 @@ function fake(w: World): Fake {
   return { host, calls, tree: () => [...w.status.split('\n').filter((line) => line !== ''), ...[...changed].map((path) => ` M ${path}`)].join('\n') }
 }
 
-async function prepare(w: World, options: { version?: string; tag?: boolean; dryRun?: boolean } = {}) {
+async function prepare(w: World, options: { version?: string; mode?: 'bump' | 'tag'; dryRun?: boolean } = {}) {
   const f = fake(w)
   const log: string[] = []
-  const result = await releasePrepare({ version: options.version ?? VERSION, tag: options.tag ?? false, dryRun: options.dryRun ?? false }, f.host, (line) => log.push(line))
+  const result = await releasePrepare({ version: options.version ?? VERSION, mode: options.mode ?? 'bump', dryRun: options.dryRun ?? false }, f.host, (line) => log.push(line))
 
   return { ...f, result, log }
 }
+
+/** A main after `--bump` was pushed: HEAD is the "Version X" commit, package.json says X, CI has run on it. */
+const tagged = (over: Partial<World> = {}): World => world({ headSubject: `Version ${VERSION}`, currentVersion: VERSION, ...over })
+const tagging = (w: World, dryRun = false) => prepare(w, { mode: 'tag', dryRun })
 
 describe('a main that is ready for a release', () => {
   it('passes every check in a dry run, says what a real run would do, and writes nothing', async () => {
@@ -204,29 +221,53 @@ describe('a main that is ready for a release', () => {
     expect(log.join('\n')).toMatch(/Version 1\.1\.1/)
   })
 
-  it('says what each check found', async () => {
+  it('says what each check of --bump found, and says nothing of CI', async () => {
     const { log } = await prepare(world(), { dryRun: true })
     const text = log.join('\n')
 
     expect(text).toMatch(/on main/)
     expect(text).toMatch(/working tree is clean/)
     expect(text).toMatch(/aaaaaaaaaaaa.*origin\/main|origin\/main.*aaaaaaaaaaaa/)
-    expect(text).toMatch(/ci\.yml.*run 100.*green|green.*run 100/i)
     expect(text).toMatch(/canary.*run 200.*green/i)
     expect(text).toMatch(/CHANGELOG\.md has an entry for 1\.1\.1/)
+    expect(text).toMatch(/1\.1\.1 is newer than 1\.1\.0/)
+    expect(text).toMatch(/v1\.1\.1 does not exist/)
+    expect(text).not.toMatch(/ci\.yml/)
+  })
+
+  it('says what each check of --tag found', async () => {
+    const { log } = await tagging(tagged(), true)
+    const text = log.join('\n')
+
+    expect(text).toMatch(/subject is "Version 1\.1\.1"/)
+    expect(text).toMatch(/package\.json says 1\.1\.1/)
+    expect(text).toMatch(/ci\.yml.*run 100.*green|green.*run 100/i)
+    expect(text).toMatch(/canary.*run 200.*green/i)
     expect(text).toMatch(/v1\.1\.1 does not exist/)
   })
 
-  it('is a dry run when asked for both --dry-run and --tag: still nothing written', async () => {
-    const { calls } = await prepare(world(), { dryRun: true, tag: true })
+  it('says in a --bump dry run that a real run commits and pushes main, and that CI then has to run before --tag', async () => {
+    const { log } = await prepare(world(), { dryRun: true })
 
+    expect(log.join('\n')).toMatch(/push main/i)
+    expect(log.join('\n')).toMatch(/--tag/)
+    expect(log.join('\n')).not.toMatch(/push the tag/i)
+  })
+
+  it('passes every check of --tag in a dry run on the pushed version commit, says what a real run would do, and writes nothing', async () => {
+    const { result, calls, log } = await tagging(tagged(), true)
+
+    expect(result.failures).toEqual([])
     expect(calls).toEqual([])
+    expect(log.join('\n')).toMatch(/Dry run/)
+    expect(log.join('\n')).toMatch(/annotated tag v1\.1\.1/)
+    expect(log.join('\n')).not.toMatch(/version:set/)
   })
 })
 
 describe('what it refuses, and that a refusal changes nothing', () => {
-  const refuses = async (w: World, pattern: RegExp) => {
-    const { result, calls } = await prepare(w, { tag: true })
+  const refuses = async (w: World, pattern: RegExp, mode: 'bump' | 'tag' = 'bump') => {
+    const { result, calls } = await prepare(w, { mode })
 
     expect(result.failures.some((line) => pattern.test(line))).toBe(true)
     expect(calls).toEqual([])
@@ -271,8 +312,8 @@ describe('what it refuses, and that a refusal changes nothing', () => {
     await refuses(world({ remoteMain: new Error('git ls-remote failed') }), /origin\/main.*could not be read.*ls-remote/i)
   })
 
-  it('refuses a commit that no ci.yml run has been made for, and says how to get one', async () => {
-    await refuses(world({ ciRuns: [] }), /no ci\.yml run.*aaaaaaaaaaaa/i)
+  it('refuses a commit that no ci.yml run has been made for, and says how to get one (--tag)', async () => {
+    await refuses(tagged({ ciRuns: [] }), /no ci\.yml run.*aaaaaaaaaaaa/i, 'tag')
   })
 
   describe('the canary (BL-127)', () => {
@@ -297,7 +338,7 @@ describe('what it refuses, and that a refusal changes nothing', () => {
     })
 
     it('runs every check even when the canary is red: one run says everything that is wrong', async () => {
-      const { result } = await prepare(world({ canaryRuns: [canaryGreen({ conclusion: 'failure' })], ciRuns: [] }))
+      const { result } = await tagging(tagged({ canaryRuns: [canaryGreen({ conclusion: 'failure' })], ciRuns: [] }))
 
       expect(result.failures.some((line) => /canary/i.test(line))).toBe(true)
       expect(result.failures.some((line) => /no ci\.yml run/i.test(line))).toBe(true)
@@ -317,24 +358,37 @@ describe('what it refuses, and that a refusal changes nothing', () => {
     ['failed', { conclusion: 'failure' }, /failure/],
     ['cancelled', { conclusion: 'cancelled' }, /cancelled/],
     ['timed out', { conclusion: 'timed_out' }, /timed_out/],
-  ])('refuses a latest CI run that is %s', async (_name, run, pattern) => {
-    await refuses(world({ ciRuns: [green(run)] }), pattern)
+  ])('--tag refuses a latest CI run that is %s', async (_name, run, pattern) => {
+    await refuses(tagged({ ciRuns: [green(run)] }), pattern, 'tag')
+  })
+
+  it.each([
+    ['missing', []],
+    ['queued', [green({ status: 'queued', conclusion: '' })]],
+    ['in progress', [green({ status: 'in_progress', conclusion: '' })]],
+    ['red', [green({ conclusion: 'failure' })]],
+    ['cancelled', [green({ conclusion: 'cancelled' })]],
+    ['unreadable', new Error('gh: not logged in')],
+  ])('--bump does not look at CI: the run on the changelog commit may be %s (the bump push cancels it)', async (_name, ciRuns) => {
+    const { result } = await prepare(world({ ciRuns }), { dryRun: true })
+
+    expect(result.failures).toEqual([])
   })
 
   it('judges by the LATEST run: an older green one does not save a newer red one, and an older red one does not matter', async () => {
-    const red = await prepare(world({ ciRuns: [green({ id: 1, createdAt: '2026-10-21T10:00:00Z' }), green({ id: 2, createdAt: '2026-10-21T12:00:00Z', conclusion: 'failure' })] }))
-    const fixed = await prepare(world({ ciRuns: [green({ id: 1, createdAt: '2026-10-21T10:00:00Z', conclusion: 'failure' }), green({ id: 2, createdAt: '2026-10-21T12:00:00Z' })] }))
+    const red = await tagging(tagged({ ciRuns: [green({ id: 1, createdAt: '2026-10-21T10:00:00Z' }), green({ id: 2, createdAt: '2026-10-21T12:00:00Z', conclusion: 'failure' })] }), true)
+    const fixed = await tagging(tagged({ ciRuns: [green({ id: 1, createdAt: '2026-10-21T10:00:00Z', conclusion: 'failure' }), green({ id: 2, createdAt: '2026-10-21T12:00:00Z' })] }), true)
 
     expect(red.result.failures.some((line) => /run 2/.test(line) && /failure/.test(line))).toBe(true)
     expect(fixed.result.failures).toEqual([])
   })
 
   it('ignores a run of another commit, even if the host hands one over', async () => {
-    await refuses(world({ ciRuns: [green({ headSha: 'd'.repeat(40) })] }), /no ci\.yml run/i)
+    await refuses(tagged({ ciRuns: [green({ headSha: 'd'.repeat(40) })] }), /no ci\.yml run/i, 'tag')
   })
 
   it('refuses when the CI runs cannot be listed', async () => {
-    await refuses(world({ ciRuns: new Error('gh: not logged in') }), /ci\.yml.*could not be read.*not logged in/i)
+    await refuses(tagged({ ciRuns: new Error('gh: not logged in') }), /ci\.yml.*could not be read.*not logged in/i, 'tag')
   })
 
   it('refuses a CHANGELOG with no entry for the version', async () => {
@@ -363,7 +417,7 @@ describe('what it refuses, and that a refusal changes nothing', () => {
     ['the version the app has now', '1.1.0'],
     ['an older version', '1.0.9'],
   ])('refuses %s', async (_name, version) => {
-    const { result, calls } = await prepare(world({ changelog: CHANGELOG.replace(`## [${VERSION}]`, `## [${version}]`) }), { version, tag: true })
+    const { result, calls } = await prepare(world({ changelog: CHANGELOG.replace(`## [${VERSION}]`, `## [${version}]`) }), { version })
 
     expect(result.failures.some((line) => /not newer than 1\.1\.0/.test(line))).toBe(true)
     expect(calls).toEqual([])
@@ -377,7 +431,7 @@ describe('what it refuses, and that a refusal changes nothing', () => {
   })
 
   it('says every refusal at once, not only the first', async () => {
-    const { result } = await prepare(world({ branch: 'x', status: ' M a.ts', ciRuns: [], changelog: '' }))
+    const { result } = await tagging(tagged({ branch: 'x', status: ' M a.ts', ciRuns: [], changelog: '' }))
 
     expect(result.failures.length).toBeGreaterThanOrEqual(4)
     expect(result.failures.every((line) => !line.includes('\n'))).toBe(true)
@@ -388,28 +442,26 @@ describe('what it refuses, and that a refusal changes nothing', () => {
   })
 })
 
-describe('a real run', () => {
-  it('sets the version, regenerates the notices, commits only the version files, and stops there without --tag', async () => {
-    const { result, calls, log } = await prepare(world())
+describe('--bump: a real run', () => {
+  it('sets the version, regenerates the notices, commits only the version files and pushes main: no tag, no CI check', async () => {
+    const { result, calls, log } = await prepare(world({ ciRuns: [] }))
 
     expect(result.failures).toEqual([])
-    expect(calls).toEqual([`setVersion ${VERSION}`, 'notices', `commit ${[...VERSION_FILES].sort().join(',')} | Version ${VERSION} | npm run version:set -w @listulator/server -- ${VERSION} (${VERSION_FILES.length} files, version lines only).`])
-    expect(result).toMatchObject({ commit: 'c'.repeat(40), tagged: false, pushed: false })
-    expect(log.join('\n')).toMatch(/not pushed/i)
-    expect(log.join('\n')).toContain(`git tag -a ${TAG} -m "Listulator ${VERSION}" && git push --atomic origin main ${TAG}`)
+    expect(calls).toEqual([`setVersion ${VERSION}`, 'notices', `commit ${[...VERSION_FILES].sort().join(',')} | Version ${VERSION} | npm run version:set -w @listulator/server -- ${VERSION} (${VERSION_FILES.length} files, version lines only).`, 'pushMain'])
+    expect(result).toMatchObject({ commit: 'c'.repeat(40), tagged: false, pushed: true })
+    expect(log.join('\n')).toMatch(/Pushed main/)
+    expect(log.join('\n')).toContain(`npm run release:prepare -- ${VERSION} --tag`)
+    expect(log.join('\n')).toMatch(/CI|ci\.yml/)
   })
 
-  it('with --tag also tags the commit (annotated, "Listulator X.Y.Z") and pushes commit and tag together', async () => {
-    const { result, calls, log } = await prepare(world(), { tag: true })
+  it('never makes a tag and never pushes a tag', async () => {
+    const { calls } = await prepare(world())
 
-    expect(result.failures).toEqual([])
-    expect(calls.slice(-2)).toEqual([`tag ${TAG} | Listulator ${VERSION}`, `push ${TAG}`])
-    expect(result).toMatchObject({ tagged: true, pushed: true })
-    expect(log.join('\n')).toMatch(/Release.*run|release:audit/i)
+    expect(calls.some((call) => call.startsWith('tag') || call.startsWith('pushTag'))).toBe(false)
   })
 
   it('stops when the notices change, shows the diff, and puts every file back as it was', async () => {
-    const { result, calls, log } = await prepare(world({ noticesChange: true }), { tag: true })
+    const { result, calls, log } = await prepare(world({ noticesChange: true }))
 
     expect(result.failures.some((line) => /THIRD-PARTY-NOTICES\.txt changed/.test(line))).toBe(true)
     expect(log.join('\n')).toMatch(/-old licence/)
@@ -420,7 +472,7 @@ describe('a real run', () => {
   })
 
   it('stops when version:set changes a file that is not a version file, puts back ONLY the version files and leaves the other alone', async () => {
-    const { result, calls, tree } = await prepare(world({ versionChanges: [...VERSION_FILES, 'web/src/App.tsx'] }), { tag: true })
+    const { result, calls, tree } = await prepare(world({ versionChanges: [...VERSION_FILES, 'web/src/App.tsx'] }))
 
     // It stops right after version:set, blaming version:set, before the notices tool runs on a tree that is already wrong.
     expect(result.failures).toEqual([expect.stringMatching(/^version:set changed a file that is not a version file: web\/src\/App\.tsx.*left as it is/)])
@@ -430,7 +482,7 @@ describe('a real run', () => {
   })
 
   it('never discards a change of the owner’s: only the version files are put back, whatever else is in the tree', async () => {
-    const { result, calls, tree } = await prepare(world({ noticesChange: true, versionChanges: [...VERSION_FILES, 'docs/notes.md'] }), { tag: true })
+    const { result, calls, tree } = await prepare(world({ noticesChange: true, versionChanges: [...VERSION_FILES, 'docs/notes.md'] }))
 
     expect(result.failures).toHaveLength(1)
     expect(calls.filter((call) => call.startsWith('restore'))).toEqual([`restore ${[...VERSION_FILES].sort().join(',')}`])
@@ -438,14 +490,14 @@ describe('a real run', () => {
   })
 
   it('refuses when something changed in the tree between the checks and the first write, and writes nothing', async () => {
-    const { result, calls } = await prepare(world({ statusLate: ' M web/src/App.tsx' }), { tag: true })
+    const { result, calls } = await prepare(world({ statusLate: ' M web/src/App.tsx' }))
 
     expect(result.failures).toEqual([expect.stringMatching(/changed while the checks ran.*web\/src\/App\.tsx/)])
     expect(calls).toEqual([])
   })
 
   it('reports an unexpected error in the write phase as a failure and puts its own files back', async () => {
-    const { result, calls } = await prepare(world({ statusFailsAfterVersion: true }), { tag: true })
+    const { result, calls } = await prepare(world({ statusFailsAfterVersion: true }))
 
     expect(result.failures.some((line) => /git status boom/.test(line))).toBe(true)
     // It cannot ask which files changed, so it puts back every file it could have changed.
@@ -454,21 +506,21 @@ describe('a real run', () => {
   })
 
   it('stops when version:set changes nothing', async () => {
-    const { result, calls } = await prepare(world({ versionChanges: [] }), { tag: true })
+    const { result, calls } = await prepare(world({ versionChanges: [] }))
 
     expect(result.failures.some((line) => /version:set changed nothing/.test(line))).toBe(true)
     expect(calls.some((call) => call.startsWith('commit'))).toBe(false)
   })
 
   it('restores what a failed version:set left behind, and says it failed', async () => {
-    const { result, calls } = await prepare(world({ setVersionFails: true }), { tag: true })
+    const { result, calls } = await prepare(world({ setVersionFails: true }))
 
     expect(result.failures.some((line) => /version:set.*failed halfway/.test(line))).toBe(true)
     expect(calls.at(-1)).toBe(`restore ${VERSION_FILES[0]}`)
   })
 
   it('restores when the notices tool fails', async () => {
-    const { result, calls } = await prepare(world({ noticesFails: true }), { tag: true })
+    const { result, calls } = await prepare(world({ noticesFails: true }))
 
     expect(result.failures.some((line) => /notices.*licence texts could not be read/.test(line))).toBe(true)
     expect(calls.at(-1)).toBe(`restore ${[...VERSION_FILES].sort().join(',')}`)
@@ -476,7 +528,7 @@ describe('a real run', () => {
   })
 
   it('when the commit is refused (a hook), puts the files back and tags and pushes nothing', async () => {
-    const { result, calls } = await prepare(world({ commitFails: true }), { tag: true })
+    const { result, calls } = await prepare(world({ commitFails: true }))
 
     expect(result.failures.some((line) => /commit failed.*pre-commit hook failed/.test(line))).toBe(true)
     expect(calls.at(-1)).toBe(`restore ${[...VERSION_FILES].sort().join(',')}`)
@@ -485,50 +537,52 @@ describe('a real run', () => {
   })
 
   it('when putting the files back fails too, keeps BOTH reasons and says how to do it by hand', async () => {
-    const { result } = await prepare(world({ noticesChange: true, restoreFails: true }), { tag: true })
+    const { result } = await prepare(world({ noticesChange: true, restoreFails: true }))
 
     expect(result.failures.some((line) => /THIRD-PARTY-NOTICES\.txt changed/.test(line))).toBe(true)
     expect(result.failures.some((line) => /could not be put back.*index\.lock/.test(line) && /git checkout --/.test(line))).toBe(true)
   })
 
-  it('when the push fails: takes the local tag away again, keeps the commit, and says how things stand', async () => {
-    const { result, calls } = await prepare(world({ pushFails: true }), { tag: true })
+  it('when the commit is refused (a hook), puts the files back and pushes nothing', async () => {
+    const { result, calls } = await prepare(world({ commitFails: true }))
 
-    expect(result.failures.some((line) => /push.*remote rejected the push/.test(line))).toBe(true)
-    expect(result.failures.some((line) => /cccccccccccc/.test(line) && /local/i.test(line))).toBe(true)
-    expect(calls.slice(-3)).toEqual([`tag ${TAG} | Listulator ${VERSION}`, `push ${TAG}`, `deleteTag ${TAG}`])
+    expect(result.failures.some((line) => /commit failed.*pre-commit hook failed/.test(line))).toBe(true)
+    expect(calls.at(-1)).toBe(`restore ${[...VERSION_FILES].sort().join(',')}`)
+    expect(calls.some((call) => call.startsWith('push'))).toBe(false)
+    expect(result.commit).toBeUndefined()
+  })
+
+  it('when the push is refused: keeps the commit, says it is local and not pushed, and how to push it', async () => {
+    const { result, calls } = await prepare(world({ pushFails: true }))
+
+    expect(result.failures).toEqual([expect.stringMatching(/push.*remote rejected the push.*cccccccccccc.*local.*not pushed/i)])
+    expect(result.failures[0]).toContain('git push origin main')
+    expect(calls.at(-1)).toBe('pushMain')
     expect(result).toMatchObject({ commit: 'c'.repeat(40), tagged: false, pushed: false })
   })
 
-  it('when the push reports an error but the tag IS on origin, keeps the local tag and says to look at GitHub', async () => {
-    const { result, calls } = await prepare(world({ pushFails: true, pushLanded: true }), { tag: true })
+  it('when the push reports an error but origin/main IS at the commit: says to look at GitHub and does not claim it was not pushed', async () => {
+    const { result } = await prepare(world({ pushFails: true, pushLanded: true }))
 
-    expect(result.failures.some((line) => /on origin/.test(line) && /GitHub/.test(line))).toBe(true)
-    expect(calls.some((call) => call.startsWith('deleteTag'))).toBe(false)
-    expect(result).toMatchObject({ tagged: true, pushed: true })
+    expect(result.failures).toEqual([expect.stringMatching(/reported an error.*IS the commit origin\/main is at.*GitHub/)])
+    expect(result.failures[0]).not.toMatch(/not pushed/)
+    expect(result).toMatchObject({ commit: 'c'.repeat(40), pushed: true })
   })
 
-  it('when the push fails and origin cannot be asked whether it arrived, keeps the tag and does not claim it was not pushed', async () => {
+  it('when the push fails and origin cannot be asked, says it does not know and does not claim either', async () => {
     const w = world({ pushFails: true })
     const f = fake(w)
     let asked = 0
-    f.host.tagExists = async () => {
-      if (asked++ === 0) return { local: false, remote: false }
+    f.host.remoteMain = async () => {
+      if (asked++ === 0) return HEAD
       throw new Error('network is down')
     }
 
-    const result = await releasePrepare({ version: VERSION, tag: true, dryRun: false }, f.host, () => undefined)
+    const result = await releasePrepare({ version: VERSION, mode: 'bump', dryRun: false }, f.host, () => undefined)
 
     expect(result.failures).toEqual([expect.stringMatching(/could not be asked whether it arrived.*look at GitHub/)])
     expect(result.failures[0]).not.toMatch(/was not pushed/)
-    expect(f.calls.some((call) => call.startsWith('deleteTag'))).toBe(false)
-  })
-
-  it('does not say the local tag was removed when it could not be', async () => {
-    const { result } = await prepare(world({ pushFails: true, deleteTagFails: true }), { tag: true })
-
-    expect(result.failures.some((line) => /could not be removed.*tag is locked/.test(line) && /git tag -d v1\.1\.1/.test(line))).toBe(true)
-    expect(result.failures.some((line) => /was removed again/.test(line))).toBe(false)
+    expect(result.pushed).toBe(false)
   })
 
   it('says what it is running before the two slow steps', async () => {
@@ -537,33 +591,160 @@ describe('a real run', () => {
     expect(log.join('\n')).toMatch(/Running version:set 1\.1\.1/)
     expect(log.join('\n')).toMatch(/Running npm run notices/)
   })
+})
+
+describe('--tag: what it refuses', () => {
+  const refusesTag = async (w: World, pattern: RegExp) => {
+    const { result, calls } = await tagging(w)
+
+    expect(result.failures.some((line) => pattern.test(line))).toBe(true)
+    expect(calls).toEqual([])
+    expect(result.tagged).toBe(false)
+  }
+
+  it('refuses a HEAD that is not the "Version X" commit, and says to run --bump first', async () => {
+    await refusesTag(tagged({ headSubject: 'Changelog for 1.1.1' }), /HEAD.*"Changelog for 1\.1\.1".*not "Version 1\.1\.1".*--bump/s)
+  })
+
+  it('does not take "Version 1.1.10" or a longer subject for "Version 1.1.1"', async () => {
+    await refusesTag(tagged({ headSubject: 'Version 1.1.10' }), /not "Version 1\.1\.1"/)
+    await refusesTag(tagged({ headSubject: 'Version 1.1.1 (again)' }), /not "Version 1\.1\.1"/)
+  })
+
+  it('refuses when package.json does not say the version yet', async () => {
+    await refusesTag(tagged({ currentVersion: '1.1.0' }), /package\.json says 1\.1\.0, not 1\.1\.1/)
+  })
+
+  it('refuses a HEAD origin/main is not at, so a commit that was not pushed is never tagged', async () => {
+    await refusesTag(tagged({ remoteMain: 'b'.repeat(40) }), /aaaaaaaaaaaa.*bbbbbbbbbbbb/)
+  })
+
+  it.each([
+    ['queued', { status: 'queued', conclusion: '' }, /queued/],
+    ['in progress', { status: 'in_progress', conclusion: '' }, /in_progress/],
+    ['red', { conclusion: 'failure' }, /failure/],
+  ])('refuses while CI on the version commit is %s', async (_name, run, pattern) => {
+    await refusesTag(tagged({ ciRuns: [green(run)] }), pattern)
+  })
+
+  it('refuses a version commit CI has not run on (nothing pushed it, or the run was never made)', async () => {
+    await refusesTag(tagged({ ciRuns: [] }), /no ci\.yml run.*aaaaaaaaaaaa/i)
+  })
+
+  it('refuses an old canary, a tag that exists and a dirty tree, as --bump does', async () => {
+    await refusesTag(tagged({ canaryRuns: [canaryGreen({ createdAt: '2026-10-19T05:20:00Z' })] }), /canary/i)
+    await refusesTag(tagged({ remoteTags: ['v1.1.0', TAG] }), /already exists on origin/)
+    await refusesTag(tagged({ status: ' M web/src/App.tsx' }), /working tree.*web\/src\/App\.tsx/i)
+  })
+
+  it('refuses when the CHANGELOG at HEAD has no entry for the version', async () => {
+    await refusesTag(tagged({ changelog: CHANGELOG.replace(`## [${VERSION}]`, '## [1.1.2]') }), /CHANGELOG\.md has no entry for 1\.1\.1/)
+  })
+
+  it('reads the subject of the commit it checked, not of the commit it finds later', async () => {
+    const w = tagged()
+    const f = fake(w)
+    let asked = 0
+    f.host.headCommit = async () => (asked++ === 0 ? HEAD : 'd'.repeat(40))
+
+    const result = await releasePrepare({ version: VERSION, mode: 'tag', dryRun: false }, f.host, () => undefined)
+
+    expect(result.failures).toEqual([expect.stringMatching(/HEAD moved while the checks ran.*aaaaaaaaaaaa.*dddddddddddd/)])
+    expect(f.calls).toEqual([])
+  })
+})
+
+describe('--tag: a real run', () => {
+  it('makes the annotated tag on HEAD and pushes the tag only: no version:set, no notices, no commit, no push of main', async () => {
+    const { result, calls, log, tree } = await tagging(tagged())
+
+    expect(result.failures).toEqual([])
+    expect(calls).toEqual([`tag ${TAG} | Listulator ${VERSION}`, `pushTag ${TAG}`])
+    expect(result).toMatchObject({ tagged: true, pushed: true })
+    expect(result.commit).toBeUndefined()
+    expect(tree()).toBe('')
+    expect(log.join('\n')).toMatch(/Release.*run|release:audit/i)
+  })
 
   it('when the tag cannot be made: does not push', async () => {
-    const { result, calls } = await prepare(world({ tagFails: true }), { tag: true })
+    const { result, calls } = await tagging(tagged({ tagFails: true }))
 
     expect(result.failures.some((line) => /tag already exists/.test(line))).toBe(true)
-    expect(calls.some((call) => call.startsWith('push'))).toBe(false)
+    expect(calls.some((call) => call.startsWith('pushTag'))).toBe(false)
+    expect(result.tagged).toBe(false)
+  })
+
+  it('when the push fails: takes the local tag away again and says how things stand', async () => {
+    const { result, calls } = await tagging(tagged({ pushFails: true }))
+
+    expect(result.failures.some((line) => /push.*remote rejected the push/.test(line) && /not pushed/.test(line))).toBe(true)
+    expect(calls).toEqual([`tag ${TAG} | Listulator ${VERSION}`, `pushTag ${TAG}`, `deleteTag ${TAG}`])
+    expect(result).toMatchObject({ tagged: false, pushed: false })
+  })
+
+  it('when the push reports an error but the tag IS on origin, keeps the local tag and says to look at GitHub', async () => {
+    const { result, calls } = await tagging(tagged({ pushFails: true, pushLanded: true }))
+
+    expect(result.failures.some((line) => /on origin/.test(line) && /GitHub/.test(line))).toBe(true)
+    expect(calls.some((call) => call.startsWith('deleteTag'))).toBe(false)
+    expect(result).toMatchObject({ tagged: true, pushed: true })
+  })
+
+  it('when the push fails and origin cannot be asked whether it arrived, keeps the tag and does not claim it was not pushed', async () => {
+    const w = tagged({ pushFails: true })
+    const f = fake(w)
+    let asked = 0
+    f.host.tagExists = async () => {
+      if (asked++ === 0) return { local: false, remote: false }
+      throw new Error('network is down')
+    }
+
+    const result = await releasePrepare({ version: VERSION, mode: 'tag', dryRun: false }, f.host, () => undefined)
+
+    expect(result.failures).toEqual([expect.stringMatching(/could not be asked whether it arrived.*look at GitHub/)])
+    expect(result.failures[0]).not.toMatch(/was not pushed/)
+    expect(f.calls.some((call) => call.startsWith('deleteTag'))).toBe(false)
+  })
+
+  it('does not say the local tag was removed when it could not be', async () => {
+    const { result } = await tagging(tagged({ pushFails: true, deleteTagFails: true }))
+
+    expect(result.failures.some((line) => /could not be removed.*tag is locked/.test(line) && /git tag -d v1\.1\.1/.test(line))).toBe(true)
+    expect(result.failures.some((line) => /was removed again/.test(line))).toBe(false)
   })
 })
 
 describe('the command line', () => {
-  it('takes a version, and --dry-run and --tag in any order', () => {
-    expect(parseReleasePrepareArguments(['1.1.1'])).toEqual({ version: '1.1.1', tag: false, dryRun: false })
-    expect(parseReleasePrepareArguments(['--tag', '1.1.1'])).toEqual({ version: '1.1.1', tag: true, dryRun: false })
-    expect(parseReleasePrepareArguments(['1.1.1', '--dry-run', '--tag'])).toEqual({ version: '1.1.1', tag: true, dryRun: true })
+  it('takes a version and one of --bump and --tag, with --dry-run, in any order', () => {
+    expect(parseReleasePrepareArguments(['1.1.1', '--bump'])).toEqual({ version: '1.1.1', mode: 'bump', dryRun: false })
+    expect(parseReleasePrepareArguments(['--tag', '1.1.1'])).toEqual({ version: '1.1.1', mode: 'tag', dryRun: false })
+    expect(parseReleasePrepareArguments(['1.1.1', '--dry-run', '--tag'])).toEqual({ version: '1.1.1', mode: 'tag', dryRun: true })
+    expect(parseReleasePrepareArguments(['--dry-run', '--bump', '1.1.1'])).toEqual({ version: '1.1.1', mode: 'bump', dryRun: true })
+  })
+
+  it.each([['1.1.1'], ['1.1.1', '--dry-run']])('refuses %j, which names neither: there is no way to commit without pushing, or to skip the CI run on the release commit', (...args) => {
+    const refusal = parseReleasePrepareArguments(args)
+
+    expect(refusal).toMatch(/--bump/)
+    expect(refusal).toMatch(/--tag/)
+    expect(refusal).toMatch(/CI/)
+  })
+
+  it('refuses --bump and --tag together: they are two steps with a CI run between them', () => {
+    expect(parseReleasePrepareArguments(['1.1.1', '--bump', '--tag'])).toMatch(/one at a time.*CI/is)
   })
 
   it('says to leave the v off, since the tag is made from the version', () => {
-    expect(parseReleasePrepareArguments(['v1.1.1'])).toMatch(/without the v/i)
+    expect(parseReleasePrepareArguments(['v1.1.1', '--tag'])).toMatch(/without the v/i)
   })
 
   it.each([
-    ['no version', []],
+    ['no version', ['--bump']],
     ['only flags', ['--tag']],
-    ['a word', ['latest']],
-    ['two versions', ['1.1.1', '1.1.2']],
-    ['an unknown option', ['1.1.1', '--force']],
-    ['a path-like version', ['1.1.1/../x']],
+    ['a word', ['latest', '--bump']],
+    ['two versions', ['1.1.1', '1.1.2', '--bump']],
+    ['an unknown option', ['1.1.1', '--force', '--tag']],
+    ['a path-like version', ['1.1.1/../x', '--bump']],
   ])('refuses %s, in words', (_name, args) => {
     expect(typeof parseReleasePrepareArguments(args)).toBe('string')
   })
@@ -698,19 +879,28 @@ describe('the real git, gh and npm commands, as they are run (no shell)', () => 
     expect(calls.map((call) => call.args)).toEqual([['add', '--', 'a.json'], ['commit', '-m', 'Version 1.1.1', '-m', 'body', '--', 'a.json'], ['reset', '-q', 'HEAD', '--', 'a.json']])
   })
 
-  it('makes an annotated tag, deletes a local tag, and pushes the commit and the tag atomically', async () => {
+  it('reads the subject of HEAD', async () => {
+    const { calls, runner } = recorder(() => ({ code: 0, stdout: 'Version 1.1.1\n' }))
+
+    expect(await host(runner).headSubject()).toBe('Version 1.1.1')
+    expect(calls[0]).toEqual({ command: 'git', args: ['log', '-1', '--format=%s', 'HEAD'] })
+  })
+
+  it('makes an annotated tag, deletes a local tag, pushes main alone and pushes the tag alone (never both, never forced)', async () => {
     const { calls, runner } = recorder()
 
     await host(runner).tag(TAG, `Listulator ${VERSION}`)
     await host(runner).deleteLocalTag(TAG)
-    await host(runner).push(TAG)
+    await host(runner).pushMain()
+    await host(runner).pushTag(TAG)
 
-    expect(calls.map((call) => call.args)).toEqual([['tag', '-a', TAG, '-m', `Listulator ${VERSION}`], ['tag', '-d', TAG], ['push', '--atomic', 'origin', 'main', `refs/tags/${TAG}`]])
+    expect(calls.map((call) => call.args)).toEqual([['tag', '-a', TAG, '-m', `Listulator ${VERSION}`], ['tag', '-d', TAG], ['push', 'origin', 'main'], ['push', 'origin', `refs/tags/${TAG}`]])
     expect(calls.flatMap((call) => call.args)).not.toContain('--no-verify')
     expect(calls.flatMap((call) => call.args)).not.toContain('--force')
+    expect(calls.flatMap((call) => call.args)).not.toContain('--atomic')
   })
 
   it('says what a failed git command printed', async () => {
-    await expect(host(recorder(() => ({ code: 1, stderr: 'remote: rejected' })).runner).push(TAG)).rejects.toThrow(/rejected/)
+    await expect(host(recorder(() => ({ code: 1, stderr: 'remote: rejected' })).runner).pushTag(TAG)).rejects.toThrow(/rejected/)
   })
 })

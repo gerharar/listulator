@@ -10,22 +10,29 @@ import { compareVersions } from './updateManifest.js'
 import { RELEASE_VERSION, VERSION_SOURCES } from './versionSources.js'
 
 /**
- * `npm run release:prepare -- X.Y.Z [--dry-run] [--tag]` (Phase 31, task 31.3): everything before the Release run of a release that a
- * command can check or do, so the owner's part is the CHANGELOG entry and the word "go". It refuses, all at once and before it
- * writes anything, unless:
+ * `npm run release:prepare -- X.Y.Z (--bump | --tag) [--dry-run]` (Phase 31, task 31.3; split in two by BL-243 step C, so a release waits for
+ * ONE CI run, the one on the commit that is tagged). Everything before the Release run of a release that a command can check or do, so the
+ * owner's part is the CHANGELOG entry and the word "go". Exactly one of the two steps is named; there is no way to commit without pushing,
+ * and none to tag a commit CI has not passed.
+ *
+ * Both refuse, all at once and before they write anything, unless:
  *
  *  - the branch is `main`, the working tree is clean (untracked files count) and HEAD is the commit `origin/main` is at;
- *  - the latest `ci.yml` run on HEAD is green (CI only runs on pushed commits, so an unpushed HEAD has none);
  *  - the newest `canary.yml` run is green and under about 36 hours old (BL-127; a silent GitHub switch-off of the schedule shows as an old run);
  *  - `CHANGELOG.md` has a `## [X.Y.Z]` entry with something under it (that file is the owner's: this tool only reads it);
- *  - X.Y.Z is newer than the version the app has now, and the tag `vX.Y.Z` exists neither here nor on origin.
+ *  - the tag `vX.Y.Z` exists neither here nor on origin.
  *
- * Then it runs `version:set`, then `npm run notices`, and commits the version files as "Version X.Y.Z" (the title of every version commit
- * so far). The commit differs from the CI-tested HEAD in version lines only, which is enforced: only the files `version:set` owns may
- * change, and if the notices change, everything is put back and the diff is shown (the committed notices are out of date: that is a
- * commit of its own first). Without `--tag` it stops there, nothing pushed. With `--tag` (the owner's "go") it makes the annotated tag
- * and pushes the commit and the tag in ONE atomic push, so the Release run starts from a tag whose commit is on `main`. `--dry-run`
- * does the checks and writes nothing: it reads the remote with `git ls-remote`, which fetches nothing.
+ * `--bump` (HEAD is the changelog commit, which may have a running, red or cancelled run: the push below cancels it, so CI is NOT looked at):
+ * X.Y.Z must be newer than the version the app has now. It runs `version:set`, then `npm run notices`, and commits the version files as
+ * "Version X.Y.Z". The commit differs from HEAD in version lines only, which is enforced: only the files `version:set` owns may change, and if
+ * the notices change, everything is put back and the diff is shown (the committed notices are out of date: that is a commit of its own
+ * first). Then it pushes `main` (only `main`: no tag) and CI starts once, on that commit.
+ *
+ * `--tag` (HEAD is that "Version X.Y.Z" commit, pushed): it writes no commit. HEAD's subject must be exactly "Version X.Y.Z", `package.json`
+ * must say X.Y.Z, and the latest `ci.yml` run on HEAD must be green (the same check `release:ship` makes at the tagged commit). Then it makes
+ * the annotated tag and pushes the tag alone, so the Release run starts from a tag whose commit is on `main`.
+ *
+ * `--dry-run` does the checks of the step it is given and writes nothing: it reads the remote with `git ls-remote`, which fetches nothing.
  */
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url))
@@ -41,6 +48,8 @@ export interface PrepareHost {
   /** `git status --porcelain` with every untracked file named. */
   status(): Promise<string>
   headCommit(): Promise<string>
+  /** The subject (first line) of the commit HEAD points at. */
+  headSubject(): Promise<string>
   /** The commit `main` is at ON ORIGIN, read from the remote itself. */
   remoteMain(): Promise<string>
   /** The `ci.yml` runs of one commit. */
@@ -63,24 +72,30 @@ export interface PrepareHost {
   commit(paths: readonly string[], subject: string, body: string): Promise<string>
   tag(tag: string, message: string): Promise<void>
   deleteLocalTag(tag: string): Promise<void>
-  /** Pushes `main` and the tag in one atomic push. */
-  push(tag: string): Promise<void>
+  /** Pushes `main` alone (never a tag). */
+  pushMain(): Promise<void>
+  /** Pushes the one tag alone (never `main`). */
+  pushTag(tag: string): Promise<void>
 }
+
+/** `bump`: the version commit and the push of `main`. `tag`: the tag of that commit, once CI on it is green. */
+export type PrepareMode = 'bump' | 'tag'
 
 export interface ReleasePrepareOptions {
   /** `X.Y.Z`, no `v`. */
   version: string
-  /** Make the tag and push (only on the owner's go). */
-  tag: boolean
+  mode: PrepareMode
   dryRun: boolean
 }
 
 export interface ReleasePrepareResult {
   /** One sentence per thing that stopped it; empty when it did everything it was asked to. */
   failures: string[]
-  /** The version commit, if one was made. */
+  /** The version commit, if one was made (`--bump`). */
   commit?: string
+  /** `--tag`: the tag was made and is on origin or may be (see the failure text). */
   tagged: boolean
+  /** `--bump`: `main` is on origin (or may be); `--tag`: the tag is. */
   pushed: boolean
 }
 
@@ -118,7 +133,7 @@ function changelogProblem(text: string, version: string): string | undefined {
 }
 
 export async function releasePrepare(options: ReleasePrepareOptions, host: PrepareHost, log: (line: string) => void, note: (line: string) => void = log): Promise<ReleasePrepareResult> {
-  const { version } = options
+  const { version, mode } = options
   if (!RELEASE_VERSION.test(version)) throw new Error(`${JSON.stringify(version).slice(0, 40)} is not a version (like 1.1.1)`)
   const tag = `v${version}`
   const failures: string[] = []
@@ -159,7 +174,16 @@ export async function releasePrepare(options: ReleasePrepareOptions, host: Prepa
     else fail(`HEAD (${short(head)}) is not the commit origin/main is at (${short(remote)}): push or pull until they are the same`)
   })
 
-  if (head !== undefined) {
+  if (mode === 'tag') {
+    await check('the version commit', async () => {
+      const subject = await host.headSubject()
+      if (subject === `Version ${version}`) log(`HEAD's subject is "Version ${version}"`)
+      else fail(`HEAD's subject is ${JSON.stringify(subject.slice(0, 80))}, not "Version ${version}": --tag tags the version commit that --bump made and pushed (run --bump first, wait for its CI run, then --tag)`)
+    })
+  }
+
+  // --bump does not look at CI: HEAD is the changelog commit, whose run the bump's push cancels. --tag is the one that needs it.
+  if (mode === 'tag' && head !== undefined) {
     const commit = head
     await check('CI', async () => {
       let runs: CiRun[]
@@ -198,7 +222,10 @@ export async function releasePrepare(options: ReleasePrepareOptions, host: Prepa
 
   await check('the version', async () => {
     const current = await host.currentVersion()
-    if (compareVersions(version, current) <= 0) fail(`${version} is not newer than ${current}, the version the app has now`)
+    if (mode === 'tag') {
+      if (current === version) log(`package.json says ${version}`)
+      else fail(`package.json says ${current}, not ${version}: --tag tags the commit that --bump made`)
+    } else if (compareVersions(version, current) <= 0) fail(`${version} is not newer than ${current}, the version the app has now`)
     else log(`${version} is newer than ${current}, the version the app has now`)
     const exists = await host.tagExists(tag)
     if (exists.local) fail(`The tag ${tag} already exists locally`)
@@ -208,11 +235,62 @@ export async function releasePrepare(options: ReleasePrepareOptions, host: Prepa
 
   if (failures.length > 0) return { failures, tagged: false, pushed: false }
 
-  const plan = `run version:set ${version} (the version files only), run npm run notices (and stop if it changes anything), and commit the version files as "Version ${version}"`
+  const plans: Record<PrepareMode, string> = {
+    bump: `run version:set ${version} (the version files only), run npm run notices (and stop if it changes anything), commit the version files as "Version ${version}" and push main (no tag). CI then runs once on that commit; when it is green, --tag tags it`,
+    tag: `make the annotated tag ${tag} ("Listulator ${version}") on HEAD and push the tag alone (no commit, nothing else is pushed)`,
+  }
   if (options.dryRun) {
-    note(`Dry run: every check passes and nothing was written. A real run would ${plan}${options.tag ? `, then make the annotated tag ${tag} ("Listulator ${version}") and push the commit and the tag together` : '; with --tag it would also make the tag and push'}.`)
+    note(`Dry run: every check passes and nothing was written. A real run would ${plans[mode]}.`)
 
     return { failures, tagged: false, pushed: false }
+  }
+
+  /** `--tag`: the annotated tag on the commit that was checked, pushed alone. Nothing in the tree is written. */
+  const makeTag = async (): Promise<ReleasePrepareResult> => {
+    const checked = head
+    let now: string | undefined
+    try {
+      now = await host.headCommit()
+    } catch (error) {
+      fail(`HEAD could not be read again before the tag: ${reason(error)}`)
+
+      return { failures, tagged: false, pushed: false }
+    }
+    if (checked === undefined || now !== checked) {
+      fail(`HEAD moved while the checks ran (${short(checked ?? '')} became ${short(now)}): nothing was tagged; run it again`)
+
+      return { failures, tagged: false, pushed: false }
+    }
+    try {
+      await host.tag(tag, `Listulator ${version}`)
+    } catch (error) {
+      fail(`The tag ${tag} could not be made: ${reason(error)}. Nothing was pushed`)
+
+      return { failures, tagged: false, pushed: false }
+    }
+    try {
+      await host.pushTag(tag)
+    } catch (error) {
+      // An error does not say the server refused: look at origin before saying that anything is undone.
+      const landed = await host.tagExists(tag).then((exists) => exists.remote, () => undefined)
+      if (landed === true) {
+        fail(`The push reported an error (${reason(error)}), but ${tag} IS on origin: look at GitHub (the Release run) before doing anything else. The local tag was kept`)
+
+        return { failures, tagged: true, pushed: true }
+      }
+      if (landed === undefined) {
+        fail(`The push failed (${reason(error)}) and origin could not be asked whether it arrived: look at GitHub before trying again. The tag ${tag} is local`)
+
+        return { failures, tagged: true, pushed: false }
+      }
+      const removal = await host.deleteLocalTag(tag).then(() => undefined, (problem: unknown) => reason(problem))
+      fail(`The push failed: ${reason(error)}. The tag was not pushed, and ${removal === undefined ? 'the local tag was removed again' : `the local tag could not be removed (${removal}): run git tag -d ${tag}`}`)
+
+      return { failures, tagged: false, pushed: false }
+    }
+    note(`Pushed ${tag}. The Release run on GitHub now builds the draft; when it is green: npm run release:audit -- ${tag}, then release:ship.`)
+
+    return { failures, tagged: true, pushed: true }
   }
 
   // 2. The writes. The tree was clean when the checks ran, but that was a while ago: look again right before the first write.
@@ -223,6 +301,8 @@ export async function releasePrepare(options: ReleasePrepareOptions, host: Prepa
 
     return { failures, tagged: false, pushed: false }
   }
+
+  if (mode === 'tag') return makeTag()
 
   // After each write only the files it owns may have changed. A failure puts back what THIS tool may have changed and nothing else:
   // a change in any other file can be the owner's own edit (the notices take a while), and `git checkout` would throw it away.
@@ -294,42 +374,29 @@ export async function releasePrepare(options: ReleasePrepareOptions, host: Prepa
   const { commit } = outcome
   log(`Committed ${short(commit)}: "Version ${version}", ${outcome.files} files, version lines only`)
 
-  // 3. The tag and the push, only on the owner's go.
-  if (!options.tag) {
-    note(`Not pushed. To publish: git tag -a ${tag} -m "Listulator ${version}" && git push --atomic origin main ${tag}`)
-
-    return { failures, commit, tagged: false, pushed: false }
-  }
+  // 3. The push of main. CI then runs once, on this commit; --tag waits for it.
   try {
-    await host.tag(tag, `Listulator ${version}`)
+    await host.pushMain()
   } catch (error) {
-    fail(`The tag ${tag} could not be made: ${reason(error)}. The commit ${short(commit)} is local and was not pushed`)
-
-    return { failures, commit, tagged: false, pushed: false }
-  }
-  try {
-    await host.push(tag)
-  } catch (error) {
-    // An error does not say the server refused: look at origin before saying that anything is undone.
-    const landed = await host.tagExists(tag).then((exists) => exists.remote, () => undefined)
+    // An error does not say the server refused: look at origin before saying that the commit is not there.
+    const landed = await host.remoteMain().then((remote) => remote === commit, () => undefined)
     if (landed === true) {
-      fail(`The push reported an error (${reason(error)}), but ${tag} IS on origin: look at GitHub (the commit on main, the Release run) before doing anything else. The local tag was kept`)
+      fail(`The push reported an error (${reason(error)}), but ${short(commit)} IS the commit origin/main is at: look at GitHub (the CI run on it) before doing anything else`)
 
-      return { failures, commit, tagged: true, pushed: true }
+      return { failures, commit, tagged: false, pushed: true }
     }
     if (landed === undefined) {
-      fail(`The push failed (${reason(error)}) and origin could not be asked whether it arrived: look at GitHub before trying again. The commit ${short(commit)} and the tag ${tag} are local`)
+      fail(`The push failed (${reason(error)}) and origin could not be asked whether it arrived: look at GitHub before trying again. The commit ${short(commit)} is local`)
 
-      return { failures, commit, tagged: true, pushed: false }
+      return { failures, commit, tagged: false, pushed: false }
     }
-    const removal = await host.deleteLocalTag(tag).then(() => undefined, (problem: unknown) => reason(problem))
-    fail(`The push failed: ${reason(error)}. The commit ${short(commit)} is local and was not pushed, and ${removal === undefined ? 'the local tag was removed again' : `the local tag could not be removed (${removal}): run git tag -d ${tag}`}`)
+    fail(`The push failed: ${reason(error)}. The commit ${short(commit)} is local and not pushed: push it with git push origin main, or leave it`)
 
     return { failures, commit, tagged: false, pushed: false }
   }
-  note(`Pushed the commit and ${tag} together. The Release run on GitHub now builds the draft; when it is green: npm run release:audit -- ${tag}, then release:sign.`)
+  note(`Pushed main (${short(commit)}). CI now runs once on it: when ci.yml is green on that commit, run npm run release:prepare -- ${version} --tag.`)
 
-  return { failures, commit, tagged: true, pushed: true }
+  return { failures, commit, tagged: false, pushed: true }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -351,6 +418,10 @@ export function createPrepareHost(run: Runner, repoRoot: string, read: (path: st
 
     async headCommit() {
       return (await must('git rev-parse', 'git', ['rev-parse', 'HEAD'])).stdout.trim()
+    },
+
+    async headSubject() {
+      return (await must('git log', 'git', ['log', '-1', '--format=%s', 'HEAD'])).stdout.trim()
     },
 
     async remoteMain() {
@@ -426,8 +497,12 @@ export function createPrepareHost(run: Runner, repoRoot: string, read: (path: st
       await must('git tag -d', 'git', ['tag', '-d', tag])
     },
 
-    async push(tag) {
-      await must('git push', 'git', ['push', '--atomic', 'origin', 'main', `refs/tags/${tag}`])
+    async pushMain() {
+      await must('git push', 'git', ['push', 'origin', 'main'])
+    },
+
+    async pushTag(tag) {
+      await must('git push', 'git', ['push', 'origin', `refs/tags/${tag}`])
     },
   }
 }
@@ -435,26 +510,30 @@ export function createPrepareHost(run: Runner, repoRoot: string, read: (path: st
 /** The command line as a value, or a sentence saying what is wrong with it. */
 export function parseReleasePrepareArguments(args: readonly string[]): ReleasePrepareOptions | string {
   let version: string | undefined
+  let bump = false
   let tag = false
   let dryRun = false
   for (const arg of args) {
-    if (arg === '--tag') tag = true
+    if (arg === '--bump') bump = true
+    else if (arg === '--tag') tag = true
     else if (arg === '--dry-run') dryRun = true
-    else if (arg.startsWith('-')) return `unknown option ${JSON.stringify(arg).slice(0, 30)} (this tool takes a version, --dry-run and --tag)`
+    else if (arg.startsWith('-')) return `unknown option ${JSON.stringify(arg).slice(0, 30)} (this tool takes a version, --bump or --tag, and --dry-run)`
     else if (version !== undefined) return 'only one version can be prepared at a time'
     else version = arg
   }
   if (version === undefined) return 'name the version to prepare (like 1.1.1)'
   if (version.startsWith('v') && RELEASE_VERSION.test(version.slice(1))) return `give the version without the v (${version.slice(1)}): the tag is made from it`
   if (!RELEASE_VERSION.test(version)) return `${JSON.stringify(version).slice(0, 40)} is not a version (like 1.1.1)`
+  if (bump && tag) return 'give --bump or --tag, one at a time: --bump commits the version and pushes main, then CI runs on that commit, and only then does --tag tag it'
+  if (!bump && !tag) return `name the step: --bump (commit the version and push main; CI then runs once on that commit) or --tag (tag that commit when its CI run is green). There is no way to commit without pushing and none to skip the CI run on the release commit; add --dry-run to check a step first`
 
-  return { version, tag, dryRun }
+  return { version, mode: bump ? 'bump' : 'tag', dryRun }
 }
 
 if (isRunDirectly(import.meta.url)) {
   const parsed = parseReleasePrepareArguments(process.argv.slice(2))
   if (typeof parsed === 'string') {
-    console.error(`${parsed}\nUsage: npm run release:prepare -- <version> [--dry-run] [--tag]`)
+    console.error(`${parsed}\nUsage: npm run release:prepare -- <version> (--bump | --tag) [--dry-run]`)
     process.exit(1)
   }
 
