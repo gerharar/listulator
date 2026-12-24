@@ -101,7 +101,9 @@ fn migration_files() -> Vec<(String, Vec<String>)> {
     .iter()
     .map(|file| {
       let tag = file.file_stem().unwrap().to_string_lossy().to_string();
-      let statements = std::fs::read_to_string(file).unwrap().split("--> statement-breakpoint").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+      // A Windows checkout may hold the files with CRLF (the first Windows run of this test found it): the fixtures were written from LF text, and
+      // SQLite keeps the text of a CREATE as it was given, so the line ends are made the same before the schemas are compared.
+      let statements = std::fs::read_to_string(file).unwrap().replace("\r\n", "\n").split("--> statement-breakpoint").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
 
       (tag, statements)
     })
