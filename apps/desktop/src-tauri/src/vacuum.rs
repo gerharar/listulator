@@ -14,7 +14,7 @@
 //! outcome is `Skipped` or `NotWorthIt` and the app starts as it would have. A failed `VACUUM` leaves the original whole.
 
 use sqlx::sqlite::SqliteConnectOptions;
-use sqlx::{ConnectOptions, Connection, Row, SqliteConnection};
+use sqlx::{AssertSqlSafe, ConnectOptions, Connection, Row, SqliteConnection};
 use std::path::Path;
 use std::time::Duration;
 
@@ -79,7 +79,8 @@ async fn run(path: &Path, busy: Duration) -> Result<bool, sqlx::Error> {
 }
 
 async fn pragma(connection: &mut SqliteConnection, name: &'static str) -> Result<u64, sqlx::Error> {
-  let value: i64 = sqlx::query(&format!("PRAGMA {name}")).fetch_one(&mut *connection).await?.try_get(0)?;
+  // `name` is one of three literals in this file (`&'static str`), never text from anywhere else: that is what the assertion says.
+  let value: i64 = sqlx::query(AssertSqlSafe(format!("PRAGMA {name}"))).fetch_one(&mut *connection).await?.try_get(0)?;
 
   Ok(u64::try_from(value).unwrap_or(0))
 }
@@ -183,7 +184,7 @@ mod tests {
   fn count(path: &Path, table: &str) -> i64 {
     tauri::async_runtime::block_on(async {
       let mut connection = open(path).await;
-      let n = sqlx::query(&format!("SELECT count(*) FROM {table}")).fetch_one(&mut connection).await.unwrap().try_get(0).unwrap();
+      let n = sqlx::query(AssertSqlSafe(format!("SELECT count(*) FROM {table}"))).fetch_one(&mut connection).await.unwrap().try_get(0).unwrap();
       let _ = connection.close().await;
 
       n

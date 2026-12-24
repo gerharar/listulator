@@ -28,7 +28,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::error::BoxDynError;
 use sqlx::sqlite::{SqliteArguments, SqliteRow};
-use sqlx::{Arguments, ConnectOptions, Connection, Executor, Row, SqliteConnection, SqlitePool, Statement as _, TypeInfo, Value as _, ValueRef};
+use sqlx::{
+  Arguments, AssertSqlSafe, ConnectOptions, Connection, Executor, Row, SqlSafeStr, SqliteConnection, SqlitePool, Statement as _, TypeInfo, Value as _,
+  ValueRef,
+};
 use tauri::State;
 use tauri_plugin_sql::{DbInstances, DbPool};
 
@@ -279,13 +282,17 @@ async fn in_transaction(connection: &mut SqliteConnection, statements: &[Stateme
 }
 
 /// One statement: prepared first (a statement with columns is read for its rows, one without is executed for its count).
+///
+/// sqlx 0.9 takes run-time SQL text only as `AssertSqlSafe`, a promise that somebody looked at it. Here the text is the page's own, which is
+/// the whole point of this command (the plugin's `select` and `execute` do the same with it); what keeps it narrow is the gate before this
+/// (`text_problem`: no `vacuum`, no `attach`, nothing that is not one statement) and the connection, not the type.
 async fn run_statement(connection: &mut SqliteConnection, statement: &Statement) -> Result<StatementResult, String> {
   let returns_rows = {
-    let prepared = connection.prepare(&statement.query).await.map_err(|error| error.to_string())?;
+    let prepared = connection.prepare(AssertSqlSafe(statement.query.clone()).into_sql_str()).await.map_err(|error| error.to_string())?;
 
     !prepared.columns().is_empty()
   };
-  let query = sqlx::query_with(&statement.query, arguments(&statement.values).map_err(|error| error.to_string())?);
+  let query = sqlx::query_with(AssertSqlSafe(statement.query.clone()), arguments(&statement.values).map_err(|error| error.to_string())?);
 
   if returns_rows {
     let rows = query.fetch_all(&mut *connection).await.map_err(|error| error.to_string())?;
@@ -300,10 +307,10 @@ async fn run_statement(connection: &mut SqliteConnection, statement: &Statement)
   }
 }
 
-/// The values bound as the SQL plugin binds them (`tauri-plugin-sql` 2.4.1 `wrapper.rs`, `execute` and `select`): null as NULL, text as text,
+/// The values bound as the SQL plugin binds them (`tauri-plugin-sql` 2.7.0 `wrapper.rs`, `execute` and `select`; the binding code is the same as in 2.4.1): null as NULL, text as text,
 /// every number as a float (a JavaScript number is one already, so nothing is lost; the column's affinity makes it an integer again),
 /// anything else (true, false, an array, an object) as its JSON text.
-fn arguments(values: &[Value]) -> Result<SqliteArguments<'static>, BoxDynError> {
+fn arguments(values: &[Value]) -> Result<SqliteArguments, BoxDynError> {
   let mut arguments = SqliteArguments::default();
   for value in values {
     match value {
@@ -321,7 +328,7 @@ fn row_of(row: &SqliteRow) -> Result<Vec<Value>, String> {
   (0..row.columns().len()).map(|index| value_of(row, index)).collect()
 }
 
-/// One value as the plugin's `select` gives it (`tauri-plugin-sql` 2.4.1 `decode/sqlite.rs`): by the value's own storage class, and a
+/// One value as the plugin's `select` gives it (`tauri-plugin-sql` 2.7.0 `decode/sqlite.rs`, unchanged since 2.4.1): by the value's own storage class, and a
 /// value that cannot be read as that type is null, not an error. sqlx names a stored value's type by its storage class (`sqlx-sqlite`
 /// `value.rs`, `type_info_opt`); the declared type of a column only names a NULL, which is null before the type is asked. So the plugin's
 /// other arms (`BOOLEAN`, `NUMERIC`, `DATE`, `TIME`, `DATETIME`) are never reached for a stored value, and are not repeated here:
@@ -420,7 +427,7 @@ mod tests {
   }
 
   async fn count(pool: &SqlitePool, table: &str) -> i64 {
-    sqlx::query_scalar(&format!("SELECT count(*) FROM {table}")).fetch_one(pool).await.unwrap()
+    sqlx::query_scalar(AssertSqlSafe(format!("SELECT count(*) FROM {table}"))).fetch_one(pool).await.unwrap()
   }
 
   #[test]
@@ -496,7 +503,7 @@ mod tests {
     block(async {
       let pool = open(&scratch.file()).await;
       for query in ["SELECT load_extension('listulator-no-such-library')", "SELECT load_extension('listulator-no-such-library', 'entry')"] {
-        let direct = sqlx::query(query).fetch_all(&pool).await.err().expect("the pool must refuse").to_string();
+        let direct = sqlx::query(query).fetch_all(&pool).await.map(|_| ()).expect_err("the pool must refuse").to_string();
         assert!(direct.contains("not authorized"), "{query}: the pool answered {direct:?}");
 
         let error = run(&pool, &[sql(query, vec![])], false, &Limits::DEFAULT).await.unwrap_err();

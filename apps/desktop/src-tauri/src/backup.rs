@@ -239,7 +239,7 @@ mod tests {
         format!("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < {lists}) INSERT INTO lists (title) SELECT 'List ' || x FROM c"),
         format!("WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < {items}) INSERT INTO list_items (list_id, title) SELECT 1, 'Item ' || x FROM c"),
       ] {
-        sqlx::query(&statement).execute(&mut connection).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(statement)).execute(&mut connection).await.unwrap();
       }
       connection.close().await.unwrap();
     });
@@ -248,7 +248,7 @@ mod tests {
   fn count(path: &Path, table: &str) -> i64 {
     tauri::async_runtime::block_on(async {
       let mut connection = open(path).await;
-      let n = sqlx::query(&format!("SELECT count(*) FROM {table}")).fetch_one(&mut connection).await.unwrap().try_get(0).unwrap();
+      let n = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT count(*) FROM {table}"))).fetch_one(&mut connection).await.unwrap().try_get(0).unwrap();
       let _ = connection.close().await;
 
       n
