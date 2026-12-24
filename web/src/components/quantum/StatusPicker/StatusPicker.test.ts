@@ -13,7 +13,7 @@ describe('statusPickerOptions', () => {
 
   it('carries the exact consequence sentence for each option', () => {
     expect(statusPickerOptions().map((option) => option.note)).toEqual([
-      'When you have no idea if new stuff is coming our or not',
+      'When you have no idea if new stuff is coming out or not',
       'New stuff is coming out',
       'Nothing new will come out',
     ])

@@ -652,7 +652,7 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
     expect(dialog.querySelector('strong')?.textContent).toBe(label)
     expect(dialog.textContent).toContain(en.quantum.settings.spectrumBorderTip)
     expect(box().getAttribute('aria-description')).toBe(en.quantum.settings.spectrumBorderTip)
-    expect(en.quantum.settings.spectrumBorderTip).toBe('Above 2560px the app stops growing; the space around it shows dim tape-loading stripes. Off: plain black.')
+    expect(en.quantum.settings.spectrumBorderTip).toBe('Above 2560px the app stops growing. You can fill the space around it with classic tape-loading stripes. Off: plain black.')
   })
 
   it('on Lotus the switch is disabled (the stored choice kept, shown as it is) and says why; on the other five skins it is enabled with the usual tooltip (50.13, design answer 12)', async () => {
