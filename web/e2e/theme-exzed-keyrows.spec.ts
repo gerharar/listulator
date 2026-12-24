@@ -162,3 +162,43 @@ for (const language of ['en', 'ru', 'de']) {
     })
   }
 }
+
+// X-051 (design, 2026-12-24; BL-247): "How? ↗" stands on [Test]'s line. A text link in a row of controls has the same padding above and below (4px: a 24px box), so its words are centred on the
+// row's; one in running text keeps 2px above and 4px below (About, the Vault's Changelog, the key card and the list's link back are not this link). The hover block keeps at least 2px right of the ↗.
+for (const language of ['en', 'ru', 'de']) {
+  test(`"How? ↗" has the same 4px above and below its words and its words are centred on [Test]'s, in every row (${language}, 1440)`, async ({ page }) => {
+    await openSettings(page, language, 1440)
+    const rows = await page.evaluate(() =>
+      [...document.querySelectorAll('.q-key-row')].map((row) => {
+        const how = row.querySelector<HTMLElement>(':scope > a.q-btn.quiet')!
+        const test = [...row.querySelectorAll<HTMLElement>(':scope > button.q-btn')].find((button) => !button.classList.contains('quiet'))!
+        const middle = (element: Element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          const box = range.getBoundingClientRect()
+
+          return box.top + box.height / 2
+        }
+        const style = getComputedStyle(how)
+        const box = how.getBoundingClientRect()
+        const arrow = how.querySelector('span')!.getBoundingClientRect()
+
+        return {
+          source: row.querySelector('.q-key-name')?.textContent ?? '',
+          centresApart: middle(how) - middle(test),
+          top: style.paddingTop,
+          bottom: style.paddingBottom,
+          height: box.height,
+          rightOfArrow: box.right - arrow.right,
+        }
+      }),
+    )
+
+    expect(rows.length).toBeGreaterThanOrEqual(4)
+    for (const row of rows) {
+      expect({ top: row.top, bottom: row.bottom, height: row.height }, `${row.source}: 4px above and below, a 24px box`).toEqual({ top: '4px', bottom: '4px', height: 24 })
+      expect(Math.abs(row.centresApart), `${row.source}: "How?" and "Test" share one text centre`).toBeLessThan(0.5)
+      expect(row.rightOfArrow, `${row.source}: the hover block keeps 2px right of the arrow`).toBeGreaterThanOrEqual(2 - 0.1)
+    }
+  })
+}

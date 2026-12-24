@@ -154,6 +154,13 @@ html.theme-exzed .q-key-row > a.q-btn.quiet {
   text-decoration: none;
   white-space: nowrap;
 }
+/* A link that stands in a row of controls has the same padding above and below (X-051, BL-247): 4px each, a 24px box, so its words are centred on [Test]'s and the dotted underline keeps its 2px gap, with 2px right of the arrow. The links in running text keep 2px above and 4px below. */
+html.theme-exzed .q-key-row > a.q-btn.quiet {
+  padding-top: 4px;
+  /* The hover block keeps 2px right of the arrow, as every other link's does (the arrow's right bar does not merge with the page). The row has no room to spare at its narrowest (Russian at 1184: field 320, [Test], the chip), so the 2px lies in the gap before [Test]: the margin takes it back, and the row's fit counts outer widths (ApiKeysSection). */
+  padding-right: 2px;
+  margin-right: -2px;
+}
 html.theme-exzed .q-about-credit-link:hover,
 html.theme-exzed .q-vb-changelog:hover,
 html.theme-exzed .q-about-link:hover,

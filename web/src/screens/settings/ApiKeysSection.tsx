@@ -87,7 +87,13 @@ function useKeyRowLayout(exzed: boolean): { ref: RefObject<HTMLDivElement | null
       const width = { min: parseFloat(style.getPropertyValue('--key-field-min')), max: parseFloat(style.getPropertyValue('--key-field-max')) }
       if (!(width.min > 0 && width.max >= width.min)) return
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0
-      const next = keyRowLayout(others.map((part) => part.getBoundingClientRect().width), chip.getBoundingClientRect().width, gap, row.clientWidth, width)
+      // Outer widths: a part may take back some of its padding with a negative margin (the How? link's 2px of hover block), which the row's layout then does not spend.
+      const outer = (part: Element) => {
+        const margins = getComputedStyle(part)
+
+        return part.getBoundingClientRect().width + (parseFloat(margins.marginLeft) || 0) + (parseFloat(margins.marginRight) || 0)
+      }
+      const next = keyRowLayout(others.map(outer), chip.getBoundingClientRect().width, gap, row.clientWidth, width)
       setLayout((current) => (current?.wrapped === next.wrapped && current.field === next.field ? current : next))
     }
     measure()
