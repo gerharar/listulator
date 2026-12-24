@@ -63,6 +63,35 @@ for (const skin of SKINS) {
 }
 
 for (const skin of SKINS) {
+  test(`${skin}: a category's count stands at the row's right end, 16px from the column's rule and at least 8px after the name; the column keeps its width (X-050 item 4)`, async ({ page }) => {
+    await openVault(page, skin)
+    await page.mouse.move(0, 0)
+    const read = await page.evaluate(() => {
+      const column = document.querySelector('.q-vb-column')!.getBoundingClientRect()
+      const rule = column.right - 2
+      const rows = [...document.querySelectorAll('.q-vb-cat')].map((row) => {
+        const name = row.querySelector('.q-vb-name')!.getBoundingClientRect()
+        const count = row.querySelector('.q-vb-count')!.getBoundingClientRect()
+
+        return { text: row.textContent, countToRule: rule - count.right, gap: count.left - name.right, content: name.width + 8 + count.width }
+      })
+
+      return { width: column.width, rows }
+    })
+
+    for (const row of read.rows) {
+      expect(row.countToRule, `${row.text}: the count is 16px from the rule`).toBeCloseTo(16, 1)
+      expect(row.gap, `${row.text}: at least 8px between name and count`).toBeGreaterThanOrEqual(8 - 0.1)
+    }
+    // The column is as wide as its longest row (H-020, D28): "Documentaries" and its count, 16px each side and the rule, so moving the count changes nothing here.
+    expect(read.width, 'the column keeps its width').toBe(266)
+    // The longest row keeps exactly its 8px; a shorter one has more, so the counts line up in one column.
+    expect(Math.min(...read.rows.map((row) => row.gap)), 'the longest row keeps its 8px').toBeCloseTo(8, 1)
+    expect(Math.max(...read.rows.map((row) => row.gap)), 'a shorter row has more').toBeGreaterThan(8)
+  })
+}
+
+for (const skin of SKINS) {
   test(`${skin}: the Vault's category column, table head and rows are the board's flat 32px lines with the highlight on hover, the picked category the highlight itself`, async ({ page }) => {
     await openVault(page, skin)
     const [ink, ink2, lab, frame, acc, accInk] = (await Promise.all(['--zx-ink', '--zx-ink2', '--zx-lab', '--zx-frame', '--zx-acc', '--zx-acc-ink'].map((n) => token(page, n)))).map((hex) => css(hex))

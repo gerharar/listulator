@@ -1,7 +1,7 @@
 /*
  * eX-Zed's List Vault rows (Phase 51, 51.8, X-007; design's Row card and the Vault board), drawn on Quantum's own classes:
  *  - the category column is ruled by a 2px `frame` line on its right with 8px above its first row (its width stays Quantum's "as wide as its longest row", H-020); a category is a 32px row
- *    (16px sides, 8px between its name and its count) in 16px `ink` with a plain count (no chip), the highlight on hover; **the picked one is the highlight itself** (`acc` fill, `acc-ink`; no stripe, no
+ *    (16px sides, at least 8px between its name and its count, which stands at the row's right end) in 16px `ink` with a plain count (no chip), the highlight on hover; **the picked one is the highlight itself** (`acc` fill, `acc-ink`; no stripe, no
  *    bold, so the name needs no hidden bold twin to reserve its width); an empty category is `ink2` and takes nothing;
  *  - the pane's caption is `lab` capitals; its head row is ruled by 2px of `frame`, its sort buttons 32px high in `lab` (the sorted one `ink`) with the highlight on hover, over a grid of name, status,
  *    items and time (128, 80 and 80px, 16px between, 8px at the sides); a row is 32px, flat, 16px: the name `ink`, the numbers `ink2`, right-aligned, the highlight on hover.
@@ -64,6 +64,8 @@ html.theme-exzed .q-vb-cat.on .q-vb-count {
 }
 html.theme-exzed .q-vb-count {
   display: block;
+  /* The count stands at the row's right end, 16px from the column's rule (X-050 item 4, the Vault board and X-033): plain text of the name's size and colour reads as part of the name when it follows it ("Movies 3"), which Quantum's chip does not. The 8px gap stays as the least between them, and the column is as wide as its longest row, so its width does not change. */
+  margin-left: auto;
   height: auto;
   padding: 0;
   border: 0;
