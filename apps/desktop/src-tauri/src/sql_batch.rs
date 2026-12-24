@@ -486,6 +486,26 @@ mod tests {
     });
   }
 
+  /// What a page's SQL may never do: load a library into the app. sqlx 0.9's `sqlite` feature switches `load-extension` on (the plugin 2.7.0 asks
+  /// for it, so it cannot be narrowed from here); SQLite is built with the capability, and only a connection that was given an extension, or
+  /// that calls `sqlite3_db_config(ENABLE_LOAD_EXTENSION)`, can use it. The app gives none, so SQLite must still answer "not authorized" (Phase 65.3).
+  /// If a library name could be loaded here the answer would be a loader error ("cannot open shared object file") or success instead.
+  #[test]
+  fn sql_from_the_page_cannot_load_an_extension() {
+    let scratch = Scratch::new("extension");
+    block(async {
+      let pool = open(&scratch.file()).await;
+      for query in ["SELECT load_extension('listulator-no-such-library')", "SELECT load_extension('listulator-no-such-library', 'entry')"] {
+        let direct = sqlx::query(query).fetch_all(&pool).await.err().expect("the pool must refuse").to_string();
+        assert!(direct.contains("not authorized"), "{query}: the pool answered {direct:?}");
+
+        let error = run(&pool, &[sql(query, vec![])], false, &Limits::DEFAULT).await.unwrap_err();
+        assert_eq!(error.statement, Some(0));
+        assert!(error.message.contains("not authorized"), "{query}: sql_batch answered {:?}", error.message);
+      }
+    });
+  }
+
   #[test]
   fn a_statement_that_cannot_be_prepared_fails_the_call_the_same_way() {
     let scratch = Scratch::new("prepare");
@@ -751,6 +771,22 @@ mod tests {
         "SELECT 1 WHERE 0",
       ] {
         assert_eq!(batch_one(&webview, query, &[]), plugin_select(&webview, query, &[]), "{query}");
+      }
+    }
+
+    /// The same refusal through the two doors a page has: the plugin's own `select` and `execute`, and `sql_batch` (Phase 65.3).
+    #[test]
+    fn neither_door_loads_an_extension() {
+      let scratch = Scratch::new("extension-ipc");
+      let pool = block(open(&scratch.file()));
+      let (_app, webview) = mock_app(pool);
+      let query = "SELECT load_extension('listulator-no-such-library')";
+
+      let by_select = plugin_select(&webview, query, &[]).unwrap_err().to_string();
+      let by_execute = plugin_execute(&webview, query, &[]).unwrap_err().to_string();
+      let by_batch = batch_one(&webview, query, &[]).unwrap_err().to_string();
+      for (door, answer) in [("select", by_select), ("execute", by_execute), ("sql_batch", by_batch)] {
+        assert!(answer.contains("not authorized"), "{door} answered {answer:?}");
       }
     }
 
