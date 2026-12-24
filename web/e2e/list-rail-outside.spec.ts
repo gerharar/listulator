@@ -264,10 +264,20 @@ test('the rail is revealed from the card\'s edge when it shows, and not under re
   const title = `e2e rail reveal ${Date.now()}`
   const id = await makeGroupedList(page.request, title)
 
+  // The reveal is 260ms after a 120ms delay: `getAnimations()` holds it for about 380ms. The check is a separate call after the click, and on a loaded runner its polling can start later than
+  // that (run 51575385269, WebKit: a 10s timeout, passed on the retry). So the page notes the animation's start itself, from before the page loads: the event is delivered however late anyone looks.
+  await page.addInitScript(() => {
+    const seen = window as unknown as { __railReveal?: boolean }
+    seen.__railReveal = false
+    document.addEventListener('animationstart', (event) => { if ((event as AnimationEvent).animationName === 'q-railReveal') seen.__railReveal = true }, true)
+  })
+
   try {
     await page.goto('/')
     await page.locator('.q-home-row', { hasText: title }).click()
-    await page.waitForFunction(() => document.getAnimations().some((a) => (a as CSSAnimation).animationName === 'q-railReveal'), undefined, { polling: 'raf' })
+    // However late the check starts (700ms is longer than the animation lives), it still sees that the reveal ran.
+    await page.waitForTimeout(700)
+    await page.waitForFunction(() => (window as unknown as { __railReveal?: boolean }).__railReveal === true)
     await settled(page)
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
