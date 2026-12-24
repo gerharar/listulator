@@ -38,14 +38,22 @@
 }
 .q-list-title {
   color: var(--c-title-ink);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  /* BL-248: the title is a run of words with its marks on it. The star (or the hand) stands in front of the first word and the chip after the last, so a title that wraps has the star on
+     its first line and the chip on its last. It was a wrapping flex row, where a title wider than the row took a line of its own and left the star above it and the chip below. */
+  display: block;
   margin: 0;
   font: var(--type-title) var(--font-sans);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
+}
+.q-list-title > .q-star,
+.q-list-title > .q-byhand {
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.q-list-title > .q-status {
+  vertical-align: middle;
+  margin: 0 0 0 10px;
 }
 .q-list-desc {
   position: relative;
