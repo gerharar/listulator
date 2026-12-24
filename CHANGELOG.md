@@ -2,6 +2,13 @@
 
 Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 24 October 2026
+
+### Fixes
+
+- Various small icons are now properly visible when switching to **eX-Zed** theme
+
+
 ## [2.0.0] - 24 December 2026
 
 ### New Stuff
