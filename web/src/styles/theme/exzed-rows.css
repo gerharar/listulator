@@ -1,30 +1,39 @@
 /*
  * eX-Zed's list rows (Phase 51, 51.7, X-007; design's Row card and the List board), drawn on Quantum's own classes:
- *  - every row is 32px and flat: an item has no rule, a group head has a 2px `frame` one under it (opaque `paper`, as the head is sticky); the pointer's column is 16px at the row's left (an item is
- *    indented 24px more inside a group, as on the board); the title, the year and the runtime are 16px regular (`ink`, `ink2`, `ink2`), a group's name plain `ink`;
+ *  - every row is 32px and flat: an item has no rule, a group head has a 2px `frame` one under it (opaque `paper`, as the head is sticky); the row starts at the rows' left edge and an item is indented 24px inside a group; the ▶ pointer stands in the 24px margin left of the row (X-050); the title, the year and the runtime are 16px regular (`ink`, `ink2`, `ink2`), a group's name plain `ink`;
  *  - the drag handle, the ⓘ, the ✎, the bin and the ↗ are the Icons board's drawings (masks in the text colour, the lucide icons inside hidden), the three buttons 32x32 and borderless, `ink2` at rest;
  *  - hover fills the whole row with the highlight (`acc`) and turns everything in it `acc-ink`; the button under the pointer is a block of `acc-ink` with its icon in `acc` (the lit button's rule);
- *  - keyboard focus shows the ▶ pointer at the row's left (the focus outline stays, inset);
+ *  - keyboard focus shows the ▶ pointer in the margin left of the row (the focus outline stays, inset);
  *  - a group's chevron is the board's: right when the group is shut, down when it is open, in the row's colour (the `markOpenGroups` line is not drawn: the card has none).
  * A busy list is not faded (`--o-busy` is 1) and is `inert`, so its rows keep their colour and stop responding. The row pulse is 51.10's and 51.11's (step animations).
  * Quantum is as it was: every rule is under `html.theme-exzed`.
  */
 html.theme-exzed .q-item {
   height: 32px;
-  padding: 0 8px 0 32px;
+  padding: 0 8px 0 0;
   border-bottom: 0;
   color: var(--zx-ink);
 }
 html.theme-exzed .q-item.in-group {
-  padding-left: 56px;
+  padding-left: 24px;
 }
 html.theme-exzed .q-group {
   height: 32px;
   gap: 8px;
-  padding: 0 24px 0 32px;
+  padding: 0 24px 0 0;
   border-bottom: 2px solid var(--zx-frame);
   background: var(--zx-paper);
   color: var(--zx-ink);
+}
+/* A stuck head's paper also covers the 24px margin left of it (the ▶'s column), so the ▶ of a row scrolled under the head does not show beside it; the 2px rule keeps the head's own width (the strip is the padding box's height, which stops above the rule). */
+html.theme-exzed .q-group::after {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 0;
+  width: 24px;
+  height: 100%;
+  background: var(--zx-paper);
 }
 html.theme-exzed .q-group.complete {
   color: var(--zx-ink);
@@ -47,17 +56,17 @@ html.theme-exzed .q-done.q-group-done {
   margin-left: -8px;
 }
 
-/* The focus pointer: a 16px column at the row's left, drawn only while the row has keyboard focus. */
+/* The focus pointer (X-050): 16x16 in the 24px margin left of the row, 4px from its edge, drawn only while the row has keyboard focus. It stands on the window's paper, outside the row's box, its hover block and its inset outline, so it is `ink`, never `currentColor` (a focused row under the pointer turns its content `acc-ink`: black on black in the dark skins). */
 html.theme-exzed .q-item::before,
 html.theme-exzed .q-group::before {
   content: '';
   position: absolute;
-  left: 8px;
+  left: -20px;
   top: 8px;
   width: 16px;
   height: 16px;
   visibility: hidden;
-  background: currentColor;
+  background: var(--zx-ink);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }

@@ -202,7 +202,7 @@ for (const skin of SKINS) {
     await expect.poll(async () => (await style(group, ['background-color']))['background-color']).toBe(css(r.acc))
   })
 
-  test(`${skin}: keyboard focus shows the ▶ pointer at the row's left, and a lone ✎ sits where the ⓘ would`, async ({ page }) => {
+  test(`${skin}: keyboard focus shows the ▶ pointer in the margin left of the row, and a lone ✎ sits where the ⓘ would`, async ({ page }) => {
     await open(page, skin)
     const r = await roles(page)
     const target = row(page, 'Item 4')
@@ -211,12 +211,12 @@ for (const skin of SKINS) {
     await target.focus()
     await expect(target).toBeFocused()
     const b = await box(target)
-    await readIcon(page, b.x + 8, b.y + 8, 'pointer', r.ink, 'the focus pointer')
+    await readIcon(page, b.x - 20, b.y + 8, 'pointer', r.ink, 'the focus pointer in the margin left of the row')
 
     // Not focused, no pointer: the row's own colour is all that is in its place.
     await page.locator('body').click({ position: { x: 5, y: 5 } })
     await page.mouse.move(0, 0)
-    const clip = { x: Math.round(b.x + 8), y: Math.round(b.y + 8), width: 16, height: 16 }
+    const clip = { x: Math.round(b.x - 20), y: Math.round(b.y + 8), width: 16, height: 16 }
     const pixels = decodePng(await page.screenshot({ clip }))
     const scale = pixels.width / 16
     const seen = new Set<string>()
@@ -231,6 +231,41 @@ for (const skin of SKINS) {
     const noted = await box(row(page, 'Item 1').locator('.q-icon-btn.info'))
     const lone = await box(row(page, 'Item 3').locator('.q-icon-btn.edit'))
     expect(Math.abs(noted.x - lone.x), 'the lone ✎ is in the ⓘ’s place').toBeLessThanOrEqual(1)
+  })
+
+  test(`${skin}: a row starts at the rows' left edge, level with the filter box; an item in a group is 24px further in; the ▶ stands in the 24px margin, 4px from the row's edge (X-050)`, async ({ page }) => {
+    await open(page, skin)
+    await page.mouse.move(0, 0)
+    const filter = await box(page.locator('.q-filter-field').first())
+    const group = page.locator('.q-group').first()
+    const grouped = row(page, 'Item 1')
+    const plain = row(page, 'Item 4')
+
+    // The handle's 24px box is flush with the row's edge, so its dots are 4px in.
+    expect((await box(plain)).x, 'an item outside a group starts at the filter box').toBeCloseTo(filter.x, 0)
+    expect((await box(plain.locator('.q-handle'))).x, 'its handle box is flush with the row').toBeCloseTo(filter.x, 0)
+    expect((await box(group)).x, 'a group head starts at the filter box').toBeCloseTo(filter.x, 0)
+    expect((await box(group.locator('.q-handle'))).x, 'its handle box is flush with the head').toBeCloseTo(filter.x, 0)
+    expect((await box(grouped.locator('.q-handle'))).x, 'an item in a group stays 24px further in').toBeCloseTo(filter.x + 24, 0)
+
+    // The pointer is 16x16, 4px from the row's edge (left -20px), the same for a head, an item and a grouped item.
+    for (const [name, target] of [['an item', plain], ['a grouped item', grouped], ['a group head', group]] as const) {
+      const pointer = await target.evaluate((element) => {
+        const before = getComputedStyle(element, '::before')
+
+        return { left: before.left, top: before.top, width: before.width, height: before.height }
+      })
+      expect(pointer, `${name}: the ▶ is in the margin`).toEqual({ left: '-20px', top: '8px', width: '16px', height: '16px' })
+    }
+
+    // A stuck head's paper covers the 24px margin too, so the ▶ of a row scrolled under it does not show beside it; it is the padding box's height, so the 2px rule keeps the head's own width.
+    const r = await roles(page)
+    const strip = await group.evaluate((element) => {
+      const after = getComputedStyle(element, '::after')
+
+      return { position: after.position, left: after.left, width: after.width, height: after.height, background: after.backgroundColor }
+    })
+    expect(strip, 'the head covers its margin with paper').toEqual({ position: 'absolute', left: '-24px', width: '24px', height: '30px', background: css(r.paper) })
   })
 
   test(`${skin}: "Enhance group arrows" draws its line as the board says: 2px, 16px long, 6px from the chevron, ink2, left of it when open and under it when shut, with no animation (design D24)`, async ({ page }) => {

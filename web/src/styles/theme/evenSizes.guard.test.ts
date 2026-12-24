@@ -40,7 +40,7 @@ describe('a row’s content is centred on the row (61.5)', () => {
   })
 
   it('has eX-Zed’s row keep its own padding (no divider there, so nothing to balance)', () => {
-    expect(plain(declared(read('styles/theme/exzed-rows.css'), 'html.theme-exzed .q-item', 'padding') ?? '')).toBe('0 8px 0 32px')
+    expect(plain(declared(read('styles/theme/exzed-rows.css'), 'html.theme-exzed .q-item', 'padding') ?? '')).toBe('0 8px 0 0')
   })
 })
 

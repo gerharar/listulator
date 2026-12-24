@@ -599,8 +599,9 @@ test('exzed at 1184 x 600: one bar width for the list, from the head with the le
   await expectFloors(page)
   await expectNoSidewaysScroll(page, EXZED_WINDOW.width)
 
-  // "100h 30m left": the long name cannot keep nine characters beside even the 80 bar, so no head has a bar; every percentage stays. "Part 1" decides its own years.
-  expect(drawn.map((head) => head.bar)).toEqual([null, null, null])
+  // "100h 30m left": the heads start at the rows' edge now (X-050: 32px less before the handle), so the long name keeps nine characters beside the 80 bar and every head has the 80 bar; every
+  // percentage stays. "Part 1" decides its own years. (Before X-050 the room was 32px short and no head had a bar.)
+  expect(drawn.map((head) => head.bar)).toEqual([84, 84, 84])
   expect(drawn.map((head) => head.percent)).toEqual(['0%', '0%', '100%'])
   expect(drawn[1]).toMatchObject({ years: false, cut: true })
 })
