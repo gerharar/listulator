@@ -80,7 +80,7 @@ async function open(detail: MediaListDetail = list(), onLeave = vi.fn()) {
       </ToastProvider>
     </LiveRegionProvider>,
   )
-  await screen.findByText(detail.title, { selector: 'h1' })
+  await screen.findByText((_, element) => element?.tagName === 'H1' && (element.textContent ?? '').startsWith(detail.title))
   await act(async () => {})
 
   return { onLeave }

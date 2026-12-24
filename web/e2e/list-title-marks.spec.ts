@@ -115,6 +115,18 @@ for (const theme of ['quantum', 'exzed'] as const) {
     expect(Math.abs(drawn.chip - drawn.rows[drawn.rows.length - 1]!)).toBeLessThanOrEqual(6)
   })
 
+  test(`${theme}: the chip is never alone on a line, at any width from 880 to 1000 (BL-256: where the last line of words was full, the chip wrapped under them)`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await open(page, theme, 1184, MEDIUM)
+    const alone: string[] = []
+    for (let width = 880; width <= 1000; width += 2) {
+      await page.setViewportSize({ width, height: 800 })
+      const drawn = await read(page)
+      if (Math.abs(drawn.chip - drawn.rows[drawn.rows.length - 1]!) > 6) alone.push(`${width}px: ${drawn.rows.length} lines of words, the chip ${Math.round(drawn.chip - drawn.rows[drawn.rows.length - 1]!)}px under the last`)
+    }
+    expect(alone).toEqual([])
+  })
+
   test(`${theme}: the chip is not left hanging off the end of a line the words fill`, async ({ page }) => {
     await open(page, theme, 1184, MEDIUM)
     const drawn = await read(page)

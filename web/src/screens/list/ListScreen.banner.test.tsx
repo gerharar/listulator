@@ -53,7 +53,7 @@ async function open(mediaType: string, theme: Theme) {
       </LiveRegionProvider>
     </ThemeContext.Provider>,
   )
-  await screen.findByRole('heading', { name: /Header list/ })
+  await screen.findByText((_, element) => element?.tagName === 'H1' && (element.textContent ?? '').includes('Header list'))
   await act(async () => {})
 }
 

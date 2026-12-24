@@ -446,7 +446,7 @@ html.theme-exzed .q-list-title > .q-star,
 html.theme-exzed .q-list-title > .q-byhand {
   margin: 0 12px 0 2px;
 }
-html.theme-exzed .q-list-title > .q-status,
+html.theme-exzed .q-list-title .q-status,
 html.theme-exzed .q-preview-title .q-status {
   margin: 0 2px 0 12px;
 }

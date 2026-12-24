@@ -31,6 +31,7 @@ import { PlatformCard } from '../../components/quantum/PlatformChip/PlatformCard
 import { platformChipLabel } from '../../components/quantum/PlatformChip/PlatformChip.js'
 import { Spinner } from '../../components/quantum/Spinner/Spinner.js'
 import { StatusChip } from '../../components/quantum/StatusChip/StatusChip.js'
+import { titleLead, titleTail } from '../../components/quantum/StatusChip/titleTail.js'
 import { useToast } from '../../components/quantum/Toast/Toast.js'
 import {
   defaultCollapsed,
@@ -1509,15 +1510,31 @@ function ListView({
             <h1 className="q-list-title">
               {mark === 'curated' && <CuratedStar large />}
               {mark === 'byHand' && <ByHandMark large />}
+              {/* The words up to the last, then the last word and the chip as one unit (BL-256): where the words fill a line the chip does not wrap alone below them, the last word goes down with it. */}
               {/* eX-Zed (50.15): the title's words sit on paper over the banner, each wrapped line its own cell, so they are inline runs in a box of their own. */}
               {theme === 'exzed' ? (
-                <span className="q-run-box">
-                  <span className="q-run">{meta.title}</span>
-                </span>
+                <>
+                  {titleLead(meta.title) && (
+                    <span className="q-run-box">
+                      <span className="q-run">{titleLead(meta.title)}</span>
+                    </span>
+                  )}
+                  <span className="q-title-tail">
+                    <span className="q-run-box">
+                      <span className="q-run">{titleTail(meta.title)}</span>
+                    </span>
+                    <StatusChip status={meta.status} />
+                  </span>
+                </>
               ) : (
-                meta.title
+                <>
+                  {titleLead(meta.title)}
+                  <span className="q-title-tail">
+                    {titleTail(meta.title)}
+                    <StatusChip status={meta.status} />
+                  </span>
+                </>
               )}
-              <StatusChip status={meta.status} />
             </h1>
             {/* Keyed by the list: the fold is not kept, so every time a list opens its description is folded again (H-037). */}
             {meta.description && <ListDescription key={listId} text={meta.description} />}

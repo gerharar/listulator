@@ -151,7 +151,7 @@ async function open(mediaType = 'game', tweak?: (detail: MediaListDetail) => voi
       </ToastProvider>
     </LiveRegionProvider>,
   )
-  await screen.findByText('Assassin’s Creed', { selector: 'h1' })
+  await screen.findByText((_, element) => element?.tagName === 'H1' && (element.textContent ?? '').startsWith('Assassin’s Creed'))
   await act(async () => {})
 }
 
@@ -788,7 +788,7 @@ describe('fold all', () => {
         </ToastProvider>
       </LiveRegionProvider>,
     )
-    await screen.findByText('Assassin’s Creed', { selector: 'h1' })
+    await screen.findByText((_, element) => element?.tagName === 'H1' && (element.textContent ?? '').startsWith('Assassin’s Creed'))
 
     expect(within(bar()).queryByRole('button', { name: /Collapse all|Expand all/ })).toBeNull()
   })

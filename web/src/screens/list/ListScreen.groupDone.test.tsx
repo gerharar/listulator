@@ -103,7 +103,7 @@ async function open() {
       </ToastProvider>
     </LiveRegionProvider>,
   )
-  await screen.findByText('Some Show', { selector: 'h1' })
+  await screen.findByText((_, element) => element?.tagName === 'H1' && (element.textContent ?? '').startsWith('Some Show'))
   await act(async () => {})
 }
 

@@ -119,7 +119,7 @@ async function open(detail: MediaListDetail = list(), where: { windowWidth: numb
       </ToastProvider>
     </LiveRegionProvider>,
   )
-  await screen.findByText('Loki', { selector: 'h1' })
+  await screen.findByText((_, element) => element?.tagName === 'H1' && (element.textContent ?? '').startsWith('Loki'))
   await act(async () => {})
 }
 

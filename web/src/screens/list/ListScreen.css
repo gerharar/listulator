@@ -51,7 +51,10 @@
   vertical-align: middle;
   margin-right: 10px;
 }
-.q-list-title > .q-status {
+.q-list-title > .q-title-tail {
+  white-space: nowrap;
+}
+.q-list-title .q-status {
   vertical-align: middle;
   margin: 0 0 0 10px;
 }
