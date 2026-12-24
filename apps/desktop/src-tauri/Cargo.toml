@@ -27,8 +27,9 @@ tauri-plugin-log = "2"
 tauri-plugin-sql = { version = "2.7.0", features = ["sqlite"] }
 # The SQL plugin's own database library, named here only so `src/vacuum.rs` can give a database file its free space back at start (BL-151):
 # the webview's hook refuses the word `vacuum`, so it has to be done from Rust before the page can connect. Same version and features as
-# the plugin already builds (nothing new is compiled); keep it equal to the plugin's `sqlx` in Cargo.lock. `libsqlite3-sys` (the bundled SQLite)
-# is locked at 0.40.0, which closes RUSTSEC-2026-0459: sqlx 0.9 still allows an older one, so `Cargo.lock` is what holds it (Phase 65.3).
+# the plugin already builds (nothing new is compiled); keep it equal to the plugin's `sqlx` in Cargo.lock (0.9.1 since Phase 65, plugin 2.7.0).
+# `libsqlite3-sys` (the bundled SQLite 3.54.1) is locked at 0.40.0, which closed RUSTSEC-2026-0459 (BL-172): sqlx 0.9 still allows an older
+# one, so `Cargo.lock` is what holds it, and a `cargo update` that lowers it brings the advisory back (Phase 65.3).
 sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "runtime-tokio"] }
 tauri-plugin-store = "2"
 # No `unsafe-headers` (SR-006, docs/DECISIONS.md 19.12.4): the plugin's list of forbidden headers does not hold
