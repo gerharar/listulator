@@ -2322,6 +2322,7 @@ describe('ListScreen order menu (task 10.22)', () => {
 describe('an Undo does not put back folds the reader changed since (BL-260)', () => {
   const folds = () => (JSON.parse(store.get('list:L1:collapsed')!) as string[]).sort()
   const head = (name: string) => [...document.querySelectorAll<HTMLElement>('.q-group')].find((el) => el.textContent?.includes(name))!
+  const isOpen = (name: string) => head(name).closest('[aria-expanded]')?.getAttribute('aria-expanded') ?? head(name).querySelector('[aria-expanded]')!.getAttribute('aria-expanded')
   const filterBox = () => screen.getByPlaceholderText('Filter items…')
   const list = () =>
     detail({
@@ -2369,6 +2370,8 @@ describe('an Undo does not put back folds the reader changed since (BL-260)', ()
     await foldTwoThenUndo()
 
     await waitFor(() => expect(folds()).toEqual(['Two']))
+    // The screen too: the item's group opened, the one folded since stayed folded.
+    expect([isOpen('One'), isOpen('Two')]).toEqual(['true', 'false'])
   })
 
   it('pressed after the list was left and opened again, it keeps the folds made there', async () => {
