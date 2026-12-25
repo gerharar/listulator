@@ -21,8 +21,7 @@ const mocks = vi.hoisted(() => {
     ApiError,
     showToast: vi.fn(),
     announce: vi.fn(),
-    saveCollapsed: vi.fn(),
-    store: { tag: 'store' },
+    saved: new Map<string, string>(),
     api: {
       setConsumedMany: vi.fn(),
       restoreConsumed: vi.fn(),
@@ -33,11 +32,16 @@ const mocks = vi.hoisted(() => {
     },
   }
 })
-const { ApiError, showToast, announce, saveCollapsed, store, api } = mocks
+const { ApiError, showToast, announce, saved, api } = mocks
 
 vi.mock('../../lib/api.js', () => ({ ApiError: mocks.ApiError, api: mocks.api }))
-vi.mock('../../lib/preferences/store.js', () => ({ getPreferencesStore: () => mocks.store }))
-vi.mock('./collapse.js', () => ({ saveCollapsed: mocks.saveCollapsed }))
+vi.mock('../../lib/preferences/store.js', () => ({
+  getPreferencesStore: () => ({
+    get: async (key: string) => mocks.saved.get(key),
+    set: async (key: string, value: string) => void mocks.saved.set(key, value),
+  }),
+  listPreferenceKey: (listId: string, key: string) => `list:${listId}:${key}`,
+}))
 vi.mock('../../components/quantum/Toast/Toast.js', () => ({ useToast: () => ({ showToast: mocks.showToast, hideToast: vi.fn() }) }))
 vi.mock('../../components/quantum/LiveRegion/LiveRegion.js', () => ({ useLiveRegion: () => ({ announce: mocks.announce }) }))
 
@@ -67,6 +71,7 @@ function setup({ items = [], groups = [], collapsed = [], textFolds = [], filter
   const refresh = vi.fn(async () => ({}) as unknown as MediaListDetail)
   const reveal = vi.fn()
   const pulse = vi.fn()
+  if (collapsed.length > 0) saved.set('list:L1:collapsed', JSON.stringify(collapsed))
   const view = renderHook(() => {
     const [currentItems, setItems] = useState<ListItem[]>(items)
     const [currentGroups, setGroups] = useState<ListGroup[]>(groups)
@@ -84,7 +89,6 @@ function setup({ items = [], groups = [], collapsed = [], textFolds = [], filter
       reveal,
       pulse,
       filtering,
-      collapsed: folded,
       setCollapsed,
       setTextFolds,
     })
@@ -96,9 +100,12 @@ function setup({ items = [], groups = [], collapsed = [], textFolds = [], filter
 }
 
 const ids = (rows: readonly { id: string }[]) => rows.map((row) => row.id)
+/** The folds as saved, in any order. */
+const savedFolds = () => (JSON.parse(saved.get('list:L1:collapsed') ?? '[]') as string[]).sort()
 
 beforeEach(() => {
-  for (const mock of [showToast, announce, saveCollapsed, ...Object.values(api)]) mock.mockReset()
+  for (const mock of [showToast, announce, ...Object.values(api)]) mock.mockReset()
+  saved.clear()
 })
 
 describe('setShownDone (the box on a group head)', () => {
@@ -339,7 +346,7 @@ describe('renameGroup', () => {
 
     expect([...result.current.collapsed].sort()).toEqual(['New', 'Other'])
     expect([...result.current.textFolds]).toEqual([['New', true]])
-    expect(saveCollapsed).toHaveBeenCalledWith(store, 'L1', new Set(['New', 'Other']))
+    expect(savedFolds()).toEqual(['New', 'Other'])
   })
 
   it('an open group leaves the saved folds alone', async () => {
@@ -348,7 +355,7 @@ describe('renameGroup', () => {
     await act(() => result.current.renameGroup(result.current.groups[0]!, 'New'))
 
     expect([...result.current.collapsed]).toEqual(['Other'])
-    expect(saveCollapsed).not.toHaveBeenCalled()
+    expect(savedFolds()).toEqual(['Other'])
   })
 
   async function renameThenUndo(result: ReturnType<typeof setup>['result']) {
@@ -377,7 +384,7 @@ describe('renameGroup', () => {
     await renameThenUndo(result)
 
     expect([...result.current.collapsed]).toEqual(['Old'])
-    expect(saveCollapsed).toHaveBeenLastCalledWith(store, 'L1', new Set(['Old']))
+    expect(savedFolds()).toEqual(['Old'])
   })
 
   it('Undo keeps a fold the reader made after the rename', async () => {
@@ -385,6 +392,7 @@ describe('renameGroup', () => {
     api.renameGroup.mockResolvedValueOnce({ name: 'New' })
     await act(() => result.current.renameGroup(result.current.groups[0]!, 'New'))
     act(() => result.current.setCollapsed(new Set(['New', 'Later'])))
+    saved.set('list:L1:collapsed', JSON.stringify(['New', 'Later']))
     api.renameGroup.mockResolvedValueOnce({ name: 'Old' })
     await act(async () => {
       showToast.mock.calls[0]![0].onAction()
@@ -392,6 +400,7 @@ describe('renameGroup', () => {
     })
 
     expect([...result.current.collapsed].sort()).toEqual(['Later', 'Old'])
+    expect(savedFolds()).toEqual(['Later', 'Old'])
   })
 
   it('a refusal shows the error’s own message and rejects, so the editor stays open', async () => {

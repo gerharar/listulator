@@ -2318,3 +2318,67 @@ describe('ListScreen order menu (task 10.22)', () => {
     })
   })
 })
+
+describe('an Undo does not put back folds the reader changed since (BL-260)', () => {
+  const folds = () => (JSON.parse(store.get('list:L1:collapsed')!) as string[]).sort()
+  const head = (name: string) => [...document.querySelectorAll<HTMLElement>('.q-group')].find((el) => el.textContent?.includes(name))!
+  const filterBox = () => screen.getByPlaceholderText('Filter items…')
+  const list = () =>
+    detail({
+      items: [item({ id: 'a', title: 'Alpha', group: 'One' }), item({ id: 'b', title: 'Beta', group: 'Two' })],
+      groups: [
+        { id: 'g1', listId: 'L1', name: 'One', orderIndex: 0 },
+        { id: 'g2', listId: 'L1', name: 'Two', orderIndex: 1 },
+      ] as MediaListDetail['groups'],
+    })
+
+  const app = (shown: boolean, key = 'first') => (
+    <LiveRegionProvider>
+      <ToastProvider>
+        <OverlayManagerProvider>
+          {shown && <ListScreen key={key} listId="L1" mediaTypes={TYPES} pendingUpdates={pending} onLeave={onLeave} onClose={onClose} />}
+        </OverlayManagerProvider>
+      </ToastProvider>
+    </LiveRegionProvider>
+  )
+
+  /** A list with group One saved as folded; text shows its row, the row is deleted and the text cleared. */
+  async function deleteFromAFoldedGroup() {
+    store.set('list:L1:collapsed', JSON.stringify(['One']))
+    vi.mocked(api.list).mockResolvedValue(list())
+    vi.mocked(api.deleteItem).mockResolvedValue({ restore: 'token' } as never)
+    vi.mocked(api.restoreItem).mockResolvedValue(undefined as never)
+    const view = render(app(true))
+    await screen.findByRole('heading', { name: /^Loki/ })
+    await act(async () => {})
+    fireEvent.change(filterBox(), { target: { value: 'Alpha' } })
+    await act(async () => void fireEvent.click(document.querySelector('.q-item button.remove')!))
+    fireEvent.change(filterBox(), { target: { value: '' } })
+
+    return view
+  }
+
+  async function foldTwoThenUndo() {
+    await act(async () => void fireEvent.click(within(head('Two')).getByText('Two')))
+    expect(folds()).toEqual(['One', 'Two'])
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Undo' })))
+  }
+
+  it('the delete’s Undo opens the item’s group and keeps the fold made after the delete', async () => {
+    await deleteFromAFoldedGroup()
+    await foldTwoThenUndo()
+
+    await waitFor(() => expect(folds()).toEqual(['Two']))
+  })
+
+  it('pressed after the list was left and opened again, it keeps the folds made there', async () => {
+    const view = await deleteFromAFoldedGroup()
+    view.rerender(app(false))
+    view.rerender(app(true, 'second'))
+    await screen.findByRole('heading', { name: /^Loki/ })
+    await act(async () => {})
+    await foldTwoThenUndo()
+
+    await waitFor(() => expect(folds()).toEqual(['Two']))
+  })
+})

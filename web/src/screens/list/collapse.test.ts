@@ -7,6 +7,7 @@ import {
   loadFocus,
   loadHideDone,
   saveAddTags,
+  editCollapsed,
   saveCollapsed,
   saveFocus,
   saveHideDone,
@@ -157,5 +158,42 @@ describe('Hide Completed, remembered per list (18.2)', () => {
 
     expect(await loadHideDone(store, 'L1')).toBe(false)
     await expect(saveHideDone(store, 'L1', true)).resolves.toBeUndefined()
+  })
+})
+
+/** For a change asked by something that may run long after its render (a toast's Undo): it edits what is stored now (BL-259, BL-260). */
+describe('editCollapsed', () => {
+  const key = 'list:L1:collapsed'
+  const drop = (name: string) => (folds: Set<string>) => folds.delete(name)
+
+  it('changes the folds as they are stored now, and saves them', async () => {
+    const { store, data } = fakeStore()
+    await saveCollapsed(store, 'L1', new Set(['A', 'B']))
+    await saveCollapsed(store, 'L1', new Set(['A', 'B', 'C']))
+    await editCollapsed(store, 'L1', drop('A'))
+
+    expect([...(JSON.parse([...data.values()][0]!) as string[])]).toEqual(['B', 'C'])
+  })
+
+  it('writes nothing when the change does not apply', async () => {
+    const { store, data } = fakeStore()
+    await saveCollapsed(store, 'L1', new Set(['B']))
+    const before = [...data.values()][0]
+    await editCollapsed(store, 'L1', drop('A'))
+
+    expect([...data.values()]).toEqual([before])
+  })
+
+  it('writes nothing for a list with no saved folds yet, so its first load still seeds them', async () => {
+    const { store, data } = fakeStore()
+    await editCollapsed(store, 'L1', (folds) => Boolean(folds.add('A')))
+
+    expect(data.size).toBe(0)
+  })
+
+  it('never throws when the store fails', async () => {
+    const store: PreferencesStore = { get: async () => Promise.reject(new Error('gone')), set: async () => Promise.reject(new Error('gone')) }
+
+    await expect(editCollapsed(store, 'L1', drop(key))).resolves.toBeUndefined()
   })
 })

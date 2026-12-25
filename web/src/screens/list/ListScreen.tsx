@@ -29,6 +29,7 @@ import {
   loadRailHidden,
   loadRailWidth,
   loadAddTags,
+  editCollapsed,
   saveCollapsed,
   saveFocus,
   saveHideDone,
@@ -621,11 +622,15 @@ function ListView({
 
       return next
     })
-    if (!collapsed.has(name)) return
-    const next = new Set(collapsed)
-    next.delete(name)
-    setCollapsed(next)
-    void saveCollapsed(getPreferencesStore(), listId, next)
+    // The delete toast's Undo calls this long after its render: both changes start from what is there now, not from that render (BL-260).
+    setCollapsed((current) => {
+      if (!current.has(name)) return current
+      const next = new Set(current)
+      next.delete(name)
+
+      return next
+    })
+    void editCollapsed(getPreferencesStore(), listId, (folds) => folds.delete(name))
   }
 
   function toggleGroup(name: string) {
@@ -809,7 +814,6 @@ function ListView({
     reveal,
     pulse,
     filtering,
-    collapsed,
     setCollapsed,
     setTextFolds,
   })

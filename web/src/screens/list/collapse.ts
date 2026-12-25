@@ -68,6 +68,20 @@ export async function saveCollapsed(
   }
 }
 
+/**
+ * Changes the saved folds as they are stored now. For a change asked by something that may run long after the render that made it (a toast's
+ * Undo, an add that comes back): writing that render's own set would put back folds the reader changed since (BL-259, BL-260). `change` edits
+ * the set it is given and says whether it changed it; nothing stored, or nothing changed, writes nothing.
+ */
+export async function editCollapsed(store: PreferencesStore, listId: string, change: (folds: Set<string>) => boolean): Promise<void> {
+  try {
+    const stored = parseNames(await store.get(listPreferenceKey(listId, COLLAPSED)))
+    if (stored && change(stored)) await saveCollapsed(store, listId, stored)
+  } catch {
+    // Not remembering the choice is not worth breaking the list for.
+  }
+}
+
 export async function loadFocus(store: PreferencesStore, listId: string): Promise<string | undefined> {
   try {
     return await store.get(listPreferenceKey(listId, FOCUS))

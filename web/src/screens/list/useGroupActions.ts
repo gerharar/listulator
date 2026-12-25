@@ -1,10 +1,10 @@
-import { useRef, type Dispatch, type SetStateAction } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { ApiError, api, type ListGroup, type ListItem, type MediaListDetail } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
 import { getPreferencesStore } from '../../lib/preferences/store.js'
 import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { useToast } from '../../components/quantum/Toast/Toast.js'
-import { saveCollapsed } from './collapse.js'
+import { editCollapsed } from './collapse.js'
 import { putBack } from './rollback.js'
 
 interface Deps {
@@ -24,8 +24,7 @@ interface Deps {
   pulse: (id: string) => void
   /** Whether text is typed in the filter: the group box's toast says "shown" items then. */
   filtering: boolean
-  /** The groups the reader folded (remembered by name). */
-  collapsed: ReadonlySet<string>
+  /** The groups the reader folded (remembered by name), as the screen shows them. */
   setCollapsed: Dispatch<SetStateAction<ReadonlySet<string>>>
   /** The folds that typing text made: not remembered, carried across a rename all the same. */
   setTextFolds: Dispatch<SetStateAction<ReadonlyMap<string, boolean>>>
@@ -47,17 +46,12 @@ export function useGroupActions({
   reveal,
   pulse,
   filtering,
-  collapsed,
   setCollapsed,
   setTextFolds,
 }: Deps) {
   const { showToast } = useToast()
   const { announce } = useLiveRegion()
   const actions = copy.quantum.list.itemActions
-  // A toast's Undo is the handler of the render that made the toast. It must see the folds as they are when it is pressed (BL-259).
-  const latestCollapsed = useRef(collapsed)
-  latestCollapsed.current = collapsed
-
   /**
    * The box on a group head (H-026): every shown item of the group done or not done, in one call. The rows change at once; a failed save
    * puts back only the items it changed (a snapshot taken at the click would put back rows that changed since), then reads the list again.
@@ -129,7 +123,10 @@ export function useGroupActions({
     }
   }
 
-  /** Carries a folded group's fold across its rename (the folds are remembered by name). */
+  /**
+   * Carries a folded group's fold across its rename (the folds are remembered by name). The toast's Undo calls it long after its render, so both
+   * changes start from what is there now, not from that render (BL-259).
+   */
   function renameFold(from: string, to: string) {
     setTextFolds((current) => {
       if (!current.has(from)) return current
@@ -139,13 +136,20 @@ export function useGroupActions({
 
       return next
     })
-    const folded = latestCollapsed.current
-    if (!folded.has(from)) return
-    const next = new Set(folded)
-    next.delete(from)
-    next.add(to)
-    setCollapsed(next)
-    void saveCollapsed(getPreferencesStore(), listId, next)
+    setCollapsed((current) => {
+      if (!current.has(from)) return current
+      const next = new Set(current)
+      next.delete(from)
+      next.add(to)
+
+      return next
+    })
+    void editCollapsed(getPreferencesStore(), listId, (folds) => {
+      if (!folds.delete(from)) return false
+      folds.add(to)
+
+      return true
+    })
   }
 
   /** The group's new name, from its editor: the items relabel with it; Undo names it back. Rejects when refused. */
