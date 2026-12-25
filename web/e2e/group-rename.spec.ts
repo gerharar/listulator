@@ -80,3 +80,41 @@ test('renames a group from its pencil, refuses a taken name, undoes, and keeps a
     await page.request.delete(`/api/lists/${list.id}`)
   }
 })
+
+test('Undo of a rename leaves a folded group folded, on screen and after a reload (BL-259)', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 })
+  const title = `e2e group-rename-fold ${Date.now()}`
+  const list = await (await page.request.post('/api/lists', { data: { title, mediaType: 'tv' } })).json()
+  await page.request.post(`/api/lists/${list.id}/items/import`, {
+    data: {
+      source: 'manual',
+      items: [
+        { title: 'Pilot', timeToConsumeMinutes: 40, group: 'Season 1' },
+        { title: 'Finale', timeToConsumeMinutes: 40, group: 'Season 2' },
+      ],
+    },
+  })
+
+  try {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    const head = (name: string) => page.locator('.q-group', { hasText: name })
+    await head('Season 1').getByText('Season 1').click()
+    await expect(head('Season 1')).toHaveAttribute('aria-expanded', 'false')
+
+    await page.getByRole('button', { name: 'Rename group Season 1', exact: true }).click()
+    await page.getByLabel('Group name').fill('The Long Season')
+    await page.getByLabel('Group name').press('Enter')
+    await expect(head('The Long Season')).toHaveAttribute('aria-expanded', 'false')
+
+    await page.locator('.q-toast').getByRole('button', { name: 'Undo' }).click()
+    await expect(head('Season 1')).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('.q-item', { hasText: 'Pilot' })).toHaveCount(0)
+
+    await page.reload()
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await expect(head('Season 1')).toHaveAttribute('aria-expanded', 'false')
+  } finally {
+    await page.request.delete(`/api/lists/${list.id}`)
+  }
+})

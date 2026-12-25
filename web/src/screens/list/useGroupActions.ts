@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useRef, type Dispatch, type SetStateAction } from 'react'
 import { ApiError, api, type ListGroup, type ListItem, type MediaListDetail } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
 import { getPreferencesStore } from '../../lib/preferences/store.js'
@@ -54,6 +54,9 @@ export function useGroupActions({
   const { showToast } = useToast()
   const { announce } = useLiveRegion()
   const actions = copy.quantum.list.itemActions
+  // A toast's Undo is the handler of the render that made the toast. It must see the folds as they are when it is pressed (BL-259).
+  const latestCollapsed = useRef(collapsed)
+  latestCollapsed.current = collapsed
 
   /**
    * The box on a group head (H-026): every shown item of the group done or not done, in one call. The rows change at once; a failed save
@@ -136,8 +139,9 @@ export function useGroupActions({
 
       return next
     })
-    if (!collapsed.has(from)) return
-    const next = new Set(collapsed)
+    const folded = latestCollapsed.current
+    if (!folded.has(from)) return
+    const next = new Set(folded)
     next.delete(from)
     next.add(to)
     setCollapsed(next)

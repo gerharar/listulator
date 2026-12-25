@@ -89,7 +89,7 @@ function setup({ items = [], groups = [], collapsed = [], textFolds = [], filter
       setTextFolds,
     })
 
-    return { items: currentItems, groups: currentGroups, collapsed: folded, textFolds: folds, ...handlers }
+    return { items: currentItems, groups: currentGroups, collapsed: folded, setCollapsed, textFolds: folds, ...handlers }
   })
 
   return { ...view, setError, setGroupDelete, refresh, reveal, pulse }
@@ -371,14 +371,27 @@ describe('renameGroup', () => {
     expect(announce).toHaveBeenCalledWith(actions.groupRenamed('New', 'Old'))
   })
 
-  // KNOWN (BL-259, found while splitting ListView): the toast's Undo is the closure of the render that made it, so it reads the `collapsed` set
-  // from before the rename and never finds 'New' in it. A folded group stays folded as 'New' after Undo. This pins today's behaviour; when it is
-  // fixed this test passes, `it.fails` reports it, and the `.fails` goes.
-  it.fails('Undo carries a remembered fold back too (BL-259)', async () => {
+  // The toast's Undo is the handler of the render that made it, so what it reads about folds must be the latest, not that render's (BL-259).
+  it('Undo carries a remembered fold back too, and saves it (BL-259)', async () => {
     const { result } = setup({ ...start(), collapsed: ['Old'] })
     await renameThenUndo(result)
 
     expect([...result.current.collapsed]).toEqual(['Old'])
+    expect(saveCollapsed).toHaveBeenLastCalledWith(store, 'L1', new Set(['Old']))
+  })
+
+  it('Undo keeps a fold the reader made after the rename', async () => {
+    const { result } = setup({ ...start(), collapsed: ['Old'] })
+    api.renameGroup.mockResolvedValueOnce({ name: 'New' })
+    await act(() => result.current.renameGroup(result.current.groups[0]!, 'New'))
+    act(() => result.current.setCollapsed(new Set(['New', 'Later'])))
+    api.renameGroup.mockResolvedValueOnce({ name: 'Old' })
+    await act(async () => {
+      showToast.mock.calls[0]![0].onAction()
+      await vi.waitFor(() => expect(announce).toHaveBeenCalled())
+    })
+
+    expect([...result.current.collapsed].sort()).toEqual(['Later', 'Old'])
   })
 
   it('a refusal shows the error’s own message and rejects, so the editor stays open', async () => {
