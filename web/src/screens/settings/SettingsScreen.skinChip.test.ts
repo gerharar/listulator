@@ -10,13 +10,14 @@ import { escapeRegExp } from '../../styles/theme/cssGuard.js'
  */
 const css = readFileSync(join(import.meta.dirname, 'SettingsScreen.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const chipCss = readFileSync(join(import.meta.dirname, '..', '..', 'components', 'quantum', 'ToggleChip', 'ToggleChip.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const exzedCss = readFileSync(join(import.meta.dirname, '..', '..', 'styles', 'theme', 'exzed-chips.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
 const rule = (source: string, selector: string): string =>
   new RegExp(`${escapeRegExp(selector)}\\s*{([^}]*)}`).exec(source)?.[1] ?? ''
 
 describe('the current skin chip', () => {
   it('under eX-Zed is an accent block with the accent’s ink, as the THEME and language chips are', () => {
-    const skin = rule(css, "html.theme-exzed .q-chip.choice.skin[aria-pressed='true']")
+    const skin = rule(exzedCss, "html.theme-exzed .q-chip.choice.skin[aria-pressed='true']")
     expect(skin).toMatch(/background:\s*var\(--accent\)/)
     expect(skin).toMatch(/color:\s*var\(--accentInk\)/)
     const choice = rule(chipCss, ".q-chip[aria-pressed='true']")

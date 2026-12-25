@@ -53,6 +53,19 @@ export function topLevel(value: string): string[] {
   return [...parts, value.slice(start)]
 }
 
+/** A rule for one theme: the selector names a theme's class (`.theme-exzed`, inside `:not()` too) or the skins of a theme that is not Quantum. */
+const THEME_SCOPE = /\.theme-[a-z]|\[data-theme\s*[\^$*|~]?=\s*["']?(?:exzed|moebius)/
+
+/** The theme-scoped selectors of a stylesheet, one by one as a list writes them, comments skipped and whitespace collapsed. */
+export function themeScopedSelectors(css: string): string[] {
+  const headers = css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)
+  return [...headers].flatMap(([, header]) =>
+    topLevel(header!)
+      .map((selector) => selector.replace(/\s+/g, ' ').trim())
+      .filter((selector) => THEME_SCOPE.test(selector)),
+  )
+}
+
 export interface Declaration {
   /** The selector (or at-rule header) of the rule the declaration is in, whitespace collapsed. */
   selector: string

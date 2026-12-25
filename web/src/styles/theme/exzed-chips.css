@@ -54,6 +54,12 @@ html.theme-exzed .q-facet .q-facet-summary[data-on='true'] {
   /* A selection (X-022, option C): a 2px paper gap inside the edge tells it from the plain block, the primary's and a lit opener's. */
   box-shadow: var(--e-selected-gap);
 }
+/* eX-Zed has no outline-only "current": its frame and accent are two yellows (Lode), two whites (Glemt) or one black (Lotus). The current skin is lit the way
+ * the THEME and language chips are (design's ToggleChip: an `acc` block with `acc-ink` text), the swatch's rim following the text colour. */
+html.theme-exzed .q-chip.choice.skin[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accentInk);
+}
 /* Quantum lifts a pressed button of a joined run over its neighbour (H-045); here the chips stand apart. */
 html.theme-exzed .q-facet-seg button[aria-pressed='true'] {
   position: static;
