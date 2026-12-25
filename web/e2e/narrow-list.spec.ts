@@ -671,8 +671,8 @@ test('exzed at 1184 x 600: with "200h left" every head shares one bar, and a lon
 for (const language of ['en', 'de', 'ru']) {
   test(`exzed in ${language}: widening takes the list’s steps back in reverse, never undoing one on the way, from 1184 to 1920 (X-052: no cutoff)`, async ({ page }) => {
     test.setTimeout(240_000)
-    // German and Russian have no room for nine characters of a name at the narrowest list, 1128 (a head's room is 120px of the 144 the floor asks): not this test's to settle (BL-255), so they start where the floor holds, a 1380 window.
-    const start = language === 'en' ? EXZED_WINDOW : { width: 1380, height: 900 }
+    // Every language starts at the narrowest list: German and Russian keep the 9-character floor there through their shorter time texts (X-054, BL-255).
+    const start = EXZED_WINDOW
     await open(page, 'exzed', start, { language }, ranged(3015))
     const first = await expectList(page)
 

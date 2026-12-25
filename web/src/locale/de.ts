@@ -204,10 +204,10 @@ export const de: Locale = {
   },
 
   duration: {
-    // Abbreviated, as English is ("1h 30m"): a spelled-out "1 Stunde 30 Minuten" clipped Home's time column.
-    minutes: (m: number): string => `${m} Min.`,
-    hours: (h: number): string => `${h} Std.`,
-    hoursMinutes: (h: number, m: number): string => `${h} Std. ${m} Min.`,
+    // Abbreviated, as English is ("1h 30m"): a spelled-out "1 Stunde 30 Minuten" clipped Home's time column. "h" and "min" right against the number, as English is, with no full stop (X-054, BL-255, the owner's choice: "Std." and "Min." left a group head too little room at the narrowest list; German's norm asks for a space, a known exception, do not "correct" it).
+    minutes: (m: number): string => `${m}min`,
+    hours: (h: number): string => `${h}h`,
+    hoursMinutes: (h: number, m: number): string => `${h}h ${m}min`,
   },
 
   timeAgo: {

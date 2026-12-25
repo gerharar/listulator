@@ -145,7 +145,7 @@ for (const theme of ['quantum', 'exzed'] as const) {
 }
 
 test('exzed in German at 1184 x 600: a long title has about 16 characters once its year has dropped (BL-229)', async ({ page }) => {
-  // BL-229's row: a group, so the jump rail is open beside it, a kind tag and "1 Std. 30 Min.".
+  // BL-229's row: a group, so the jump rail is open beside it, a kind tag and "1h 30min" (X-054: it was "1 Std. 30 Min.").
   const films = ITEMS.slice(-3).map((item, n) => ({ ...item, group: `Part ${n}`, tags: ['Movie'] }))
   await home(page, 'exzed', films)
   await page.addInitScript(() => localStorage.setItem('language', 'de'))
@@ -154,7 +154,7 @@ test('exzed in German at 1184 x 600: a long title has about 16 characters once i
   await page.locator('.q-home-row').first().click()
   const title = page.locator('.q-item .title').last()
   await expect(page.locator('.q-rail')).toBeVisible()
-  await expect(page.locator('.q-item .q-mins').last()).toHaveText('1 Std. 30 Min.')
+  await expect(page.locator('.q-item .q-mins').last()).toHaveText('1h 30min')
   await expect.poll(() => title.evaluate((element) => Math.floor(element.clientWidth / 16))).toBeGreaterThanOrEqual(15)
 })
 

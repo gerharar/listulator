@@ -208,10 +208,10 @@ export const ru: Locale = {
   },
 
   duration: {
-    // Abbreviated, as English is ("1h 30m"): a spelled-out «1 час 30 минут» clipped Home's time column.
-    minutes: (m: number): string => `${m} мин`,
-    hours: (h: number): string => `${h} ч`,
-    hoursMinutes: (h: number, m: number): string => `${h} ч ${m} мин`,
+    // Abbreviated, as English is ("1h 30m"): a spelled-out «1 час 30 минут» clipped Home's time column. The unit sits right against the number, as English's does (X-054, BL-255, the owner's choice; Russian's norm, GOST 8.417, asks for a space, a known exception, do not "correct" it). "мин", never "м", which reads as metres.
+    minutes: (m: number): string => `${m}мин`,
+    hours: (h: number): string => `${h}ч`,
+    hoursMinutes: (h: number, m: number): string => `${h}ч ${m}мин`,
   },
 
   timeAgo: {
@@ -244,8 +244,8 @@ export const ru: Locale = {
       homeCount: (done: number, total: number): string => `(${done}/${total})`,
       /** What the time-left tooltip says on a list with no items (H-024). */
       emptyList: 'Пустой список',
-      left: (duration: string): string => `осталось ${duration}`,
-      leftApprox: (duration: string): string => `осталось ≈${duration}`,
+      left: (duration: string): string => `ещё ${duration}`,
+      leftApprox: (duration: string): string => `ещё ≈${duration}`,
       runtimesPendingTip: (count: number): string => `Ищем длительность: осталось ${count}`,
       allDone: '✓ Завершён',
       doneForNow: '✓ Завершён (пока что)',

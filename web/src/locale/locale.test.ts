@@ -448,12 +448,21 @@ describe('the "more matches" block of the Search tab', () => {
 
 describe('durations stay short enough for a table column', () => {
   it('Russian and German abbreviate like the English "1h 30m" — spelled-out words clipped Home\'s time column', () => {
-    expect(ru.duration.hoursMinutes(1, 30)).toBe('1 ч 30 мин')
-    expect(ru.duration.hours(2)).toBe('2 ч')
-    expect(ru.duration.minutes(45)).toBe('45 мин')
-    expect(de.duration.hoursMinutes(1, 30)).toBe('1 Std. 30 Min.')
-    expect(de.duration.hours(2)).toBe('2 Std.')
-    expect(de.duration.minutes(45)).toBe('45 Min.')
+    expect(ru.duration.hoursMinutes(1, 30)).toBe('1ч 30мин')
+    expect(ru.duration.hours(2)).toBe('2ч')
+    expect(ru.duration.minutes(45)).toBe('45мин')
+    expect(de.duration.hoursMinutes(1, 30)).toBe('1h 30min')
+    expect(de.duration.hours(2)).toBe('2h')
+    expect(de.duration.minutes(45)).toBe('45min')
+  })
+
+  it('the time left reads "noch 14h 30min" and "ещё 14ч 30мин", short enough for a group head at the narrowest list (X-054, BL-255; no space before the unit, the owner\'s choice)', () => {
+    const de14 = de.duration.hoursMinutes(14, 30)
+    const ru14 = ru.duration.hoursMinutes(14, 30)
+    expect(de.quantum.progress.left(de14)).toBe('noch 14h 30min')
+    expect(de.quantum.progress.leftApprox(de14)).toBe('noch ≈14h 30min')
+    expect(ru.quantum.progress.left(ru14)).toBe('ещё 14ч 30мин')
+    expect(ru.quantum.progress.leftApprox(ru14)).toBe('ещё ≈14ч 30мин')
   })
 })
 
@@ -596,7 +605,7 @@ describe('the approximate time left (owner, 2026-10-15: ≈ against the time, no
   it.each([
     ['en', en, '≈14h 43m left'],
     ['de', de, 'noch ≈14h 43m'],
-    ['ru', ru, 'осталось ≈14h 43m'],
+    ['ru', ru, 'ещё ≈14h 43m'],
   ] as const)('%s writes ≈ right against the time', (_name, locale, expected) => {
     expect(locale.quantum.progress.leftApprox('14h 43m')).toBe(expected)
   })
