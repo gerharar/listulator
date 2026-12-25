@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { onFontsArrive } from '../../../lib/onFontsArrive.js'
 
 /**
  * Whether an item row's or a Preview row's year shows beside its title (X-049, H-050): only where both fit whole. A shown year goes when the title beside it is cut, as the browser draws it; a dropped one comes back
@@ -56,12 +57,11 @@ export function useYearFit(row: RefObject<HTMLElement | null>): boolean {
   useLayoutEffect(() => {
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     for (const node of row.current?.querySelectorAll('.tt, .tt > .title, :scope > .spacer') ?? []) observer?.observe(node)
-    const fonts = document.fonts as FontFaceSet | undefined
-    fonts?.addEventListener('loadingdone', measure)
+    const stopFonts = onFontsArrive(measure)
 
     return () => {
       observer?.disconnect()
-      fonts?.removeEventListener('loadingdone', measure)
+      stopFonts()
     }
   }, [measure, row])
 

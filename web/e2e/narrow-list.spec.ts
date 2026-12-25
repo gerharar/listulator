@@ -439,6 +439,25 @@ test('quantum at 1600: a list of 1500 groups gets the bar its longest name needs
   expect(drawn[0]!.bar).toBeGreaterThan(QUANTUM_LEAST + 5)
 })
 
+test('quantum at 1600: a face that arrives after the heads were measured is measured again (BL-261)', async ({ page }) => {
+  // WebKit sent no `loadingdone` for the list's mono face when it was slow, and the bar kept the width measured without it, a few px short.
+  let held = 0
+  await page.route('**/jetbrains-mono-latin-400-normal.woff2*', async (route) => {
+    held += 1
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  const items = Array.from({ length: 3 }, (_, g) => ({ ...ITEMS[0]!, id: `s${g}`, group: `Group ${g} of a very long franchise, the longest of all, part 0`, title: `Episode ${g}`, orderIndex: g, year: 2000 }))
+  await home(page, 'quantum', QUANTUM_BAR_WINDOW, {}, items)
+  await page.locator('.q-home-row').first().click()
+  await page.locator('.q-group').first().waitFor()
+  await page.evaluate(() => document.fonts.ready)
+
+  const drawn = await expectQuantumList(page)
+  expect(held, 'the face was asked for, and held back').toBeGreaterThan(0)
+  expect(drawn[0]!.bar).toBeLessThan(170)
+})
+
 test('quantum at 800 x 600: the bar is a function of the list’s data, not of the heads on screen', async ({ page }) => {
   // 60 groups of 4 rows: a windowed list. The hardest head is the last, out of view at the top.
   const shape = Array.from({ length: 60 }, (_, n) => ({ group: n === 59 ? LONG_GROUP : `G${n + 1}`, titles: ['A', 'B', 'C', 'D'] }))

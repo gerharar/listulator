@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { SPECTRUM_FULL, SPECTRUM_SHORT, type GroupBar, type SpectrumBar } from '../../components/quantum/MeterBar/GroupMeter.js'
+import { onFontsArrive } from '../../lib/onFontsArrive.js'
 
 /** eX-Zed's gap on a group head: between the name and its years, and between the bar and the percentage. */
 export const HEAD_GAP = 8
@@ -114,12 +115,11 @@ export function useGroupHeadYears(row: RefObject<HTMLElement | null>, bar?: Grou
     for (const node of [head, head.querySelector(':scope > .name'), head.querySelector(':scope > .q-progress')]) {
       if (node) observer?.observe(node)
     }
-    const fonts = document.fonts as FontFaceSet | undefined
-    fonts?.addEventListener('loadingdone', measure)
+    const stopFonts = onFontsArrive(measure)
 
     return () => {
       observer?.disconnect()
-      fonts?.removeEventListener('loadingdone', measure)
+      stopFonts()
     }
   }, [active, measure, row])
 

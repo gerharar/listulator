@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { onFontsArrive } from '../../lib/onFontsArrive.js'
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { groupBarFit, groupBarLimits, type GroupBar } from '../../components/quantum/MeterBar/GroupMeter.js'
 import { fitExzedBar, fitQuantumBar, type HeadRoom } from './groupListFit.js'
@@ -117,16 +118,14 @@ export function useGroupBar(cols: RefObject<HTMLElement | null>, body: RefObject
     if (!node) return undefined
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => decide.current())
     observer?.observe(node)
-    const fonts = document.fonts as FontFaceSet | undefined
-    const onFace = () => {
+    const stopFonts = onFontsArrive(() => {
       probe.current?.forget()
       decide.current()
-    }
-    fonts?.addEventListener('loadingdone', onFace)
+    })
 
     return () => {
       observer?.disconnect()
-      fonts?.removeEventListener('loadingdone', onFace)
+      stopFonts()
     }
   }, [cols])
 
