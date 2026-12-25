@@ -355,16 +355,18 @@ describe('createLocalDb', () => {
     })
 
     /**
-     * What a build from before 53.4 leaves when it is killed in the middle of a migration: the first `done` statements applied with a
-     * progress row each (`<tag>#start`, `<tag>#0`, ...), and perhaps the next one applied without its row. The new runner finishes it with
-     * the old resume code, which stays for this release.
+     * What a build from before 53.4 leaves when it is killed in the middle of a migration: the first statements applied, a progress row
+     * for each (`<tag>#start`, `<tag>#0`, ...), and the tag itself absent. The code that finished such a database is gone (BL-174, one
+     * release after 53.4): the file now runs again from its first statement in one transaction, so the start fails as any first attempt
+     * that meets what it should not does (BL-082: "duplicate column name") and changes nothing. Only a database that a 1.4.1 build or
+     * earlier cut short, and that nothing has opened since 2.0.0 finished it, can be in this state.
      */
     describe('a migration an older build left half done (its progress rows are there)', () => {
       // The first file from 0011 on with several statements, so there are places to stop at.
       const file = files.find((name) => name >= '0011' && statementsOf(name).length >= 3)!
       const tag = tagOf(file)
 
-      function leaveHalfDone(done: number, nextApplied: boolean): void {
+      function leaveHalfDone(done: number): void {
         newDatabase()
         oldInstall(tag)
         const statements = statementsOf(file)
@@ -373,34 +375,23 @@ describe('createLocalDb', () => {
           sqlite.exec(statements[index]!)
           sqlite.prepare('INSERT INTO __local_migrations (tag, applied_at) VALUES (?, ?)').run(`${tag}#${index}`, 1)
         }
-        if (nextApplied) sqlite.exec(statements[done]!)
       }
 
-      it.each([false, true])('is finished from where it stopped, wherever that was (the next statement had run: %s)', async (nextApplied) => {
-        const reference = (await upgrade(tag)).state
-        const total = statementsOf(file).length
-        expect(total).toBeGreaterThanOrEqual(3)
+      it('is not finished any more: the start fails and changes nothing (BL-174)', async () => {
+        leaveHalfDone(1)
+        const before = shape()
 
-        for (let done = 0; done < total; done += 1) {
-          leaveHalfDone(done, nextApplied)
-          Object.assign(batch, { at: 0, count: 0, sent: [] })
+        await expect((await freshModule()).createLocalDb()).rejects.toThrow()
 
-          await (await freshModule()).createLocalDb()
-
-          expect({ done, ...snapshot() }).toEqual({ done, ...reference })
-        }
+        expect(shape()).toEqual(before)
       })
 
-      it('lets only the one statement that may have run without its record answer "already done"', async () => {
-        // A state no crash can make: the cut-short upgrade of 0012 finds BOTH of its columns there with no progress rows.
+      it('a progress row beside a tag that is recorded is left alone and does not stop the start', async () => {
         newDatabase()
-        oldInstall('0012')
-        sqlite.exec('ALTER TABLE lists ADD description text')
-        sqlite.exec('ALTER TABLE lists ADD status text')
-        const old = tagOf(files.find((name) => name.startsWith('0012'))!)
-        sqlite.prepare('INSERT INTO __local_migrations (tag, applied_at) VALUES (?, ?)').run(`${old}#start`, 1)
+        await (await freshModule()).createLocalDb()
+        sqlite.prepare('INSERT INTO __local_migrations (tag, applied_at) VALUES (?, ?)').run(`${tag}#start`, 1)
 
-        await expect((await freshModule()).createLocalDb()).rejects.toThrow(/duplicate column name/)
+        await expect((await freshModule()).createLocalDb()).resolves.toBeDefined()
       })
     })
 
@@ -476,40 +467,5 @@ describe('createLocalDb', () => {
         expect(enforcing()).toBe(1)
       })
     })
-  })
-})
-
-describe('alreadyApplied: what a statement that has run answers when it is run again (BL-082)', () => {
-  const check = async (statement: string, error: unknown) => (await freshModule()).alreadyApplied(statement, error)
-
-  it.each([
-    ['an added column', 'ALTER TABLE `lists` ADD `status` text;', 'duplicate column name: status'],
-    ['a dropped column', 'ALTER TABLE `list_items` DROP COLUMN `language`;', 'no such column: "language"'],
-    ['a table', 'CREATE TABLE `x` (`id` text);', 'table `x` already exists'],
-    ['an index', 'CREATE INDEX `i` ON `x` (`id`);', 'index i already exists'],
-    ['a unique index', 'CREATE UNIQUE INDEX `i` ON `x` (`id`);', 'index i already exists'],
-    ['a dropped table', 'DROP TABLE `x`;', 'no such table: x'],
-    ['a dropped index', 'DROP INDEX `i`;', 'no such index: i'],
-    ['a backfill', 'INSERT INTO `x` (`id`) SELECT 1;', 'UNIQUE constraint failed: x.id'],
-    ['a backfill that starts with comments', '-- Backfill (D3): one group per label.\n/* more */\nINSERT INTO `x` (`id`) SELECT 1;', 'UNIQUE constraint failed: x.id'],
-    ['the plugin’s own wording', 'ALTER TABLE `lists` ADD `status` text;', 'error returned from database: (code: 1) duplicate column name: status'],
-  ])('accepts %s', async (_name, statement, message) => {
-    expect(await check(statement, new Error(message))).toBe(true)
-    expect(await check(statement, message)).toBe(true)
-  })
-
-  it.each([
-    ['an added column that fails for another reason', 'ALTER TABLE `lists` ADD `status` text;', 'no such table: lists'],
-    ['an added column that answers with another statement’s wording', 'ALTER TABLE `lists` ADD `status` text;', 'table x already exists'],
-    ['a dropped column that answers "duplicate column name"', 'ALTER TABLE `lists` DROP COLUMN `a`;', 'duplicate column name: a'],
-    ['a table that fails with a syntax error', 'CREATE TABLE `x` (`id` text);', 'near ")": syntax error'],
-    ['a dropped table that fails for another reason', 'DROP TABLE `x`;', 'database is locked'],
-    ['an insert that fails a not-null check', 'INSERT INTO `x` (`id`) SELECT 1;', 'NOT NULL constraint failed: x.id'],
-    ['an update with any answer', 'UPDATE `x` SET `a` = 1;', 'UNIQUE constraint failed: x.a'],
-    ['a delete with any answer', 'DELETE FROM `x`;', 'no such table: x'],
-    ['a select with any answer', 'SELECT 1;', 'already exists'],
-    ['nothing at all', '', 'already exists'],
-  ])('refuses %s', async (_name, statement, message) => {
-    expect(await check(statement, new Error(message))).toBe(false)
   })
 })

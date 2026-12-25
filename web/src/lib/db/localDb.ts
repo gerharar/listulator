@@ -38,29 +38,6 @@ function orderedMigrations(): { tag: string; sql: string }[] {
 }
 
 /**
- * What SQLite answers when a statement that has already run is run again, for the kinds of statement a migration holds.
- * Only the one statement that may have run before a crash is judged by this (see `runLocalMigrations`); anything else it
- * answers is a real error and stops the start.
- */
-export function alreadyApplied(statement: string, error: unknown): boolean {
-  const kind = statement
-    .replace(/--[^\n]*(\n|$)/g, ' ')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .trim()
-    .toUpperCase()
-  const message = error instanceof Error ? error.message : String(error)
-
-  if (/^ALTER\s+TABLE\b[\s\S]*\bDROP\s+COLUMN\b/.test(kind)) return /no such column/i.test(message)
-  if (/^ALTER\s+TABLE\b[\s\S]*\bADD\b/.test(kind)) return /duplicate column name/i.test(message)
-  if (/^CREATE\b/.test(kind)) return /already exists/i.test(message)
-  if (/^DROP\b/.test(kind)) return /no such (table|index)/i.test(message)
-  // A single INSERT is all or nothing, so a unique key it now trips over is its own earlier rows (the backfill of 0015).
-  if (/^INSERT\b/.test(kind)) return /UNIQUE constraint failed/i.test(message)
-
-  return false
-}
-
-/**
  * Own tracking table, deliberately not Drizzle's `__drizzle_migrations` name
  * — that name implies Drizzle's migrator wrote it, and it did not.
  *
@@ -70,12 +47,9 @@ export function alreadyApplied(statement: string, error: unknown): boolean {
  * off on a connection of its own, and the two `PRAGMA foreign_keys` lines drizzle-kit writes around it are taken out: see
  * `applyMigration`.)
  *
- * Before that a file was applied statement by statement and its tag recorded last, because a transaction was not available (the hook
- * refused `BEGIN` and the plugin's pool may give each call another connection). A process killed in the middle used to leave the schema
- * half changed with the tag missing, and every start then ran the same statements again and failed ("duplicate column name") for ever
- * (BL-082). Progress was therefore recorded as rows of the same table: `<tag>#start` before the first statement, `<tag>#<n>` after
- * statement n, and the plain tag when all were done (the progress rows were then removed). **A database an older build left in that state
- * is still finished that way** (`finishCutShortMigration`), and this code and `alreadyApplied` stay for one release (BL-174).
+ * Before that a file was applied statement by statement and its tag recorded last, with progress rows (`<tag>#start`, `<tag>#<n>`) so a
+ * process killed in the middle could be finished (BL-082). That resume code went one release after 53.4 (BL-174): a database a build from
+ * before 53.4 left half done is no longer finished, the file runs again from its first statement and the start fails, changing nothing.
  */
 export async function runLocalMigrations(connection: Database, migrations: { tag: string; sql: string }[] = orderedMigrations()): Promise<void> {
   await connection.execute(
@@ -89,19 +63,14 @@ export async function runLocalMigrations(connection: Database, migrations: { tag
   )
 
   for (const { tag, sql } of migrations) {
-    if (recorded.has(tag)) {
-      // Done, but an older build may have died before it cleared its progress rows.
-      if (recorded.has(`${tag}#start`)) await forgetProgress(connection, tag)
-      continue
-    }
+    if (recorded.has(tag)) continue
 
     const statements = sql
       .split('--> statement-breakpoint')
       .map((statement) => statement.trim())
       .filter(Boolean)
 
-    if (recorded.has(`${tag}#start`)) await finishCutShortMigration(connection, tag, statements, recorded)
-    else await applyMigration(tag, statements)
+    await applyMigration(tag, statements)
   }
 }
 
@@ -109,12 +78,6 @@ const withoutComments = (statement: string) => statement.replace(/--[^\n]*(\n|$)
 
 /** drizzle-kit's own lines around a table rebuild: `PRAGMA foreign_keys=OFF;` first and `PRAGMA foreign_keys=ON;` last. */
 const isForeignKeysPragma = (statement: string) => /^PRAGMA\s+foreign_keys\b/i.test(withoutComments(statement))
-
-const recordTag = (connection: Database, tag: string) =>
-  connection.execute('INSERT INTO __local_migrations (tag, applied_at) VALUES ($1, $2)', [tag, Date.now()])
-
-const forgetProgress = (connection: Database, tag: string) =>
-  connection.execute('DELETE FROM __local_migrations WHERE tag LIKE $1', [`${tag}#%`])
 
 /**
  * One migration file, its tag row last, in one transaction. A file that holds `PRAGMA foreign_keys` is a table rebuild (drizzle-kit
@@ -132,31 +95,6 @@ async function applyMigration(tag: string, statements: string[]): Promise<void> 
     ],
     { foreignKeysOff: body.length < statements.length },
   )
-}
-
-/**
- * A migration an older build began (its `<tag>#start` row is there) and did not finish: the statements with a row are skipped, and the
- * next one, the only one that may have run without its row being written, is allowed to answer "already done" (`alreadyApplied`). Every
- * other failure stops the start. Unchanged since BL-082; it only ever meets databases an older build left, and goes one release after 53.4.
- */
-async function finishCutShortMigration(connection: Database, tag: string, statements: string[], recorded: Set<string>): Promise<void> {
-  let next = 0
-  while (next < statements.length && recorded.has(`${tag}#${next}`)) next += 1
-
-  for (let index = next; index < statements.length; index += 1) {
-    const statement = statements[index]!
-
-    try {
-      await connection.execute(statement)
-    } catch (error) {
-      if (!(index === next && alreadyApplied(statement, error))) throw error
-    }
-
-    await recordTag(connection, `${tag}#${index}`)
-  }
-
-  await recordTag(connection, tag)
-  await forgetProgress(connection, tag)
 }
 
 /** What the native `sql_batch` answers for one statement (`sql_batch.rs`, `StatementResult`): rows as arrays in column order. */
