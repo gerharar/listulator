@@ -356,7 +356,7 @@ export const ru: Locale = {
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Обновления',
       autoCheck: 'Проверять мои списки на новые элементы при запуске',
-      autoCheckTip: 'При запуске Listulator раз в день проверяет списки, взятые из источника, и сообщает, в каких есть что-то новое. Сам он списки не меняет: добавлять новое вы решаете сами кнопкой Обновить список',
+      autoCheckTip: 'При запуске Listulator раз в день проверяет, есть ли обновления у списков, взятых из источника',
       /** Claude's draft after the owner's English and design's tooltip (X-006), for him to read; no « ». */
       spectrumBorder: 'Показывать рамку Spectrum',
       spectrumBorderTip: 'Шире 2560 пикселей приложение перестаёт расти; вокруг него остаются тусклые полосы, как при загрузке с ленты. Выключено: просто чёрный фон',
