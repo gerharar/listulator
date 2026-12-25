@@ -41,6 +41,8 @@ async function openHome(page: Page, width: number) {
   await page.route('**/api/media-types/*/expansion**', (route) => route.fulfill({ json: { itemCount: 4, status: 'complete', items } }))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'My Lists' })).toBeVisible({ timeout: 15_000 })
+  // Home's loading view has that heading too, and no rows: what `edge` reads must be drawn first, as it does not wait (BL-249).
+  await page.locator('.q-help-row').waitFor()
 }
 
 test('a layer is clamp(1080, screen - 360, 1280) wide, whatever the layer is: Home, Settings and a list', async ({ page }) => {
