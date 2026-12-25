@@ -1,4 +1,10 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
+
+// Left in the temp directory afterwards: a run is by hand and rare, and the system empties that directory.
+const databaseDir = (process.env['E2E_DB_DIR'] ??= mkdtempSync(join(tmpdir(), 'listulator-perf-')))
 
 /**
  * Phase 25.0 (BACKLOG BL-074): the list screen's cost at 2,500 to 50,000 items, measured in a real browser against the PRODUCTION
@@ -28,7 +34,8 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: [
-    { command: 'npm run dev:server', cwd: '../', url: 'http://127.0.0.1:3001/api/lists', reuseExistingServer: true, timeout: 60_000 },
+    // Its own server on a throw-away database, never a running one: the perf specs write large lists (BL-196).
+    { command: 'npm run dev:server', cwd: '../', port: 3001, env: { DATABASE_PATH: join(databaseDir, 'perf.sqlite') }, reuseExistingServer: false, timeout: 60_000 },
     { command: 'npm run build -w @listulator/web && npm run preview -w @listulator/web', cwd: '../', url: 'http://127.0.0.1:4173', reuseExistingServer: true, timeout: 240_000 },
   ],
 })

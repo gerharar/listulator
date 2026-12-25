@@ -87,3 +87,53 @@ describe('the identity tool holds a looping animation in a pending state instead
   })
 })
 
+
+/**
+ * BL-135, BL-196: a browser run reused whatever already listened, so the specs' lists, and the identity tool's, went into the developer's own database
+ * (44 "Identity …" lists on 2026-12-10, after a killed run left its server alive on 3001). Every harness that writes boots its own server, on its own
+ * throw-away database, and fails when 3001 is already held.
+ */
+describe('a browser run never writes into the development database (BL-135, BL-196)', () => {
+  interface Server {
+    command: string
+    port?: number
+    url?: string
+    reuseExistingServer?: boolean
+    env?: Record<string, string>
+  }
+
+  const load = async (file: string): Promise<Server[]> => {
+    // The configs take these when set, so importing them here makes no directory.
+    process.env['E2E_DB_DIR'] = '/nowhere/e2e'
+    process.env['IDENTITY_DB_DIR'] = '/nowhere/identity'
+    const config = (await import(/* @vite-ignore */ join(import.meta.dirname, '..', file))) as { default: { webServer: Server | Server[] } }
+
+    return [config.default.webServer].flat()
+  }
+
+  it.each(['playwright.config.ts', 'playwright.perf.config.ts', 'e2e-tools/playwright.identity.config.ts'])(
+    '%s starts its own server, on a throw-away database, and refuses a running one',
+    async (file) => {
+      const servers = await load(file)
+      const api = servers.find((server) => server.port === 3001)
+
+      expect(api).toMatchObject({ command: 'npm run dev:server', reuseExistingServer: false })
+      expect(api!.env!['DATABASE_PATH']).toContain('/nowhere/')
+      // `npm run dev` starts a server of its own on the default database.
+      expect(servers.map((server) => server.command)).not.toContain('npm run dev')
+    },
+  )
+
+  it.each([
+    ['e2e/cleanup.teardown.ts', 'listulator-e2e-'],
+    ['e2e-tools/identity/cleanup.tool.ts', 'listulator-identity-'],
+  ])('%s removes only a directory a run made, never one set by hand', (file, prefix) => {
+    expect(readFileSync(join(import.meta.dirname, '..', file), 'utf8')).toMatch(new RegExp(`includes\\('${prefix}'\\)\\) rmSync`))
+  })
+
+  it.each(['playwright.config.ts', 'e2e-tools/playwright.identity.config.ts'])('%s refuses a dev server already on 5173 too', async (file) => {
+    const web = (await load(file)).find((server) => server.url === 'http://127.0.0.1:5173')
+
+    expect(web).toMatchObject({ command: 'npm run dev:web', reuseExistingServer: false })
+  })
+})

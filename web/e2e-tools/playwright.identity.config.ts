@@ -42,12 +42,9 @@ export default defineConfig({
     { name: 'chromium', testMatch: /capture\.tool\.ts/, dependencies: ['seed'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'webkit', testMatch: /capture\.tool\.ts/, dependencies: ['seed'], use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: 'npm run dev',
-    cwd: '../../',
-    url: 'http://127.0.0.1:5173',
-    env: { DATABASE_PATH: join(databaseDir, 'identity.sqlite') },
-    reuseExistingServer: false,
-    timeout: 90_000,
-  },
+  // Two entries, so a server left over on 3001 fails the run: with one `npm run dev` only 5173 was checked, and the page proxied to the old server (BL-196).
+  webServer: [
+    { command: 'npm run dev:server', cwd: '../../', port: 3001, env: { DATABASE_PATH: join(databaseDir, 'identity.sqlite') }, reuseExistingServer: false, timeout: 90_000 },
+    { command: 'npm run dev:web', cwd: '../../', url: 'http://127.0.0.1:5173', reuseExistingServer: false, timeout: 90_000 },
+  ],
 })
