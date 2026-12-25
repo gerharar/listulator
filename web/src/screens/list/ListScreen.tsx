@@ -40,7 +40,6 @@ import {
   loadRailHidden,
   loadRailWidth,
   loadAddTags,
-  saveAddTags,
   saveCollapsed,
   saveFocus,
   saveHideDone,
@@ -48,7 +47,7 @@ import {
   saveRailWidth,
 } from './collapse.js'
 import { deriveFacets, tagChip, type FacetKey } from '../../../../server/src/catalog/facets.js'
-import { AddItemForm, type NewItemInput } from './AddItemForm.js'
+import { AddItemForm } from './AddItemForm.js'
 import { ExternalLink } from '../../components/quantum/ExternalLink/ExternalLink.js'
 import { linkBackSource } from '../../lib/dataSources.js'
 import { refreshAfterDays } from '../../../../server/src/catalog/sourceCopyLimits.js'
@@ -84,6 +83,7 @@ import { useListHeights } from './useListHeights.js'
 import { buildRowModel, centreOn, offsetOf, revealScrollTop, scrollAfterChange, scrollAfterDrop, scrollAfterResize, scrollKeepingUnit, shouldVirtualize, type VirtualizationMode } from './rowModel.js'
 import { putBack } from './rollback.js'
 import { DEFAULT_VIEWPORT, WindowedRows } from './WindowedRows.js'
+import { useItemActions } from './useItemActions.js'
 import { useRowMoves } from './useRowMoves.js'
 import { useUpdatesCheck } from './useUpdatesCheck.js'
 import { ListDescription } from './ListDescription.js'
@@ -777,25 +777,17 @@ function ListView({
     void saveFocus(getPreferencesStore(), listId, rowId)
   }
 
-  async function toggleItem(item: ListItem) {
-    const nowDone = item.consumedAt === null
-    setError(null)
-    setItems((current) =>
-      current.map((entry) =>
-        entry.id === item.id
-          ? { ...entry, consumedAt: nowDone ? new Date().toISOString() : null }
-          : entry,
-      ),
-    )
-
-    try {
-      await api.setConsumed(listId, item.id, nowDone)
-    } catch {
-      // This item only: a snapshot of the whole list taken at the click would put back rows that changed since (another tick, a Reset's Undo).
-      setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, consumedAt: item.consumedAt } : entry)))
-      setError(copy.quantum.list.saveFailed)
-    }
-  }
+  const { toggleItem, addItem, removeItem } = useItemActions({
+    listId,
+    items,
+    setItems,
+    setError,
+    setPopover,
+    refresh,
+    openGroup,
+    reveal,
+    defaultMinutes,
+  })
 
   /**
    * The box on a group head (H-026): every shown item of the group done or not done, in one call. The rows change at once; a failed save
@@ -841,67 +833,12 @@ function ListView({
     }
   }
 
-  async function addItem(input: NewItemInput) {
-    const known = input.minutes !== null
-    const group = input.group === '' ? null : input.group
-    const created = await api.addItem(listId, {
-      title: input.title,
-      timeToConsumeMinutes: input.minutes ?? defaultMinutes,
-      timeToConsumeIsEstimated: !known,
-      group,
-      ...(input.year ? { year: input.year.year, yearUnk: input.year.yearUnk } : {}),
-      ...(input.tags ? { tags: input.tags } : {}),
-    })
-    // The next item on this list starts with what this one used (docs/chips §4).
-    if (input.tags) void saveAddTags(getPreferencesStore(), listId, input.tags)
-
-    const fresh = await refresh()
-    // A collapsed group the item went into opens, or the pulse would mark nothing.
-    const placed = fresh.items.find((entry) => entry.id === created.id)
-    if (placed?.group) openGroup(placed.group)
-    reveal(created.id)
-    announce(actions.added(input.title, placed?.group ?? group))
-  }
-
   /** An empty group from the add band: at the end of the list, and named in the live region. */
   async function createGroup(name: string) {
     const created = await api.createGroup(listId, name)
     await refresh()
     reveal(created.id)
     announce(actions.groupCreated(created.name))
-  }
-
-  async function removeItem(item: ListItem) {
-    const before = items
-    setError(null)
-    setPopover(null)
-    setItems((current) => current.filter((entry) => entry.id !== item.id))
-
-    try {
-      const restore = await api.deleteItem(listId, item.id)
-      showToast({
-        text: actions.removed(item.title),
-        actionLabel: actions.undo,
-        onAction: () => void undoRemove(restore, item),
-      })
-    } catch {
-      // This row only (BL-109): a snapshot of the whole list taken at the click would put back rows that changed since.
-      setItems((current) => putBack(current, before, [item]))
-      setError(actions.removeFailed(item.title))
-    }
-  }
-
-  async function undoRemove(restore: Parameters<typeof api.restoreItem>[1], item: ListItem) {
-    try {
-      await api.restoreItem(listId, restore)
-      const fresh = await refresh()
-      const placed = fresh.items.find((entry) => entry.id === item.id)
-      if (placed?.group) openGroup(placed.group)
-      reveal(item.id)
-      announce(actions.restored(item.title))
-    } catch {
-      setError(actions.undoFailed)
-    }
   }
 
   /** An empty group only (the server refuses otherwise): gone at once, Undo puts it back where it was. */
