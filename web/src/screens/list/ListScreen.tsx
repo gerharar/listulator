@@ -4,7 +4,6 @@ import { EllipsisVertical, RefreshCw, X } from 'lucide-react'
 import { ApiError, api, type ListGroup, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
 import { downloadText } from '../../lib/downloadText.js'
 import { getPendingUpdates, usePendingMap, type PendingUpdates } from '../../lib/pendingUpdates.js'
-import { applyUpdate, checkList } from '../../lib/updateCheck.js'
 import { exportFileName, exportList } from '../../lib/exportList.js'
 import { notifyListsChanged } from '../../lib/listsChanged.js'
 import { saveLastOpened } from '../../lib/lastOpened.js'
@@ -86,6 +85,7 @@ import { buildRowModel, centreOn, offsetOf, revealScrollTop, scrollAfterChange, 
 import { putBack } from './rollback.js'
 import { DEFAULT_VIEWPORT, WindowedRows } from './WindowedRows.js'
 import { useRowMoves } from './useRowMoves.js'
+import { useUpdatesCheck } from './useUpdatesCheck.js'
 import { ListDescription } from './ListDescription.js'
 import { useRowHover } from './useRowHover.js'
 
@@ -316,8 +316,7 @@ function ListView({
   const reducedMotion = useReducedMotion()
   // What an explicit check found for this list and nobody has applied or dismissed (persisted).
   const pendingCount = usePendingMap(pending)[listId]?.count ?? 0
-  const [checking, setChecking] = useState(false)
-  const [applying, setApplying] = useState(false)
+  const { checking, applying, checkForUpdates, applyFound, markAllSeen } = useUpdatesCheck({ listId, pending, setError, setItems, refresh })
   // The list's own name, description and status: edited here, so held here.
   const [meta, setMeta] = useState<ListFields>({
     title: loaded.title,
@@ -1294,58 +1293,6 @@ function ListView({
       announce(actions.editUndone(item.title))
     } catch {
       setError(actions.undoFailed)
-    }
-  }
-
-  /**
-   * Asks the source what it has that the list does not and records it; writes
-   * nothing to the list. What it finds appears as a band with Update List and
-   * Dismiss, so nothing is added until the reader says so.
-   */
-  /**
-   * `quiet`: the check that follows a Reset says nothing when it finds nothing. It used to take seconds, so the
-   * Reset message stayed readable; now it takes a moment and its "No updates found" would replace the message
-   * about what was just done, with its Undo, at once (Checkpoint C). A found band and a failure still show.
-   */
-  async function checkForUpdates({ quiet = false }: { quiet?: boolean } = {}) {
-    setChecking(true)
-    setError(null)
-
-    try {
-      const count = await checkList(listId, { api, pending })
-      if (count === 0 && !quiet) showToast({ text: updatesText.nothingNew })
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : updatesText.checkFailed)
-    } finally {
-      setChecking(false)
-    }
-  }
-
-  /** Update List: what is new arrives flagged NEW, under the usual Mark all seen band. */
-  async function applyFound() {
-    setApplying(true)
-    setError(null)
-
-    try {
-      const added = await applyUpdate(listId, { api, pending })
-      await refresh()
-      showToast({ text: added === 0 ? updatesText.nothingNew : updatesText.appliedToast(added) })
-    } catch {
-      setError(updatesText.addFailed)
-    } finally {
-      setApplying(false)
-    }
-  }
-
-  async function markAllSeen() {
-    setError(null)
-
-    try {
-      await api.markSeen(listId)
-      setItems((current) => current.map((entry) => ({ ...entry, isNew: false })))
-      announce(updatesText.markedSeen)
-    } catch {
-      setError(updatesText.markSeenFailed)
     }
   }
 
