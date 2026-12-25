@@ -1,6 +1,5 @@
 import './ListScreen.css'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { EllipsisVertical, RefreshCw, X } from 'lucide-react'
 import { api, type ListGroup, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
 import { getPendingUpdates, usePendingMap, type PendingUpdates } from '../../lib/pendingUpdates.js'
 import { saveLastOpened } from '../../lib/lastOpened.js'
@@ -9,15 +8,11 @@ import { countRuntimesPending, mergeArrivedRuntimes } from './runtimePending.js'
 import { countLinksPending, mergeArrivedLinks } from './linkPending.js'
 import { getPreferencesStore } from '../../lib/preferences/store.js'
 import { loadVirtualization } from '../../lib/listVirtualization.js'
-import { categoryLabel, copy, joinSentences } from '../../locale/index.js'
+import { copy, joinSentences } from '../../locale/index.js'
 import { Banner } from '../../components/quantum/Banner/Banner.js'
-import { IconButton } from '../../components/quantum/Button/Button.js'
-import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
 import { ErrorBlock } from '../../components/quantum/ErrorBlock/ErrorBlock.js'
 import { ErrorStrip } from '../../components/quantum/ErrorStrip/ErrorStrip.js'
-import { HeaderPlate } from '../../components/quantum/HeaderPlate/HeaderPlate.js'
-import { CategoryBanner } from '../../components/quantum/art/CategoryBanner.js'
-import { groupColumnChars, ProgressSentence } from '../../components/quantum/ProgressSentence/ProgressSentence.js'
+import { groupColumnChars } from '../../components/quantum/ProgressSentence/ProgressSentence.js'
 import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { useEscStep } from '../../components/quantum/overlay/OverlayManagerContext.js'
 import { useStableCallback } from '../../lib/useStableCallback.js'
@@ -25,8 +20,6 @@ import { Popover } from '../../components/quantum/Popover/Popover.js'
 import { PlatformCard } from '../../components/quantum/PlatformChip/PlatformCard.js'
 import { platformChipLabel } from '../../components/quantum/PlatformChip/PlatformChip.js'
 import { Spinner } from '../../components/quantum/Spinner/Spinner.js'
-import { StatusChip } from '../../components/quantum/StatusChip/StatusChip.js'
-import { titleLead, titleTail } from '../../components/quantum/StatusChip/titleTail.js'
 import { useToast } from '../../components/quantum/Toast/Toast.js'
 import {
   defaultCollapsed,
@@ -60,7 +53,6 @@ import { minutesColumnWidth } from './lengthLabel.js'
 import { tagField } from './tagFields.js'
 import { ItemInfoCard } from './ItemInfoCard.js'
 import { ItemRow, type FlashStep } from './ItemRow.js'
-import { ByHandMark, CuratedStar } from '../../components/quantum/Marks/Marks.js'
 import { kindColumnChars } from '../../components/quantum/Marks/kindColumn.js'
 import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { useReducedMotion } from '../../components/quantum/Motion/MotionContext.js'
@@ -83,7 +75,7 @@ import { useItemActions } from './useItemActions.js'
 import { useListActions } from './useListActions.js'
 import { useRowMoves } from './useRowMoves.js'
 import { useUpdatesCheck } from './useUpdatesCheck.js'
-import { ListDescription } from './ListDescription.js'
+import { ListHeader } from './ListHeader.js'
 import { useRowHover } from './useRowHover.js'
 
 export interface ListScreenProps {
@@ -1011,78 +1003,23 @@ function ListView({
 
   return (
     <div className="q-list" data-narrow={narrow ? '' : undefined}>
-      <div className="q-list-head">
-        <HeaderPlate side="right" seed={1} marks />
-        {/* X-006, eX-Zed only: the category's banner at the header's bottom right, behind the header's own content. */}
-        {theme === 'exzed' && <CategoryBanner registryKey={loaded.mediaType} where="header" finished={totals.total > 0 && totals.done >= totals.total} />}
-        <div className="q-list-top">
-          <div className="q-list-titles">
-            <p className="q-kicker">{mediaType ? categoryLabel(mediaType) : loaded.mediaType}</p>
-            <h1 className="q-list-title">
-              {mark === 'curated' && <CuratedStar large />}
-              {mark === 'byHand' && <ByHandMark large />}
-              {/* The words up to the last, then the last word and the chip as one unit (BL-256): where the words fill a line the chip does not wrap alone below them, the last word goes down with it. */}
-              {/* eX-Zed (50.15): the title's words sit on paper over the banner, each wrapped line its own cell, so they are inline runs in a box of their own. */}
-              {theme === 'exzed' ? (
-                <>
-                  {titleLead(meta.title) && (
-                    <span className="q-run-box">
-                      <span className="q-run">{titleLead(meta.title)}</span>
-                    </span>
-                  )}
-                  <span className="q-title-tail">
-                    <span className="q-run-box">
-                      <span className="q-run">{titleTail(meta.title)}</span>
-                    </span>
-                    <StatusChip status={meta.status} />
-                  </span>
-                </>
-              ) : (
-                <>
-                  {titleLead(meta.title)}
-                  <span className="q-title-tail">
-                    {titleTail(meta.title)}
-                    <StatusChip status={meta.status} />
-                  </span>
-                </>
-              )}
-            </h1>
-            {/* Keyed by the list: the fold is not kept, so every time a list opens its description is folded again (H-037). */}
-            {meta.description && <ListDescription key={listId} text={meta.description} />}
-            <ProgressSentence
-              done={totals.done}
-              total={totals.total}
-              minutesLeft={totals.minutesLeft}
-              status={meta.status}
-              size="header"
-              runtimesPending={runtimesPending}
-            />
-          </div>
-          <div className="q-list-actions">
-            {/* Only a list built from a source has anything to check against. */}
-            {loaded.externalRef && (
-              <IconButton
-                size="list"
-                className="q-check-btn"
-                label={checking ? updatesText.checking : text.checkForUpdates}
-                {...(busy ? { title: copy.quantum.hold.wait[busyKind] } : {})}
-                disabled={checking || busy}
-                onClick={() => void checkForUpdates()}
-              >
-                <span className={checking ? 'q-spin' : undefined} style={{ display: 'flex' }}>
-                  <ThemedIcon name="refresh" fallback={<RefreshCw width={16} height={16} strokeWidth={1.9} aria-hidden="true" />} />
-                </span>
-              </IconButton>
-            )}
-            <IconButton size="list" label={moreText.kicker} aria-expanded={more !== null} {...(busy ? { title: copy.quantum.hold.wait[busyKind] } : {})} disabled={busy} onClick={(event) => setMore({ anchor: event.currentTarget, mode: 'menu' })}>
-              <ThemedIcon name="more" fallback={<EllipsisVertical width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
-            </IconButton>
-            <IconButton size="list" label={text.close} {...(busy ? { title: copy.quantum.hold.wait[busyKind] } : {})} disabled={busy} onClick={() => onClose?.()}>
-              <ThemedIcon name="close" fallback={<X width={16} height={16} strokeWidth={1.9} aria-hidden="true" />} />
-            </IconButton>
-          </div>
-        </div>
-      </div>
+      <ListHeader
+        listId={listId}
+        registryKey={loaded.mediaType}
+        mediaType={mediaType}
+        canCheck={Boolean(loaded.externalRef)}
+        mark={mark}
+        meta={meta}
+        totals={totals}
+        runtimesPending={runtimesPending}
+        checking={checking}
+        busy={busy}
+        busyKind={busyKind}
+        moreOpen={more !== null}
+        onCheck={() => void checkForUpdates()}
+        onMore={(anchor) => setMore({ anchor, mode: 'menu' })}
+        onClose={onClose}
+      />
       {/* The toolbar and the update banners are held while a whole-list rewrite runs (H-012): Update List would race it. */}
       <div className={busy ? 'q-hold is-busy' : 'q-hold'} inert={busy} aria-busy={busy || undefined}>
         <FilterBar
