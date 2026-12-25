@@ -17,6 +17,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:5173',
+    // BL-069: the dev server has no service worker, but a production build does, and in WebKit the requests its page makes go through the worker, so `page.route` never sees the mocked `/api` calls (10 specs failed against `vite preview`, none on the dev server, none in Chromium). No spec here is about the worker (`e2e/pwa/` has its own config), so it is blocked, and this suite can be pointed at a build.
+    serviceWorkers: 'block',
     trace: 'on-first-retry',
     // A click on a label that no longer exists must fail in seconds with its name, not wait out the whole
     // test timeout and surface as an unrelated error in the cleanup that follows (BL-030).
