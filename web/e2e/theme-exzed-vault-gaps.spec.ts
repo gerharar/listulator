@@ -1,10 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { de } from '../src/locale/de.js'
 import { en } from '../src/locale/en.js'
+import { ru } from '../src/locale/ru.js'
 import { useHomeFixture } from './fixtures.js'
 
 /**
  * eX-Zed's List Vault against the Vault board (57.12c: VT1 to VT4 and D65 answer 2), on the real screen, in both engines and all six skins. **The body is the window's width less 24px each side and
- * ends 24px above its bottom, so a category starts 24px in (its text 40px) and the column's rule stops short of the window's edge (VT1); the pane is `16px 0 0 24px`; the rows start 8px under the
+ * ends 24px above its bottom; a category's words and the Changelog start 24px in, level with the title, its row 16px in (X-055) and the column's rule stops short of the window's edge (VT1); the pane is `16px 0 0 24px`; the rows start 8px under the
  * head rule (VT2); in the empty, loading and out-of-reach panes the headline is 16px `ink` on 24px lines, the words under it 8px below and capped at 960px (VT3, VT4); the sort arrow is 8px
  * from its word (VT4).** Quantum is not touched.
  */
@@ -21,7 +23,7 @@ const entry = (category: string, n: number) => ({
 
 type Phase = 'ready' | 'loading' | 'out'
 
-async function openVault(page: Page, skin: string, phase: Phase) {
+async function openVault(page: Page, skin: string, phase: Phase, language = 'en') {
   await page.setViewportSize({ width: 1440, height: 900 })
   await useHomeFixture(page)
   const library = [...Array.from({ length: 6 }, (_, n) => entry('book', n)), ...Array.from({ length: 3 }, (_, n) => entry('movie', n))]
@@ -33,10 +35,11 @@ async function openVault(page: Page, skin: string, phase: Phase) {
   })
   await page.addInitScript((entries) => {
     for (const [key, value] of entries as [string, string][]) localStorage.setItem(key, value)
-  }, Object.entries({ skin: 'dark-orange', reducedMotion: 'true', theme: 'exzed', exzedSkin: skin }))
+  }, Object.entries({ skin: 'dark-orange', reducedMotion: 'true', theme: 'exzed', exzedSkin: skin, language }))
   await page.goto('/')
-  await page.getByRole('button', { name: 'New List' }).click()
-  await page.getByRole('button', { name: en.quantum.vaultShelf.browse }).click()
+  const words = { en, de, ru }[language as 'en' | 'de' | 'ru'].quantum
+  await page.getByRole('button', { name: words.home.newList }).click()
+  await page.getByRole('button', { name: words.vaultShelf.browse }).click()
   // While loading a count is drawn hidden (room only), so wait for the pane's words instead.
   await page.locator(phase === 'loading' ? '.q-vb-empty-title' : '.q-vb-count').first().waitFor()
   await page.waitForFunction(() => document.getAnimations().length === 0)
@@ -51,7 +54,7 @@ const box = async (locator: Locator) => (await locator.boundingBox())!
 
 for (const skin of SKINS) {
   test.describe(`with the theme exzed, skin ${skin}`, () => {
-    test('the body is 24px in from the window on both sides and 24px above its bottom; a category starts 24px in and the pane is 16px 0 0 24px (VT1)', async ({ page }) => {
+    test('the body is 24px in from the window on both sides and 24px above its bottom; a category’s words start 24px in and the pane is 16px 0 0 24px (VT1, X-055)', async ({ page }) => {
       await openVault(page, skin, 'ready')
       await page.locator('.q-vb-cat', { hasText: 'Books' }).click()
       await page.locator('.q-vb-row').first().waitFor()
@@ -62,15 +65,41 @@ for (const skin of SKINS) {
       expect(vb.x + vb.width - (body.x + body.width), 'right').toBe(24)
       expect(vb.y + vb.height - (body.y + body.height), 'bottom').toBe(24)
       const first = await box(page.locator('.q-vb-cat').first())
-      expect(first.x - vb.x, 'a category row starts at the body').toBe(24)
+      expect(first.x - vb.x, 'a category row hangs 8px out of the body').toBe(16)
       const name = await box(page.locator('.q-vb-cat').first().locator('.q-vb-name'))
-      expect(name.x - vb.x, 'its words start 40px in').toBe(40)
+      expect(name.x - vb.x, 'its words start 24px in').toBe(24)
+      expect((await box(page.locator('.q-vb-changelog'))).x - vb.x, 'the Changelog starts there too').toBe(24)
       expect(await style(page.locator('.q-vb-pane'), ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'])).toEqual({
         'padding-top': '16px',
         'padding-right': '0px',
         'padding-bottom': '0px',
         'padding-left': '24px',
       })
+    })
+
+    test('a count is ink2 and at least 24px from its name; on the picked row and under the pointer it takes the row’s ink (X-055)', async ({ page }) => {
+      await openVault(page, skin, 'ready')
+      await page.locator('.q-vb-cat', { hasText: 'Books' }).click()
+      await page.locator('.q-vb-row').first().waitFor()
+      await page.mouse.move(0, 0)
+      const ink2 = css(await token(page, '--zx-ink2'))
+      const picked = page.locator('.q-vb-cat', { hasText: 'Books' })
+      const other = page.locator('.q-vb-cat', { hasText: 'Movies' })
+      const color = async (locator: Locator) => (await style(locator, ['color']))['color']
+      expect(await color(other.locator('.q-vb-count')), 'at rest').toBe(ink2)
+      expect(await color(picked.locator('.q-vb-count')), 'picked').toBe(await color(picked))
+      await other.hover()
+      expect(await color(other.locator('.q-vb-count')), 'under the pointer').toBe(await color(other))
+      for (const row of await page.locator('.q-vb-cat').all()) {
+        // The name's own words, not its box, which a flex row may stretch.
+        const gap = await row.evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element.querySelector('.q-vb-name')!)
+
+          return element.querySelector('.q-vb-count')!.getBoundingClientRect().left - range.getBoundingClientRect().right
+        })
+        expect(gap, await row.innerText()).toBeGreaterThanOrEqual(24)
+      }
     })
 
     test('the rows start 8px under the head rule (VT2), and the sort arrow is 8px from its word (VT4)', async ({ page }) => {
@@ -107,5 +136,15 @@ for (const skin of SKINS) {
         expect(l.y - (t.y + t.height), 'headline to its words').toBe(8)
       })
     }
+  })
+}
+
+/** X-055: the column stays as wide as it was (the 16px its words moved pay for the wider gap), and in Russian no name is cut. */
+for (const [language, width] of [['en', 266], ['de', 298], ['ru', undefined]] as const) {
+  test(`with the theme exzed in ${language}: the category column ${width ? `is ${width}px wide` : 'cuts no name'} (X-055)`, async ({ page }) => {
+    await openVault(page, 'exzed-1d', 'ready', language)
+    if (width) expect((await box(page.locator('.q-vb-column'))).width).toBe(width)
+    const cut = await page.locator('.q-vb-name').evaluateAll((all) => all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent))
+    expect(cut).toEqual([])
   })
 }

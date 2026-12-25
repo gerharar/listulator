@@ -164,6 +164,8 @@ export const en = {
     string,
     | {
         label?: string
+        /** A shorter name for the List Vault's category column alone, where the full one is cut there (X-055); everywhere else reads `label`. */
+        columnLabel?: string
         description?: string
         /** Add by hand's examples for this category (11.16); absent: the neutral ones in `quantum.addByHand`. */
         handTitlePlaceholder?: string

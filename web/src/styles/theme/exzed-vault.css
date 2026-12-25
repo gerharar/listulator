@@ -14,12 +14,14 @@ html.theme-exzed .q-vb-body {
 html.theme-exzed .q-vb-column {
   border-right: 2px solid var(--zx-frame);
 }
+/* The words start where the lines start, 24px from the window's edge, level with the title (X-055): a row hangs 8px out to the left, so its block and its outline start at 16px. */
 html.theme-exzed .q-vb-cats {
+  margin-left: -8px;
   padding: 8px 0;
 }
-/* The foot (X-016): a 2px `frame` rule across the column (its own right rule meets it), 14px 16px 16px so "Changelog" starts on the categories' text edge, in `ink2` as About's version line is; the link is the family's (exzed-checkbox-links.css). */
+/* The foot (X-016): a 2px `frame` rule across the column (its own right rule meets it), 14px 16px 16px 0 so "Changelog" starts on the categories' text edge (X-055), in `ink2` as About's version line is; the link is the family's (exzed-checkbox-links.css). */
 html.theme-exzed .q-vb-foot {
-  padding: 14px 16px 16px;
+  padding: 14px 16px 16px 0;
   border-top: 2px solid var(--zx-frame);
   color: var(--zx-ink2);
   /* The link inherits its size from here: the theme's 16px on 24px lines (the sweep found 15px, Checkpoint J). */
@@ -28,8 +30,8 @@ html.theme-exzed .q-vb-foot {
 }
 html.theme-exzed .q-vb-cat {
   height: 32px;
-  gap: 8px;
-  padding: 0 16px;
+  gap: 24px;
+  padding: 0 16px 0 8px;
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink);
@@ -64,7 +66,7 @@ html.theme-exzed .q-vb-cat.on .q-vb-count {
 }
 html.theme-exzed .q-vb-count {
   display: block;
-  /* The count stands at the row's right end, 16px from the column's rule (X-050 item 4, the Vault board and X-033): plain text of the name's size and colour reads as part of the name when it follows it ("Movies 3"), which Quantum's chip does not. The 8px gap stays as the least between them, and the column is as wide as its longest row, so its width does not change. */
+  /* The count stands at the row's right end, 16px from the column's rule (X-050 item 4, the Vault board and X-033): plain text of the name's size reads as part of the name when it follows it ("Movies 3"), which Quantum's chip does not. The row's 24px gap is the least between them (X-055; 8px read as one phrase), paid for by the 16px the words moved left, so the column, as wide as its longest row, is as wide as before. */
   margin-left: auto;
   height: auto;
   padding: 0;
@@ -72,6 +74,10 @@ html.theme-exzed .q-vb-count {
   background: transparent;
   letter-spacing: 0;
   color: inherit;
+}
+/* The count is `ink2`, as the table's figures are; on the picked row and under the pointer it takes the row's ink (X-055). */
+html.theme-exzed .q-vb-cat:not(.on):not(:hover) .q-vb-count {
+  color: var(--zx-ink2);
 }
 
 html.theme-exzed .q-vb-pane {

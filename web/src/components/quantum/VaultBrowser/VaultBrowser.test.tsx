@@ -10,6 +10,7 @@ import { LIST_VAULT_CHANGELOG_URL } from '../../../lib/dataSources.js'
 import { hoverTooltip } from '../Tooltip/hoverTooltip.js'
 import { ThemeContext } from '../DocumentTheme/ThemeContext.js'
 import type { Theme } from '../../../lib/preferences/theme.js'
+import { categoryColumnLabel, categoryLabel, setActiveLanguage } from '../../../locale/index.js'
 
 vi.mock('../../../lib/api.js', () => ({ api: { library: vi.fn() } }))
 
@@ -573,6 +574,37 @@ describe('VaultBrowser', () => {
       expect(screen.getByRole('group', { name: 'Movies · 2 lists' })).toBeTruthy()
       expect(categoryButton('Games').getAttribute('aria-description')).toBe('No List Vault lists in this category yet')
     })
+  })
+})
+
+/** X-055 item 4: in Russian the column says "Док. Кино" (the full name is cut at the column's limit); every other place keeps the full name. */
+describe('VaultBrowser: a category’s short name in the column (X-055)', () => {
+  afterEach(() => setActiveLanguage('en'))
+
+  it('shows it on the column’s button alone, and reserves the width of what it shows', async () => {
+    setActiveLanguage('ru')
+    vi.mocked(api.library).mockResolvedValue({ entries: [entry('documentary', 1)], reachable: true })
+    render(
+      <ThemeContext.Provider value="quantum">
+        <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'My Lists', content: '/' }}>
+          <VaultBrowser mediaTypes={[...TYPES, type('documentary', 'Documentaries')]} />
+        </LayerStackProvider>
+      </ThemeContext.Provider>,
+    )
+    const button = await screen.findByRole('button', { name: /^Док\. Кино/ })
+    const name = button.querySelector('.q-vb-name')!
+
+    expect(name.textContent).toBe('Док. Кино')
+    expect(name.getAttribute('data-name')).toBe('Док. Кино')
+    fireEvent.click(button)
+    await waitFor(() => expect(document.querySelector('.q-vb-caption')!.textContent).toContain('Документальное кино'))
+  })
+
+  it('changes nothing where no short name is given', () => {
+    expect(categoryColumnLabel(type('documentary', 'Documentaries'))).toBe('Documentaries')
+    setActiveLanguage('ru')
+    expect(categoryColumnLabel(type('movie', 'Movies'))).toBe(categoryLabel(type('movie', 'Movies')))
+    expect(categoryLabel(type('documentary', 'Documentaries'))).toBe('Документальное кино')
   })
 })
 

@@ -63,7 +63,7 @@ for (const skin of SKINS) {
 }
 
 for (const skin of SKINS) {
-  test(`${skin}: a category's count stands at the row's right end, 16px from the column's rule and at least 8px after the name; the column keeps its width (X-050 item 4)`, async ({ page }) => {
+  test(`${skin}: a category's count stands at the row's right end, 16px from the column's rule and at least 24px after the name; the column keeps its width (X-050 item 4, X-055)`, async ({ page }) => {
     await openVault(page, skin)
     await page.mouse.move(0, 0)
     const read = await page.evaluate(() => {
@@ -73,7 +73,7 @@ for (const skin of SKINS) {
         const name = row.querySelector('.q-vb-name')!.getBoundingClientRect()
         const count = row.querySelector('.q-vb-count')!.getBoundingClientRect()
 
-        return { text: row.textContent, countToRule: rule - count.right, gap: count.left - name.right, content: name.width + 8 + count.width }
+        return { text: row.textContent, countToRule: rule - count.right, gap: count.left - name.right, content: name.width + 24 + count.width }
       })
 
       return { width: column.width, rows }
@@ -81,13 +81,13 @@ for (const skin of SKINS) {
 
     for (const row of read.rows) {
       expect(row.countToRule, `${row.text}: the count is 16px from the rule`).toBeCloseTo(16, 1)
-      expect(row.gap, `${row.text}: at least 8px between name and count`).toBeGreaterThanOrEqual(8 - 0.1)
+      expect(row.gap, `${row.text}: at least 24px between name and count`).toBeGreaterThanOrEqual(24 - 0.1)
     }
-    // The column is as wide as its longest row (H-020, D28): "Documentaries" and its count, 16px each side and the rule, so moving the count changes nothing here.
+    // The column is as wide as its longest row (H-020, D28): "Documentaries" and its count, 24px between, 16px at the right and the rule; its 8px at the left hang outside (X-055), so the width is as before.
     expect(read.width, 'the column keeps its width').toBe(266)
-    // The longest row keeps exactly its 8px; a shorter one has more, so the counts line up in one column.
-    expect(Math.min(...read.rows.map((row) => row.gap)), 'the longest row keeps its 8px').toBeCloseTo(8, 1)
-    expect(Math.max(...read.rows.map((row) => row.gap)), 'a shorter row has more').toBeGreaterThan(8)
+    // The longest row keeps exactly its 24px; a shorter one has more, so the counts line up in one column.
+    expect(Math.min(...read.rows.map((row) => row.gap)), 'the longest row keeps its 24px').toBeCloseTo(24, 1)
+    expect(Math.max(...read.rows.map((row) => row.gap)), 'a shorter row has more').toBeGreaterThan(24)
   })
 }
 
@@ -109,9 +109,9 @@ for (const skin of SKINS) {
     const book = page.locator('.q-vb-cat', { hasText: 'Books' })
     expect(await style(book, ['height', 'padding-left', 'padding-right', 'column-gap', 'font-size', 'font-weight', 'color'])).toEqual({
       height: '32px',
-      'padding-left': '16px',
+      'padding-left': '8px',
       'padding-right': '16px',
-      'column-gap': '8px',
+      'column-gap': '24px',
       'font-size': '16px',
       'font-weight': '400',
       color: ink,

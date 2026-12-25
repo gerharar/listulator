@@ -56,6 +56,11 @@ export function categoryLabel(mediaType: { key: string; label: string }): string
   return copy.categories[mediaType.key]?.label ?? mediaType.label
 }
 
+/** A category's name in the List Vault's column: its short one where the language has one (X-055). The column keeps the order of the full names. */
+export function categoryColumnLabel(mediaType: { key: string; label: string }): string {
+  return copy.categories[mediaType.key]?.columnLabel ?? categoryLabel(mediaType)
+}
+
 /**
  * Categories A–Z by the name the app shows for them, in the app's language (11.15). The registry's
  * `sortOrder` stays for anything that wants the registry's own order; a person looking for a

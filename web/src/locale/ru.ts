@@ -108,6 +108,7 @@ export const ru: Locale = {
     },
     documentary: {
       label: 'Документальное кино',
+      columnLabel: 'Док. Кино',
       handTitlePlaceholder: 'Документальные фильмы Дэвида Аттенборо',
       handItemsPlaceholder:
         'Голубая планета:\nМир океана\nГлубины\n\n# Планета Земля\nОт полюса до полюса\nГоры\nПресная вода',

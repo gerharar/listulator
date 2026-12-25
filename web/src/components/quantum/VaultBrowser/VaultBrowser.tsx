@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import { Vault, X } from 'lucide-react'
 import type { LibraryBrowserEntry } from '../../../../../server/src/ingestion/customLists.js'
 import { api, type MediaType } from '../../../lib/api.js'
-import { categoryLabel, copy, sortCategories } from '../../../locale/index.js'
+import { categoryColumnLabel, categoryLabel, copy, sortCategories } from '../../../locale/index.js'
 import { Button, IconButton } from '../Button/Button.js'
 import { HeaderPlate } from '../HeaderPlate/HeaderPlate.js'
 import { useLayerStack } from '../layerStack/LayerStackContext.js'
@@ -248,8 +248,8 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
                     if (library.phase === 'ready' && !empty) choose(type.key)
                   }}
                 >
-                  <span className="q-vb-name" data-name={categoryLabel(type)}>
-                    {categoryLabel(type)}
+                  <span className="q-vb-name" data-name={categoryColumnLabel(type)}>
+                    {categoryColumnLabel(type)}
                   </span>
                   <span className="q-vb-count">{library.phase === 'ready' ? count : library.phase === 'out' ? '—' : ''}</span>
                 </Tip>
