@@ -2,6 +2,28 @@
 
 Version numbers follow [Semantic Versioning](https://semver.org/).
 
+
+## [2.1.0] - 25 December 2026
+
+### Improvements
+
+- Progress bars are now one solid bar in **Quantum** to reduce visual noise
+- Group progress bars now shorten only when a group's name and years need the room, at any window width, instead of at fixed widths
+- **eX-Zed**: list rows now start closer to the left, and the keyboard pointer sits in the margin
+- **eX-Zed**: the *List Vault* categories now line up with the title, and their counts are easier to tell from the category names
+- **Quantum**: in a narrow list, the **Add** button stays on the second line
+- Shorter German and Russian time texts, so group names keep more room in narrow lists
+
+### Fixes
+
+- A long title no longer leaves the Canonical List star or the status label alone on a line in a list's header
+- **Undo** after renaming a folded group now leaves it folded
+- **Undo** no longer reverses groups you folded or unfolded in the meantime
+- Fixed the alignment of several buttons on the **Settings** screen when using the **eX-Zed** theme
+- Fixed a couple of typos and reworded a couple of hints
+- Security fixes
+
+
 ## [2.0.1] - 24 December 2026
 
 ### Fixes
@@ -31,7 +53,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 	- If you dismiss an update, it is remembered, so the same update doesn't come back during the next automatic check
 	- This option is called **Check my lists for new items at start**, and it can be toggled in **Settings** under **Updates**
 - The **List Vault** section on **Choose Your Fighter** and on the first-run screen was redesigned to give it a proper place under the proverbial sun
-- A **Changelog** link was added to the **List Vault** category column, allowing users to see which canonical lists were added or updated lately
+- A **Changelog** link was added to the *List Vault* category column, allowing users to see which canonical lists were added or updated lately
 - A long list description is now folded to two lines with a **More** / **Less** button, so it doesn't push the list down
 - Helper windows now dim the page behind them when you open them
 
@@ -135,9 +157,9 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 - New onboarding & list-adding experience has arrived for the first-run and **New List** screens:
 	- First-run screen explanations have been improved for clarity
-	- A *List Vault* shelf is now shown below the category tiles, offering three random canonical lists from the List Vault in three random categories
-	- You can now actually browse the List Vault! Use **Browse List Vault** button on the **New List** screen to discover the whole List Vault library. It's self-explanatory, with sortable columns (title, items, time) and a separate *In My Lists* tag for lists you're already tracking
-	- FYI: List Vault is regularly getting new lists, and accessing them does not require updating Listulator itself
+	- A *List Vault* shelf is now shown below the category tiles, offering three random canonical lists from the *List Vault* in three random categories
+	- You can now actually browse the *List Vault*! Use **Browse List Vault** button on the **New List** screen to discover the whole List Vault library. It's self-explanatory, with sortable columns (title, items, time) and a separate *In My Lists* tag for lists you're already tracking
+	- FYI: *List Vault* is regularly getting new lists, and accessing them does not require updating Listulator itself
 	- **Try A Sample List** button on the first-run screen adds and opens a big canonical list that shows a new user how the lists work. You can **Keep It** or **Delete** it (with Undo available, of course)
 	- Category tiles now show a *Free Key Needed* tag if a category needs an API key to access its main data source and it hasn't been provided yet
 	- Categories without API keys now show a field for pasting the key when you open them, with a link to a guide that explains how to get the key
@@ -235,7 +257,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 	- Group items within a list and quickly navigate large lists using the **Jump To** group navigator
 	- Export lists to a YAML file or to the clipboard
 	- Sort lists, reordering items within by year or by original list order (if applicable)
-	- Reset lists added from Search or the List Vault to their source versions. Note that these lists may have gained new items since you added them
+	- Reset lists added from Search or the *List Vault* to their source versions. Note that these lists may have gained new items since you added them
 	- Delete lists
 - Work on list items:
 	- Add your own list items and assign them to new or existing groups, if needed
@@ -253,8 +275,8 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 	- Books (Open Library)
 	- Music (MusicBrainz) 
 	- YouTube (YouTube Data API)
-	- Mega: a meatbag-curated library of canonical cross-media franchise lists (List Vault)
-- Check for updates to lists added from search or the List Vault
+	- Mega: a meatbag-curated library of canonical cross-media franchise lists (*List Vault*)
+- Check for updates to lists added from search or the *List Vault*
 - Use four helper buttons when you don't know what to pick up next (see [README.md](README.md) for details)
 - Other features:
 	- Supported platforms: Windows (64-bit) and macOS (Apple silicon, macOS 11 or newer)
