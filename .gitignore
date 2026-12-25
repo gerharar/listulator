@@ -10,6 +10,8 @@ build/
 coverage/
 /web/test-results/
 /web/playwright-report/
+# A Playwright run started from the repository root leaves its output here (BL-118).
+/test-results/
 /web/blob-report/
 
 # Local database (never commit personal consumption data)
