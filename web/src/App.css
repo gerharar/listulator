@@ -50,6 +50,11 @@ html[data-peek] .q-front,
 html[data-peek] .q-backdrop > [data-slot='header'] {
   opacity: 0;
 }
+/* WebKit moves a field's caret to its start on a cancelled press unless what is pressed cannot be selected. Only while held. */
+html[data-peek] {
+  -webkit-user-select: none;
+  user-select: none;
+}
 html[data-reduced] .q-front,
 html[data-reduced] .q-backdrop > [data-slot='header'] {
   transition: none;

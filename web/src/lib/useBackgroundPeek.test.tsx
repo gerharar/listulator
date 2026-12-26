@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useBackgroundPeek } from './useBackgroundPeek.js'
 
 function Shell() {
@@ -105,5 +105,113 @@ describe('useBackgroundPeek', () => {
     press(find('.q-stage'))
     unmount()
     expect(hidden()).toBe(false)
+  })
+})
+
+/** Task 67.2: nothing is closed or changed while hidden, so no press, key or wheel reaches the app until it is back. */
+describe('useBackgroundPeek, while hidden', () => {
+  const heard: string[] = []
+  const TYPES = ['pointerdown', 'mousedown', 'click', 'auxclick', 'dblclick', 'keydown', 'keypress', 'keyup', 'wheel', 'contextmenu']
+  const hear = (event: Event) => heard.push(event.type)
+
+  // The app's own listeners, on the document as most of them are.
+  const listen = () => TYPES.forEach((type) => document.addEventListener(type, hear))
+  const make = (type: string) => new Event(type, { bubbles: true, cancelable: true })
+
+  function held() {
+    vi.useFakeTimers()
+    const view = mount()
+    listen()
+    press(view.find('.q-stage'))
+
+    return view
+  }
+
+  const release = (buttons = 0) => {
+    send(window, 'pointerup', { button: 2, buttons })
+    vi.runAllTimers()
+  }
+
+  afterEach(() => {
+    cleanup()
+    TYPES.forEach((type) => document.removeEventListener(type, hear))
+    heard.length = 0
+    vi.useRealTimers()
+  })
+
+  it('keeps the press that hides from everything else, and cancels it so focus stays', () => {
+    vi.useFakeTimers()
+    const { find } = mount()
+    listen()
+    const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 2, buttons: 2 })
+    find('.q-scrim').dispatchEvent(event)
+    expect(heard).toEqual([])
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it.each(TYPES)('stops and cancels %s', (type) => {
+    const { find } = held()
+    const event = make(type)
+    find('input').dispatchEvent(event)
+    expect(heard).toEqual([])
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it.each(TYPES)('lets %s through again once the app is back', (type) => {
+    const { find } = held()
+    release()
+    const event = make(type)
+    find('input').dispatchEvent(event)
+    expect(heard).toEqual([type])
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('keeps the click of a left button still down at the release, and lets the next one through', () => {
+    const { find } = held()
+    release(1)
+    expect(hidden()).toBe(false)
+    send(window, 'pointerup', { button: 0, buttons: 0 })
+    // The click follows its release in the same task.
+    find('button').dispatchEvent(make('click'))
+    expect(heard).toEqual([])
+    vi.runAllTimers()
+    find('button').dispatchEvent(make('click'))
+    expect(heard).toEqual(['click'])
+  })
+
+  it('stays blocked when hidden again before the last release has settled', () => {
+    const { find } = held()
+    send(window, 'pointerup', { button: 2, buttons: 0 })
+    press(find('.q-stage'))
+    vi.runAllTimers()
+    find('input').dispatchEvent(make('keydown'))
+    expect(heard).toEqual([])
+  })
+
+  it('lets a new press through even before the block’s timer has run: every button was up', () => {
+    const { find } = held()
+    send(window, 'pointerup', { button: 2, buttons: 0 })
+    send(window, 'pointermove', { buttons: 0 })
+    press(find('button'), { button: 0, buttons: 1 })
+    expect(heard).toEqual(['pointerdown'])
+  })
+
+  // A rename's guard listens on the window itself; a rename begins after this hook mounts.
+  it('keeps the press that hides from the window’s own later listeners too', () => {
+    vi.useFakeTimers()
+    const { find } = mount()
+    const later: string[] = []
+    const note = (event: Event) => later.push(event.type)
+    window.addEventListener('pointerdown', note, true)
+    press(find('.q-stage'))
+    window.removeEventListener('pointerdown', note, true)
+    expect(later).toEqual([])
+  })
+
+  it('blocks nothing once unmounted', () => {
+    const { unmount } = held()
+    unmount()
+    document.body.dispatchEvent(make('keydown'))
+    expect(heard).toEqual(['keydown'])
   })
 })
