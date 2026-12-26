@@ -14,7 +14,9 @@ html {
   /* Elevation (48.2). The overlays read --e-pop, --e-toast, --e-sheet, --e-layer-rest, --e-layer-covered and, since design's file of 2026-11-16, --e-tooltip
      and --e-layer-enter too: they are all generated into tokens.css with Quantum's values. */
   /* The List Vault's selected category row: a hard 3px stripe, `c-current`'s bar (the accent; 51.12 made it a token, 61.3 made it the role's: a pulsing row draws the same one). eX-Zed draws the row as inverse video instead. */
-  --e-vb-sel: inset 3px 0 0 var(--c-current-bar);
+  --e-vb-sel: inset var(--stripe-w) 0 0 var(--c-current-bar);
+  /* That bar's width, the Vault's current row and the row pulse (66.3, M-001). */
+  --stripe-w: 3px;
   /* A selection (H-045, 62.3): the chosen tab grows out of the strip (an accent edge on top and sides, the strip's 2px line accent under it). The gap is eX-Zed's (X-022): Quantum draws none. */
   --e-selected-tab: inset 0 1px 0 var(--c-selected-line), inset 1px 0 0 var(--c-selected-line), inset -1px 0 0 var(--c-selected-line), 0 2px 0 var(--c-selected-line);
   --e-selected-gap: none;

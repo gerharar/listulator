@@ -34,6 +34,7 @@ html.theme-exzed {
   --e-toast: 0 0 0 4px var(--zx-paper);
   --e-sheet: 0 0 0 4px var(--zx-paper);
   --e-vb-sel: none;
+  --stripe-w: 3px;
   /* A selection is the `acc` block with a 2px `paper` gap inside its edge (X-022, option C); the chosen tab is drawn by its own rule (exzed-chips.css). */
   --e-selected-tab: none;
   --e-selected-gap: inset 0 0 0 2px var(--zx-paper);

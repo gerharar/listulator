@@ -7,6 +7,11 @@ import { declarations, definitions, plain, read, stylesheets } from './cssGuard.
  * stub and fold (the last hover that took `c-current`) read the `hover` wash.
  */
 describe('the stripe means your place (61.3, H-042)', () => {
+  // 66.3 (M-001): the bar's width is a token, so a theme with a wider stripe (Moebius: 6px) sets one value.
+  it('has the stripe’s width in one token, 3px in both themes', () => {
+    expect(definitions('--stripe-w', ['styles/theme/contract.css', 'styles/theme/exzed.css']).map(plain)).toEqual(['3px', '3px'])
+  })
+
   it('draws no bar on a completed group head', () => {
     const spine = read('screens/list/Spine.css')
     expect(spine).not.toMatch(/\.q-group\.complete\s*::?before/)
@@ -15,16 +20,16 @@ describe('the stripe means your place (61.3, H-042)', () => {
   })
 
   it('has the List Vault’s current category draw `c-current`’s bar', () => {
-    expect(definitions('--e-vb-sel', ['styles/theme/contract.css']).map(plain)).toEqual(['inset 3px 0 0 var(--c-current-bar)'])
+    expect(definitions('--e-vb-sel', ['styles/theme/contract.css']).map(plain)).toEqual(['inset var(--stripe-w) 0 0 var(--c-current-bar)'])
     expect(read('components/quantum/VaultBrowser/VaultBrowser.css')).toMatch(/\.q-vb-cat\.on\s*\{[^}]*box-shadow:\s*var\(--e-vb-sel\)/)
     // eX-Zed draws the row as inverse video: no stripe.
     expect(definitions('--e-vb-sel', ['styles/theme/exzed.css']).map(plain)).toEqual(['none'])
   })
 
-  it('has a pulsing row draw the same bar, the same 3px, in the same colour', () => {
+  it('has a pulsing row draw the same bar, the same width, in the same colour', () => {
     const lit = declarations(read('screens/list/Spine.css')).filter((d) => d.keyframes && d.property === 'box-shadow')
     // Lit, then clear: the bar goes with the wash.
-    expect(lit.map((d) => plain(d.value))).toEqual(['inset 3px 0 0 var(--c-current-bar)', 'inset 3px 0 0 transparent'])
+    expect(lit.map((d) => plain(d.value))).toEqual(['inset var(--stripe-w) 0 0 var(--c-current-bar)', 'inset var(--stripe-w) 0 0 transparent'])
   })
 
   it('has no hover that draws a stripe', () => {
