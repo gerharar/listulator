@@ -33,6 +33,13 @@ const ALLOWED: readonly Allowed[] = [
     value: '0',
     why: 'H-054 (67.1): the app is hidden while the right button holds the background. Gone is gone in every theme, so there is no value for a theme to set.',
   },
+  {
+    file: 'App.css',
+    selector: 'html[data-peek] [data-floating-ui-portal] > :not([data-floating-ui-portal])',
+    property: 'filter',
+    value: 'opacity(0)',
+    why: 'H-054 (67.1): the same, for what floats in a portal. `filter`, because these set their own `opacity` inline until they are placed.',
+  },
 ]
 
 const files = stylesheets().filter((path) => !NOT_SWEPT.includes(path) && !QUANTUM_ONLY.includes(path))

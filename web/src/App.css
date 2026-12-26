@@ -39,7 +39,8 @@
 
 /*
  * H-054 (BL-257): the right button held on the background (useBackgroundPeek) fades out all that is in front of it, the app header and eX-Zed's strip
- * under it included, over the scrim's time, out and back; released mid-way it turns round from there. By opacity alone, so focus, selection and scroll stay.
+ * under it included, over the scrim's time, out and back; released mid-way it turns round from there. Nothing is removed, so focus, selection and scroll stay.
+ * What floats (popovers, tooltips, the platform panel) is drawn in portals outside `.q-front`, and sets its own `opacity` inline until it is placed: faded by `filter`.
  */
 .q-front,
 .q-backdrop > [data-slot='header'] {
@@ -51,5 +52,14 @@ html[data-peek] .q-backdrop > [data-slot='header'] {
 }
 html[data-reduced] .q-front,
 html[data-reduced] .q-backdrop > [data-slot='header'] {
+  transition: none;
+}
+[data-floating-ui-portal] > :not([data-floating-ui-portal]) {
+  transition: filter var(--d-scrim) linear;
+}
+html[data-peek] [data-floating-ui-portal] > :not([data-floating-ui-portal]) {
+  filter: opacity(0);
+}
+html[data-reduced] [data-floating-ui-portal] > :not([data-floating-ui-portal]) {
   transition: none;
 }
