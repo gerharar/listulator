@@ -4,12 +4,13 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useRef,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react'
 import { Button } from '../Button/Button.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { usePeeking } from '../../../lib/useBackgroundPeek.js'
 import { useLiveRegion } from '../LiveRegion/LiveRegion.js'
 import { Spinner } from '../Spinner/Spinner.js'
 
@@ -51,29 +52,42 @@ const ToastReactContext = createContext<ToastContextValue | null>(null)
  * further up the tree: every toast also says its text there.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<ToastOptions | null>(null)
+  // `left` is the time it still has to be seen; a new toast is a new entry with its own.
+  const [entry, setEntry] = useState<{ toast: ToastOptions; left: number } | null>(null)
+  const toast = entry?.toast
+  const peeking = usePeeking()
   const { announce } = useLiveRegion()
   const exzed = useTheme() === 'exzed'
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const showToast = useCallback(
     (options: ToastOptions) => {
-      clearTimeout(timerRef.current)
-      setToast(options)
+      setEntry({ toast: options, left: toastDuration(!!options.actionLabel) })
       announce(options.text)
-      if (!options.sticky) timerRef.current = setTimeout(() => setToast(null), toastDuration(!!options.actionLabel))
     },
     [announce],
   )
 
   const hideToast = useCallback(() => {
-    setToast((current) => (current?.sticky ? null : current))
+    setEntry((current) => (current?.toast.sticky ? null : current))
   }, [])
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
+  // The time runs only while the toast can be seen: the hold that hides the app stops it (H-054), and what is left is kept.
+  useEffect(() => {
+    if (!entry || entry.toast.sticky || peeking) return
+    const from = Date.now()
+    const timer = setTimeout(() => setEntry(null), entry.left)
+
+    return () => {
+      clearTimeout(timer)
+      entry.left -= Date.now() - from
+    }
+  }, [entry, peeking])
+
+  // The same object for as long as the app runs: a hold draws this provider again, and must not draw every screen that raises toasts.
+  const context = useMemo(() => ({ showToast, hideToast }), [showToast, hideToast])
 
   return (
-    <ToastReactContext.Provider value={{ showToast, hideToast }}>
+    <ToastReactContext.Provider value={context}>
       {children}
       {toast && (
         <div className="q-toast fixed">
@@ -83,8 +97,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {!toast.sticky && toast.actionLabel && toast.onAction && (
             <Button
               onClick={() => {
-                clearTimeout(timerRef.current)
-                setToast(null)
+                setEntry(null)
                 toast.onAction?.()
               }}
             >

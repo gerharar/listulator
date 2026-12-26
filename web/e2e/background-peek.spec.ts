@@ -167,3 +167,27 @@ test('the Edit window keeps its unsaved text, focus and scroll; typing, Esc and 
     await page.request.delete(`/api/lists/${list.id}`)
   }
 })
+
+/* Task 67.3: a toast's time stops while hidden. */
+test('an Undo toast held longer than it lasts is still there afterwards, then goes', async ({ page }) => {
+  const title = `e2e peek toast ${test.info().project.name} ${Date.now()} ${Math.random().toString(36).slice(2, 6)}`
+  const list = (await (await page.request.post('/api/lists', { data: { title, mediaType: 'movie' } })).json()) as { id: string }
+
+  try {
+    await page.request.post(`/api/lists/${list.id}/items/import`, { data: { source: 'manual', items: [{ title: 'Alpha', timeToConsumeMinutes: 30 }, { title: 'Beta', timeToConsumeMinutes: 30 }] } })
+    await open(page, { reducedMotion: 'true' })
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.getByRole('button', { name: q.list.itemActions.remove('Beta') }).click()
+    const undo = page.locator('.q-toast').getByRole('button', { name: q.list.itemActions.undo })
+    await expect(undo).toBeVisible()
+
+    await hold(page, BESIDE)
+    // Longer than the toast's whole five seconds.
+    await page.waitForTimeout(5500)
+    await page.mouse.up({ button: 'right' })
+    await expect(undo).toBeVisible()
+    await expect(page.locator('.q-toast')).toHaveCount(0, { timeout: 8000 })
+  } finally {
+    await page.request.delete(`/api/lists/${list.id}`)
+  }
+})

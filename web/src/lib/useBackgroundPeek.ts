@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 /** What the background is under the pointer: nothing drawn, or what only catches a press outside (a popover's catcher, a sheet's scrim). */
 const BACKGROUND = 'html, body, #root, .q-front, .q-shell, .q-stage, .q-catcher, .q-scrim'
@@ -8,6 +8,20 @@ const RIGHT_HELD = 2
 const BLOCKED = ['pointerdown', 'mousedown', 'click', 'auxclick', 'dblclick', 'keydown', 'keypress', 'keyup', 'wheel', 'contextmenu'] as const
 /** Not passive: a wheel can then be cancelled. */
 const BLOCKING = { capture: true, passive: false } as const
+
+const peeking = () => document.documentElement.hasAttribute('data-peek')
+
+function watchPeek(changed: () => void): () => void {
+  const observer = new MutationObserver(changed)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-peek'] })
+
+  return () => observer.disconnect()
+}
+
+/** Whether the hold is hiding the app right now, for what must wait meanwhile. */
+export function usePeeking(): boolean {
+  return useSyncExternalStore(watchPeek, peeking, () => false)
+}
 
 /**
  * H-054 (BL-257): while the right button is held on the background, `<html>` carries `data-peek` and the app is faded out (App.css). Nothing is
