@@ -210,3 +210,31 @@
 [data-theme='light-bone'] .q-plate > .a2 {
   display: none;
 }
+
+/*
+ * 6 · Plating — light-grey (H-057): riveted hull plates. Three courses of plates whose widths (127 / 211 / 163px) are coprime, so it never reads as
+ * a brick wall; a row of 2px rivets under each seam. The sheet of plates is tilted, and wider and taller than the head so its corners never show.
+ */
+[data-theme='light-grey'] .q-plate {
+  --ph: calc(31px + var(--sd) * 2px);
+  --w1: color-mix(in srgb, var(--accent) 13%, transparent);
+  --w2: color-mix(in srgb, var(--sec) 52%, transparent);
+  background: linear-gradient(calc(var(--dir) + var(--sd) * 5deg), var(--w2), var(--w1) 48%, transparent 82%);
+}
+[data-theme='light-grey'] .q-plate > .h {
+  inset: -160px -60px;
+  transform: rotate(calc(-11deg + var(--sd) * 2.5deg));
+  background:
+    conic-gradient(from 270deg at 2px 2px, color-mix(in srgb, var(--ink) 15%, transparent) 90deg, transparent 0) 6px 5px / 13px var(--ph),
+    conic-gradient(from 270deg at 1px var(--ph), color-mix(in srgb, var(--ink) 11%, transparent) 90deg, transparent 0) 0 0 / calc(127px + var(--sd) * 4px)
+      calc(var(--ph) * 3),
+    conic-gradient(from 270deg at 1px var(--ph), color-mix(in srgb, var(--ink) 11%, transparent) 90deg, transparent 0) 40px var(--ph) /
+      calc(211px + var(--sd) * 4px) calc(var(--ph) * 3),
+    conic-gradient(from 270deg at 1px var(--ph), color-mix(in srgb, var(--ink) 11%, transparent) 90deg, transparent 0) 90px calc(var(--ph) * 2) /
+      calc(163px + var(--sd) * 4px) calc(var(--ph) * 3),
+    linear-gradient(color-mix(in srgb, var(--ink) 11%, transparent) 1px, transparent 1px) 0 0 / 100% var(--ph);
+}
+[data-theme='light-grey'] .q-plate > .a1,
+[data-theme='light-grey'] .q-plate > .a2 {
+  display: none;
+}

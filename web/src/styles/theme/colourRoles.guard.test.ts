@@ -241,6 +241,7 @@ const KEPT: Record<string, string> = {
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-bone\'] .q-plate[data-side] > .a1 | border': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-grey\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex::after | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/VaultBrowser/VaultBrowser.css | .q-vb-art | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',

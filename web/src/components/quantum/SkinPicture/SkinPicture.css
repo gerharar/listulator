@@ -23,7 +23,8 @@
     opacity: 0;
   }
 }
-[data-theme='light-bone'] .q-skin-picture {
+[data-theme='light-bone'] .q-skin-picture,
+[data-theme='light-grey'] .q-skin-picture {
   mix-blend-mode: multiply;
 }
 html[data-reduced] .q-skin-picture {

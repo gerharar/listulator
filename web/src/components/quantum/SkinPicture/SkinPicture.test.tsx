@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
+import { read } from '../../../styles/theme/cssGuard.js'
 import { PeekProvider } from '../Home/PeekSetting.js'
 import { SkinPicture } from './SkinPicture.js'
 
@@ -40,7 +41,7 @@ describe('SkinPicture', () => {
     vi.unstubAllGlobals()
   })
 
-  it.each(['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone'])('draws %s’s own picture once it is there, with no hold, as decoration', async (skin) => {
+  it.each(['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey'])('draws %s’s own picture once it is there, with no hold, as decoration', async (skin) => {
     render(tree(skin))
     expect(picture()).toBeNull()
     await idle()
@@ -85,9 +86,16 @@ describe('SkinPicture', () => {
     await act(async () => asked.at(-1)!.fail())
     expect(picture()).toBeNull()
 
-    view.rerender(tree('light-grey'))
+    view.rerender(tree('no-such-skin'))
     await idle()
     expect(asked).toHaveLength(1)
     expect(picture()).toBeNull()
+  })
+})
+
+describe('SkinPicture.css', () => {
+  it('multiplies on both light skins, so only what is darker than the ground shows (H-056, H-057)', () => {
+    const css = read('components/quantum/SkinPicture/SkinPicture.css')
+    expect(css).toMatch(/\[data-theme='light-bone'\] \.q-skin-picture,\s*\[data-theme='light-grey'\] \.q-skin-picture \{\s*mix-blend-mode: multiply;/)
   })
 })

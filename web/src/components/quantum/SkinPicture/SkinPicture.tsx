@@ -5,6 +5,7 @@ import darkGreen from './art/peek-dark-green.webp'
 import darkOrange from './art/peek-dark-orange.webp'
 import darkViolet from './art/peek-dark-violet.webp'
 import lightBone from './art/peek-light-bone.webp'
+import lightGrey from './art/peek-light-grey.webp'
 
 /** By `data-theme`, as the files are named. A skin that is not here has no picture. */
 const PICTURES: Partial<Record<string, string>> = {
@@ -13,6 +14,7 @@ const PICTURES: Partial<Record<string, string>> = {
   'dark-blue': darkBlue,
   'dark-violet': darkViolet,
   'light-bone': lightBone,
+  'light-grey': lightGrey,
 }
 
 /**

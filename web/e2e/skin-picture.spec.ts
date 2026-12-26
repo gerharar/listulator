@@ -5,7 +5,7 @@ import { decodePng } from './pngPixels.js'
 /**
  * H-056 as H-058 changed it (task 68.4), in both engines: Quantum's picture per skin, behind the windows at all times. Reads only.
  */
-const SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone'] as const
+const SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey'] as const
 const PICTURE = /peek-[a-z-]+\.webp/
 /** The gap beside the layer, which is background. */
 const BESIDE = { x: 6, y: 400 }
@@ -116,7 +116,7 @@ for (const skin of SKINS) {
       }
     })
     expect(drawn).toEqual({
-      blend: skin === 'light-bone' ? 'multiply' : 'lighten',
+      blend: skin.startsWith('light-') ? 'multiply' : 'lighten',
       mask: expect.stringContaining('linear-gradient'),
       loaded: 1536,
     })
@@ -130,7 +130,7 @@ for (const skin of SKINS) {
 }
 
 /** H-058 items 1 to 3, in painted pixels: beside the window the picture, above and below it the plain grid; during the hold all of it. */
-for (const skin of ['dark-orange', 'light-bone']) {
+for (const skin of ['dark-orange', 'light-bone', 'light-grey']) {
   test(`${skin}: the gaps above and below the window look as they would without the picture, and the hold shows the whole of it`, async ({
     page,
   }) => {

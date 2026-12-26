@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { plateParams, SKIN_PLATE_VARIANT } from './HeaderPlate.js'
 
@@ -73,5 +74,18 @@ describe('plateParams', () => {
     expect(p.hatchAngle).toBe(64 + 4 * 4) // 80
     expect(p.hatchPeriod).toBe(25 + 4 * 3) // 37
     expect(p.arcOffset).toBe(18 + 4 * 40) // 178
+  })
+})
+
+describe('6 · Plating, Breach’s header (H-057)', () => {
+  const css = readFileSync(new URL('./HeaderPlate.css', import.meta.url), 'utf8')
+
+  it('tilts a sheet of plates, larger than the head so its corners never show, and draws no arcs', () => {
+    expect(css).toMatch(/\[data-theme='light-grey'\] \.q-plate > \.h \{\s*inset: -160px -60px;\s*transform: rotate\(calc\(-11deg \+ var\(--sd\) \* 2\.5deg\)\);/)
+    expect(css).toMatch(/\[data-theme='light-grey'\] \.q-plate > \.a1,\s*\[data-theme='light-grey'\] \.q-plate > \.a2 \{\s*display: none;/)
+  })
+
+  it('has plate widths that share no divisor, so the courses never read as a brick wall', () => {
+    for (const width of [127, 211, 163]) expect(css).toContain(`calc(${width}px + var(--sd) * 4px)`)
   })
 })
