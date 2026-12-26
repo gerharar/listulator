@@ -12,7 +12,7 @@
   flex-direction: column;
   padding: 14px;
   background: var(--c-surface-ground);
-  border: 1px solid var(--c-edge-line);
+  border: var(--line-w) solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }
 /* The content sits here so it can scroll without clipping the tail (outside .q-pop's box). It scrolls only

@@ -1,7 +1,7 @@
 /* design-system/components/ProgressBar. */
 .q-pbar {
   padding: 16px;
-  border: 1px solid var(--c-rule-line);
+  border: var(--line-w) solid var(--c-rule-line);
 }
 .q-pbar-head {
   display: flex;
@@ -20,7 +20,7 @@
 }
 .q-pbar-track {
   height: var(--progress-h);
-  border: 1px solid var(--c-meter-frame-rule);
+  border: var(--line-w) solid var(--c-meter-frame-rule);
   background: var(--c-meter-track);
 }
 .q-pbar-track i {

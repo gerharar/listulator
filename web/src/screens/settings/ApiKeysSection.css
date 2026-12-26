@@ -83,7 +83,7 @@
   width: calc(var(--pill-chars) * (1ch + 0.06em) + 36px);
   height: 26px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: var(--line-w) solid transparent;
   background: var(--c-chip-ground);
   color: var(--c-chip-ink);
   font: var(--type-caps) var(--font-mono);

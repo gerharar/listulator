@@ -11,7 +11,7 @@
   margin-top: 4px;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: var(--line-w) solid transparent;
   background: var(--c-mark-done-ground);
   font: var(--type-caps) var(--font-mono);
   letter-spacing: var(--type-caps-tracking);

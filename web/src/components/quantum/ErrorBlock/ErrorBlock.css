@@ -7,7 +7,7 @@
  */
 .q-error-block {
   padding: 18px;
-  border: 1px solid var(--c-line-line);
+  border: var(--line-w) solid var(--c-line-line);
   background: var(--c-panel-ground);
 }
 .q-error-block b {

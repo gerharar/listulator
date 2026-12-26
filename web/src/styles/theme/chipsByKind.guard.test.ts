@@ -38,12 +38,12 @@ describe('the chips read the roles and draw no edge (62.1)', () => {
   ]
 
   it.each(FACTS)('has %s %s on a transparent 1px border (a fact has no visible edge)', (file, selector) => {
-    expect(plain(declared(read(file), selector, 'border') ?? '')).toBe('1px solid transparent')
+    expect(plain(declared(read(file), selector, 'border') ?? '')).toBe('var(--line-w) solid transparent')
   })
 
   it('has the count chip and Free key needed on a transparent border, the key chip’s fill drawn on the card (it floats over the tile’s art)', () => {
     const css = read('components/quantum/CategoryPicker/CategoryPicker.css')
-    expect(plain(declared(css, '.q-count-chip,\n.q-key-chip', 'border') ?? declared(css, '.q-count-chip', 'border') ?? '')).toBe('1px solid transparent')
+    expect(plain(declared(css, '.q-count-chip,\n.q-key-chip', 'border') ?? declared(css, '.q-count-chip', 'border') ?? '')).toBe('var(--line-w) solid transparent')
     expect(plain(declared(css, '.q-key-chip', 'background') ?? '')).toBe('linear-gradient(var(--c-chip-ground),var(--c-chip-ground)),var(--c-surface-ground)')
   })
 

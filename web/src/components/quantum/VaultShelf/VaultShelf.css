@@ -54,7 +54,7 @@
   align-items: flex-start;
   gap: 6px;
   padding: 14px 16px;
-  border: 1px solid var(--c-line-line);
+  border: var(--line-w) solid var(--c-line-line);
   background: var(--c-surface-ground);
   color: var(--c-text-ink);
   text-align: left;

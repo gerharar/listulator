@@ -20,8 +20,8 @@ describe('every control at rest has a rule edge (62.2)', () => {
 
   it('has a button, a tile and a message draw their edge from the role (the stand-in tokens are gone)', () => {
     const edge = (file: string, selector: string, property: string) => plain(declarations(read(file)).find((d) => d.selector === selector && d.property === property)?.value ?? '')
-    expect(edge('components/quantum/Button/Button.css', '.q-btn', 'border')).toBe('1px solid var(--c-control-line)')
-    expect(edge('screens/list/Spine.css', '.q-group-msg', 'border')).toBe('1px solid var(--c-edge-line)')
+    expect(edge('components/quantum/Button/Button.css', '.q-btn', 'border')).toBe('var(--line-w) solid var(--c-control-line)')
+    expect(edge('screens/list/Spine.css', '.q-group-msg', 'border')).toBe('var(--line-w) solid var(--c-edge-line)')
   })
 })
 
@@ -78,11 +78,11 @@ describe('joined buttons draw each shared edge once (62.2)', () => {
   const of = (selector: string, property: string) => plain(facet.find((d) => d.selector === selector && d.property === property)?.value ?? '')
 
   it('has the run draw the first edge and a button none of its own on the left, every edge ruleSolid, the rows overlapping 1px', () => {
-    expect(of('.q-facet-seg', 'border-left')).toBe('1px solid var(--ruleSolid)')
-    expect(of('.q-facet-seg', 'padding')).toBe('0 0 1px 0')
-    expect(of('.q-facet-seg button', 'border')).toBe('1px solid var(--ruleSolid)')
+    expect(of('.q-facet-seg', 'border-left')).toBe('var(--line-w) solid var(--ruleSolid)')
+    expect(of('.q-facet-seg', 'padding')).toBe('0 0 var(--line-w) 0')
+    expect(of('.q-facet-seg button', 'border')).toBe('var(--line-w) solid var(--ruleSolid)')
     expect(of('.q-facet-seg button', 'border-left')).toBe('0')
-    expect(of('.q-facet-seg button', 'margin')).toBe('0 0 -1px 0')
+    expect(of('.q-facet-seg button', 'margin')).toBe('0 0 calc(-1 * var(--line-w)) 0')
   })
 
   it('has eX-Zed’s run draw none of it: no left edge, no padding, its chips 2px on every side', () => {

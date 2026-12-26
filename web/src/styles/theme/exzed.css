@@ -65,6 +65,8 @@ html.theme-exzed {
 html.theme-exzed {
   --row-h: 32px;
   --group-h: 32px;
+  /* eX-Zed's 2px lines are its own rules; the base borders it leaves standing stay 1px, as before the token (66.1). */
+  --line-w: 1px;
   --control-h: 40px;
   --control-h-icon: 40px;
   --control-h-list: 40px;

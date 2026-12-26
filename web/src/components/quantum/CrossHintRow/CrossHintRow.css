@@ -49,7 +49,7 @@
   padding: 10px 0;
 }
 .q-hint-list + .q-hint-list {
-  border-top: 1px solid var(--c-divider-line);
+  border-top: var(--line-w) solid var(--c-divider-line);
 }
 .q-hint-list .info {
   flex: 1;
@@ -78,5 +78,5 @@
 }
 .q-hint-all {
   padding-top: 4px;
-  border-top: 1px solid var(--c-divider-line);
+  border-top: var(--line-w) solid var(--c-divider-line);
 }

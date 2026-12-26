@@ -6,7 +6,7 @@
   padding: 0 15px;
   /* 40px since design's tokens of 2026-12-10 (`auto` before: the height the padding and the text made); a theme sets its own --control-h. */
   height: var(--control-h);
-  border: 1px solid var(--c-control-line);
+  border: var(--line-w) solid var(--c-control-line);
   background: transparent;
   color: var(--c-control-ink);
   /* The type is the role t-button (59.1): the weight, size and line height come from the theme; the family stays here. */
@@ -79,7 +79,7 @@
   width: var(--control-h-icon);
   height: var(--control-h-icon);
   padding: 0;
-  border: 1px solid var(--c-toggle-line);
+  border: var(--line-w) solid var(--c-toggle-line);
   background: transparent;
   color: var(--c-header-ink);
   font-size: 16px;

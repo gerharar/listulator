@@ -23,7 +23,7 @@
   /* 40px (`control-h`, H-042, 61.1): the height sets it, not the padding and the line. A textarea grows with its rows (below). */
   height: var(--control-h);
   padding: 0 13px;
-  border: 1px solid var(--c-field-line);
+  border: var(--line-w) solid var(--c-field-line);
   background: var(--c-surface-ground);
   color: var(--c-text-ink);
   font: var(--type-name) var(--font-sans);
@@ -114,9 +114,9 @@ textarea.q-input {
 }
 .q-key button {
   position: absolute;
-  right: 1px;
-  top: 1px;
-  bottom: 1px;
+  right: var(--line-w);
+  top: var(--line-w);
+  bottom: var(--line-w);
   width: 32px;
   display: grid;
   place-items: center;

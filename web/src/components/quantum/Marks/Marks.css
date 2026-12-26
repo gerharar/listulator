@@ -21,7 +21,7 @@
   box-sizing: border-box;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: var(--line-w) solid transparent;
   background: var(--c-mark-new-ground);
   color: var(--c-mark-new-ink);
   font: var(--type-caps) var(--font-mono);
@@ -40,7 +40,7 @@
   width: 58px;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: var(--line-w) solid transparent;
   background: var(--c-chip-ground);
   color: var(--c-chip-ink);
   font: var(--type-caps) var(--font-mono);

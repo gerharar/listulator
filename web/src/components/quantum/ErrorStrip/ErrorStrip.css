@@ -5,7 +5,7 @@
   align-items: center;
   gap: 14px;
   padding: 0 14px;
-  border: 1px solid var(--c-line-line);
+  border: var(--line-w) solid var(--c-line-line);
   background: var(--c-panel-ground);
   font: var(--type-body) var(--font-sans);
   font-variant-numeric: inherit;

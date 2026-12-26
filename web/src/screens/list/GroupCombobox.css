@@ -15,7 +15,7 @@
   list-style: none;
   background: var(--c-surface-ground);
   color: var(--c-text-ink);
-  border: 1px solid var(--c-edge-line);
+  border: var(--line-w) solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }
 .q-combo-list.up {

@@ -121,7 +121,7 @@
 }
 .q-combo-list li.q-tagchoice-flag-first {
   margin-top: 4px;
-  border-top: 1px solid var(--c-divider-line);
+  border-top: var(--line-w) solid var(--c-divider-line);
   padding-top: 10px;
 }
 .q-tagchoice-box {
@@ -130,7 +130,7 @@
   height: 15px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--c-rule-line);
+  border: var(--line-w) solid var(--c-rule-line);
 }
 .q-combo-list li.active .q-tagchoice-box {
   background: var(--c-check-ground);

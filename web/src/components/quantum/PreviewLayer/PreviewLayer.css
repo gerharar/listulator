@@ -95,7 +95,7 @@
   height: var(--preview-row-h);
   padding: 0 18px 0 4px;
   border: 0;
-  border-bottom: 1px solid var(--c-divider-line);
+  border-bottom: var(--line-w) solid var(--c-divider-line);
   background: none;
   font: var(--type-heading) var(--font-sans);
   /* Design's list changes this heading's size and not its line (H-038): a one-line box keeps the line it needs. */

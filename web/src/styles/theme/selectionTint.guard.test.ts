@@ -77,8 +77,8 @@ describe('a selection is a tint (62.3)', () => {
     const selector = ".q-facet-seg button[aria-pressed='true']"
     expect(value(file, selector, 'position')).toBe('relative')
     expect(value(file, selector, 'z-index')).toBe('1')
-    expect(value(file, selector, 'margin-left')).toBe('-1px')
-    expect(value(file, selector, 'border-left')).toBe('1px solid var(--c-selected-line)')
+    expect(value(file, selector, 'margin-left')).toBe('calc(-1 * var(--line-w))')
+    expect(value(file, selector, 'border-left')).toBe('var(--line-w) solid var(--c-selected-line)')
   })
 
   it.each([

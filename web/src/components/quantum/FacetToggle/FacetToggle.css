@@ -14,8 +14,8 @@
   display: flex;
   flex-wrap: wrap;
   max-width: 100%;
-  padding: 0 0 1px 0;
-  border-left: 1px solid var(--ruleSolid);
+  padding: 0 0 var(--line-w) 0;
+  border-left: var(--line-w) solid var(--ruleSolid);
 }
 .q-facet button {
   display: flex;
@@ -32,12 +32,12 @@
   cursor: pointer;
 }
 .q-facet > button {
-  border: 1px solid var(--c-toggle-line);
+  border: var(--line-w) solid var(--c-toggle-line);
 }
 .q-facet-seg button {
-  border: 1px solid var(--ruleSolid);
+  border: var(--line-w) solid var(--ruleSolid);
   border-left: 0;
-  margin: 0 0 -1px 0;
+  margin: 0 0 calc(-1 * var(--line-w)) 0;
 }
 .q-facet button:hover {
   background: var(--c-hover-quiet-ground);
@@ -52,8 +52,8 @@
 .q-facet-seg button[aria-pressed='true'] {
   position: relative;
   z-index: 1;
-  margin-left: -1px;
-  border-left: 1px solid var(--c-selected-line);
+  margin-left: calc(-1 * var(--line-w));
+  border-left: var(--line-w) solid var(--c-selected-line);
 }
 .q-facet button[aria-pressed='true']:hover {
   background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-selected-ground);

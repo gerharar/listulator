@@ -126,7 +126,7 @@
   box-sizing: border-box;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: var(--line-w) solid transparent;
   background: var(--c-chip-ground);
   color: var(--c-chip-ink);
 }

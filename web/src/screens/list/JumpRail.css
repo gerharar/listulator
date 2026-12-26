@@ -12,7 +12,7 @@
   width: var(--rail-w);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--c-line-line);
+  border-right: var(--line-w) solid var(--c-line-line);
 }
 .q-rail-scroll {
   flex: 1;
@@ -34,7 +34,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--c-toggle-line);
+  border: var(--line-w) solid var(--c-toggle-line);
   background: transparent;
   color: var(--c-toggle-ink);
   font: 600 15px/1 var(--font-sans);
@@ -63,7 +63,7 @@
 .q-rail-stub {
   flex: none;
   width: 36px;
-  border-right: 1px solid var(--c-line-line);
+  border-right: var(--line-w) solid var(--c-line-line);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -107,7 +107,7 @@ body.q-resizing * { cursor: col-resize !important; }
  */
 .q-rail.q-rail-out {
   position: absolute;
-  top: -1px;
+  top: calc(-1 * var(--line-w));
   /* The card's own border is the line between the rail and the list, so the rail ends at the card's outer edge and lies over its bottom border.
      `--q-bw` is that border's width as the browser draws it (whole device pixels; a plain 2px is not that at a screen scale like 125%). */
   bottom: calc(-1 * var(--q-bw, 2px));

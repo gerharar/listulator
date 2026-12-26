@@ -6,7 +6,7 @@
   max-width: 620px;
   padding: 12px 17px;
   background: var(--c-surface-ground);
-  border: 1px solid var(--c-edge-line);
+  border: var(--line-w) solid var(--c-edge-line);
   box-shadow: var(--e-toast);
   font: var(--type-body) var(--font-sans);
   line-height: 1.3;

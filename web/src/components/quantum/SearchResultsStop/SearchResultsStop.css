@@ -4,9 +4,9 @@
   flex-direction: column;
   gap: 10px;
   /* The strong rule overlaps the last row's light rule, so the list reads as closed. */
-  margin-top: -1px;
+  margin-top: calc(-1 * var(--line-w));
   padding: 14px 6px 4px;
-  border-top: 1px solid var(--c-rule-line);
+  border-top: var(--line-w) solid var(--c-rule-line);
 }
 .q-search-stop-caption {
   font: var(--type-caps) var(--font-mono);

@@ -8,7 +8,7 @@
   padding: 14px;
   background: var(--c-surface-ground);
   color: var(--c-text-ink);
-  border: 1px solid var(--c-edge-line);
+  border: var(--line-w) solid var(--c-edge-line);
   box-shadow: var(--e-pop);
 }
 
@@ -62,7 +62,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 8px;
-  border: 1px solid var(--c-rule-line);
+  border: var(--line-w) solid var(--c-rule-line);
   background: var(--c-tint-ground);
   color: var(--c-text-ink);
   font: var(--type-meta) var(--font-mono);
@@ -83,7 +83,7 @@
   /* 36px (`toolbar-h`, H-042, 61.1): a small field; the design system names no height for this one. */
   height: var(--toolbar-h);
   padding: 0 10px;
-  border: 1px solid var(--c-field-line);
+  border: var(--line-w) solid var(--c-field-line);
   background: var(--c-surface-ground);
   color: var(--c-text-ink);
   font: var(--type-body) var(--font-sans);
@@ -117,7 +117,7 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--c-line-line);
+  border-top: var(--line-w) solid var(--c-line-line);
 }
 .q-platpanel-section {
   padding: 12px 6px 6px;
@@ -125,7 +125,7 @@
   letter-spacing: var(--type-caps-tracking);
   text-transform: uppercase;
   color: var(--c-label-ink);
-  border-bottom: 1px solid var(--c-line-line);
+  border-bottom: var(--line-w) solid var(--c-line-line);
 }
 .q-platpanel-row {
   width: 100%;
@@ -134,7 +134,7 @@
   gap: 10px;
   padding: 7px 6px;
   border: 0;
-  border-bottom: 1px solid var(--c-divider-line);
+  border-bottom: var(--line-w) solid var(--c-divider-line);
   background: transparent;
   color: var(--c-text-ink);
   text-align: left;
@@ -156,7 +156,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--c-rule-line);
+  border: var(--line-w) solid var(--c-rule-line);
   font: var(--type-meta) var(--font-mono);
 }
 .q-platpanel-row[aria-pressed='true'] .q-platpanel-box {
@@ -207,7 +207,7 @@
 .q-platpanel-source button {
   flex: none;
   padding: 7px 11px;
-  border: 1px solid var(--c-control-line);
+  border: var(--line-w) solid var(--c-control-line);
   background: transparent;
   color: var(--c-control-ink);
   font: var(--type-button) var(--font-sans);

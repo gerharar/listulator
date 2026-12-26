@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--c-toggle-line);
+  border: var(--line-w) solid var(--c-toggle-line);
   background: transparent;
   cursor: pointer;
 }
@@ -54,7 +54,7 @@
   height: var(--toolbar-h);
   gap: 9px;
   padding: 8px 10px;
-  border: 1px solid var(--c-control-line);
+  border: var(--line-w) solid var(--c-control-line);
   background: transparent;
   color: var(--c-control-ink);
   font: var(--type-button) var(--font-sans);

@@ -36,7 +36,7 @@ describe('a row’s content is centred on the row (61.5)', () => {
   it('has an item row, 46 tall with its 1px divider inside, pad 1px at the top so the content’s centre is the row’s (23), and the box sits 13px from the top', () => {
     const css = read('screens/list/Spine.css')
     expect(declared(css, '.q-item', 'height')).toBe('var(--row-h)')
-    expect(plain(declared(css, '.q-item', 'padding') ?? '')).toBe('1px 8px 0 4px')
+    expect(plain(declared(css, '.q-item', 'padding') ?? '')).toBe('var(--line-w) 8px 0 4px')
   })
 
   it('has eX-Zed’s row keep its own padding (no divider there, so nothing to balance)', () => {

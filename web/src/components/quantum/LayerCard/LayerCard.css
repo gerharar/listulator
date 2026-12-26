@@ -80,7 +80,7 @@
   gap: 10px;
   padding: 0 17px;
   border: 0;
-  border-bottom: 1px solid var(--c-line-line);
+  border-bottom: var(--line-w) solid var(--c-line-line);
   background: var(--c-tint-ground);
   color: var(--c-text-2-ink);
   font: var(--type-button) var(--font-sans);

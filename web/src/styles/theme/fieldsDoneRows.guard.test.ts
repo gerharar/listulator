@@ -16,13 +16,13 @@ describe('fields: a `rule` border on the surface (61.2, H-042)', () => {
   it.each(FIELDS)('$selector in $file is on the surface, with the field role’s border', ({ file, selector }) => {
     const css = read(file)
     expect(declared(css, selector, 'background')).toBe('var(--c-surface-ground)')
-    expect(declared(css, selector, 'border')).toBe('1px solid var(--c-field-line)')
+    expect(declared(css, selector, 'border')).toBe('var(--line-w) solid var(--c-field-line)')
   })
 
   it('draws the group-name field (a rename in a group head) as the other fields are drawn', () => {
     const border = declared(read('screens/list/Spine.css'), '.q-group-input', 'border')
     const background = declared(read('screens/list/Spine.css'), '.q-group-input', 'background')
-    expect(border).toBe('1px solid var(--c-field-line)')
+    expect(border).toBe('var(--line-w) solid var(--c-field-line)')
     expect(background).toBe('var(--c-surface-ground)')
   })
 
