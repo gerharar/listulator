@@ -39,6 +39,7 @@ import { CreateList } from './components/quantum/CreateList/CreateList.js'
 import { PreviewLayer } from './components/quantum/PreviewLayer/PreviewLayer.js'
 import { VaultBrowser } from './components/quantum/VaultBrowser/VaultBrowser.js'
 import { parsePreviewPath } from './lib/preview.js'
+import { Atmosphere } from './components/quantum/Atmosphere/Atmosphere.js'
 import { ThemeBackdrop } from './components/quantum/ThemeBackdrop/ThemeBackdrop.js'
 import { applyDocumentSkin, applyThemeClass, DocumentTheme } from './components/quantum/DocumentTheme/DocumentTheme.js'
 import { AppHeader } from './components/quantum/AppHeader/AppHeader.js'
@@ -217,6 +218,8 @@ function QuantumShell({ initial }: { initial: BootState }) {
         <ThemeBackdrop skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} />
         {/* Everything in front of the background, in one box: it fades as one picture (H-054). */}
         <div className="q-front">
+          {/* H-058: the grid again over the skin's picture, at the top and bottom of the screen only, under every layer. */}
+          {shown === 'quantum' ? <Atmosphere cover /> : null}
           <LiveRegionProvider>
             <ToastProvider>
               <OverlayManagerProvider>

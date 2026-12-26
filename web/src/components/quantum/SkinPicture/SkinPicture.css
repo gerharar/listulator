@@ -1,0 +1,31 @@
+/*
+ * H-056 and H-058 (canvas): Quantum's picture per skin, behind the windows at all times. The full height of the window at 3:2, centred, over the grid and
+ * under everything else; only its sides fade into the grid. One rule for every skin but the blend: on a dark ground only what is lighter shows, on a light
+ * one only what is darker. It fades in once when it is loaded. Quantum's own art: eX-Zed never renders it.
+ */
+.q-skin-picture {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100vh;
+  width: min(100vw, 150vh);
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 9%, #000 20%, #000 80%, rgba(0, 0, 0, 0.5) 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 9%, #000 20%, #000 80%, rgba(0, 0, 0, 0.5) 91%, transparent);
+  mix-blend-mode: lighten;
+  animation: q-skin-picture-in var(--d-scrim) linear;
+}
+@keyframes q-skin-picture-in {
+  from {
+    opacity: 0;
+  }
+}
+[data-theme='light-bone'] .q-skin-picture {
+  mix-blend-mode: multiply;
+}
+html[data-reduced] .q-skin-picture {
+  animation: none;
+}

@@ -85,6 +85,12 @@ async function settle(page: Page, networkIdle = true, holdLoops = false) {
   // (fill: both) is still listed by getAnimations(); only one that is playing counts.
   // What the screen asked for has come back (the picker's counts arrive after the screen is drawn) before the page is judged quiet.
   if (networkIdle) await page.waitForLoadState('networkidle')
+  // Quantum's skin picture arrives when the app is idle (H-058), after the screen is drawn: wait for it, or a shot has it or has not by chance.
+  await page.waitForFunction(() => {
+    if (document.documentElement.classList.contains('theme-exzed') || !document.querySelector('.q-atmo')) return true
+
+    return document.querySelector<HTMLImageElement>('img.q-skin-picture')?.complete === true
+  })
   // Some classes come off on a timer (a layer's `enter`): a quiet stretch with no change to the page at all, before anything is read.
   await page.evaluate(
     (quiet) =>

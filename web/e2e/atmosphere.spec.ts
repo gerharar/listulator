@@ -19,7 +19,7 @@ test('the atmosphere stays fixed when the page scrolls', async ({ page }) => {
   // scroller (an earlier version of this test did) would never move it
   // either way, a false-positive fixed check. The *document* is what
   // `position: fixed` is actually relative to here.
-  const atmosphere = page.locator('.q-atmo')
+  const atmosphere = page.locator('.q-atmo:not(.q-atmo-cover)')
   const before = await atmosphere.boundingBox()
   if (!before) throw new Error('expected .q-atmo to have a layout box')
 
@@ -47,7 +47,7 @@ test('reduced transparency drops the atmosphere to its plain treatment', async (
 
   // Control: visible before emulation, so "hidden" below is a real effect
   // of the media query, not a vacuous check against an already-hidden node.
-  await expect(page.locator('.q-atmo .hatch')).toBeVisible()
+  await expect(page.locator('.q-atmo:not(.q-atmo-cover) .hatch')).toBeVisible()
 
   const session = await page.context().newCDPSession(page)
   await session.send('Emulation.setEmulatedMedia', {
@@ -62,9 +62,9 @@ test('reduced transparency drops the atmosphere to its plain treatment', async (
     .poll(() => page.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches))
     .toBe(true)
 
-  await expect(page.locator('.q-atmo .hatch')).toBeHidden()
-  await expect(page.locator('.q-atmo .ring1')).toBeHidden()
-  await expect(page.locator('.q-atmo .wash')).toBeVisible() // the plain treatment keeps the wash, per Atmosphere.css's `.plain`/media rule
+  await expect(page.locator('.q-atmo:not(.q-atmo-cover) .hatch')).toBeHidden()
+  await expect(page.locator('.q-atmo:not(.q-atmo-cover) .ring1')).toBeHidden()
+  await expect(page.locator('.q-atmo:not(.q-atmo-cover) .wash')).toBeVisible() // the plain treatment keeps the wash, per Atmosphere.css's `.plain`/media rule
 })
 
 // A WebKit `matchMedia(...).media` proxy for whether WKWebView recognizes

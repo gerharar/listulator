@@ -39,7 +39,8 @@ for (const theme of ['quantum', 'exzed'] as const) {
       await page.locator('.q-home-row').first().waitFor()
 
       const seen = await counts(page)
-      expect(seen.atmo, 'the background field').toBe(exzed ? 0 : 1)
+      // Quantum has the field twice: behind the skin's picture, and over it at the top and bottom of the screen (H-058).
+      expect(seen.atmo, 'the background field').toBe(exzed ? 0 : 2)
       expect(seen.plates, 'header plates').toBe(exzed ? 0 : 1)
       expect(seen.backdrop, 'the art slots').toBe(exzed ? 1 : 0)
     })
@@ -80,7 +81,7 @@ for (const theme of ['quantum', 'exzed'] as const) {
         await page.locator('.q-home-row', { hasText: title }).click()
         await page.locator('.q-item').first().waitFor()
         expect(await plates(), 'a list (and Home under it)').toBe(exzed ? 0 : 2)
-        expect((await counts(page)).atmo).toBe(exzed ? 0 : 1)
+        expect((await counts(page)).atmo).toBe(exzed ? 0 : 2)
       } finally {
         await page.request.delete(`/api/lists/${id}`)
       }
