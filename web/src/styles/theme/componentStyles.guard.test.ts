@@ -12,8 +12,8 @@ import { declarations, stylesheets, read } from './cssGuard.js'
  */
 const NOT_SWEPT = ['styles/quantum/tokens.css', 'styles/theme/contract.css', 'styles/theme/exzed.css', 'styles/theme/fonts.css']
 
-/** Quantum's own drawing, which eX-Zed does not render at all (`ThemeBackdrop`, `HeaderPlate`): free to use any colour and alpha it likes. */
-const QUANTUM_ONLY = ['components/quantum/Atmosphere/Atmosphere.css', 'components/quantum/HeaderPlate/HeaderPlate.css']
+/** Quantum's own drawing, which eX-Zed does not render at all (`ThemeBackdrop`, `HeaderPlate`, `PeekPicture`): free to use any colour and alpha it likes. */
+const QUANTUM_ONLY = ['components/quantum/Atmosphere/Atmosphere.css', 'components/quantum/HeaderPlate/HeaderPlate.css', 'components/quantum/PeekPicture/PeekPicture.css']
 
 interface Allowed {
   file: string

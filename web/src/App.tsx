@@ -213,7 +213,8 @@ function QuantumShell({ initial }: { initial: BootState }) {
       store={store}
     >
       <DocumentTheme skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} theme={shown}>
-        <ThemeBackdrop />
+        <PeekProvider on={initial.peekBackground} store={store}>
+        <ThemeBackdrop skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} />
         {/* Everything in front of the background, in one box: it fades as one picture (H-054). */}
         <div className="q-front">
           <LiveRegionProvider>
@@ -224,7 +225,6 @@ function QuantumShell({ initial }: { initial: BootState }) {
                     <TimeLeftProvider on={initial.showTimeLeft} store={store}>
                       <AutoCheckProvider on={initial.autoCheck} store={store}>
                       <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
-                      <PeekProvider on={initial.peekBackground} store={store}>
                       <LayerStackProvider home={homeLayer()}>
                         <AppShellBody
                           skin={skin}
@@ -244,7 +244,6 @@ function QuantumShell({ initial }: { initial: BootState }) {
                           }}
                         />
                       </LayerStackProvider>
-                      </PeekProvider>
                       </SpectrumBorderProvider>
                       </AutoCheckProvider>
                     </TimeLeftProvider>
@@ -254,6 +253,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
             </ToastProvider>
           </LiveRegionProvider>
         </div>
+        </PeekProvider>
       </DocumentTheme>
     </MotionProvider>
   )
