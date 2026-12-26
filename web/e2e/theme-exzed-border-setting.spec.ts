@@ -53,7 +53,7 @@ test('the checkbox is directly under the theme chips (16px below them), no longe
   const screen = page.locator('.q-settings section', { has: page.getByText(en.quantum.settings.screen, { exact: true }) })
   expect(await theme.locator('label.q-settings-check').allTextContents(), 'the Theme section holds it, alone').toEqual([LABEL])
   expect(await screen.locator('label.q-settings-check').allTextContents(), 'Screen keeps only the app’s own options').not.toContain(LABEL)
-  expect((await screen.locator('label.q-settings-check').allTextContents()).at(-1)).toBe(en.quantum.settings.showTimeLeft)
+  expect((await screen.locator('label.q-settings-check').allTextContents()).at(-1)).toBe(en.quantum.settings.peekBackground)
 
   // Directly under the chips: the label's box starts 16px below the chips' row (the board's section gap).
   const chips = (await theme.locator('.q-settings-row').boundingBox())!
@@ -147,7 +147,7 @@ test('it is not in Settings under Quantum', async ({ page }) => {
 
   await expect(box(page)).toHaveCount(0)
   const last = await page.locator('.q-settings section', { has: page.locator('.q-kicker', { hasText: /^Screen$/ }) }).locator('label.q-settings-check').last().textContent()
-  expect(last).toBe(en.quantum.settings.showTimeLeft)
+  expect(last).toBe(en.quantum.settings.peekBackground)
 })
 
 test('it has its own words in English, Russian and German, and each is the box’s description for a screen reader', async ({ page }) => {

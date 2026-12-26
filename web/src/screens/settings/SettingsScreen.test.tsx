@@ -15,6 +15,7 @@ import { OverlayManagerProvider } from '../../components/quantum/overlay/Overlay
 import { MotionProvider } from '../../components/quantum/Motion/MotionContext.js'
 import { GroupLineProvider, GroupTriangle } from '../../components/quantum/GroupTriangle/GroupTriangle.js'
 import { SpectrumBorderProvider } from '../../components/quantum/DocumentTheme/SpectrumBorderSetting.js'
+import { PeekProvider } from '../../components/quantum/Home/PeekSetting.js'
 import { TimeLeftProvider } from '../../components/quantum/Home/TimeLeftSetting.js'
 import { AutoCheckProvider } from '../../components/quantum/Home/AutoCheckSetting.js'
 import { de } from '../../locale/de.js'
@@ -86,7 +87,7 @@ function screenBoxes(): (string | null | undefined)[] {
 }
 
 function renderSettings(
-  options: { skin?: 'dark-blue' | 'light-bone'; theme?: Theme; canChooseTheme?: boolean; exzedSkin?: ExzedSkin; reducedSetting?: boolean; markOpenGroups?: boolean; showTimeLeft?: boolean; autoCheck?: boolean; spectrumBorder?: boolean } = {},
+  options: { skin?: 'dark-blue' | 'light-bone'; theme?: Theme; canChooseTheme?: boolean; exzedSkin?: ExzedSkin; reducedSetting?: boolean; markOpenGroups?: boolean; showTimeLeft?: boolean; autoCheck?: boolean; spectrumBorder?: boolean; peekBackground?: boolean } = {},
 ) {
   const onSkinChange = vi.fn()
   const onThemeChange = vi.fn()
@@ -99,6 +100,7 @@ function renderSettings(
             <TimeLeftProvider on={options.showTimeLeft ?? false} store={store}>
               <AutoCheckProvider on={options.autoCheck ?? true} store={store}>
               <SpectrumBorderProvider on={options.spectrumBorder ?? true} store={store}>
+              <PeekProvider on={options.peekBackground ?? true} store={store}>
               <LanguageProvider>
                 <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'Home', content: '/' }}>
                   <StackReader />
@@ -118,6 +120,7 @@ function renderSettings(
                   />
                 </LayerStackProvider>
               </LanguageProvider>
+              </PeekProvider>
               </SpectrumBorderProvider>
               </AutoCheckProvider>
             </TimeLeftProvider>
@@ -415,7 +418,7 @@ describe('SettingsScreen: Mark open and closed groups (H-022)', () => {
     renderSettings()
 
     const boxes = screenBoxes()
-    expect(boxes).toEqual([en.quantum.settings.reduceMotion, label, en.quantum.settings.showTimeLeft])
+    expect(boxes).toEqual([en.quantum.settings.reduceMotion, label, en.quantum.settings.showTimeLeft, en.quantum.settings.peekBackground])
     expect(box().checked).toBe(false)
     expect(head().querySelector('.q-chev svg.q-chev-tri')).not.toBeNull()
     expect(head().querySelector('.q-chev-rule')).toBeNull()
@@ -501,6 +504,56 @@ describe('SettingsScreen: Mark open and closed groups (H-022)', () => {
   })
 })
 
+/** H-054, item 6 (task 67.4): Settings → Screen, last, on by default. */
+describe('SettingsScreen: Peek at the background (H-054)', () => {
+  const label = en.quantum.settings.peekBackground
+  const box = () => screen.getByRole('checkbox', { name: label }) as HTMLInputElement
+
+  it('is worded as the design has it', () => {
+    expect(label).toBe('Peek at the background')
+    expect(en.quantum.settings.peekBackgroundTip).toBe('Hold the right mouse button on the background to hide everything in front of it')
+  })
+
+  it('is the last box of Screen, ticked by default', () => {
+    renderSettings()
+
+    expect(screenBoxes().at(-1)).toBe(label)
+    expect(box().checked).toBe(true)
+  })
+
+  it('unticking persists a no and ticking a yes, under the key peekBackground', async () => {
+    renderSettings()
+
+    act(() => box().click())
+    expect(box().checked).toBe(false)
+    await waitFor(() => expect(store.data.get('peekBackground')).toBe('false'))
+
+    act(() => box().click())
+    await waitFor(() => expect(store.data.get('peekBackground')).toBe('true'))
+  })
+
+  it('has its words behind its (?), and as the box’s description', () => {
+    renderSettings()
+
+    expect(box().getAttribute('aria-description')).toBe(en.quantum.settings.peekBackgroundTip)
+    act(() => helpAfter(box()).click())
+    expect(screen.getByRole('dialog').textContent).toContain(en.quantum.settings.peekBackgroundTip)
+  })
+
+  it.each([
+    ['Русский', ru.quantum.settings],
+    ['Deutsch', de.quantum.settings],
+  ])('is named and explained in %s in its own words', (language, words) => {
+    renderSettings()
+    act(() => screen.getByRole('button', { name: language }).click())
+
+    expect(words.peekBackground).not.toBe(label)
+    expect(words.peekBackgroundTip).not.toBe(en.quantum.settings.peekBackgroundTip)
+    expect(words.peekBackgroundTip).not.toMatch(/[.«»]$|«|»/)
+    expect(screen.getByRole('checkbox', { name: words.peekBackground })).toBeTruthy()
+  })
+})
+
 /** H-024 (canvas, owner 2026-10-31): Settings → Screen, after "Enhance group arrows". Its effect on My Lists is task 44.4's. */
 describe('SettingsScreen: Show time left in My Lists (H-024)', () => {
   const label = en.quantum.settings.showTimeLeft
@@ -513,12 +566,11 @@ describe('SettingsScreen: Show time left in My Lists (H-024)', () => {
     )
   })
 
-  it('is the last box of Screen, after Enhance group arrows, in a browser too, and unticked by default', () => {
+  it('comes after Enhance group arrows, in a browser too, and unticked by default', () => {
     renderSettings()
 
     const boxes = screenBoxes()
-    expect(boxes.at(-1)).toBe(label)
-    expect(boxes.at(-2)).toBe(en.quantum.settings.markOpenGroups)
+    expect(boxes.indexOf(label)).toBe(boxes.indexOf(en.quantum.settings.markOpenGroups) + 1)
     expect(box().checked).toBe(false)
   })
 
@@ -574,14 +626,14 @@ describe('SettingsScreen: Show time left in My Lists (H-024)', () => {
 
 /** H-031: the other Screen boxes have nothing to explain, so no (?); the one on Spectrum border (eX-Zed, THEME) has its own (?) since 57.10 and is under its own describe below. */
 describe('SettingsScreen: which options have a (?) (H-031)', () => {
-  it('only Enhance group arrows, Show time left in My Lists and Check my lists at start do, and Tab reaches each right after its box', () => {
+  it('only Enhance group arrows, Show time left in My Lists, Peek at the background and Check my lists at start do, and Tab reaches each right after its box', () => {
     renderSettings()
 
     const names = screen.getAllByRole('button', { name: /^About / }).map((button) => button.getAttribute('aria-label'))
-    expect(names).toEqual([`About ${en.quantum.settings.markOpenGroups}`, `About ${en.quantum.settings.showTimeLeft}`, `About ${en.quantum.settings.autoCheck}`])
+    expect(names).toEqual([`About ${en.quantum.settings.markOpenGroups}`, `About ${en.quantum.settings.showTimeLeft}`, `About ${en.quantum.settings.peekBackground}`, `About ${en.quantum.settings.autoCheck}`])
 
     const order = Array.from(document.querySelectorAll<HTMLElement>('input[type="checkbox"], button')).filter((el) => el.closest('.q-settings-sections'))
-    for (const name of [en.quantum.settings.markOpenGroups, en.quantum.settings.showTimeLeft, en.quantum.settings.autoCheck]) {
+    for (const name of [en.quantum.settings.markOpenGroups, en.quantum.settings.showTimeLeft, en.quantum.settings.peekBackground, en.quantum.settings.autoCheck]) {
       const at = order.findIndex((el) => el.matches('input') && el.closest('label')?.textContent === name)
       expect(order[at + 1]?.getAttribute('aria-label'), name).toBe(`About ${name}`)
     }
@@ -594,12 +646,12 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
 
   afterEach(() => document.documentElement.removeAttribute('data-border'))
 
-  it('is the first checkbox of the page under eX-Zed, in Theme under the chips (design’s answer 15 of 2026-11-13), and Screen ends with Show time left in My Lists', () => {
+  it('is the first checkbox of the page under eX-Zed, in Theme under the chips (design’s answer 15 of 2026-11-13), and Screen ends with Peek at the background', () => {
     renderSettings({ theme: 'exzed' })
 
     const boxes = screenBoxes()
     expect(boxes[0]).toBe(label)
-    expect(boxes.at(-1)).toBe(en.quantum.settings.showTimeLeft)
+    expect(boxes.at(-1)).toBe(en.quantum.settings.peekBackground)
     expect(box().closest('section')?.querySelector('.q-kicker')?.textContent).toBe(en.quantum.settings.theme)
     expect(box().closest('.q-settings-line')?.previousElementSibling?.classList.contains('q-settings-row'), 'directly after the chips: its line, with its (?)').toBe(true)
     expect(label).toBe('Show Spectrum border')
@@ -609,7 +661,7 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
     renderSettings({ theme: 'quantum' })
 
     expect(screen.queryByRole('checkbox', { name: label })).toBeNull()
-    expect(screenBoxes().at(-1)).toBe(en.quantum.settings.showTimeLeft)
+    expect(screenBoxes().at(-1)).toBe(en.quantum.settings.peekBackground)
   })
 
   it('is checked by default, and the page has no data-border while it is', () => {

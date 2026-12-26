@@ -28,7 +28,8 @@ import { resolveAutoCheck } from './lib/preferences/autoCheck.js'
 import { MotionProvider } from './components/quantum/Motion/MotionContext.js'
 import { useUpdatedToast } from './lib/useUpdatedToast.js'
 import { useFullscreenKey } from './lib/windowFullscreen.js'
-import { useBackgroundPeek } from './lib/useBackgroundPeek.js'
+import { resolvePeekBackground } from './lib/preferences/peekBackground.js'
+import { PeekProvider } from './components/quantum/Home/PeekSetting.js'
 import { getAppQuit } from './lib/appQuit.js'
 import { useRefetchOnRegistryChange } from './lib/registryChanges.js'
 import { SettingsScreen } from './screens/settings/SettingsScreen.js'
@@ -81,6 +82,8 @@ interface BootState {
   reducedSetting: boolean | undefined
   /** H-022: the preference `markOpenGroups`, off unless clearly on. */
   markOpenGroups: boolean
+  /** H-054: the preference `peekBackground`, on unless clearly off. */
+  peekBackground: boolean
   /** H-024: the preference `showTimeLeft`, off unless clearly on. */
   showTimeLeft: boolean
   /** 58.8: the preference `updates:auto`, on unless clearly off. */
@@ -116,12 +119,13 @@ export function App() {
       resolveShowTimeLeft(store),
       resolveAutoCheck(store),
       resolveSpectrumBorder(store),
+      resolvePeekBackground(store),
     ])
-      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder]) => {
+      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder, peekBackground]) => {
         // Before the first render of the shell: its sizes are read from the page as it lays out (themeSizes.ts). On a touch-only device the stored eX-Zed is not
         // drawn (49.10) and is left as it is.
         applyLook(effectiveTheme(theme, finePointer()), skin, exzedSkin)
-        setBoot({ skin, exzedSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck })
+        setBoot({ skin, exzedSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, peekBackground })
       })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.app.unknownError),
@@ -177,8 +181,6 @@ function QuantumShell({ initial }: { initial: BootState }) {
   const notice = useNarrowWindowNotice({ exzed: shown === 'exzed', width, min: needed, desktop: isDesktop(), screenWidth: screen.availWidth, maximize: maximizeWindow })
   // F11 toggles full screen in the desktop app, wherever focus is (17.7); nothing in the browser.
   useFullscreenKey()
-  // H-054: the right button held on the background hides the app.
-  useBackgroundPeek()
 
   function handleSkinChange(next: Skin): void {
     applyLook(shown, next, exzedSkin)
@@ -222,6 +224,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
                     <TimeLeftProvider on={initial.showTimeLeft} store={store}>
                       <AutoCheckProvider on={initial.autoCheck} store={store}>
                       <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
+                      <PeekProvider on={initial.peekBackground} store={store}>
                       <LayerStackProvider home={homeLayer()}>
                         <AppShellBody
                           skin={skin}
@@ -241,6 +244,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
                           }}
                         />
                       </LayerStackProvider>
+                      </PeekProvider>
                       </SpectrumBorderProvider>
                       </AutoCheckProvider>
                     </TimeLeftProvider>

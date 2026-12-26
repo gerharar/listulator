@@ -3,8 +3,8 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useBackgroundPeek } from './useBackgroundPeek.js'
 
-function Shell() {
-  useBackgroundPeek()
+function Shell({ on }: { on?: boolean }) {
+  useBackgroundPeek(on)
 
   return (
     <div className="q-shell">
@@ -98,6 +98,15 @@ describe('useBackgroundPeek', () => {
     send(window, 'pointermove', { buttons: 2 })
     send(window, 'pointerup', { button: 0, buttons: 2 })
     expect(hidden()).toBe(true)
+  })
+
+  // H-054, item 6: the setting turned off.
+  it('does nothing at all when the setting is off: the press goes where it went before', () => {
+    const view = render(<Shell on={false} />)
+    const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 2, buttons: 2 })
+    view.container.querySelector('.q-stage')!.dispatchEvent(event)
+    expect(hidden()).toBe(false)
+    expect(event.defaultPrevented).toBe(false)
   })
 
   it('leaves nothing hidden when unmounted mid-hold', () => {

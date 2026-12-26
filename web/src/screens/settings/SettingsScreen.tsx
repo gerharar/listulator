@@ -15,6 +15,7 @@ import { useLayerStack } from '../../components/quantum/layerStack/LayerStackCon
 import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { useMotion } from '../../components/quantum/Motion/MotionContext.js'
 import { useGroupLineSetting } from '../../components/quantum/GroupTriangle/GroupTriangle.js'
+import { usePeekSetting } from '../../components/quantum/Home/PeekSetting.js'
 import { useTimeLeftSetting } from '../../components/quantum/Home/TimeLeftSetting.js'
 import { useAutoCheckSetting } from '../../components/quantum/Home/AutoCheckSetting.js'
 import { useSpectrumBorder } from '../../components/quantum/DocumentTheme/SpectrumBorderSetting.js'
@@ -51,6 +52,7 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
   const { reduced, setReducedMotion } = useMotion()
   const groupLine = useGroupLineSetting()
   const timeLeft = useTimeLeftSetting()
+  const peek = usePeekSetting()
   const autoCheck = useAutoCheckSetting()
   const spectrumBorder = useSpectrumBorder()
   const fullscreen = useWindowFullscreen()
@@ -185,6 +187,19 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
                 {text.showTimeLeft}
               </label>
               <HelpButton label={text.showTimeLeft} text={text.showTimeLeftTip} />
+            </div>
+            {/* H-054, item 6: the right button held on the background, on unless turned off; applied at once. No hint anywhere else. */}
+            <div className="q-settings-line">
+              <label className="q-settings-check">
+                <input
+                  type="checkbox"
+                  aria-description={text.peekBackgroundTip}
+                  checked={peek.on}
+                  onChange={(event) => peek.setOn(event.target.checked)}
+                />
+                {text.peekBackground}
+              </label>
+              <HelpButton label={text.peekBackground} text={text.peekBackgroundTip} />
             </div>
           </section>
 

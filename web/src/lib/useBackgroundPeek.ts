@@ -26,10 +26,11 @@ export function usePeeking(): boolean {
 /**
  * H-054 (BL-257): while the right button is held on the background, `<html>` carries `data-peek` and the app is faded out (App.css). Nothing is
  * closed, changed or unmounted: the press that hides, and every press, key and wheel until the app is back, stops at the window. It comes back on
- * release, on a lost focus, on a cancelled press, and on the first move that arrives with the button up.
+ * release, on a lost focus, on a cancelled press, and on the first move that arrives with the button up. Switched off (the setting), nothing listens.
  */
-export function useBackgroundPeek(): void {
+export function useBackgroundPeek(on = true): void {
   useEffect(() => {
+    if (!on) return
     const root = document.documentElement
     let blocking = false
     let ending: ReturnType<typeof setTimeout> | undefined
@@ -92,5 +93,5 @@ export function useBackgroundPeek(): void {
       window.removeEventListener('blur', show)
       show()
     }
-  }, [])
+  }, [on])
 }

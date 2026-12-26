@@ -346,6 +346,8 @@ export const de: Locale = {
       /** A draft after the canvas wording (H-024); de has no native review. */
       showTimeLeft: 'Verbleibende Zeit in „Meine Listen“ anzeigen',
       showTimeLeftTip: 'Die verbleibende Zeit ist oft geschätzt oder wird noch ermittelt; ausgeschaltet erscheint sie, wenn du auf den Fortschritt einer Liste zeigst',
+      peekBackground: 'Blick auf den Hintergrund',
+      peekBackgroundTip: 'Hältst du die rechte Maustaste auf dem Hintergrund gedrückt, wird alles davor ausgeblendet',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
       autoCheck: 'Meine Listen beim Start auf neue Einträge prüfen',

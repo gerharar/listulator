@@ -16,14 +16,13 @@ async function openSettings(page: Page) {
 
 const box = (page: Page) => page.getByRole('checkbox', { name: q.settings.showTimeLeft })
 
-test('the box is the last of Screen, after Enhance group arrows, and unticked by default', async ({ page }) => {
+test('the box comes after Enhance group arrows, and is unticked by default', async ({ page }) => {
   await openSettings(page)
 
   await expect(box(page)).toBeVisible()
   await expect(box(page)).not.toBeChecked()
   const labels = await page.locator('section', { has: page.locator('.q-kicker', { hasText: new RegExp(`^${q.settings.screen}$`) }) }).locator('label.q-settings-check').allTextContents()
-  expect(labels.at(-1)).toBe(q.settings.showTimeLeft)
-  expect(labels.at(-2)).toBe(q.settings.markOpenGroups)
+  expect(labels.indexOf(q.settings.showTimeLeft)).toBe(labels.indexOf(q.settings.markOpenGroups) + 1)
 })
 
 test('its label has no tooltip; its (?) says why on a click, in the canvas’s words (H-031)', async ({ page }) => {

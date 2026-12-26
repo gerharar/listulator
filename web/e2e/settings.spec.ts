@@ -137,7 +137,7 @@ test('a pre-Phase-10 install opens in one of the five skins, Jouhou included, an
 
 const helpOf = (page: Page, label: string) => page.getByRole('button', { name: q.settings.aboutLabel(label), exact: true })
 
-test('Enhance group arrows has no tooltip on its label, and the other Screen boxes have no (?) (H-031; Show time left and the Updates box have one)', async ({ page }) => {
+test('Enhance group arrows has no tooltip on its label, and the other Screen boxes have no (?) (H-031; Show time left, Peek at the background and the Updates box have one)', async ({ page }) => {
   await openHome(page)
   await openSettings(page)
   await settled(page)
@@ -147,9 +147,10 @@ test('Enhance group arrows has no tooltip on its label, and the other Screen box
   await page.waitForTimeout(800)
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 
-  await expect(page.getByRole('button', { name: /^About / })).toHaveCount(3)
+  await expect(page.getByRole('button', { name: /^About / })).toHaveCount(4)
   await expect(helpOf(page, q.settings.markOpenGroups)).toBeVisible()
   await expect(helpOf(page, q.settings.showTimeLeft)).toBeVisible()
+  await expect(helpOf(page, q.settings.peekBackground)).toBeVisible()
   // 58.8: the start-up check's box, in its own Updates section.
   await expect(helpOf(page, q.settings.autoCheck)).toBeVisible()
 })

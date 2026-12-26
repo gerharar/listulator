@@ -392,6 +392,9 @@ export const en = {
       /** The canvas's words (H-024, owner 2026-10-31). */
       showTimeLeft: 'Show time left in My Lists',
       showTimeLeftTip: "Time left is often estimated or still being looked up; off, it shows when you point at a list's progress",
+      /** H-054, item 6: the design's words (owner, 2026-12-25). */
+      peekBackground: 'Peek at the background',
+      peekBackgroundTip: 'Hold the right mouse button on the background to hide everything in front of it',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
       autoCheck: 'Check my lists for new items at start',

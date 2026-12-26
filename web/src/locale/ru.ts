@@ -354,6 +354,9 @@ export const ru: Locale = {
       /** A draft after the canvas wording (H-024), for the owner to edit. */
       showTimeLeft: 'Показывать оставшееся время в Моих Списках',
       showTimeLeftTip: 'Оставшееся время часто приблизительное или ещё определяется; если опция выключена, оно показывается при наведении на прогресс списка',
+      /** The label is the owner's (2026-12-26); the tip is a draft for the owner to edit (H-054). */
+      peekBackground: 'Глянуть на фон',
+      peekBackgroundTip: 'Если зажать правую кнопку мыши на фоне, всё перед ним скрывается',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Обновления',
       autoCheck: 'Проверять мои списки на новые элементы при запуске',
