@@ -34,7 +34,7 @@
 .q-picker-title {
   color: var(--c-title-ink);
   margin: 0;
-  font: var(--type-title) var(--font-sans);
+  font: var(--type-title) var(--font-title);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
 }
@@ -94,7 +94,7 @@
 }
 .q-tile-name b {
   color: var(--c-title-ink);
-  font: var(--type-subtitle) var(--font-sans);
+  font: var(--type-subtitle) var(--font-title);
   /* A tile's name is one short line on its plate: design's list changes its size, weight and tracking and not its line (H-038). */
   line-height: 1.15;
   letter-spacing: var(--type-subtitle-tracking);

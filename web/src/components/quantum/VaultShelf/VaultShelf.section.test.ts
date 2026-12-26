@@ -21,7 +21,7 @@ describe('the List Vault section (H-033), Quantum', () => {
   it('has a heading of the subtitle role (700 / 19px / 1.2, -0.012em: 59.5) in ink, and not the kicker’s capitals', () => {
     const heading = of('.q-vault-label')
 
-    expect(heading['font']).toBe('var(--type-subtitle) var(--font-sans)')
+    expect(heading['font']).toBe('var(--type-subtitle) var(--font-title)')
     expect(heading['letter-spacing']).toBe('var(--type-subtitle-tracking)')
     expect(heading['color']).toBe('var(--c-title-ink)')
     expect(heading['text-transform']).toBeUndefined()

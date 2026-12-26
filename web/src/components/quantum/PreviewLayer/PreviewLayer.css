@@ -35,7 +35,7 @@
      wider than the row took a line of its own and left the chip alone below it. The Preview has no star or hand. */
   display: block;
   margin: 4px 0 0;
-  font: var(--type-title) var(--font-sans);
+  font: var(--type-title) var(--font-title);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
 }

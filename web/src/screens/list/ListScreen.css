@@ -42,7 +42,7 @@
      its first line and the chip on its last. It was a wrapping flex row, where a title wider than the row took a line of its own and left the star above it and the chip below. */
   display: block;
   margin: 0;
-  font: var(--type-title) var(--font-sans);
+  font: var(--type-title) var(--font-title);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
 }

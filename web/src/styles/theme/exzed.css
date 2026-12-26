@@ -87,6 +87,7 @@ html.theme-exzed {
   --type-subtitle: 400 16px/24px;
   --type-subtitle-line: 24px;
   --type-subtitle-tracking: 0;
+  --font-title: var(--font-sans);
   --type-heading: 400 16px/24px;
   --type-heading-line: 24px;
   --type-name: 400 16px/16px;

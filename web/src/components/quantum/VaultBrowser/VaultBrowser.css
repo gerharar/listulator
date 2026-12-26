@@ -28,7 +28,7 @@
 .q-vb-title {
   color: var(--c-title-ink);
   margin: 0;
-  font: var(--type-title) var(--font-sans);
+  font: var(--type-title) var(--font-title);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
 }
@@ -279,7 +279,7 @@
 .q-vb-empty-title {
   color: var(--c-title-ink);
   margin: 0;
-  font: var(--type-subtitle) var(--font-sans);
+  font: var(--type-subtitle) var(--font-title);
   letter-spacing: var(--type-subtitle-tracking);
 }
 .q-vb-empty-line {

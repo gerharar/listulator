@@ -238,7 +238,7 @@ describe('titles, subtitles and headings read their roles (59.2: `t-title`, `t-s
   const ALL = [...TITLES, ...SUBTITLES, ...HEADINGS]
 
   it.each(ALL)('%s: %s is the role in `font:` and sets no size, weight or tracking of its own', (file, selector, role, keepLine) => {
-    expect(valueOf(file, selector, 'font'), selector).toMatch(new RegExp(`^var\\(--type-${role}\\) var\\(--font-sans\\)$`))
+    expect(valueOf(file, selector, 'font'), selector).toMatch(new RegExp(`^var\\(--type-${role}\\) var\\(--font-${/title$/.test(role) ? 'title' : 'sans'}\\)$`))
     for (const property of ['font-size', 'font-weight']) expect(valueOf(file, selector, property), `${selector} ${property}`).toBeUndefined()
     // The tracking is the role's token, and only where the role has one (heading has none: design drops the .01em of a group's name).
     const tracking = valueOf(file, selector, 'letter-spacing')
@@ -365,7 +365,7 @@ describe('names, body and small text read their roles (59.3: `t-name`, `t-body`,
   const ALL = [...NAME, ...BODY, ...SMALL]
 
   it.each(ALL)('%s: %s is the role in `font:` and sets no size, weight or tracking of its own', (file, selector, role, keepLine, extra) => {
-    expect(valueOf(file, selector, 'font'), selector).toMatch(new RegExp(`^var\\(--type-${role}\\) var\\(--font-sans\\)$`))
+    expect(valueOf(file, selector, 'font'), selector).toMatch(new RegExp(`^var\\(--type-${role}\\) var\\(--font-${/title$/.test(role) ? 'title' : 'sans'}\\)$`))
     for (const property of ['font-size', 'font-weight']) expect(valueOf(file, selector, property), `${selector} ${property}`).toBeUndefined()
     // These roles have no tracking: only a helper's reset to none (`letter-spacing: 0`, against the mono field's .04em it follows) stays.
     expect(valueOf(file, selector, 'letter-spacing'), `${selector} letter-spacing`).toBe(extra.letter)
@@ -632,7 +632,7 @@ describe('eX-Zed has no type A declaration left (59.6)', () => {
 
   it('keeps the List Vault heading on its 24px line for good (design’s X-027): the subtitle role gives it, so no rule of its own is needed or allowed', () => {
     expect(lineOf(EXZED.subtitle)).toBe('24px')
-    expect(valueOf('components/quantum/VaultShelf/VaultShelf.css', '.q-vault-label', 'font')).toBe('var(--type-subtitle) var(--font-sans)')
+    expect(valueOf('components/quantum/VaultShelf/VaultShelf.css', '.q-vault-label', 'font')).toBe('var(--type-subtitle) var(--font-title)')
     expect(ruleOf('styles/theme/exzed-vault-shelf.css', 'html.theme-exzed .q-vault-label').map((d) => d.property)).toEqual(['text-transform'])
   })
 })

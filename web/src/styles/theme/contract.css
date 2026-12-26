@@ -101,6 +101,8 @@ html {
   --type-subtitle: 700 19px/1.2;
   --type-subtitle-line: 1.2;
   --type-subtitle-tracking: -0.012em;
+  /* The title and subtitle roles' family (66.2, M-001): Moebius's titles have their own face. */
+  --font-title: var(--font-sans);
   --type-heading: 600 15px/1.3;
   --type-heading-line: 1.3;
   --type-name: 400 15px/1.25;

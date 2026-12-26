@@ -33,7 +33,7 @@
 
 .q-sheet-title {
   /* The sheet's title already had a `font:` shorthand, so its figures were never the page's tabular ones: no `inherit` here (the identity compare caught it). */
-  font: var(--type-title) var(--font-sans);
+  font: var(--type-title) var(--font-title);
   letter-spacing: var(--type-title-tracking);
   color: var(--c-title-ink);
 }

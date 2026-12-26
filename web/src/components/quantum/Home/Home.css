@@ -35,7 +35,7 @@
 
 .q-home-title {
   color: var(--c-title-ink);
-  font: var(--type-title) var(--font-sans);
+  font: var(--type-title) var(--font-title);
   font-variant-numeric: inherit;
   letter-spacing: var(--type-title-tracking);
   margin: 0;
