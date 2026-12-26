@@ -750,8 +750,14 @@ test('only the active skin’s pictures are requested: each skin asks for its ow
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1d' })).toEqual(['lode-heart-6.png', 'lode-heart-8.png', 'red-bricks-cornice.png', 'red-bricks-wall.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1a' })).toEqual(['blue-stones-separator.png', 'blue-stones-wall.png', 'side-stripes.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1b' })).toEqual(['grey-stones-separator.png', 'grey-stones-wall.png', 'side-stripes.png'])
-  expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1c' })).toEqual(['space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'])
-  expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1e' })).toEqual(['island-cornice.png', 'island-shore-left.png', 'island-shore-right.png', 'island-waves.png', 'star-tile.png'])
+  expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1c' })).toEqual([
+    ...['space-ground-right.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'],
+    ...['xen-dish.png', 'xen-dome.png', 'xen-planet.png', 'xen-rocket.png'],
+  ])
+  expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1e' })).toEqual([
+    ...['ikigai-balloon.png', 'ikigai-island.png', 'ikigai-sea-join.png', 'ikigai-serpent.png', 'island-cornice.png', 'island-sea-left.png'],
+    ...['island-shore-left.png', 'island-shore-right.png', 'island-waves.png', 'star-tile.png'],
+  ])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1l' }), 'Lotus has no art').toEqual([])
   expect(await requested({ theme: 'quantum' })).toEqual([])
 })
@@ -760,8 +766,9 @@ test('the bridge tiles are asked for only on a screen wide enough to have a gap 
   const requestedAt = async (stored: Record<string, string>, width: number) => {
     const fresh = await page.context().newPage()
     const urls: string[] = []
-    fresh.on('request', (request) => urls.push(request.url()))
-    await boot(fresh, stored, width, 900)
+    fresh.on('request', (request) => request.resourceType() === 'image' && urls.push(request.url()))
+    // With the hold off (X-056 loads these tiles for its scenes whatever the width): what the backdrop itself asks for.
+    await boot(fresh, { ...stored, peekBackground: 'false' }, width, 900)
     await fresh.goto('/')
     await fresh.locator('.q-home-row').first().waitFor()
     await fresh.waitForLoadState('networkidle')

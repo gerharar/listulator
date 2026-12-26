@@ -128,3 +128,112 @@ test('a changed skin brings its own layer at the next hold', async ({ page }) =>
   expect((await box(page, '::before')).art).toBe('side-stripes.png')
   await up(page)
 })
+
+/** The scene's own size: the app's box on even px, at half that from 2368 × 1200, where it is drawn twice as large. */
+const sceneOf = (width: number, height: number) => {
+  const zoom = width >= 2368 && height >= 1200 ? 2 : 1
+  const even = (value: number) => Math.floor(value / 2) * 2
+
+  return { zoom, W: even(Math.min(width, 2560) / zoom), H: even(height / zoom), even }
+}
+
+/** Each piece's left and top in the scene's own px, `null` for one not drawn. */
+const placed = (page: Page, zoom: number) =>
+  page.evaluate((by) => {
+    const scene = document.querySelector('.q-peek-scene')!.getBoundingClientRect()
+
+    return {
+      width: scene.width / by,
+      height: scene.height / by,
+      pieces: Object.fromEntries(
+        [...document.querySelectorAll<HTMLElement>('.q-peek-scene > [data-piece]')].map((piece) => [
+          piece.dataset['piece']!,
+          getComputedStyle(piece).display === 'none'
+            ? null
+            : [
+                (piece.getBoundingClientRect().left - scene.left) / by,
+                (piece.getBoundingClientRect().top - scene.top) / by,
+              ],
+        ]),
+      ),
+    }
+  }, zoom)
+
+/** X-056 items 4 and 5, at design's sizes, an odd one, and each side of every threshold (1304 and 1400 wide, 2368 × 1200). */
+const SCENE_SIZES = [
+  ...SIZES,
+  [1303, 800],
+  [1304, 800],
+  [1399, 800],
+  [1400, 800],
+  [2367, 1200],
+  [2368, 1199],
+  [2368, 1200],
+] as const
+
+for (const [width, height] of SCENE_SIZES) {
+  test(`Xen at ${width}×${height}: the scene’s pieces stand where X-056 puts them`, async ({
+    page,
+  }) => {
+    await open(page, 'exzed-1c', width, height)
+    await holdWithLayer(page)
+    const { zoom, W, H, even } = sceneOf(width, height)
+    const mid = even(W / 2)
+    const rocket = mid - 122
+    const stand = H - 28
+    const gap = even(Math.min(140, (W - 1400) / 4))
+    expect(await placed(page, zoom)).toEqual({
+      width: W,
+      height: H,
+      pieces: {
+        parapet: [0, stand],
+        ground: [320, H - 58],
+        left: [0, H - 1428],
+        right: [W - 320, H - 1428],
+        planet: [even(Math.min(mid + 120, W - 544)), even(Math.max(32, H * 0.09))],
+        dome: W >= 1400 ? [rocket - gap - 220, stand - 126] : null,
+        dish: W >= 1400 ? [rocket + 276 + gap, stand - 170] : null,
+        rocket: [rocket, stand - 296],
+      },
+    })
+    await up(page)
+  })
+
+  test(`Ikigai at ${width}×${height}: the sea, the shores and what stands between them are where X-056 puts them`, async ({
+    page,
+  }) => {
+    await open(page, 'exzed-1e', width, height)
+    await holdWithLayer(page)
+    const { zoom, W, H, even } = sceneOf(width, height)
+    const sea = H - 126
+    const to = W - 332
+    const room = to - 352
+    const free = room - 160 - 316
+    const island = room >= 620 ? 512 + even((free * 2) / 3) : 352 + even((room - 316) / 2)
+    expect(await placed(page, zoom)).toEqual({
+      width: W,
+      height: H,
+      pieces: {
+        sea: [352, sea],
+        join: [352, sea],
+        left: [0, H + 6 - 1400],
+        right: [to, H + 6 - 1400],
+        serpent: room >= 620 ? [352 + even(free / 3), H - 166] : null,
+        island: [island, H - 338],
+        balloon: [Math.min(island + 276, to - 106), even(Math.max(80, H * 0.2))],
+      },
+    })
+    const strip = ((((W - 684) / 2 - 48) % 48) + 48) % 48
+    expect(
+      await page
+        .locator('.q-peek-scene > [data-piece="join"]')
+        .evaluate(
+          (node) =>
+            parseFloat(
+              getComputedStyle(node).backgroundPositionY.replace(/^calc\((.*)\)$/, '$1'),
+            ) || 0,
+        ),
+    ).toBe(strip ? -132 * strip : 0)
+    await up(page)
+  })
+}

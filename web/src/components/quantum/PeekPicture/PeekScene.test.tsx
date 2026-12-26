@@ -39,6 +39,33 @@ describe('PeekScene', () => {
     ['exzed-1d', ['lode-heart-6.png', 'lode-heart-8.png']],
     ['exzed-1a', ['side-stripes.png']],
     ['exzed-1b', ['side-stripes.png']],
+    [
+      'exzed-1c',
+      [
+        'space-ground-right.png',
+        'space-left.png',
+        'space-parapet.png',
+        'space-right.png',
+        'star-tile.png',
+        'xen-dish.png',
+        'xen-dome.png',
+        'xen-planet.png',
+        'xen-rocket.png',
+      ],
+    ],
+    [
+      'exzed-1e',
+      [
+        'ikigai-balloon.png',
+        'ikigai-island.png',
+        'ikigai-sea-join.png',
+        'ikigai-serpent.png',
+        'island-sea-left.png',
+        'island-shore-left.png',
+        'island-shore-right.png',
+        'star-tile.png',
+      ],
+    ],
   ])(
     '%s: loads its own files when idle and draws the layer only during the hold',
     async (skin, files) => {
@@ -55,6 +82,23 @@ describe('PeekScene', () => {
       expect(layer()!.hasAttribute('data-in')).toBe(false)
     },
   )
+
+  it.each([
+    ['exzed-1c', ['parapet', 'ground', 'left', 'right', 'planet', 'dome', 'dish', 'rocket']],
+    ['exzed-1e', ['sea', 'join', 'left', 'right', 'serpent', 'island', 'balloon']],
+    ['exzed-1d', []],
+  ])('%s: the scene’s pieces, in the order they are painted', async (skin, pieces) => {
+    render(<PeekScene skin={skin} />)
+    await idle()
+    await loadAll()
+    await hold()
+
+    expect(
+      [...document.querySelectorAll('.q-peek-art > .q-peek-scene > [data-piece]')].map((piece) =>
+        piece.getAttribute('data-piece'),
+      ),
+    ).toEqual(pieces)
+  })
 
   it('shows the plain background until every file of the skin is there', async () => {
     render(<PeekScene skin="exzed-1d" />)

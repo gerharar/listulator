@@ -23,6 +23,15 @@ const PENDING: readonly string[] = []
 const CHECKSUMS: Record<string, string> = {
   'red-bricks-wall.png': '66bbb9b143925916ddd94c5d0f40d35d8ae25d62a00158d8f141e6d28829298e',
   'red-bricks-cornice.png': 'b1e453e0984bc24c5cc422c431da0b9aac87c85bdf9f3897ce592c52da536c44',
+  // X-056: the middle pieces of Xen's and Ikigai's scenes, seen during the hold.
+  'xen-planet.png': 'e520cf461ae0f50ff8a6cb28c106569655563aead7c57259ada220329eb11def',
+  'xen-dome.png': '293420236a2b891f49226616ccc47ea924d92e7be9d107d9521c2d2a2d2903bd',
+  'xen-dish.png': '86d8d4ce28604b0d62b9c6bcf65d0d4eb3d386d6ebd3ab703aebe5f1aeba2d59',
+  'xen-rocket.png': 'ee4ffb7c61f020526a4d7eaf939360e73103141ca4bb5b568e4a7882024a4e8e',
+  'ikigai-sea-join.png': 'b9afbf92d8499a06f4a66a17c263c11b9ccd4de592e70de2a092fb15d4037915',
+  'ikigai-serpent.png': 'ff90acab788cfc528160ffe8e8aa9c52246b952188c02ccfbd9689d47caa31e1',
+  'ikigai-island.png': 'b133b1426cad567b0de6325ee4d97a453096fe7230124babdad2d8f30031f7fd',
+  'ikigai-balloon.png': '3073fa238aa73a44f52c7c43fcef412b25c32b30d3ecdae696188421a4d6acfa',
   // X-056: Lode's heart, seen during the hold (`design/peek/exzed/`).
   'lode-heart-6.png': 'ae65ba4018faf99815c769ccd7591cbc16868fce91481c1b3084b2d446ab825c',
   'lode-heart-8.png': '88615fe9c5d818e32f96391ccb467cab6f9cb887f5c1dd008bd4d4d5b0858847',
@@ -74,8 +83,8 @@ const FILES: Record<string, readonly string[]> = {
   'exzed-1d': ['lode-heart-6.png', 'lode-heart-8.png', 'red-bricks-cornice.png', 'red-bricks-wall.png'],
   'exzed-1a': ['blue-stones-separator.png', 'blue-stones-wall.png', 'side-stripes.png'],
   'exzed-1b': ['grey-stones-separator.png', 'grey-stones-wall.png', 'side-stripes.png'],
-  'exzed-1c': ['space-ground-left.png', 'space-ground-right.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'],
-  'exzed-1e': ['island-cornice.png', 'island-sea-left.png', 'island-sea-right.png', 'island-shore-left.png', 'island-shore-right.png', 'island-waves.png', 'star-tile.png'],
+  'exzed-1c': ['space-ground-left.png', 'space-ground-right.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png', 'xen-dish.png', 'xen-dome.png', 'xen-planet.png', 'xen-rocket.png'],
+  'exzed-1e': ['ikigai-balloon.png', 'ikigai-island.png', 'ikigai-sea-join.png', 'ikigai-serpent.png', 'island-cornice.png', 'island-sea-left.png', 'island-sea-right.png', 'island-shore-left.png', 'island-shore-right.png', 'island-waves.png', 'star-tile.png'],
   // Lotus has no art: plain paper, and a status line that is text.
   'exzed-1l': [],
 }

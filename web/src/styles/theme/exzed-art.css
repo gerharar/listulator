@@ -374,6 +374,174 @@ html[data-theme='exzed-1b'] .q-backdrop > .q-peek-art::after {
 }
 
 /*
+ * 1c Xen, 1e Ikigai: a whole scene (X-056, items 4 and 5). It covers the backdrop (the layer is black) and stands on even px; the side art changes sides, so that its
+ * cut edge stands on the screen's edge, not mirrored. Everything is placed from the scene's own size (`cqw`, `cqh`), and a window of 2368 x 1200 or more lays the
+ * scene out at half that size and draws it twice as large. Ground line of Xen: the parapet's top, 28px up. A divided or percentage place is rounded down to
+ * even px a thousandth over: WebKit works 144 × 2 / 3 out as 95.999…, which alone would round down to 94.
+ */
+html[data-theme='exzed-1c'] .q-backdrop > .q-peek-art,
+html[data-theme='exzed-1e'] .q-backdrop > .q-peek-art {
+  background: var(--zx-stage);
+}
+html.theme-exzed .q-peek-scene {
+  position: relative;
+  width: round(down, 100%, 2px);
+  height: round(down, 100%, 2px);
+  overflow: hidden;
+  container-type: size;
+}
+@media (min-width: 2368px) and (min-height: 1200px) {
+  html.theme-exzed .q-peek-scene {
+    width: round(down, 50%, 2px);
+    height: round(down, 50%, 2px);
+    transform: scale(2);
+    transform-origin: 0 0;
+  }
+}
+html[data-theme='exzed-1c'] .q-peek-scene,
+html[data-theme='exzed-1e'] .q-peek-scene {
+  background: url('./art/star-tile.png') 0 0 / 510px 510px repeat;
+}
+html.theme-exzed .q-peek-scene > [data-piece] {
+  position: absolute;
+  display: block;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='parapet'] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  background: url('./art/space-parapet.png') 0 0 / 48px 28px repeat-x;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='ground'] {
+  left: 320px;
+  right: 320px;
+  bottom: 28px;
+  height: 30px;
+  background: url('./art/space-ground-right.png') 0 0 / 80px 30px repeat-x;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='left'] {
+  left: 0;
+  bottom: 28px;
+  width: 320px;
+  height: 1400px;
+  background: url('./art/space-right.png') 0 0 / 320px 1400px no-repeat;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='right'] {
+  right: 0;
+  bottom: 28px;
+  width: 320px;
+  height: 1400px;
+  background: url('./art/space-left.png') 0 0 / 320px 1400px no-repeat;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='planet'] {
+  left: min(round(down, 50cqw, 2px) + 120px, 100cqw - 544px);
+  top: round(down, max(32px, 9cqh) + 0.001px, 2px);
+  width: 264px;
+  height: 144px;
+  background: url('./art/xen-planet.png') 0 0 / 264px 144px no-repeat;
+}
+/* The dome and the dish stand either side of the rocket once the scene is 1400 wide, a quarter of what is over that away, 140px at most. */
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='dome'],
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='dish'] {
+  display: none;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='rocket'] {
+  left: calc(round(down, 50cqw, 2px) - 122px);
+  bottom: 28px;
+  width: 276px;
+  height: 296px;
+  background: url('./art/xen-rocket.png') 0 0 / 276px 296px no-repeat;
+}
+@container (min-width: 1400px) {
+  html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='dome'] {
+    display: block;
+    left: calc(round(down, 50cqw, 2px) - 342px - round(down, min(140px, (100cqw - 1400px) / 4) + 0.001px, 2px));
+    bottom: 28px;
+    width: 220px;
+    height: 126px;
+    background: url('./art/xen-dome.png') 0 0 / 220px 126px no-repeat;
+  }
+  html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='dish'] {
+    display: block;
+    left: calc(round(down, 50cqw, 2px) + 154px + round(down, min(140px, (100cqw - 1400px) / 4) + 0.001px, 2px));
+    bottom: 28px;
+    width: 264px;
+    height: 170px;
+    background: url('./art/xen-dish.png') 0 0 / 264px 170px no-repeat;
+  }
+}
+/*
+ * Ikigai: the sea is 126px high between the shores (352px and 332px from the edges), tied to its right end; over its left end one strip of the 48 in the join's file
+ * leads one sea into the other, whatever the width. Island and serpent stand 120px above the bottom.
+ */
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='sea'] {
+  left: 352px;
+  right: 332px;
+  top: calc(100cqh - 126px);
+  height: 132px;
+  background: url('./art/island-sea-left.png') right top / 96px 132px repeat-x var(--zx-stage);
+}
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='join'] {
+  left: 352px;
+  top: calc(100cqh - 126px);
+  width: 190px;
+  height: 132px;
+  background: url('./art/ikigai-sea-join.png') 0 0 / 190px 6336px no-repeat;
+  background-position: 0 calc(mod((100cqw - 684px) / 2 - 48px, 48px) * -132);
+}
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='left'] {
+  left: 0;
+  bottom: -6px;
+  width: 352px;
+  height: 1400px;
+  background: url('./art/island-shore-right.png') 0 0 / 352px 1400px no-repeat;
+}
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='right'] {
+  right: 0;
+  bottom: -6px;
+  width: 332px;
+  height: 1400px;
+  background: url('./art/island-shore-left.png') 0 0 / 332px 1400px no-repeat;
+}
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='serpent'] {
+  display: none;
+  left: calc(352px + round(down, (100cqw - 1160px) / 3 + 0.001px, 2px));
+  bottom: 120px;
+  width: 160px;
+  height: 46px;
+  background: url('./art/ikigai-serpent.png') 0 0 / 160px 46px no-repeat;
+}
+/* Where the island's left edge is: alone and centred between the shores; from 1304 wide, the serpent left of it, the free room shared 1 : 1 : 1 around the two. */
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='island'],
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='balloon'] {
+  --q-island: calc(352px + round(down, (100cqw - 1000px) / 2, 2px));
+}
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='island'] {
+  left: var(--q-island);
+  bottom: 120px;
+  width: 316px;
+  height: 218px;
+  background: url('./art/ikigai-island.png') 0 0 / 316px 218px no-repeat;
+}
+html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='balloon'] {
+  left: min(var(--q-island) + 276px, 100cqw - 438px);
+  top: round(down, max(80px, 20cqh) + 0.001px, 2px);
+  width: 86px;
+  height: 114px;
+  background: url('./art/ikigai-balloon.png') 0 0 / 86px 114px no-repeat;
+}
+@container (min-width: 1304px) {
+  html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='serpent'] {
+    display: block;
+  }
+  html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='island'],
+  html[data-theme='exzed-1e'] .q-peek-scene > [data-piece='balloon'] {
+    --q-island: calc(512px + round(down, (100cqw - 1160px) * 2 / 3 + 0.001px, 2px));
+  }
+}
+
+/*
  * Choose Your Fighter's bottom scene (X-006; the screen is also New List and the first run's): a picture of an 80s desk or a fantasy landscape, one of them picked each time the
  * screen opens (`BottomScene`), the last thing in the picker's own scroll area, **under eX-Zed only**. It is a mask, so the black in the file is only its shape, filled with the
  * skin's progress colour, at 3 screen px to an art pixel (the one exception to 2px, for big pictures): the desk 553x135 art pixels = 1659x405, the landscape 583x122 = 1749x366.
