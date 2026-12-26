@@ -13,19 +13,19 @@ function fakeStore(initial: Record<string, string> = {}): PreferencesStore {
 }
 
 describe('resolveSkin', () => {
-  it('on first run, picks from all five skins, Jouhou included, and persists the pick (H-030)', async () => {
+  it('on first run, picks from all six skins, the light ones included, and persists the pick (H-030)', async () => {
     const store = fakeStore()
     const random = () => 0.99 // pushes toward the last skin, which is the light one
 
     const skin = await resolveSkin(store, random)
 
-    expect(skin).toBe('light-bone')
+    expect(skin).toBe('light-grey')
     expect(await store.get('skin')).toBe(skin)
   })
 
-  it('spreads the random pick across all five skins, not just the extremes', async () => {
-    // Fifths land squarely on each of the 5 indices (Math.floor(fraction * 5)): 0 to 4, a fresh store each time, so no pick is short-circuited by an earlier one being persisted.
-    const picks = await Promise.all([0, 0.2, 0.4, 0.6, 0.8].map((fraction) => resolveSkin(fakeStore(), () => fraction)))
+  it('spreads the random pick across all six skins, not just the extremes', async () => {
+    // The middles of the six sixths land on each index (Math.floor(fraction * 6)): 0 to 5, a fresh store each time, so no pick is short-circuited by an earlier one being persisted.
+    const picks = await Promise.all([0.08, 0.25, 0.42, 0.58, 0.75, 0.92].map((fraction) => resolveSkin(fakeStore(), () => fraction)))
 
     expect(picks).toEqual([...SKINS])
   })
@@ -73,7 +73,7 @@ describe('setSkin', () => {
 })
 
 describe('isSkin', () => {
-  it('recognises exactly the five shipped skins', () => {
+  it('recognises exactly the six shipped skins', () => {
     for (const skin of SKINS) expect(isSkin(skin)).toBe(true)
 
     expect(isSkin('dn')).toBe(false) // an old theme key, not a skin

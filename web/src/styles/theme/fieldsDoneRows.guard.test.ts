@@ -35,12 +35,12 @@ describe('fields: a `rule` border on the surface (61.2, H-042)', () => {
     expect(definitions('--c-field-line', ['styles/theme/contract.css']).map(plain)).toEqual(['var(--rule)'])
   })
 
-  it('has `rule` measure 3:1 or more against the card in all five skins (design: 3.08 to 3.10 in the dark skins, 3.01 in light-bone)', () => {
+  it('has `rule` measure 3:1 or more against the card in all six skins (design: 3.08 to 3.10 in the dark skins, 3.01 in light-bone)', () => {
     const tokens = read('styles/quantum/tokens.css')
     const blocks = [...tokens.matchAll(/html, html\[data-theme="([a-z-]+)"\][^{]*\{([^}]*)\}|html\[data-theme="([a-z-]+)"\][^{]*\{([^}]*)\}/g)]
     const skins = new Map<string, string>()
     for (const block of blocks) skins.set((block[1] ?? block[3])!, (block[2] ?? block[4])!)
-    expect([...skins.keys()].sort()).toEqual(['dark-blue', 'dark-green', 'dark-orange', 'dark-violet', 'light-bone'])
+    expect([...skins.keys()].sort()).toEqual(['dark-blue', 'dark-green', 'dark-orange', 'dark-violet', 'light-bone', 'light-grey'])
 
     for (const [skin, body] of skins) {
       const card = /--card:\s*(#[0-9a-f]{6});/i.exec(body)![1]!

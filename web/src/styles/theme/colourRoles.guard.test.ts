@@ -99,7 +99,7 @@ function exzedToday(quantumValue: string): string {
  */
 const BEHIND: Record<string, string> = {}
 
-const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']
 const EXZED_SKINS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
 
 /** The slots where eX-Zed's words name more than one value: the spinner's cells are `frame` and its head `ink` (the Spinner card). */

@@ -18,9 +18,10 @@ import { TOKENS_JSON_PATH } from './generateTokens.js'
  * The eX-Zed file on 2026-12-20 (64.1), at version `1797775099-7958`: `window-min` is 1136 (it was 1080, X-046), the one change.
  * Both on 2026-12-24 (BL-251, H-053 and X-053): the Quantum file at version `1798132547-b83a` (`accentDeep`, `c-meter`'s `start` slot, `meter-w`, `meter-w-lg` and `meter-w-min` in place of the cell tokens), the eX-Zed file at
  * version `1798133922-00ec` (wording only: the progress meter's meaning, two usage lines).
+ * The Quantum file on 2026-12-27 (69.1, H-057), at version `1798308579-85b1`: the sixth skin, `light-grey`; otherwise usage lines only. The eX-Zed file has not changed.
  */
 const SNAPSHOTS = [
-  { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 51_038, sha256: '8e679bcaaf66c0a6d6522fe3c99e3dfd050ac8a321df7f09b2cd405b7ab1559c' },
+  { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 52_523, sha256: 'd54cd3872a047ecc34c5041cd83fe971aedc676379cf76ef4ce95b60694d2690' },
   { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_313, sha256: '66a13cefb037db12d336151159c6437a2da2005f77c50c5ab3f31eb7f6d7002c' },
 ] as const
 

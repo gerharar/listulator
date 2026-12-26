@@ -75,10 +75,10 @@ describe('the `scrim` token in each skin (H-028)', () => {
   }
   const alpha = (value: string) => Number(/rgba\([^)]*,\s*([\d.]+)\)/.exec(value)?.[1])
 
-  it('is the skin’s `bg` at .72 in the four dark skins, and its `ink` at .10 in Jouhou', () => {
-    expect(blocks).toHaveLength(5)
+  it('is the skin’s `bg` at .72 in the four dark skins, and its `ink` at .10 in Jouhou and Breach', () => {
+    expect(blocks).toHaveLength(6)
     for (const [index, block] of blocks.entries()) {
-      const light = index === 4
+      const light = index >= 4
       const colour = light ? block['ink']! : block['bg']!
       expect(rgb(block['scrim']!), `skin ${index}`).toEqual(rgb(colour))
       expect(alpha(block['scrim']!), `skin ${index}`).toBeCloseTo(light ? 0.1 : 0.72, 2)

@@ -461,6 +461,7 @@ export const de: Locale = {
         'dark-blue': 'Sintflut',
         'dark-violet': 'Römer',
         'light-bone': 'Jouhou',
+        'light-grey': 'Breach',
       },
     },
     layerStack: {

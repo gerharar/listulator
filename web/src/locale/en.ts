@@ -511,6 +511,7 @@ export const en = {
         'dark-blue': 'Deluge',
         'dark-violet': 'Romans',
         'light-bone': 'Jouhou',
+        'light-grey': 'Breach',
       },
     },
     /**

@@ -13,7 +13,7 @@ export interface ThemeDefinition {
 
 export const THEMES: Readonly<Record<string, ThemeDefinition>> = {
   quantum: {
-    skins: ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone'],
+    skins: ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey'],
     seed: {},
     skinKey: 'skin',
   },

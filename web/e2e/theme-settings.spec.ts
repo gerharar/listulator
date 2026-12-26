@@ -1,14 +1,14 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 /**
- * Settings → THEME and SKIN (Phase 49.8), in both engines. Two THEME chips with the lit one pressed; the SKIN row is Quantum's five skins under Quantum and
+ * Settings → THEME and SKIN (Phase 49.8), in both engines. Two THEME chips with the lit one pressed; the SKIN row is Quantum's six skins under Quantum and
  * eX-Zed's six (Lode, Focal, Glemt, Xen, Ikigai, Lotus, each with its half-bucket swatch) under eX-Zed. A choice applies at once and is stored: theme under
  * `theme`, eX-Zed's skin under `exzedSkin`, Quantum's under `skin`, three keys that never touch one another, so switching back finds each theme as it was.
  * An unknown stored `exzedSkin` starts as Lode and is left in storage. A skin switched in eX-Zed redraws the open layers without losing a filter, an
  * open Add row or the scroll. The labels read in Russian and German. Real writes on the dev server, removed in a `finally`.
  */
 const EXZED_NAMES = ['Lode', 'Focal', 'Glemt', 'Xen', 'Ikigai', 'Lotus'] as const
-const QUANTUM_NAMES = ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou'] as const
+const QUANTUM_NAMES = ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach'] as const
 const KEYS = { Lode: 'exzed-1d', Focal: 'exzed-1a', Glemt: 'exzed-1b', Xen: 'exzed-1c', Ikigai: 'exzed-1e', Lotus: 'exzed-1l' } as const
 
 /** Opens the app once with these preferences: they are written on the first load only, so a reload shows what the app stored itself. */
@@ -48,7 +48,7 @@ async function makeList(request: APIRequestContext, title: string) {
 }
 
 test.describe('the THEME and SKIN choices', () => {
-  test('under Quantum: two THEME chips with Quantum lit, and the five Quantum skins as before', async ({ page }) => {
+  test('under Quantum: two THEME chips with Quantum lit, and the six Quantum skins', async ({ page }) => {
     await open(page, { theme: 'quantum', skin: 'dark-blue' })
     await openSettings(page)
 
@@ -57,7 +57,7 @@ test.describe('the THEME and SKIN choices', () => {
     for (const name of QUANTUM_NAMES) await expect(chip(page, name)).toBeVisible()
     await expect(chip(page, 'Deluge')).toHaveAttribute('aria-pressed', 'true')
     for (const name of EXZED_NAMES) await expect(chip(page, name)).toHaveCount(0)
-    await expect(settings(page).locator('.q-chip.skin .q-hex')).toHaveCount(5)
+    await expect(settings(page).locator('.q-chip.skin .q-hex')).toHaveCount(6)
   })
 
   test('picking eX-Zed turns the page eX-Zed at once, shows its six skins with their swatches, and announces it', async ({ page }) => {

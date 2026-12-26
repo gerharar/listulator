@@ -175,10 +175,10 @@ describe('SettingsScreen', () => {
     })
   })
 
-  it('lists the five skins and lights the current one', () => {
+  it('lists the six skins and lights the current one', () => {
     renderSettings({ skin: 'light-bone' })
 
-    for (const label of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou']) {
+    for (const label of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach']) {
       expect(screen.getByRole('button', { name: label })).not.toBeNull()
     }
     expect(pressed('Jouhou')).toBe('true')
@@ -205,13 +205,13 @@ describe('SettingsScreen', () => {
     })
   })
 
-  it('on a touch-only device offers no THEME choice at all, and the SKIN row is Quantum\u2019s five', () => {
+  it('on a touch-only device offers no THEME choice at all, and the SKIN row is Quantum\u2019s six', () => {
     renderSettings({ canChooseTheme: false })
 
     expect(screen.queryByText('Theme')).toBeNull()
     expect(screen.queryByRole('button', { name: 'eX-Zed' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Quantum' })).toBeNull()
-    for (const name of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou']) expect(screen.getByRole('button', { name })).not.toBeNull()
+    for (const name of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach']) expect(screen.getByRole('button', { name })).not.toBeNull()
   })
 
   it('where a fine pointer is there, shows the THEME row with its kicker', () => {
@@ -221,7 +221,7 @@ describe('SettingsScreen', () => {
     expect(screen.getByRole('button', { name: 'eX-Zed' })).not.toBeNull()
   })
 
-  it('under Quantum shows no eX-Zed skin: the SKIN row is the five Quantum skins only', () => {
+  it('under Quantum shows no eX-Zed skin: the SKIN row is the six Quantum skins only', () => {
     renderSettings()
 
     for (const name of ['Lode', 'Focal', 'Glemt', 'Xen', 'Ikigai', 'Lotus']) expect(screen.queryByRole('button', { name })).toBeNull()
@@ -233,7 +233,7 @@ describe('SettingsScreen', () => {
     for (const name of ['Lode', 'Focal', 'Glemt', 'Xen', 'Ikigai', 'Lotus']) expect(screen.getByRole('button', { name })).not.toBeNull()
     expect(pressed('Xen')).toBe('true')
     expect(pressed('Lode')).toBe('false')
-    for (const name of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou']) expect(screen.queryByRole('button', { name })).toBeNull()
+    for (const name of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach']) expect(screen.queryByRole('button', { name })).toBeNull()
     expect(document.querySelectorAll('.q-chip.skin')).toHaveLength(6)
   })
 

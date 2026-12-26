@@ -26,7 +26,8 @@
   position: absolute;
   inset: 0;
 }
-[data-theme='light-bone'] .q-atmo {
+[data-theme='light-bone'] .q-atmo,
+[data-theme='light-grey'] .q-atmo {
   --wa: 9%;
   --wd: 10%;
 }

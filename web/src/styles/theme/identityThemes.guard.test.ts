@@ -20,7 +20,7 @@ describe('the identity tool’s themes', () => {
     expect(THEMES['exzed']!.skinKey).toBe('exzedSkin')
   })
 
-  it('leaves Quantum’s capture exactly as it was: five skins, no preference, the key `skin`', () => {
-    expect(THEMES['quantum']).toEqual({ skins: ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone'], seed: {}, skinKey: 'skin' })
+  it('leaves Quantum’s capture exactly as it was: six skins, no preference, the key `skin`', () => {
+    expect(THEMES['quantum']).toEqual({ skins: ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey'], seed: {}, skinKey: 'skin' })
   })
 })

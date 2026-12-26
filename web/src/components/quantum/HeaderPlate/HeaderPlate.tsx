@@ -4,7 +4,7 @@ import type { Skin } from '../../../lib/preferences/skin.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
 
 export type PlateSide = 'left' | 'right'
-export type PlateVariant = 1 | 2 | 3 | 4 | 5
+export type PlateVariant = 1 | 2 | 3 | 4 | 5 | 6
 
 /**
  * Each skin owns one header treatment — picking a skin picks the plate too
@@ -17,6 +17,7 @@ export const SKIN_PLATE_VARIANT: Record<Skin, PlateVariant> = {
   'dark-green': 3,
   'dark-blue': 4,
   'light-bone': 5,
+  'light-grey': 6,
 }
 
 export interface PlateParams {
@@ -89,6 +90,9 @@ export function plateParams(skin: Skin, side: PlateSide, seed: number): PlatePar
         hatchPeriod: 25 + seed * 3,
         arcOffset: 18 + seed * 40,
       }
+    // Plating (H-057) is all in the CSS, from the seed and the side.
+    case 6:
+      return { variant, dir }
   }
 }
 

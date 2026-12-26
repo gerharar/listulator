@@ -470,6 +470,7 @@ export const ru: Locale = {
         'dark-blue': 'Deluge',
         'dark-violet': 'Romans',
         'light-bone': 'Jouhou',
+        'light-grey': 'Breach',
       },
     },
     layerStack: {

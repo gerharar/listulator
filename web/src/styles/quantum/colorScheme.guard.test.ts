@@ -41,3 +41,10 @@ describe('the page’s colour scheme follows the skin (BL-079)', () => {
     expect(base).not.toMatch(/data-theme[^{]*\{[^}]*color-scheme:\s*light dark/)
   })
 })
+
+describe('the light skins’ atmosphere', () => {
+  it('takes the same quieter glow on Jouhou and Breach (H-057)', () => {
+    const atmosphere = readFileSync(new URL('../../components/quantum/Atmosphere/Atmosphere.css', import.meta.url), 'utf8')
+    expect(atmosphere).toMatch(/\[data-theme='light-bone'\] \.q-atmo,\s*\[data-theme='light-grey'\] \.q-atmo \{\s*--wa: 9%;\s*--wd: 10%;/)
+  })
+})

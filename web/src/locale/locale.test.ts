@@ -169,6 +169,7 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     'quantum.list.filter.optionLabels.YouTube',
     'quantum.list.filter.optionLabels.EP',
     'quantum.skin.labels.light-bone',
+    'quantum.skin.labels.light-grey',
     'quantum.skin.labels.dark-orange',
     'quantum.skin.labels.dark-green',
     'quantum.skin.labels.dark-blue',
@@ -233,6 +234,7 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     'quantum.home.helpButtons.finalizer',
     'quantum.skin.labels.dark-green',
     'quantum.skin.labels.light-bone',
+    'quantum.skin.labels.light-grey',
     'quantum.statusPicker.notKnown',
     'quantum.list.itemActions.runtimePending',
     // The same placeholder in every language: it shows the two forms a year takes, 1994 and 199?.

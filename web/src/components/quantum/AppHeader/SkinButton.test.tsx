@@ -75,7 +75,7 @@ describe('the skin button and its menu follow the theme', () => {
     return { ...view, onSkinChange, onExzedSkinChange, button: screen.getByRole('button', { name: 'Skin' }) }
   }
 
-  it('under Quantum shows the hexagon of the active skin and opens the five skins, as before', () => {
+  it('under Quantum shows the hexagon of the active skin and opens the six skins, as before', () => {
     const { button, container } = renderUnder('quantum')
 
     expect(button.querySelector('.q-hex')?.getAttribute('data-theme')).toBe('dark-orange')
@@ -83,7 +83,7 @@ describe('the skin button and its menu follow the theme', () => {
     act(() => button.click())
 
     const rows = within(screen.getByRole('dialog')).getAllByRole('button')
-    expect(rows.map((row) => row.textContent)).toEqual(['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou'])
+    expect(rows.map((row) => row.textContent)).toEqual(['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach'])
     expect(rows).toHaveLength(SKINS.length)
     expect(container.querySelector('.q-pop .q-zx-swatch')).toBeNull()
   })

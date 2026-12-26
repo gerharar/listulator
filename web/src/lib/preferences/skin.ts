@@ -1,6 +1,6 @@
 import type { PreferencesStore } from './store.js'
 
-export const SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone'] as const
+export const SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey'] as const
 
 export type Skin = (typeof SKINS)[number]
 
@@ -13,7 +13,7 @@ export function isSkin(value: unknown): value is Skin {
 /**
  * On first run — and identically on any upgrade from the old six-theme
  * system, since a legacy `listulator:theme` value is simply never read
- * here — picks uniformly at random from all five skins, the light one
+ * here — picks uniformly at random from all six skins, the light ones
  * included (H-030, `DESIGN.md` section 5 rule 3), persists the pick
  * immediately, and never re-randomizes. It was the four dark skins until
  * 2.0 (Q10). A previously chosen skin is returned as-is.

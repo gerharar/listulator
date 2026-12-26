@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
  * is in storage, and Quantum's own `skin` is never read or written by eX-Zed. Reads only; no write to the server.
  */
 const EXZED_KEYS = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l'] as const
-const QUANTUM_KEYS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const QUANTUM_KEYS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']
 
 /** Opens the app with these preferences and returns every `data-theme` value `<html>` has had, in order, and what storage holds afterwards. */
 async function open(page: Page, stored: Record<string, string>) {

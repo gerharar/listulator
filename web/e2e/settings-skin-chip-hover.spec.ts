@@ -2,9 +2,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 
 /**
  * BL-201: under Quantum an unpicked SKIN chip in Settings takes the same wash as any other unpicked chip (H-045). Its own `background: transparent` out-ranked
- * `.q-chip:hover`, so the pointer changed nothing. The wash is the THEME chip's, which is the base rule untouched, in each of the five skins and both engines.
+ * `.q-chip:hover`, so the pointer changed nothing. The wash is the THEME chip's, which is the base rule untouched, in each of the six skins and both engines.
  */
-const SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone'] as const
+const SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey'] as const
 
 const look = (chip: Locator) =>
   chip.evaluate((el) => {

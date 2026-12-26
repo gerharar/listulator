@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { plateParams, SKIN_PLATE_VARIANT } from './HeaderPlate.js'
 
 describe('SKIN_PLATE_VARIANT', () => {
-  it("assigns each of the five skins its own plate variant, matching the engine's SKIN_PLATE table", () => {
+  it("assigns each of the six skins its own plate variant, matching the engine's SKIN_PLATE table", () => {
     expect(SKIN_PLATE_VARIANT).toEqual({
       'dark-orange': 1,
       'dark-violet': 2,
       'dark-green': 3,
       'dark-blue': 4,
       'light-bone': 5,
+      'light-grey': 6,
     })
   })
 })
