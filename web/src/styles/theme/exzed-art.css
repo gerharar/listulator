@@ -304,6 +304,76 @@ html.theme-exzed .q-backdrop > [data-slot='window'] {
 }
 
 /*
+ * What eX-Zed shows while the background is held (X-056, H-054): one layer over the backdrop, the app's box like the slots, in the page only from the first hold
+ * (`PeekScene`). It fades over the same time as the app does. What each skin draws in it is its two pseudo-elements; a skin with none has no layer.
+ */
+html.theme-exzed .q-backdrop > .q-peek-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((100% - min(100%, var(--app-max))) / 2);
+  width: min(100%, var(--app-max));
+  z-index: 2;
+  overflow: hidden;
+  image-rendering: pixelated;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--d-scrim) linear,
+    visibility var(--d-scrim) linear;
+}
+html.theme-exzed .q-backdrop > .q-peek-art[data-in] {
+  opacity: 1;
+  visibility: visible;
+}
+html.theme-exzed[data-reduced] .q-backdrop > .q-peek-art {
+  transition: none;
+}
+
+/* 1d Lode: a heart cut out of the wall, centred and snapped to the wall's brick joints (60px across, 42px down, from the wall's own origin), one size, never scaled. */
+html[data-theme='exzed-1d'] .q-backdrop > .q-peek-art::before {
+  content: '';
+  position: absolute;
+  left: round(nearest, calc((100% - 840px) / 2), 60px);
+  top: round(nearest, calc((100% - 672px) / 2), 42px);
+  width: 840px;
+  height: 672px;
+  background: url('./art/lode-heart-8.png') 0 0 / 840px 672px no-repeat;
+}
+/* A window the heart would touch the edges of gets the smaller one. */
+@media (max-width: 1079px), (max-height: 767px) {
+  html[data-theme='exzed-1d'] .q-backdrop > .q-peek-art::before {
+    left: round(nearest, calc((100% - 600px) / 2), 60px);
+    top: round(nearest, calc((100% - 504px) / 2), 42px);
+    width: 600px;
+    height: 504px;
+    background: url('./art/lode-heart-6.png') 0 0 / 600px 504px no-repeat;
+  }
+}
+
+/* 1a Focal, 1b Glemt: a second copy of each side stripe, 2208px along its own line (not 2304: the 96px overlap covers both cut ends), so the stripes run right across. */
+html[data-theme='exzed-1a'] .q-backdrop > .q-peek-art::before,
+html[data-theme='exzed-1b'] .q-backdrop > .q-peek-art::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--header-gutter) + 32px);
+  bottom: 384px;
+  width: 2304px;
+  height: 2304px;
+  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
+}
+html[data-theme='exzed-1a'] .q-backdrop > .q-peek-art::after,
+html[data-theme='exzed-1b'] .q-backdrop > .q-peek-art::after {
+  content: '';
+  position: absolute;
+  left: calc(100% - var(--header-gutter) - 2408px);
+  top: 348px;
+  width: 2304px;
+  height: 2304px;
+  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
+}
+
+/*
  * Choose Your Fighter's bottom scene (X-006; the screen is also New List and the first run's): a picture of an 80s desk or a fantasy landscape, one of them picked each time the
  * screen opens (`BottomScene`), the last thing in the picker's own scroll area, **under eX-Zed only**. It is a mask, so the black in the file is only its shape, filled with the
  * skin's progress colour, at 3 screen px to an art pixel (the one exception to 2px, for big pictures): the desk 553x135 art pixels = 1659x405, the landscape 583x122 = 1749x366.

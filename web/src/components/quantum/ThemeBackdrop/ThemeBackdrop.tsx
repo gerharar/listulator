@@ -2,6 +2,7 @@ import './ThemeBackdrop.css'
 import { Atmosphere } from '../Atmosphere/Atmosphere.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
 import { PeekPicture } from '../PeekPicture/PeekPicture.js'
+import { PeekScene } from '../PeekPicture/PeekScene.js'
 
 /**
  * The places eX-Zed's skin art goes (X-006 fills them; Phase 48.6 only names them): the ground behind the window, the separator under the header,
@@ -31,6 +32,7 @@ export function ThemeBackdrop({ skin }: { skin?: string }) {
       {SLOTS.map((slot) => (
         <div key={slot} data-slot={slot} />
       ))}
+      {skin === undefined ? null : <PeekScene skin={skin} />}
     </div>
   )
 }

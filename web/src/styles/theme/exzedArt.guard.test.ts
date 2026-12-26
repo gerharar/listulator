@@ -23,6 +23,9 @@ const PENDING: readonly string[] = []
 const CHECKSUMS: Record<string, string> = {
   'red-bricks-wall.png': '66bbb9b143925916ddd94c5d0f40d35d8ae25d62a00158d8f141e6d28829298e',
   'red-bricks-cornice.png': 'b1e453e0984bc24c5cc422c431da0b9aac87c85bdf9f3897ce592c52da536c44',
+  // X-056: Lode's heart, seen during the hold (`design/peek/exzed/`).
+  'lode-heart-6.png': 'ae65ba4018faf99815c769ccd7591cbc16868fce91481c1b3084b2d446ab825c',
+  'lode-heart-8.png': '88615fe9c5d818e32f96391ccb467cab6f9cb887f5c1dd008bd4d4d5b0858847',
   // D73 (2026-12-02): Focal's own wall, 1448x1086, replacing the 2004x1542 drawing Glemt's was made from.
   'blue-stones-wall.png': '06a16ff1f6f1385aef008f42254c45c4648bf9959be4df1fc6c2b0f7da06870c',
   'blue-stones-separator.png': '00a3d5520ab2b999d01e118979aaae74f728107b0e44f3454cdc343f2df4025a',
@@ -68,7 +71,7 @@ const CHECKSUMS: Record<string, string> = {
 
 /** The files each built skin's rules name, and no others (the side stripes are the two stone skins' alike). */
 const FILES: Record<string, readonly string[]> = {
-  'exzed-1d': ['red-bricks-cornice.png', 'red-bricks-wall.png'],
+  'exzed-1d': ['lode-heart-6.png', 'lode-heart-8.png', 'red-bricks-cornice.png', 'red-bricks-wall.png'],
   'exzed-1a': ['blue-stones-separator.png', 'blue-stones-wall.png', 'side-stripes.png'],
   'exzed-1b': ['grey-stones-separator.png', 'grey-stones-wall.png', 'side-stripes.png'],
   'exzed-1c': ['space-ground-left.png', 'space-ground-right.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'],
@@ -146,6 +149,24 @@ describe('the skin art', () => {
 
       expect(rules, skin).toMatch(/left:\s*calc\(var\(--header-gutter\) \+ 128px - 2304px\);\s*bottom:\s*-1824px/)
       expect(rules, skin).toMatch(/left:\s*calc\(100% - var\(--header-gutter\) - 200px\);\s*top:\s*-1860px/)
+    }
+  })
+
+  it('during the hold (X-056): Lode’s heart is snapped to the wall’s joints and never scaled, the smaller one only under 1080x768', () => {
+    const lode = rulesFor('exzed-1d').join('\n')
+
+    expect(lode).toMatch(/left:\s*round\(nearest, calc\(\(100% - 840px\) \/ 2\), 60px\);\s*top:\s*round\(nearest, calc\(\(100% - 672px\) \/ 2\), 42px\)/)
+    expect(lode).toMatch(/lode-heart-8\.png'\) 0 0 \/ 840px 672px no-repeat/)
+    expect(lode).toMatch(/lode-heart-6\.png'\) 0 0 \/ 600px 504px no-repeat/)
+    expect(css).toMatch(/@media \(max-width: 1079px\), \(max-height: 767px\)/)
+  })
+
+  it('during the hold (X-056): Focal’s and Glemt’s stripes run across, a second copy of each 2208px along its line', () => {
+    for (const skin of ['exzed-1a', 'exzed-1b']) {
+      const rules = rulesFor(skin).join('\n')
+
+      expect(rules, skin).toMatch(/left:\s*calc\(var\(--header-gutter\) \+ 32px\);\s*bottom:\s*384px/)
+      expect(rules, skin).toMatch(/left:\s*calc\(100% - var\(--header-gutter\) - 2408px\);\s*top:\s*348px/)
     }
   })
 

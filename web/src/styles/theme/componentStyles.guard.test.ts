@@ -40,6 +40,20 @@ const ALLOWED: readonly Allowed[] = [
     value: 'opacity(0)',
     why: 'H-054 (67.1): the same, for what floats in a portal. `filter`, because these set their own `opacity` inline until they are placed.',
   },
+  {
+    file: 'styles/theme/exzed-art.css',
+    selector: "html.theme-exzed .q-backdrop > .q-peek-art",
+    property: 'opacity',
+    value: '0',
+    why: 'X-056 (68.2): the two ends of the layer’s fade, out of sight at rest and whole during the hold.',
+  },
+  {
+    file: 'styles/theme/exzed-art.css',
+    selector: "html.theme-exzed .q-backdrop > .q-peek-art[data-in]",
+    property: 'opacity',
+    value: '1',
+    why: 'X-056 (68.2): the two ends of the layer’s fade, out of sight at rest and whole during the hold.',
+  },
 ]
 
 const files = stylesheets().filter((path) => !NOT_SWEPT.includes(path) && !QUANTUM_ONLY.includes(path))

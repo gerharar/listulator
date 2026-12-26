@@ -735,7 +735,8 @@ test('only the active skin’s pictures are requested: each skin asks for its ow
   const requested = async (stored: Record<string, string>) => {
     const fresh = await page.context().newPage()
     const urls: string[] = []
-    fresh.on('request', (request) => urls.push(request.url()))
+    // Pictures only: the development server also serves each imported one as a module.
+    fresh.on('request', (request) => request.resourceType() === 'image' && urls.push(request.url()))
     await boot(fresh, stored, 1440, 900)
     await fresh.goto('/')
     await fresh.locator('.q-home-row').first().waitFor()
@@ -746,7 +747,7 @@ test('only the active skin’s pictures are requested: each skin asks for its ow
     return urls.filter((url) => /theme\/art\//.test(url)).map((url) => /\/art\/([^/?]+?)(?:\?.*)?$/.exec(url)![1]!).sort()
   }
 
-  expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1d' })).toEqual(['red-bricks-cornice.png', 'red-bricks-wall.png'])
+  expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1d' })).toEqual(['lode-heart-6.png', 'lode-heart-8.png', 'red-bricks-cornice.png', 'red-bricks-wall.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1a' })).toEqual(['blue-stones-separator.png', 'blue-stones-wall.png', 'side-stripes.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1b' })).toEqual(['grey-stones-separator.png', 'grey-stones-wall.png', 'side-stripes.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1c' })).toEqual(['space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'])
