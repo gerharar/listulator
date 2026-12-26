@@ -28,6 +28,7 @@ import { resolveAutoCheck } from './lib/preferences/autoCheck.js'
 import { MotionProvider } from './components/quantum/Motion/MotionContext.js'
 import { useUpdatedToast } from './lib/useUpdatedToast.js'
 import { useFullscreenKey } from './lib/windowFullscreen.js'
+import { useBackgroundPeek } from './lib/useBackgroundPeek.js'
 import { getAppQuit } from './lib/appQuit.js'
 import { useRefetchOnRegistryChange } from './lib/registryChanges.js'
 import { SettingsScreen } from './screens/settings/SettingsScreen.js'
@@ -176,6 +177,8 @@ function QuantumShell({ initial }: { initial: BootState }) {
   const notice = useNarrowWindowNotice({ exzed: shown === 'exzed', width, min: needed, desktop: isDesktop(), screenWidth: screen.availWidth, maximize: maximizeWindow })
   // F11 toggles full screen in the desktop app, wherever focus is (17.7); nothing in the browser.
   useFullscreenKey()
+  // H-054: the right button held on the background hides the app.
+  useBackgroundPeek()
 
   function handleSkinChange(next: Skin): void {
     applyLook(shown, next, exzedSkin)
@@ -209,41 +212,44 @@ function QuantumShell({ initial }: { initial: BootState }) {
     >
       <DocumentTheme skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} theme={shown}>
         <ThemeBackdrop />
-        <LiveRegionProvider>
-          <ToastProvider>
-            <OverlayManagerProvider>
-              <LanguageProvider initialLanguage={initial.language}>
-                <GroupLineProvider on={initial.markOpenGroups} store={store}>
-                  <TimeLeftProvider on={initial.showTimeLeft} store={store}>
-                    <AutoCheckProvider on={initial.autoCheck} store={store}>
-                    <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
-                    <LayerStackProvider home={homeLayer()}>
-                      <AppShellBody
-                        skin={skin}
-                        onSkinChange={handleSkinChange}
-                        exzedSkin={exzedSkin}
-                        onExzedSkinChange={handleExzedSkinChange}
-                        theme={shown}
-                        canChooseTheme={fine}
-                        onThemeChange={handleThemeChange}
-                        narrow={{
-                          mode: notice.mode,
-                          min: needed,
-                          banner: notice.banner,
-                          onEmbiggen: notice.embiggen,
-                          onKeep: () => handleThemeChange('quantum'),
-                          onDismiss: notice.dismiss,
-                        }}
-                      />
-                    </LayerStackProvider>
-                    </SpectrumBorderProvider>
-                    </AutoCheckProvider>
-                  </TimeLeftProvider>
-                </GroupLineProvider>
-              </LanguageProvider>
-            </OverlayManagerProvider>
-          </ToastProvider>
-        </LiveRegionProvider>
+        {/* Everything in front of the background, in one box: it fades as one picture (H-054). */}
+        <div className="q-front">
+          <LiveRegionProvider>
+            <ToastProvider>
+              <OverlayManagerProvider>
+                <LanguageProvider initialLanguage={initial.language}>
+                  <GroupLineProvider on={initial.markOpenGroups} store={store}>
+                    <TimeLeftProvider on={initial.showTimeLeft} store={store}>
+                      <AutoCheckProvider on={initial.autoCheck} store={store}>
+                      <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
+                      <LayerStackProvider home={homeLayer()}>
+                        <AppShellBody
+                          skin={skin}
+                          onSkinChange={handleSkinChange}
+                          exzedSkin={exzedSkin}
+                          onExzedSkinChange={handleExzedSkinChange}
+                          theme={shown}
+                          canChooseTheme={fine}
+                          onThemeChange={handleThemeChange}
+                          narrow={{
+                            mode: notice.mode,
+                            min: needed,
+                            banner: notice.banner,
+                            onEmbiggen: notice.embiggen,
+                            onKeep: () => handleThemeChange('quantum'),
+                            onDismiss: notice.dismiss,
+                          }}
+                        />
+                      </LayerStackProvider>
+                      </SpectrumBorderProvider>
+                      </AutoCheckProvider>
+                    </TimeLeftProvider>
+                  </GroupLineProvider>
+                </LanguageProvider>
+              </OverlayManagerProvider>
+            </ToastProvider>
+          </LiveRegionProvider>
+        </div>
       </DocumentTheme>
     </MotionProvider>
   )

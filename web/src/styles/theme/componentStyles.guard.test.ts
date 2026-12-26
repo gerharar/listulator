@@ -24,8 +24,16 @@ interface Allowed {
   why: string
 }
 
-/** None: the Vault's selected-row stripe, the last entry, is the `--e-vb-sel` token now (51.12), and the tab strip's went with 51.3. A new entry is a new decision, with its reason and the task that takes it. */
-const ALLOWED: readonly Allowed[] = []
+/** The Vault's selected-row stripe became the `--e-vb-sel` token (51.12) and the tab strip's entry went with 51.3. A new entry is a new decision, with its reason and the task that takes it. */
+const ALLOWED: readonly Allowed[] = [
+  {
+    file: 'App.css',
+    selector: "html[data-peek] .q-front, html[data-peek] .q-backdrop > [data-slot='header']",
+    property: 'opacity',
+    value: '0',
+    why: 'H-054 (67.1): the app is hidden while the right button holds the background. Gone is gone in every theme, so there is no value for a theme to set.',
+  },
+]
 
 const files = stylesheets().filter((path) => !NOT_SWEPT.includes(path) && !QUANTUM_ONLY.includes(path))
 

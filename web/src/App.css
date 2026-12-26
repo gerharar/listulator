@@ -36,3 +36,20 @@
   /* The gap above the screen's bottom: 20px in Quantum, 24px in eX-Zed (the board). */
   bottom: var(--stage-bottom);
 }
+
+/*
+ * H-054 (BL-257): the right button held on the background (useBackgroundPeek) fades out all that is in front of it, the app header and eX-Zed's strip
+ * under it included, over the scrim's time, out and back; released mid-way it turns round from there. By opacity alone, so focus, selection and scroll stay.
+ */
+.q-front,
+.q-backdrop > [data-slot='header'] {
+  transition: opacity var(--d-scrim) linear;
+}
+html[data-peek] .q-front,
+html[data-peek] .q-backdrop > [data-slot='header'] {
+  opacity: 0;
+}
+html[data-reduced] .q-front,
+html[data-reduced] .q-backdrop > [data-slot='header'] {
+  transition: none;
+}
