@@ -84,7 +84,9 @@ html[data-theme='exzed-1b'] .q-backdrop > [data-slot='header'] {
 }
 
 /*
- * The side stripes of Focal and Glemt (X-006, design's answer of 2026-11-11): one long 45 degree four-band line on a 2304px transparent square, shown at 1:1, the same file on
+ * The side stripes of Focal and Glemt (X-006, design's answer of 2026-11-11; run right across since X-056 item 3): each pseudo-element is a 4512px square holding the line
+ * twice, the second 2208px along it (not 2304: the 96px overlap covers both cut ends). The offsets are in the square, because a percentage in `background-position`
+ * is not the one `--header-gutter` means. One long 45 degree four-band line on a 2304px transparent square, shown at 1:1, the same file on
  * both sides, and tied to the window's border box, which is the header's own gutter from the app's edge (`--header-gutter`, the window's left; its right is the same from the
  * far edge). The left one comes out 128px inside the window's left edge, its bottom 1824px under the screen's bottom, and runs down and left; the right one 200px inside the
  * window's right edge, its top 1860px above the screen's top, and runs up and right. The slot is the app's box and clips both (`overflow: hidden`). They are the slot's own
@@ -102,19 +104,23 @@ html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::before {
   position: absolute;
   left: calc(var(--header-gutter) + 128px - 2304px);
   bottom: -1824px;
-  width: 2304px;
-  height: 2304px;
-  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
+  width: 4512px;
+  height: 4512px;
+  background:
+    url('./art/side-stripes.png') 0 100% / 2304px 2304px no-repeat,
+    url('./art/side-stripes.png') 100% 0 / 2304px 2304px no-repeat;
 }
 html[data-theme='exzed-1a'] .q-backdrop > [data-slot='sides']::after,
 html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::after {
   content: '';
   position: absolute;
-  left: calc(100% - var(--header-gutter) - 200px);
+  left: calc(100% - var(--header-gutter) - 2408px);
   top: -1860px;
-  width: 2304px;
-  height: 2304px;
-  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
+  width: 4512px;
+  height: 4512px;
+  background:
+    url('./art/side-stripes.png') 100% 0 / 2304px 2304px no-repeat,
+    url('./art/side-stripes.png') 0 100% / 2304px 2304px no-repeat;
 }
 
 /*
@@ -349,28 +355,6 @@ html[data-theme='exzed-1d'] .q-backdrop > .q-peek-art::before {
     height: 504px;
     background: url('./art/lode-heart-6.png') 0 0 / 600px 504px no-repeat;
   }
-}
-
-/* 1a Focal, 1b Glemt: a second copy of each side stripe, 2208px along its own line (not 2304: the 96px overlap covers both cut ends), so the stripes run right across. */
-html[data-theme='exzed-1a'] .q-backdrop > .q-peek-art::before,
-html[data-theme='exzed-1b'] .q-backdrop > .q-peek-art::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--header-gutter) + 32px);
-  bottom: 384px;
-  width: 2304px;
-  height: 2304px;
-  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
-}
-html[data-theme='exzed-1a'] .q-backdrop > .q-peek-art::after,
-html[data-theme='exzed-1b'] .q-backdrop > .q-peek-art::after {
-  content: '';
-  position: absolute;
-  left: calc(100% - var(--header-gutter) - 2408px);
-  top: 348px;
-  width: 2304px;
-  height: 2304px;
-  background: url('./art/side-stripes.png') 0 0 / 2304px 2304px no-repeat;
 }
 
 /*

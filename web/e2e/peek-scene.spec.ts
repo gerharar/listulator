@@ -78,29 +78,39 @@ for (const [width, height] of [...SIZES, [1079, 900], [1080, 768], [1300, 767]] 
   })
 }
 
+/** X-056 item 3: each stripe element holds the line twice, at rest and held alike. */
 for (const skin of ['exzed-1a', 'exzed-1b']) {
   for (const [width, height] of SIZES) {
-    test(`${skin} at ${width}×${height}: each stripe goes on, its second copy 2208px along the line, over the first one’s cut end`, async ({
+    test(`${skin} at ${width}×${height}: each stripe goes on at all times, and the hold draws nothing of its own`, async ({
       page,
     }) => {
       await open(page, skin, width, height)
-      await holdWithLayer(page)
-      const sides = page.locator('.q-backdrop > [data-slot="sides"]')
-      const first = async (pseudo: '::before' | '::after') =>
-        sides.evaluate((node, which) => {
-          const style = getComputedStyle(node, which)
+      const copies = () =>
+        page.locator('.q-backdrop > [data-slot="sides"]').evaluate((node) =>
+          ['::before', '::after'].map((pseudo) => {
+            const style = getComputedStyle(node, pseudo)
 
-          return { left: parseFloat(style.left), top: parseFloat(style.top) }
-        }, pseudo)
-      const [left, right, second, fourth] = [
-        await first('::before'),
-        await first('::after'),
-        await box(page, '::before'),
-        await box(page, '::after'),
-      ]
-      expect([second.left - left.left, second.top - left.top]).toEqual([2208, -2208])
-      expect([fourth.left - right.left, fourth.top - right.top]).toEqual([-2208, 2208])
-      expect([second.art, fourth.art]).toEqual(['side-stripes.png', 'side-stripes.png'])
+            return {
+              width: style.width,
+              position: style.backgroundPosition,
+              files: style.backgroundImage.match(/side-stripes\.png/g)?.length,
+            }
+          }),
+        )
+      const atRest = await copies()
+      expect(atRest.map((copy) => [copy.width, copy.files])).toEqual([
+        ['4512px', 2],
+        ['4512px', 2],
+      ])
+
+      await down(page)
+      await expect
+        .poll(() =>
+          page.evaluate(() => getComputedStyle(document.querySelector('.q-front')!).opacity),
+        )
+        .toBe('0')
+      await expect(layer(page)).toHaveCount(0)
+      expect(await copies()).toEqual(atRest)
       await up(page)
     })
   }
@@ -122,10 +132,10 @@ test('a changed skin brings its own layer at the next hold', async ({ page }) =>
   await holdWithLayer(page)
   await up(page)
   await page.locator('.q-skin-btn').click()
-  await page.locator('.q-pop .q-pop-menu button').nth(1).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'exzed-1a')
+  await page.locator('.q-pop .q-pop-menu button').nth(3).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'exzed-1c')
   await holdWithLayer(page)
-  expect((await box(page, '::before')).art).toBe('side-stripes.png')
+  await expect(page.locator('.q-peek-scene > [data-piece="rocket"]')).toBeVisible()
   await up(page)
 })
 

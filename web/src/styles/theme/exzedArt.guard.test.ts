@@ -148,16 +148,17 @@ describe('the skin art', () => {
       const rules = rulesFor(skin).join('\n')
       expect(rules, skin).toMatch(new RegExp(`${wall}\\.png'\\) 0 0 / ${size} repeat`))
       expect(rules, skin).toMatch(new RegExp(`${fade}\\.png'\\) 0 0 / 8px 16px repeat-x`))
-      expect(rules, skin).toMatch(/side-stripes\.png'\) 0 0 \/ 2304px 2304px no-repeat/)
+      expect(rules, skin).toMatch(/side-stripes\.png'\) 0 100% \/ 2304px 2304px no-repeat/)
     }
   })
 
   it('the side stripes are tied to the window: 128px inside its left edge and 200px inside its right, as design gives them', () => {
+    // The right element starts 2208px further left than its own line: the first copy stands at its right end.
     for (const skin of ['exzed-1a', 'exzed-1b']) {
       const rules = rulesFor(skin).join('\n')
 
       expect(rules, skin).toMatch(/left:\s*calc\(var\(--header-gutter\) \+ 128px - 2304px\);\s*bottom:\s*-1824px/)
-      expect(rules, skin).toMatch(/left:\s*calc\(100% - var\(--header-gutter\) - 200px\);\s*top:\s*-1860px/)
+      expect(rules, skin).toMatch(/left:\s*calc\(100% - var\(--header-gutter\) - 2408px\);\s*top:\s*-1860px/)
     }
   })
 
@@ -170,12 +171,14 @@ describe('the skin art', () => {
     expect(css).toMatch(/@media \(max-width: 1079px\), \(max-height: 767px\)/)
   })
 
-  it('during the hold (X-056): Focal’s and Glemt’s stripes run across, a second copy of each 2208px along its line', () => {
+  it('at all times (X-056 item 3): Focal’s and Glemt’s stripes run right across, a second copy of each 2208px along its line, in the same pseudo-element', () => {
     for (const skin of ['exzed-1a', 'exzed-1b']) {
       const rules = rulesFor(skin).join('\n')
 
-      expect(rules, skin).toMatch(/left:\s*calc\(var\(--header-gutter\) \+ 32px\);\s*bottom:\s*384px/)
-      expect(rules, skin).toMatch(/left:\s*calc\(100% - var\(--header-gutter\) - 2408px\);\s*top:\s*348px/)
+      expect(rules.match(/width: 4512px/g), `${skin}: two squares of 2304 + 2208`).toHaveLength(2)
+      expect(rules, skin).toMatch(/0 100% \/ 2304px 2304px no-repeat,\s*url\('[^']+'\) 100% 0 \/ 2304px 2304px no-repeat/)
+      expect(rules, skin).toMatch(/100% 0 \/ 2304px 2304px no-repeat,\s*url\('[^']+'\) 0 100% \/ 2304px 2304px no-repeat/)
+      expect(rules, `${skin} has no layer for the hold`).not.toMatch(/q-peek-art/)
     }
   })
 

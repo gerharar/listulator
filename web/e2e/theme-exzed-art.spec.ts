@@ -148,7 +148,7 @@ for (const [skin, key, wallName, separatorName] of [
   ['Glemt', 'exzed-1b', 'grey-stones-wall', 'grey-stones-separator'],
 ] as const) {
   for (const [width, height] of SCREENS) {
-    test(`${skin} at ${width}x${height}: the stone wall, the stripes under the window and the dither fade under the header, pixel for pixel`, async ({ page }) => {
+    test(`${skin} at ${width}x${height}: the stone wall, the stripes running right across behind the window and the dither fade under the header, pixel for pixel`, async ({ page }) => {
       await boot(page, { theme: 'exzed', exzedSkin: key }, width, height)
       await open(page)
       const at = await places(page, width, height)
@@ -160,7 +160,10 @@ for (const [skin, key, wallName, separatorName] of [
       const left: Layer = { image: stripes, x: at.layerLeft + 128 - 2304, y: height + 1824 - 2304, repeatX: false, repeatY: false, clip: box }
       const right: Layer = { image: stripes, x: at.layerRight - 200, y: -1860, repeatX: false, repeatY: false, clip: box }
       const fade: Layer = { image: png(separatorName), x: at.boxLeft, y: 64, repeatX: true, repeatY: false, clip: { ...box, top: 64, bottom: 80 } }
-      const layers = [wall, left, right, fade]
+      // X-056 item 3: a second copy of each carries it on, 2208px along its own line, under the first.
+      const leftOn: Layer = { ...left, x: left.x + 2208, y: left.y - 2208 }
+      const rightOn: Layer = { ...right, x: right.x - 2208, y: right.y + 2208 }
+      const layers = [wall, leftOn, rightOn, left, right, fade]
       const edge = at.boxLeft + at.boxWidth
 
       // The ground in the gap left of the window (a ring and 4px clear of it), down to the screen's bottom end where the left stripe runs out, and the gap right of it,
@@ -174,6 +177,15 @@ for (const [skin, key, wallName, separatorName] of [
       expect(seenLeft.shown.has(left), 'the left stripe is in the left clip').toBe(true)
       expect(seenRight.different, 'pixels at the right of the window that differ').toBe(0)
       expect(seenRight.shown.has(right), 'the right stripe is in the right clip').toBe(true)
+
+      // What the window used to cover up: the left stripe goes on up between the header and the window, the right one down under the window.
+      const across = { x: at.layerLeft, width: at.layerRight - at.layerLeft }
+      const above = await compare(page, layers, { ...across, y: 82, height: 12 })
+      const below = await compare(page, layers, { ...across, y: height - 10, height: 10 })
+      expect(above.different, 'pixels above the window that differ').toBe(0)
+      expect(above.shown.has(leftOn), 'the left stripe goes on above the window').toBe(true)
+      expect(below.different, 'pixels below the window that differ').toBe(0)
+      expect(below.shown.has(rightOn), 'the right stripe goes on below the window').toBe(true)
 
       // The dither fade: 16px high under the header, over the wall (and over a stripe where one crosses it, at the right).
       expect((await compare(page, layers, { x: at.boxLeft, y: 64, width: 192, height: 16 })).different, 'fade pixels at the left end').toBe(0)

@@ -12,7 +12,6 @@ import shoreLeft from '../../../styles/theme/art/island-shore-left.png'
 import shoreRight from '../../../styles/theme/art/island-shore-right.png'
 import planet from '../../../styles/theme/art/xen-planet.png'
 import rocket from '../../../styles/theme/art/xen-rocket.png'
-import stripes from '../../../styles/theme/art/side-stripes.png'
 import ground from '../../../styles/theme/art/space-ground-right.png'
 import columnLeft from '../../../styles/theme/art/space-left.png'
 import parapet from '../../../styles/theme/art/space-parapet.png'
@@ -29,8 +28,6 @@ interface Art {
 /** What each skin's layer draws. A skin that is not here has no layer. */
 const ART: Partial<Record<string, Art>> = {
   'exzed-1d': { files: [heart8, heart6] },
-  'exzed-1a': { files: [stripes] },
-  'exzed-1b': { files: [stripes] },
   'exzed-1c': {
     files: [stars, parapet, ground, columnLeft, columnRight, planet, dome, dish, rocket],
     pieces: ['parapet', 'ground', 'left', 'right', 'planet', 'dome', 'dish', 'rocket'],

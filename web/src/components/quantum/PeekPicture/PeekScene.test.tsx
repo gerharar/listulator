@@ -37,8 +37,6 @@ describe('PeekScene', () => {
 
   it.each([
     ['exzed-1d', ['lode-heart-6.png', 'lode-heart-8.png']],
-    ['exzed-1a', ['side-stripes.png']],
-    ['exzed-1b', ['side-stripes.png']],
     [
       'exzed-1c',
       [
@@ -108,8 +106,9 @@ describe('PeekScene', () => {
     expect(layer()).toBeNull()
   })
 
-  it('has nothing for Lotus', async () => {
-    render(<PeekScene skin="exzed-1l" />)
+  // Lotus has no art at all; Focal's and Glemt's stripes are part of their background at all times (X-056 item 3).
+  it.each(['exzed-1l', 'exzed-1a', 'exzed-1b'])('%s: nothing is loaded or drawn for the hold', async (skin) => {
+    render(<PeekScene skin={skin} />)
     await idle()
     await hold()
     expect(asked).toEqual([])
