@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
  *  - eX-Zed: under the pointer the `acc` block (fill and the 4px edge) with `acc-ink` words (not `acc-dim`); keyboard focus is the 2px `acc` ring, the tab staying paper with `ctl` words (X-035).
  * Both covered tabs are read (one back, two back). Real writes on the dev server, removed in an `afterEach`; the title carries the worker's index, because tests that start in the same millisecond would otherwise share one.
  */
-const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const QUANTUM_SKINS = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']
 const EXZED_SKINS = ['exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1d', 'exzed-1e', 'exzed-1l']
 
 async function makeList(request: APIRequestContext, title: string) {

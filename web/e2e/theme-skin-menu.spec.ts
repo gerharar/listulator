@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
  * skins: the bar’s ground is the skin’s `hdr` (Lotus’s is light), the button’s swatch is the half-bucket with `hdr` on top and the skin colour below in a 2px
  * rim of the header’s text colour, the menu is 288px with the six skins by name, the one in force is the `acc` block and marked, and picking another applies
  * it at once, closes the menu and announces it; Esc and a click outside close it, and the keyboard reaches and picks a row. Quantum’s menu is still 220px
- * with its five skins. Reads only; the preferences live in the browser’s storage.
+ * with its six skins. Reads only; the preferences live in the browser’s storage.
  */
 const SKINS = [
   { key: 'exzed-1d', name: 'Lode', hdr: 'rgb(0, 0, 0)', hdrInk: 'rgb(255, 255, 255)', skin: 'rgb(255, 0, 0)', acc: 'rgb(255, 255, 0)', accInk: 'rgb(0, 0, 0)', accDim: 'rgb(215, 215, 0)' },
@@ -153,7 +153,7 @@ test.describe('the skin button beside the header\u2019s icon buttons', () => {
 })
 
 test.describe('with the theme quantum', () => {
-  test('the menu is still 220px with the five skins and the hexagon', async ({ page }) => {
+  test('the menu is still 220px with the six skins and the hexagon', async ({ page }) => {
     await open(page, { theme: 'quantum', skin: 'dark-green' })
 
     await expect(page.locator('.q-skin-btn .q-hex')).toHaveCount(1)
@@ -162,7 +162,7 @@ test.describe('with the theme quantum', () => {
     await menu(page).waitFor()
 
     expect((await menu(page).boundingBox())!.width).toBe(220)
-    await expect(rows(page)).toHaveText(['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou'])
+    await expect(rows(page)).toHaveText(['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach'])
     await expect(rows(page).filter({ hasText: 'Jupiter' })).toHaveAttribute('aria-current', 'true')
   })
 })

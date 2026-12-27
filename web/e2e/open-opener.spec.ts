@@ -5,7 +5,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
  * at rest (a dropdown with picks lays the wash over its tint); in eX-Zed (X-022, O1) the `acc` block, and a dropdown's ▼ turns ▲. The primary and danger buttons keep their own look. Row icons get their
  * open look in 62.5. Menu rows are 36px in Quantum and 32px in eX-Zed, whose skin menu rows are full-width toggle chips.
  */
-const QUANTUM = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const QUANTUM = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']
 const EXZED = ['exzed-1d', 'exzed-1b', 'exzed-1l']
 const TURNED = 'matrix(-1, 0, 0, -1, 0, 0)'
 

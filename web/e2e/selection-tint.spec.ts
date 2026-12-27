@@ -89,7 +89,7 @@ const resolved = (page: Page, css: string, property: 'background' | 'color' | 'b
     [css, property] as const,
   )
 
-for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']) {
+for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']) {
   test.describe(`Quantum, ${skin}: a selection is a tint`, () => {
     test.beforeEach(async ({ page }) => {
       await boot(page, { theme: 'quantum', skin })

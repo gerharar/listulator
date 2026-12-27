@@ -276,7 +276,7 @@ test('a loose item over the upper half of a 3,000-row group lands before the who
       const root = document.documentElement
       const was = root.getAttribute('data-theme')
       const skins: Record<string, { header: string; wanted: string; hover: string }> = {}
-      for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']) {
+      for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']) {
         root.setAttribute('data-theme', skin)
         skins[skin] = { header: header().backgroundColor, wanted: probe('var(--card)'), hover: probe('var(--hover)') }
       }

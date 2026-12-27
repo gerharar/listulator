@@ -89,7 +89,7 @@ async function boot(page: Page, stored: Record<string, string>) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']) {
+for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']) {
   test.describe(`Quantum, ${skin}`, () => {
     test.beforeEach(async ({ page }) => {
       await boot(page, { theme: 'quantum', skin })

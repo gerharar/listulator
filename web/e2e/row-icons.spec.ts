@@ -6,7 +6,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
  * pointer and while its row is carried; a row under the pointer lights neither. The lit ⓘ keeps the accent. eX-Zed draws its row controls its own way and takes no wash: its handle under the pointer is an
  * `acc-ink` block with `acc` dots, as its row buttons are (X-037). In neither theme does a handle light as another row is carried past it (BL-207).
  */
-const QUANTUM = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']
+const QUANTUM = ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']
 const EXZED = ['exzed-1d', 'exzed-1l']
 
 async function makeList(request: APIRequestContext) {

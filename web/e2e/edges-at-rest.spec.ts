@@ -114,7 +114,7 @@ const look = (page: Page, name: string, pick: string) =>
     [name, pick] as const,
   )
 
-for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone']) {
+for (const skin of ['dark-orange', 'dark-green', 'dark-blue', 'dark-violet', 'light-bone', 'light-grey']) {
   test.describe(`Quantum, ${skin}`, () => {
     test.beforeEach(async ({ page }) => {
       await boot(page, { theme: 'quantum', skin })
