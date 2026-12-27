@@ -22,7 +22,11 @@ describe('the identity tool’s themes', () => {
   })
 
   it('captures Moebius in the app’s thirteen skins, under Moebius’s own key', () => {
-    expect(THEMES['moebius']).toEqual({ skins: [...MOEBIUS_SKINS], seed: { theme: 'moebius' }, skinKey: 'moebiusSkin' })
+    expect(THEMES['moebius']).toEqual({ skins: [...MOEBIUS_SKINS], seed: { theme: 'moebius' }, skinKey: 'moebiusSkin', fixedRandom: true })
+  })
+
+  it('fixes what eX-Zed and Moebius draw by chance (a scene, the tape’s cut), so a compare draws what the capture drew', () => {
+    expect(Object.entries(THEMES).filter(([, theme]) => theme.fixedRandom).map(([name]) => name)).toEqual(['exzed', 'moebius'])
   })
 
   it('leaves Quantum’s capture exactly as it was: six skins, no preference, the key `skin`', () => {

@@ -10,7 +10,7 @@ import { LIBRARY } from './library.js'
 import { SEED, STATES, ownedIds, type IdentityState, LANGUAGE } from './states.js'
 import { findFit } from './fit.js'
 import { FIT_STATES } from './fitStates.js'
-import { THEMES } from './themes.js'
+import { THEMES, type ThemeDefinition } from './themes.js'
 
 /**
  * One test per (theme, skin, state) in each engine. `IDENTITY_MODE=capture` writes the screenshot and the dump of the page under
@@ -39,7 +39,7 @@ const states = mode === 'fit' ? [...STATES.filter((state) => state.viewport === 
 const seeded = new Set<string>(Object.values(SEED))
 
 /** What the app is told is the same on every run: the clock, the library, the dates of the lists. */
-async function steady(page: Page, skin: string, skinKey: string, seed: Readonly<Record<string, string>>) {
+async function steady(page: Page, skin: string, { skinKey, seed, fixedRandom }: ThemeDefinition) {
   await page.addInitScript(
     (entries) => {
       try {
@@ -52,9 +52,9 @@ async function steady(page: Page, skin: string, skinKey: string, seed: Readonly<
     Object.entries({ ...seed, [skinKey]: skin, reducedMotion: 'true', 'updates:auto': 'false', ...(LANGUAGE === 'en' ? {} : { language: LANGUAGE }) }),
   )
   await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"))
-  // eX-Zed's Choose Your Fighter picks one of two bottom scenes at random each time it opens (50.8): fixed, so a capture and a compare draw the same one (the desk). Only for eX-Zed,
-  // so Quantum's baseline, which uses no randomness on any screen it captures, is exactly what it was.
-  if (seed['theme'] === 'exzed') await page.addInitScript(() => (Math.random = () => 0.1))
+  // eX-Zed's Choose Your Fighter picks one of two bottom scenes at random each time it opens (50.8; fixed: the desk), and Moebius cuts each window's tape at random (72.3). Not
+  // for Quantum, whose screens use no randomness: its baseline is exactly what it was.
+  if (fixedRandom) await page.addInitScript(() => (Math.random = () => 0.1))
   // Not reachable from here and not what is measured: the community library is only read by Surprise Me (empty here) and the Vault (fixed below).
   await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
   // The List Vault's library is a fixed set, not the live index, whose counts move whenever a list reaches it (BL-182).
@@ -158,7 +158,7 @@ for (const [themeName, theme] of themes) {
       test(`${themeName} / ${skin} / ${state.id}`, async ({ page, browserName }) => {
         if (state.viewport !== undefined) await page.setViewportSize(state.viewport)
         if (mode === 'fit') await page.setViewportSize({ width: Number(size![1]), height: Number(size![2]) })
-        await steady(page, skin, theme.skinKey, theme.seed)
+        await steady(page, skin, theme)
         // eX-Zed's narrow-window notice dismissed with its own button as soon as it is drawn: what is under it can then be reached (H-049).
         if (mode === 'fit' && noNotice) {
           await page.addInitScript(() =>

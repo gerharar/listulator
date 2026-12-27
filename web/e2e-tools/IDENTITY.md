@@ -24,6 +24,8 @@ A compare straight after a capture is zero, for both.
 
 `exzed-x003` was captured at 49.14 and **re-captured on 2026-11-12, after Phase 50 (X-006) and the owner's look** (Checkpoint F): it now holds eX-Zed with its art, the Spectrum border, the Settings row, the picker's scene and tile plates, the category banners and the header's paper cells, the vault door and the Xen and Ikigai bridge tiles. A compare straight after it passes in full (314). X-007 compares against it, so each of its tasks shows only its intended differences; it is re-captured again only after the owner has looked at X-007. One slot (`exzed-1b / list`, Chromium) was captured a second time because the first capture, written during the 3-worker run, differed from every later render by 24 anti-aliased icon pixels. Glemt's wall was replaced afterwards (2026-11-12, design's rebuilt `grey-stones-wall.png`, now the same drawing as Focal's), and Glemt's (`exzed-1b`) 52 slots were re-captured the same day after the owner had looked at it (a capture of that skin alone, one worker); the full compare then passed (314). **From 51.1 (X-007, 2026-11-12) every eX-Zed slot differs from `exzed-x003` on purpose** (kickers are `lab`, so their colour and the border and outline colours that follow `currentColor` differ; disabled controls have a `not-allowed` cursor): X-007's tasks are reviewed per element against it, and it is re-captured once, at Checkpoint H of Phase 51, after the owner's look. Quantum's `x003` is never re-captured for this. **Re-captured at Checkpoint H, 2026-12-02** (on `5ccc110`, after the owner's look; 686 slots); the three compares in a row after it pass in full with the WebKit tolerance below. The baseline before it is kept as `exzed-x003-preH`.
 
+From task 72.3 one baseline holds all three themes (`v3-72.3`: 25 skins); compare against it.
+
 Narrow it with `IDENTITY_THEME=quantum`, `IDENTITY_STATE=list`, `--project=chromium`, `-g "dark-orange"`. Run `compare` straight after a `capture` once:
 that is the check that the baseline is repeatable.
 
@@ -56,7 +58,8 @@ one skin. Subtract Quantum's findings at the same size as well, to see what a th
 
 - A theme or a skin: an entry in `identity/themes.ts`: its skin keys, the preferences that select it (`seed`) and the preference its skin is stored under
   (`skinKey`: Quantum's `skin`, eX-Zed's `exzedSkin`). No state and no capture code changes. `identityThemes.guard.test.ts` (in `npm test`) keeps eX-Zed's
-  and Moebius's lists equal to the app's skins. Moebius has no baseline until task 72.3: compare with `-g "(quantum|exzed) /"`.
+  and Moebius's lists equal to the app's skins.
+  A theme that draws something by chance says `fixedRandom` (eX-Zed, Moebius), or no two captures of it match.
 - A screen: an entry in `identity/states.ts`. One list for every theme, so a new screen is added once. A state only reads; one that has to write
   (a toast, a drag) makes a list of its own with `ownList` and removes it.
 - Routine for a new theme: capture every existing theme at the commit before, add the theme, compare every existing theme (zero difference), then
