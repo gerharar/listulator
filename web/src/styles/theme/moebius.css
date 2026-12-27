@@ -61,3 +61,21 @@ html.theme-moebius {
   --e-knock-meter: 0 0 0 4px var(--c-surface-ground);
   --e-knock-mark: 0 0 0 3px var(--c-surface-ground);
 }
+
+/*
+ * The windows and their stack (71.2, M-006). A window is a ground box with a 2px ink line, an 8px paper mat, a second ink line and plate A printed 6px down and
+ * right, all one shadow that takes no room; covered windows rise 50px a step. The stage leaves 32px above (the mat and a little art), 40px below and 12px a side.
+ */
+html.theme-moebius {
+  --e-layer-rest: 0 0 0 8px var(--mb-paper), 0 0 0 10px var(--mb-ink), 6px 6px 0 10px var(--mb-plateA);
+  --e-layer-covered: var(--e-layer-rest);
+  --stage-gap: 12px;
+  --stage-gap-min: 12px;
+  --stage-top: 32px;
+  --stage-top-stacked: 32px;
+  --stage-bottom: 40px;
+  --peek-rise: 50px;
+  --e-rail-drawer: -2px -2px 0 var(--mb-ink), -2px 2px 0 var(--mb-ink);
+  --o-tape: 0.92;
+  --o-tape-ink: 0.6;
+}

@@ -1,0 +1,97 @@
+/*
+ * Moebius's windows (71.2, design M-006): the covered windows' tabs, the drop, the jump rail as a drawer pulled out of the frame, and the masking tape. The
+ * frame itself and the stack's numbers are values in `moebius.css`. Inert unless `html` carries `theme-moebius`.
+ */
+
+/* A covered window's tab lies flush under the window's line. */
+html.theme-moebius .q-layer-tab {
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0 18px;
+}
+
+/* Opening: the window drops in from where a covered one sits, and plate A prints in as it lands. Quantum's soft shadow would replace the frame on the way. */
+html.theme-moebius:not([data-reduced]) .q-layer.enter {
+  animation:
+    q-drumIn var(--d-drum) var(--ease),
+    mb-plate var(--d-drum) var(--ease);
+}
+@keyframes mb-plate {
+  from {
+    box-shadow:
+      0 0 0 8px var(--mb-paper),
+      0 0 0 10px var(--mb-ink),
+      0 0 0 10px var(--mb-plateA);
+  }
+}
+
+/* The rail outside the window is a drawer pulled out of the frame: it covers the frame's outer ink line where they meet, with the mat and an ink line round its other three sides. */
+html.theme-moebius .q-rail.q-rail-out {
+  top: -2px;
+  bottom: -10px;
+  right: calc(100% + 10px);
+  border: 2px solid var(--mb-paper);
+  border-right: 0;
+  box-shadow: var(--e-rail-drawer);
+}
+
+/* The tape's ends stand outside the window, so the front one does not clip; its body keeps its own scroller. */
+html.theme-moebius .q-layer:not(.covered) {
+  overflow: visible;
+}
+.q-tape {
+  display: none;
+}
+html.theme-moebius .q-tape {
+  display: block;
+  position: absolute;
+  inset: -2px;
+  z-index: 8;
+  pointer-events: none;
+}
+/* A point on each corner of the window, mirrored for the other three, with the strip centred on it. */
+html.theme-moebius .q-tape-corner {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+html.theme-moebius .q-tape-corner[data-corner^='t'] {
+  top: 0;
+}
+html.theme-moebius .q-tape-corner[data-corner^='b'] {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+html.theme-moebius .q-tape-corner[data-corner$='l'] {
+  left: 0;
+}
+html.theme-moebius .q-tape-corner[data-corner$='r'] {
+  right: 0;
+  transform: scaleX(-1);
+}
+html.theme-moebius .q-tape-corner[data-corner='br'] {
+  transform: scale(-1, -1);
+}
+html.theme-moebius .q-tape-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) translate(var(--tape-x), var(--tape-y)) rotate(var(--tape-rot));
+}
+html.theme-moebius .q-tape-strip > i {
+  position: absolute;
+  inset: 0;
+}
+html.theme-moebius .q-tape-strip > .fill {
+  background: var(--mb-tape);
+  opacity: var(--o-tape);
+  -webkit-mask: url('./art/moebius-tape/tape-fill.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./art/moebius-tape/tape-fill.png') 0 0 / 100% 100% no-repeat;
+}
+html.theme-moebius .q-tape-strip > .ink {
+  background: var(--mb-ink);
+  opacity: var(--o-tape-ink);
+  -webkit-mask: url('./art/moebius-tape/tape-ink.png') 0 0 / 100% 100% no-repeat;
+  mask: url('./art/moebius-tape/tape-ink.png') 0 0 / 100% 100% no-repeat;
+}

@@ -64,6 +64,7 @@ import {
 import { parseLayerPath } from './components/quantum/layerStack/layerPath.js'
 import { untitledListLayer } from './components/quantum/layerStack/listLayer.js'
 import { layerGeometry } from './components/quantum/layerStack/layerGeometry.js'
+import { tapeSeed } from './components/quantum/Tape/tapeShape.js'
 import { resolveTabLabel, type LayerDescriptor } from './components/quantum/layerStack/layerStack.js'
 import { useLayerEscape } from './components/quantum/layerStack/useLayerEscape.js'
 
@@ -424,6 +425,7 @@ function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme,
               reach={reach}
               style={{ top, transform, zIndex: 10 + fullIndex, ...(width !== null && { width }), ...cap, ...(inset !== undefined && { '--peek-inset': `${inset}px` }), ...border } as CSSProperties}
               entering={layer.id === layerStack.enteringId}
+              tapeSeed={tapeSeed(layer)}
               covered={!isTop}
               tabLabel={resolveTabLabel(layer.tabLabel)}
               onTabClick={() => layerStack.popToIndex(fullIndex)}

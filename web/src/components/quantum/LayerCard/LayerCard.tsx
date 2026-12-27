@@ -1,3 +1,5 @@
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
+import { Tape } from '../Tape/Tape.js'
 import { Tip } from '../Tooltip/Tip.js'
 import './LayerCard.css'
 import type { CSSProperties, ReactNode } from 'react'
@@ -22,6 +24,8 @@ export interface LayerCardProps {
   style?: CSSProperties
   /** Plays the drum-in (`q-drumIn`/`q-drumShadow`) once, right after this layer was pushed or replaced onto the top. */
   entering?: boolean
+  /** The seed of this layer's tape (Moebius, M-006): drawn on the front window only. */
+  tapeSeed?: number
 }
 
 /**
@@ -39,7 +43,9 @@ export function LayerCard({
   onVeilClick,
   style,
   entering = false,
+  tapeSeed,
 }: LayerCardProps) {
+  const taped = useTheme() === 'moebius' && !covered && tapeSeed !== undefined
   const className = ['q-layer', covered && 'covered', reach && 'reach', entering && 'enter']
     .filter(Boolean)
     .join(' ')
@@ -48,6 +54,7 @@ export function LayerCard({
     <div className={className} style={style}>
       {head !== undefined && <div className="q-layer-head">{head}</div>}
       <div className="q-layer-body">{children}</div>
+      {taped && <Tape seed={tapeSeed} />}
       {covered && (
         <>
           <Tip as="button" className="q-layer-tab" onClick={onTabClick} text={copy.quantum.common.backToLayer}>
