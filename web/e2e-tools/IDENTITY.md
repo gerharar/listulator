@@ -71,6 +71,7 @@ one skin. Subtract Quantum's findings at the same size as well, to see what a th
   different screenshots), so identical CSS would not give identical pixels. Keyframes are therefore not compared; their end states are.
 - **Noise under load.** About one load in ten, a few icon edges still differ by a few levels. A failing comparison is repeated in a fresh page up to twice;
   a state that passes only on a repeat is reported as flaky. A real difference fails every time.
+  Moebius's two bottom pieces of tape are one such speck in Chromium (about 60 pixels, the same dump; 3 shots in 60 of `hover-primary`).
 - **WebKit's rounding.** WebKit draws the progress bar's dither (a `repeating-conic-gradient`) one or two levels off from one render to the next (`#d7`, 215, as 214).
   A screenshot that is not byte for byte its baseline is therefore compared pixel by pixel (`identity/pixels.ts`): it passes when no channel of any pixel is more than
   `PIXEL_TOLERANCE` (2) off **and the dump has no difference**. The dump holds every computed colour exactly, so a colour changed by even one level still fails. A picture
