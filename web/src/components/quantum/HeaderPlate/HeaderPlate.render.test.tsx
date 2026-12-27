@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { HeaderPlate } from './HeaderPlate.js'
+import { ThemeContext } from '../DocumentTheme/ThemeContext.js'
 
 afterEach(cleanup)
 
@@ -27,5 +28,21 @@ describe('HeaderPlate rendering', () => {
 
     expect(plate.className).toContain('q-wash')
     expect(plate.querySelectorAll('i')).toHaveLength(3)
+  })
+})
+
+describe('HeaderPlate under Moebius (71.1)', () => {
+  const inMoebius = (plate: React.ReactElement) => render(<ThemeContext.Provider value="moebius">{plate}</ThemeContext.Provider>)
+
+  it('is the halftone ramp: one empty box, hidden from a screen reader', () => {
+    const { container } = inMoebius(<HeaderPlate side="right" seed={1} marks />)
+    const ramp = container.querySelector('.q-plate.q-ramp')!
+
+    expect(ramp.getAttribute('aria-hidden')).toBe('true')
+    expect(ramp.children).toHaveLength(0)
+  })
+
+  it('draws nothing on a helper sheet or a band, which have no ramp', () => {
+    expect(inMoebius(<HeaderPlate side="left" seed={6} wash />).container.firstChild).toBeNull()
   })
 })

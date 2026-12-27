@@ -1,0 +1,85 @@
+/*
+ * Moebius's window heads (71.1, design M-007): a halftone ramp printed in plate A from the head's top right, and the words knocked out of it, so they read over
+ * any shape, at any length, in any language. Inert unless `html` carries `theme-moebius`.
+ */
+
+/* The ramp. Straight (the default) repeats down; `ramp-slant` and `ramp-sun` on the root, the person's choice (Settings, to come), are drawn once. */
+html.theme-moebius .q-ramp {
+  background: var(--mb-plateA);
+  -webkit-mask: url('./art/moebius-heads/halftone-ramp.png') right top / 1300px 312px repeat-y;
+  mask: url('./art/moebius-heads/halftone-ramp.png') right top / 1300px 312px repeat-y;
+}
+html.theme-moebius.ramp-slant .q-ramp {
+  -webkit-mask: url('./art/moebius-heads/halftone-ramp-slant.png') right top / 1300px 312px no-repeat;
+  mask: url('./art/moebius-heads/halftone-ramp-slant.png') right top / 1300px 312px no-repeat;
+}
+html.theme-moebius.ramp-sun .q-ramp {
+  -webkit-mask: url('./art/moebius-heads/halftone-ramp-sun.png') right top / 1300px 312px no-repeat;
+  mask: url('./art/moebius-heads/halftone-ramp-sun.png') right top / 1300px 312px no-repeat;
+}
+
+/* A head lies on the window's own ground: the knocked-out words are printed in the same colour. */
+html.theme-moebius .q-list-head,
+html.theme-moebius .q-vb-head,
+html.theme-moebius .q-preview-head,
+html.theme-moebius .q-create-head,
+html.theme-moebius .q-picker-head {
+  background: var(--c-surface-ground);
+}
+
+/* Small text: an outline in the ground under its own fill, 4.5px of it showing. */
+html.theme-moebius .q-list-head .q-kicker,
+html.theme-moebius .q-list-description,
+html.theme-moebius .q-desc-toggle,
+html.theme-moebius .q-home-summary,
+html.theme-moebius .q-vb-sub,
+html.theme-moebius .q-preview-head .q-kicker,
+html.theme-moebius .q-preview-summary,
+html.theme-moebius .q-create-sub,
+html.theme-moebius .q-picker-sub {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 9px var(--c-surface-ground);
+}
+
+/*
+ * A title and the progress line: the ground around the whole of it, 9 and 5px sideways and 5 and 4px up and down, so no line's ground clips the tails of the line
+ * above by more than it has to. Drawn as a grid of hard text shadows: design's `drop-shadow` chain looks the same and held Chromium (WebView2) for up to
+ * half a second a frame as a list opened and scrolled.
+ */
+html.theme-moebius .q-list-title,
+html.theme-moebius .q-home-title,
+html.theme-moebius .q-settings-title,
+html.theme-moebius .q-about-title,
+html.theme-moebius .q-vb-title,
+html.theme-moebius .q-preview-title,
+html.theme-moebius .q-create-title,
+html.theme-moebius .q-picker-title {
+  text-shadow: var(--e-knock-title);
+}
+html.theme-moebius .q-list-head .q-progress {
+  text-shadow: var(--e-knock-line);
+}
+/* What a text shadow does not reach gets its ground as a box: the chip beside a title, and the bar. */
+html.theme-moebius :is(.q-list-title, .q-preview-title) .q-status {
+  box-shadow: var(--e-knock-chip);
+}
+html.theme-moebius .q-list-head .q-meter {
+  box-shadow: var(--e-knock-meter);
+}
+/* The curated star and the by-hand mark: their ground is a box as well. */
+html.theme-moebius .q-list-title > :is(.q-star, .q-byhand) {
+  background: var(--c-surface-ground);
+  box-shadow: var(--e-knock-mark);
+}
+html.theme-moebius [role='tooltip'] {
+  text-shadow: none;
+}
+
+/* A button standing in the dots has the window's ground under it; under the pointer and while open, the wash over that ground. The primary button has its own fill. */
+html.theme-moebius :is(.q-list-head, .q-home-head, .q-settings-head, .q-about-head, .q-vb-head, .q-preview-head, .q-create-head, .q-picker-head) :is(.q-icon-btn, .q-btn:not(.primary, .q-desc-toggle)) {
+  background-color: var(--c-surface-ground);
+}
+html.theme-moebius :is(.q-list-head, .q-home-head, .q-settings-head, .q-about-head, .q-vb-head, .q-preview-head, .q-create-head, .q-picker-head)
+  :is(.q-icon-btn, .q-btn:not(.primary, .q-desc-toggle)):is(:hover, [aria-expanded='true']):not(:disabled) {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-surface-ground);
+}

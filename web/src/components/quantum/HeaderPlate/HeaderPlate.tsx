@@ -113,8 +113,11 @@ export interface HeaderPlateProps {
  * `data-theme` — this component only carries `data-side`/`data-marks`/`--sd`.
  */
 export function HeaderPlate({ side, seed, marks = false, wash = false }: HeaderPlateProps) {
+  const theme = useTheme()
   // The plates are Quantum's drawing: eX-Zed's headers are plain (its borders and skin art come from X-006 / X-007), so none is rendered.
-  if (useTheme() === 'exzed') return null
+  if (theme === 'exzed') return null
+  // Moebius (M-007): a halftone ramp in plate A, the same in every head; helper sheets and bands have none. Drawn by `moebius-heads.css`.
+  if (theme === 'moebius') return wash ? null : <span className="q-plate q-ramp" aria-hidden="true" />
 
   const className = ['q-plate', wash && 'q-wash'].filter(Boolean).join(' ')
 
