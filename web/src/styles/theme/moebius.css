@@ -97,3 +97,11 @@ html.theme-moebius {
   --mark: 20px;
   --e-dropline: 0 -1px 0 var(--mb-ink), 0 1px 0 var(--mb-ink);
 }
+
+/* What floats (71.5, M-011): plate A off register, hard-edged; a tooltip prints none, its line carries it. */
+html.theme-moebius {
+  --e-pop: 4px 4px 0 var(--mb-plateA);
+  --e-toast: 4px 4px 0 var(--mb-plateA);
+  --e-sheet: 5px 5px 0 var(--mb-plateA);
+  --e-tooltip: none;
+}

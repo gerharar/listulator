@@ -1,0 +1,37 @@
+/*
+ * Moebius's popovers, sheets, toasts and tooltips (71.5, design M-011: the Popover, Toast and Tooltip cards, "A helper sheet" in Window). Ground, a 2px plate B line and
+ * plate A off register (the `--e-` tokens of `moebius.css`; the line and ground are the roles'). Where they open and what closes them are the app's (H-048, H-050).
+ * Inert unless `html` carries `theme-moebius`.
+ */
+
+/* No tail: a tail reads as a speech bubble. */
+html.theme-moebius .q-pop-tail {
+  display: none;
+}
+
+html.theme-moebius .q-pop {
+  padding: 14px 16px 16px;
+}
+
+html.theme-moebius .q-toast {
+  box-sizing: border-box;
+  min-width: 300px;
+  padding: 10px 12px 10px 16px;
+}
+
+/* The sentence takes the room, so the action stands at the right of the 300px. */
+html.theme-moebius .q-toast > span {
+  flex: 1;
+}
+
+html.theme-moebius .q-sheet-explain {
+  max-width: 572px;
+}
+
+/* Behind a helper sheet the list is overprinted, on the dark skins too. The anchor must not be a layer of its own, or there is nothing under the veil to print onto. */
+html.theme-moebius .q-help-anchor {
+  z-index: auto;
+}
+html.theme-moebius .q-scrim {
+  mix-blend-mode: multiply;
+}
