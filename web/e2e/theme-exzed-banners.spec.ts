@@ -223,8 +223,9 @@ test.describe('the picker’s tiles', () => {
 
   test('only the files a tile names are asked for: Pro Wrestling’s ring-only tile file, never its header file; and in Quantum none, with the line art kept', async ({ page, browser }) => {
     const asked: string[] = []
+    // Pictures only: the dev server also answers an art file's `?url` import (Moebius's masks, 71.7) with a script of the same name.
     page.on('request', (request) => {
-      if (request.url().includes('/theme/art/')) asked.push(request.url().split('/').pop()!.split('?')[0]!)
+      if (request.resourceType() !== 'script' && request.url().includes('/theme/art/')) asked.push(request.url().split('/').pop()!.split('?')[0]!)
     })
     await boot(page)
     await openPicker(page)
@@ -236,7 +237,7 @@ test.describe('the picker’s tiles', () => {
     const quantum = await browser.newPage()
     const askedInQuantum: string[] = []
     quantum.on('request', (request) => {
-      if (request.url().includes('/theme/art/')) askedInQuantum.push(request.url())
+      if (request.resourceType() !== 'script' && request.url().includes('/theme/art/')) askedInQuantum.push(request.url())
     })
     await boot(quantum, { theme: 'quantum' })
     await openPicker(quantum)
