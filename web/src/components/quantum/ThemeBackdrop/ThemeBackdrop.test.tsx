@@ -35,6 +35,14 @@ describe('ThemeBackdrop', () => {
     for (const slot of slots) expect(slot.childNodes, slot.getAttribute('data-slot') ?? '').toHaveLength(0)
   })
 
+  it('is one slot for the skin’s picture in Moebius, hidden from assistive tech, and no Atmosphere (M-005)', () => {
+    const { container } = inTheme('moebius', <ThemeBackdrop skin="moebius-05" />)
+
+    expect([...container.children].map((el) => el.className)).toEqual(['q-backdrop'])
+    expect([...container.querySelectorAll('.q-backdrop > [data-slot]')].map((el) => el.getAttribute('data-slot'))).toEqual(['art'])
+    expect(container.querySelector('.q-backdrop')!.getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('is decoration: hidden from assistive tech', () => {
     const { container } = inTheme('exzed', <ThemeBackdrop />)
 

@@ -12,11 +12,19 @@ import { SkinPicture } from '../SkinPicture/SkinPicture.js'
 export const SLOTS = ['window', 'header', 'bottom', 'sides'] as const
 
 /**
- * What is drawn behind the app shell. Quantum: the `Atmosphere` field and, over it, the skin's picture (H-056, H-058; `skin` is the one shown). eX-Zed: the four slots, empty of content (their art is CSS backgrounds, `exzed-art.css`), and no Atmosphere, whose washes, rings and alpha are Quantum's look. The slots take no space: the wrapper is fixed and click-through
+ * What is drawn behind the app shell. Quantum: the `Atmosphere` field and, over it, the skin's picture (H-056, H-058; `skin` is the one shown). eX-Zed: the four slots, empty of content (their art is CSS backgrounds, `exzed-art.css`), and no Atmosphere, whose washes, rings and alpha are Quantum's look. Moebius: one slot for the skin's picture (`moebius-art.css`), and no Atmosphere either (M-005). The slots take no space: the wrapper is fixed and click-through
  * and each slot is absolute with no content.
  */
 export function ThemeBackdrop({ skin }: { skin?: string }) {
   const theme = useTheme()
+
+  if (theme === 'moebius') {
+    return (
+      <div className="q-backdrop" aria-hidden="true">
+        <div data-slot="art" />
+      </div>
+    )
+  }
 
   if (theme !== 'exzed') {
     return (

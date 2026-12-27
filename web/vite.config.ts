@@ -96,15 +96,15 @@ export default defineConfig({
          * eX-Zed's art (X-006, 50.11; the owner: "Runtime cache is OK"): about 530 KB of pictures (and the finished bar's two SVGs, 57.11b), **not** in the precache, which would make every Quantum user download them for a
          * theme they never pick. They are cached the first time they are drawn (a skin's the first time it is used; the list header, the picker and the vault door likewise) and served
          * from the cache after that. The art is decoration: the layout and the text work without it, so a first offline start in a skin never used online draws without its art, and
-         * that is accepted. The built app's pictures are all under `/assets/` (its icons are in the root); the build never inlines them into the stylesheet (`assetsInlineLimit`).
+         * that is accepted. Moebius's thirteen pictures (70.4, WebP, 7.8 MB together) are cached the same way, one as each skin is first used. The built app's pictures are all under `/assets/` (its icons are in the root); the build never inlines them into the stylesheet (`assetsInlineLimit`).
          */
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/(?:[^/?#]+\.(?:png|svg)|(?:jura|geologica|ibm-plex-mono)-[^/?#]+\.woff2)$/,
+            urlPattern: /\/assets\/(?:[^/?#]+\.(?:png|svg|webp)|(?:jura|geologica|ibm-plex-mono)-[^/?#]+\.woff2)$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'listulator-art',
-              // The files are named by content (a hash), so an old build's pictures only age out: a year, and a ceiling above the 31 there are now.
+              // The files are named by content (a hash), so an old build's pictures only age out: a year, and a ceiling above the 44 pictures and 24 fonts there are now.
               expiration: { maxEntries: 96, maxAgeSeconds: 365 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [200] },
             },

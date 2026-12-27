@@ -1,0 +1,61 @@
+/*
+ * Moebius's skin art (70.4, M-005): one 2560 x 1600 picture a skin, drawn as a CSS background so that only the skin in force is asked for (the other skins' rules never match).
+ * It covers the whole height of the app, the header's band over its top, up to `--app-max` wide and centred; beyond that, plain paper. No Atmosphere: that is Quantum's.
+ * moebiusArt.guard.test.ts pins the rules and the checksum of every file (the design system's, `1798285540-e91f`).
+ */
+html.theme-moebius {
+  --app-max: 2560px;
+}
+html.theme-moebius .q-backdrop {
+  background: var(--c-header-ground);
+}
+html.theme-moebius .q-backdrop > [data-slot='art'] {
+  top: 0;
+  bottom: 0;
+  left: calc((100% - min(100%, var(--app-max))) / 2);
+  width: min(100%, var(--app-max));
+  background-color: var(--c-stage-ground);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+html.theme-moebius[data-theme='moebius-01'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s01-deus.webp');
+}
+html.theme-moebius[data-theme='moebius-02'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s02-stasis.webp');
+}
+html.theme-moebius[data-theme='moebius-03'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s03-hurlant.webp');
+}
+html.theme-moebius[data-theme='moebius-04'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s04-blade.webp');
+}
+html.theme-moebius[data-theme='moebius-05'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s05-cell.webp');
+}
+html.theme-moebius[data-theme='moebius-06'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s06-derelict.webp');
+}
+html.theme-moebius[data-theme='moebius-07'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s07-trench.webp');
+}
+html.theme-moebius[data-theme='moebius-08'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s08-venus.webp');
+}
+html.theme-moebius[data-theme='moebius-09'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s09-slumber.webp');
+}
+html.theme-moebius[data-theme='moebius-10'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s10-ochros.webp');
+}
+html.theme-moebius[data-theme='moebius-11'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s11-nox.webp');
+}
+html.theme-moebius[data-theme='moebius-12'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s12-altair.webp');
+}
+html.theme-moebius[data-theme='moebius-13'] .q-backdrop > [data-slot='art'] {
+  background-image: url('./art/moebius/s13-barren.webp');
+}

@@ -347,11 +347,11 @@ export function literalTypeDeclarations(rules) {
     )
 }
 
-/** What `--type-literals` prints: the literals of every Quantum stylesheet (the token files and eX-Zed's own are not Quantum's rules). */
+/** What `--type-literals` prints: the literals of every Quantum stylesheet (the token files and eX-Zed's and Moebius's own are not Quantum's rules). */
 export function quantumTypeLiterals() {
   const all = stylesheets().sort().flatMap((path) => parseRules(readFileSync(join(SRC, path), 'utf8'), path))
 
-  return literalTypeDeclarations(all.filter((rule) => !TOKEN_FILES.has(rule.file) && !isExzedFile(rule.file)))
+  return literalTypeDeclarations(all.filter((rule) => !TOKEN_FILES.has(rule.file) && !isExzedFile(rule.file) && !isMoebiusFile(rule.file)))
 }
 
 // ---- 59.0: Quantum's type, mapped onto H-038's ten roles --------------------------------------------------------------------------------------------------------
@@ -515,6 +515,7 @@ export function tokensOf(path) {
 
 export const TOKEN_FILES = new Set(['styles/quantum/tokens.css', 'styles/theme/contract.css'])
 export const isExzedFile = (path) => /^styles\/theme\/exzed[\w-]*\.css$/.test(path)
+export const isMoebiusFile = (path) => /^styles\/theme\/moebius[\w-]*\.css$/.test(path)
 const kinds = ['T', 'A', 'A=', 'B']
 const row = (cells) => `| ${cells.join(' | ')} |`
 
@@ -537,7 +538,7 @@ export function report() {
   const sorted = classify(exzedRules, quantumRules)
   const tokens = { ...tokensOf('styles/quantum/tokens.css'), ...tokensOf('styles/theme/contract.css') }
   const literals = quantumLiterals(
-    quantumRules.filter((rule) => !isExzedFile(rule.file)).map((rule) => ({ ...rule, selector: topLevel(rule.selector).filter((s) => !namesTheme(s)).join(', ') })),
+    quantumRules.filter((rule) => !isExzedFile(rule.file) && !isMoebiusFile(rule.file)).map((rule) => ({ ...rule, selector: topLevel(rule.selector).filter((s) => !namesTheme(s)).join(', ') })),
     tokens,
   )
 

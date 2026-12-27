@@ -1,0 +1,52 @@
+/*
+ * Moebius's header (70.4, M-005, card Header): a 56px paper band with a 2px ink line under it, its content lined up with the window's sides; icon buttons
+ * with no edge, in ink, and an ink focus ring (plate A hardly shows on paper). The wordmark is Jura 22px, LIST reversed out of an ink block. The skin button's
+ * own drawing and its menu are 72.1's.
+ */
+html.theme-moebius {
+  --header-h: 56px;
+  /* The window's own side: the stage's gap (App.css), or half of what the window's clamp leaves (LayerCard.css), whichever is more. */
+  --header-gutter: max(
+    max(var(--stage-gap-min), min(var(--stage-gap), calc((100% - var(--layer-min)) / 2))),
+    calc((100% - clamp(var(--layer-min), calc(100% - var(--layer-margin)), var(--layer-max))) / 2)
+  );
+}
+html.theme-moebius .q-appheader {
+  height: var(--header-h);
+  padding-block: 0;
+  border-bottom-color: var(--c-header-ink);
+}
+html.theme-moebius .q-appheader .tools {
+  gap: 4px;
+}
+/* The header's ink is for the paper only: an icon button in a window takes the icon colour, or it would be dark on dark. The rest of its drawing is 71.3's. */
+html.theme-moebius .q-icon-btn:not(.rail) {
+  color: var(--c-icon-ink);
+}
+html.theme-moebius .q-appheader .q-icon-btn {
+  color: var(--c-header-ink);
+}
+html.theme-moebius .q-appheader .q-icon-btn,
+html.theme-moebius .q-appheader .q-skin-btn {
+  border-color: transparent;
+}
+html.theme-moebius .q-appheader .q-skin-caret {
+  color: var(--c-header-ink);
+}
+html.theme-moebius .q-appheader :focus-visible {
+  outline-color: var(--c-header-ink);
+}
+html.theme-moebius .q-appheader .q-wordmark {
+  gap: 2px;
+  font: 600 22px/1 var(--font-title);
+  letter-spacing: 0.08em;
+  color: var(--c-header-ink);
+}
+html.theme-moebius .q-appheader .q-wordmark > b {
+  padding: 6px 8px 5px;
+  background: var(--c-header-ink);
+  color: var(--c-header-ground);
+}
+html.theme-moebius .q-appheader .q-wordmark > span {
+  padding: 6px 4px 5px;
+}
