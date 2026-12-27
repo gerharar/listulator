@@ -1,0 +1,97 @@
+/*
+ * Moebius's screens (71.7, design M-013: the Tile and Band cards, List Vault): New List, the List Vault and the update block. The bands are the app's Banner,
+ * already the ground over a plate B rule by its roles. Inert unless `html` carries `theme-moebius`.
+ */
+
+/* New List: 118px tiles in four columns, down to two at 220px each. A used category is told by its edge alone. */
+html.theme-moebius .q-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 36px) / 4)), 1fr));
+}
+html.theme-moebius .q-tile {
+  min-height: 118px;
+  padding: 12px 14px;
+  gap: 8px;
+  border-color: var(--c-toggle-line);
+  background: var(--c-surface-ground);
+}
+html.theme-moebius .q-tile.used {
+  border-color: var(--c-rule-line);
+}
+html.theme-moebius .q-tile:hover {
+  border-color: var(--c-pick-line);
+  background: var(--c-pick-ground);
+}
+/* The category's art: a single-ink mask at the bottom right, filled with plate B, plate A under the pointer. */
+html.theme-moebius .q-tile-mask {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  height: 100%;
+  background: var(--mb-plateB);
+  -webkit-mask: var(--art) right bottom / contain no-repeat;
+  mask: var(--art) right bottom / contain no-repeat;
+  pointer-events: none;
+}
+html.theme-moebius .q-tile:hover .q-tile-mask {
+  background: var(--mb-plateA);
+}
+html.theme-moebius .q-tile-src {
+  color: var(--c-text-2-ink);
+  text-transform: uppercase;
+}
+
+/* The List Vault section under the tiles. */
+html.theme-moebius .q-vault {
+  border-top-color: var(--c-line-line);
+}
+html.theme-moebius .q-vault-line {
+  max-width: 720px;
+}
+html.theme-moebius .q-vault-card {
+  padding: 10px 12px;
+}
+
+/* A band. */
+html.theme-moebius .q-banner {
+  padding-block: 10px;
+}
+
+/* The List Vault: a category's count is plain, and the door stands where Quantum has its drawing. */
+html.theme-moebius .q-vb-count {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html.theme-moebius .q-vb-count:empty {
+  min-width: 26px;
+}
+html.theme-moebius .q-vb-door {
+  flex: none;
+  width: 300px;
+  height: 300px;
+  background: var(--mb-plateB);
+  -webkit-mask: url('./art/moebius-vault/vault-door.png') center / contain no-repeat;
+  mask: url('./art/moebius-vault/vault-door.png') center / contain no-repeat;
+}
+
+/* The update block: ground2, a plate B line, and the halftone ramp mirrored behind its words. */
+html.theme-moebius .q-about-update-block {
+  border-color: var(--c-line-line);
+}
+html.theme-moebius .q-about-update-block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mb-plateA);
+  opacity: var(--o-ramp);
+  -webkit-mask: url('./art/moebius-heads/halftone-ramp.png') left top / 1000px 240px repeat-y;
+  mask: url('./art/moebius-heads/halftone-ramp.png') left top / 1000px 240px repeat-y;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+html.theme-moebius .q-about-failed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

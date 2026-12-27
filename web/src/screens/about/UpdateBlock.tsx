@@ -7,6 +7,8 @@ import type { UpdateCheckState, UpdatePhase } from '../../lib/appUpdate.js'
 import { CHANGELOG_URL } from '../../lib/dataSources.js'
 import { copy } from '../../locale/index.js'
 import { ThemedIcon } from '../../components/quantum/PixelIcon/PixelIcon.js'
+import { RoundGlyph } from '../../components/quantum/RoundGlyph/RoundGlyph.js'
+import { useTheme } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 
 /** What the block is showing. */
 export type UpdateBlockState = UpdateCheckState
@@ -125,12 +127,22 @@ export function UpdateBlock({ state, current, next, onCheck, onDownload, platfor
   const busy = disabled
   // The version line shows the update's version from the offer on, and keeps it after a failed install.
   const showsNext = state === 'available' || state === 'installError' || state === 'installStuck' || (state !== undefined && inProgress(state))
+  // Moebius (M-013, the Band card): a failed state's sentence starts with the (!) disc; never red, no bar.
+  const banged = useTheme() === 'moebius' && (state === 'error' || state === 'installError' || state === 'installStuck')
+  const line = state !== undefined && <Stack active={state} variants={STATES.map((key) => ({ key, text: updateStatusText(key) }))} />
 
   return (
     <div className="q-about-update-block">
       <HeaderPlate side="left" seed={6} wash />
       <div className="q-about-update-text" role="status">
-        {state !== undefined && <Stack active={state} variants={STATES.map((key) => ({ key, text: updateStatusText(key) }))} />}
+        {banged ? (
+          <span className="q-about-failed">
+            <RoundGlyph mark="!" fallback={null} />
+            {line}
+          </span>
+        ) : (
+          line
+        )}
         {/* The arrow line is always in the page, so its width is already reserved when an update turns up; without a known version it holds a stand-in of the same length. The changelog link rides in each variant, so it follows the version shown with no gap (owner, 2026-10-05); the hidden copy is invisible, so neither seen, read out nor focused. */}
         <span className="q-about-version-line">
           <span className="q-about-stack">

@@ -78,6 +78,8 @@ html.theme-moebius {
   --e-rail-drawer: -2px -2px 0 var(--mb-ink), -2px 2px 0 var(--mb-ink);
   --o-tape: 0.92;
   --o-tape-ink: 0.6;
+  /* The halftone ramp on the update block (M-013). */
+  --o-ramp: 0.55;
 }
 
 /*

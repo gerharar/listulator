@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { Banner } from './Banner.js'
+import { ThemeContext } from '../DocumentTheme/ThemeContext.js'
 
 afterEach(cleanup)
 
@@ -74,5 +75,23 @@ describe('Banner', () => {
     )
 
     expect((screen.getByRole('button', { name: /Update List|Updating/ }) as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+/** Task 71.7 (M-013, the Band card): every button in a Moebius band is secondary; the other themes keep their ghost Dismiss. */
+describe('Banner in Moebius', () => {
+  it.each([
+    ['moebius', false],
+    ['quantum', true],
+  ] as const)('%s: Dismiss is ghost: %s', (theme, ghost) => {
+    render(
+      <ThemeContext.Provider value={theme}>
+        <Banner onDismiss={vi.fn()} dismissLabel="Dismiss">
+          <span>News</span>
+        </Banner>
+      </ThemeContext.Provider>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Dismiss' }).classList.contains('ghost')).toBe(ghost)
   })
 })

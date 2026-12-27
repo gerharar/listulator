@@ -633,3 +633,16 @@ describe('CategoryPicker: the category banners (X-006, eX-Zed only)', () => {
     for (const tile of tiles()) expect(tile.querySelector('.q-category-art')).not.toBeNull()
   })
 })
+
+describe('CategoryPicker in Moebius (71.7, M-013)', () => {
+  it('each tile draws its own mask and neither Quantum’s line art nor a banner; a category with no art is a plain tile', async () => {
+    vi.mocked(api.lists).mockResolvedValue([])
+    renderPicker([...REGISTRY, mediaType({ key: 'podcast', label: 'Podcasts', sortOrder: 110, sourceName: undefined })], { theme: 'moebius' })
+    await waitFor(() => expect(tiles()).toHaveLength(4))
+
+    expect(document.querySelectorAll('.q-tile-mask')).toHaveLength(3)
+    expect(document.querySelector('.q-category-art, .q-catbanner')).toBeNull()
+    const podcast = tiles().find((tile) => within(tile).queryByText('Podcasts'))!
+    expect(podcast.querySelector('.q-tile-mask')).toBeNull()
+  })
+})

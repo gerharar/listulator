@@ -702,3 +702,13 @@ describe('VaultBrowser: the vault door (X-006, eX-Zed only)', () => {
     expect(door()).toBeNull()
   })
 })
+
+describe('VaultBrowser: the vault door in Moebius (71.7, M-013)', () => {
+  it('draws the door, not Quantum’s line drawing', async () => {
+    mount({ entries: LIBRARY, reachable: true }, 'moebius')
+    await waitFor(() => expect(screen.getByText(en.quantum.vaultBrowser.chooseTitle)).toBeTruthy())
+
+    expect(document.querySelector('.q-vb-door')).not.toBeNull()
+    expect(document.querySelector('.q-vb-art')).toBeNull()
+  })
+})

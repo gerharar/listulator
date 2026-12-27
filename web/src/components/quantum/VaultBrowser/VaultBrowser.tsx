@@ -331,8 +331,8 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
             </div>
           ) : (
             <div className="q-vb-empty">
-              {/* X-006: eX-Zed's door (a raster mask the stylesheet draws) in place of Quantum's line drawing. */}
-              {theme === 'exzed' ? (
+              {/* X-006, M-013: eX-Zed's and Moebius's doors (raster masks their stylesheets draw) in place of Quantum's line drawing. */}
+              {theme === 'exzed' || theme === 'moebius' ? (
                 <span className="q-vb-door" aria-hidden="true" />
               ) : (
                 <span className="q-vb-art" aria-hidden="true">

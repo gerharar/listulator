@@ -1,6 +1,7 @@
 import './Banner.css'
 import type { ReactNode } from 'react'
 import { Button } from '../Button/Button.js'
+import { useTheme } from '../DocumentTheme/ThemeContext.js'
 
 export interface BannerProps {
   /** The one sentence — a bold name inside 400 prose. Composed by the caller: Home links several updated lists, a list links one. */
@@ -16,6 +17,9 @@ export interface BannerProps {
 
 /** A full-width line under a header, for news about the content — optional, dismissible, never blocking (design-system/components/Banner). */
 export function Banner({ children, onDismiss, dismissLabel, actionVariant = 'ghost', action }: BannerProps) {
+  // Every button in a Moebius band is secondary (M-013, the Band card).
+  const dismissVariant = useTheme() === 'moebius' ? 'secondary' : actionVariant
+
   return (
     <div className="q-banner">
       <span>{children}</span>
@@ -25,7 +29,7 @@ export function Banner({ children, onDismiss, dismissLabel, actionVariant = 'gho
             {action.label}
           </Button>
         )}
-        <Button variant={actionVariant} size="sm" onClick={onDismiss}>
+        <Button variant={dismissVariant} size="sm" onClick={onDismiss}>
           {dismissLabel}
         </Button>
       </div>

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { setActiveLanguage } from '../../locale/index.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
+import { ThemeContext } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { UpdateBlock, showsUpdateNotice, updateNoticeText, type UpdateBlockState, type UpdatePlatform } from './UpdateBlock.js'
 
 afterEach(() => {
@@ -312,5 +313,29 @@ describe('the notice row (canvas H-017): the window will close and reopen', () =
     agent.mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36')
     expect(updateNoticeText()).toBe('Listulator will close for up to 15 seconds, then reopen by itself.')
     agent.mockRestore()
+  })
+})
+
+/** Task 71.7 (M-013, the Band card): in Moebius a failed state's sentence starts with the (!) disc; nothing else changes, and the other themes have no disc. */
+describe('the (!) disc of a failed update', () => {
+  const block = (theme: 'quantum' | 'moebius', state: UpdateBlockState) =>
+    render(
+      <ThemeContext.Provider value={theme}>
+        <OverlayManagerProvider>
+          <UpdateBlock state={state} current="1.0.0" next="1.1.0" />
+        </OverlayManagerProvider>
+      </ThemeContext.Provider>,
+    ).container.querySelector('.q-gl.bang')
+
+  it.each(['error', 'installError', 'installStuck'] as const)('Moebius: %s has it', (state) => {
+    expect(block('moebius', state)).not.toBeNull()
+  })
+
+  it.each(['latest', 'checking', 'available', 'downloading', 'installing', 'restarting'] as const)('Moebius: %s has none', (state) => {
+    expect(block('moebius', state)).toBeNull()
+  })
+
+  it('Quantum has none', () => {
+    expect(block('quantum', 'error')).toBeNull()
   })
 })
