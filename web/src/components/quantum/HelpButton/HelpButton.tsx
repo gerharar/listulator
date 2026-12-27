@@ -1,4 +1,5 @@
 import './HelpButton.css'
+import { RoundGlyph } from '../RoundGlyph/RoundGlyph.js'
 import { useState } from 'react'
 import { CircleHelp } from 'lucide-react'
 import { copy } from '../../../locale/index.js'
@@ -43,7 +44,7 @@ export function HelpButton({ label, text }: HelpButtonProps) {
         aria-expanded={anchor !== null}
         onClick={(event) => (anchor ? close() : setAnchor(event.currentTarget))}
       >
-        <ThemedIcon name="help" fallback={<CircleHelp size={14} strokeWidth={1.8} aria-hidden="true" />} />
+        <ThemedIcon name="help" fallback={<RoundGlyph mark="?" fallback={<CircleHelp size={14} strokeWidth={1.8} aria-hidden="true" />} />} />
       </Tip>
       {anchor && (
         <Popover open anchorEl={anchor} onDismiss={close} width={width} label={label}>

@@ -1,4 +1,5 @@
 import './ErrorBlock.css'
+import { RoundGlyph } from '../RoundGlyph/RoundGlyph.js'
 import type { ReactNode } from 'react'
 import { Button } from '../Button/Button.js'
 
@@ -28,7 +29,10 @@ export interface ErrorBlockProps {
 export function ErrorBlock({ headline, explanation, note, action }: ErrorBlockProps) {
   return (
     <div className="q-error-block">
-      <b>{headline}</b>
+      <b>
+        <RoundGlyph mark="!" fallback={null} />
+        {headline}
+      </b>
       {explanation && <p>{explanation}</p>}
       {note && <p>{note}</p>}
       {action && (

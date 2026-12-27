@@ -1,4 +1,5 @@
 import './ApiKeysSection.css'
+import { RoundGlyph } from '../../components/quantum/RoundGlyph/RoundGlyph.js'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { CircleAlert, CircleHelp } from 'lucide-react'
 import { copy } from '../../locale/index.js'
@@ -138,7 +139,7 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
           text={text.infoLabel}
           onClick={(event) => onInfo(event.currentTarget)}
         >
-          <ThemedIcon name="help" fallback={<CircleHelp size={14} strokeWidth={1.8} aria-hidden="true" />} />
+          <ThemedIcon name="help" fallback={<RoundGlyph mark="?" fallback={<CircleHelp size={14} strokeWidth={1.8} aria-hidden="true" />} />} />
         </Tip>
       </div>
       <div className="q-key-fields" {...(wrapped.field === undefined ? {} : { style: { width: wrapped.field } })}>

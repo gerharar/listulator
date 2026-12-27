@@ -1,4 +1,5 @@
 import { CircleAlert } from 'lucide-react'
+import { RoundGlyph } from '../RoundGlyph/RoundGlyph.js'
 import './Field.css'
 
 /**
@@ -15,7 +16,7 @@ export interface FieldMessageProps {
 export function FieldMessage({ id, text }: FieldMessageProps) {
   return (
     <span id={id} role="alert" className="q-field-msg">
-      <CircleAlert size={14} strokeWidth={2} aria-hidden="true" />
+      <RoundGlyph mark="!" fallback={<CircleAlert size={14} strokeWidth={2} aria-hidden="true" />} />
       <span>{text}</span>
     </span>
   )

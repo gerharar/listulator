@@ -1,4 +1,5 @@
 import './ErrorStrip.css'
+import { RoundGlyph } from '../RoundGlyph/RoundGlyph.js'
 import { copy } from '../../../locale/index.js'
 import { Button } from '../Button/Button.js'
 
@@ -16,6 +17,7 @@ export interface ErrorStripProps {
 export function ErrorStrip({ message, onRetry, onDismiss }: ErrorStripProps) {
   return (
     <div className="q-error-strip" role="alert">
+      <RoundGlyph mark="!" fallback={null} />
       <span>{message}</span>
       <Button size="sm" onClick={onRetry}>
         {copy.quantum.search.retry}

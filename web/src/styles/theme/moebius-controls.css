@@ -1,0 +1,108 @@
+/*
+ * Moebius's controls (71.3, design M-008: the Button, Toolbar, Field, Link and Glyph cards). Sizes and structure are Quantum's; the colours are the roles of
+ * `moebius-tokens.css`; this is what neither of the two gives. Inert unless `html` carries `theme-moebius`.
+ */
+
+/* One primary a screen, and Delete's final confirm: an ink keyline, the colour printed off register, paper under the pointer. */
+html.theme-moebius .q-btn.primary {
+  border-color: var(--c-primary-ink);
+  box-shadow: var(--e-button);
+}
+html.theme-moebius .q-btn.danger {
+  border-color: var(--c-danger-ink);
+  box-shadow: var(--e-button-danger);
+}
+html.theme-moebius .q-btn:is(.primary, .danger):where(:not(:disabled)):hover {
+  background: var(--mb-paper);
+}
+html.theme-moebius .q-btn:is(.primary, .danger):disabled {
+  box-shadow: none;
+}
+
+/* A square button is the ground with a `text2` edge; the header's have none (`moebius-header.css`), and a row's icon is bare. */
+html.theme-moebius .q-icon-btn:not(.row, .q-appheader *) {
+  border-color: var(--c-rule-line);
+  background-color: var(--c-surface-ground);
+}
+html.theme-moebius .q-icon-btn:not(.row, .q-appheader *):where(:not(:disabled)):is(:hover, [aria-expanded='true']) {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-surface-ground);
+  color: var(--c-icon-hover);
+}
+html.theme-moebius .q-icon-btn.rail {
+  color: var(--c-control-ink);
+}
+
+/* The strip's rule is plate B. In a head, an unchosen tab has ground under its words, or the ramp's dots would run through them. */
+html.theme-moebius .q-tabs,
+html.theme-moebius .q-create-head {
+  border-bottom-color: var(--c-line-line);
+}
+html.theme-moebius :is(.q-create-head, .q-vb-head, .q-preview-head) .q-tabs button:not([aria-selected='true']) {
+  background-color: var(--c-surface-ground);
+}
+html.theme-moebius :is(.q-create-head, .q-vb-head, .q-preview-head) .q-tabs button:not([aria-selected='true']):where(:not(:disabled)):hover {
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-surface-ground);
+}
+
+/* A checked box has an ink keyline; the "some done" dash sits in the middle of a 16px interior. */
+html.theme-moebius .q-done[aria-checked='true'] > span {
+  border-color: var(--c-check-line);
+}
+html.theme-moebius .q-done[aria-checked='mixed'] > span::after {
+  left: 3px;
+  top: 7px;
+}
+
+/* A wrong value changes the line's colour only: the line is 2px already, so the padding stays the one at rest. */
+html.theme-moebius .q-input[aria-invalid='true'] {
+  padding: 0 13px;
+}
+html.theme-moebius textarea.q-input[aria-invalid='true'] {
+  padding: 11px 13px;
+}
+html.theme-moebius .q-input.sm[aria-invalid='true'] {
+  padding: 0 11px;
+}
+html.theme-moebius .q-input.key[aria-invalid='true'] {
+  padding: 0 36px 0 11px;
+}
+html.theme-moebius .q-combo-list li.none .q-combo-text {
+  color: var(--c-muted-ink);
+  font-style: italic;
+}
+
+/* A web link's underline is 2px; its colours are the roles'. */
+html.theme-moebius a {
+  text-decoration-thickness: 2px;
+}
+
+/* More / Less is a text button: `text2`, `text` under the pointer, no wash. */
+html.theme-moebius .q-list-desc .q-btn.q-desc-toggle {
+  color: var(--c-text-2-ink);
+}
+html.theme-moebius .q-list-desc .q-btn.q-desc-toggle:where(:not(:disabled)):hover {
+  background: transparent;
+  color: var(--c-text-ink);
+}
+
+/* The three round glyphs: a 2px ring in the control's own ink; (!) is a plate A disc with an ink ring and mark, and is not a button. */
+html.theme-moebius .q-gl {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font: 600 11px/1 var(--font-sans);
+}
+html.theme-moebius .q-gl.bang {
+  border-color: var(--c-primary-ink);
+  background: var(--c-accent-ink);
+  color: var(--c-primary-ink);
+}
+html.theme-moebius .q-error-block .q-gl {
+  margin-right: 8px;
+  vertical-align: middle;
+}

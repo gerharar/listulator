@@ -1,4 +1,5 @@
 import './AppHeader.css'
+import { RoundGlyph } from '../RoundGlyph/RoundGlyph.js'
 import { useEffect, useRef, useState } from 'react'
 import { CircleHelp, Power, Settings } from 'lucide-react'
 import { IconButton } from '../Button/Button.js'
@@ -46,7 +47,7 @@ export function AppHeader({ skin, onSkinChange, exzedSkin, onExzedSkinChange, on
           <ThemedIcon name="settings" fallback={<Settings width={17} height={17} strokeWidth={1.9} aria-hidden="true" />} />
         </IconButton>
         <IconButton label={copy.quantum.appHeader.about} onClick={onAbout} {...wait}>
-          <ThemedIcon name="help" fallback={<CircleHelp width={17} height={17} strokeWidth={1.8} aria-hidden="true" />} />
+          <ThemedIcon name="help" fallback={<RoundGlyph mark="?" fallback={<CircleHelp width={17} height={17} strokeWidth={1.8} aria-hidden="true" />} />} />
         </IconButton>
         {quit && <QuitButton quit={quit} run={run} />}
       </div>

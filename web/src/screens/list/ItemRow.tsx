@@ -1,4 +1,5 @@
 import './Spine.css'
+import { RoundGlyph } from '../../components/quantum/RoundGlyph/RoundGlyph.js'
 import { memo, useRef, type AnchorHTMLAttributes, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { ArrowUpRight, Info, Pencil, Plus, Trash2 } from 'lucide-react'
 import { approximateDecade, formatYear } from '../../../../server/src/catalog/years.js'
@@ -231,7 +232,7 @@ function ItemRowView({
             title={noteMatch ? (noteMatch === 'mine' ? text.yourNoteMatches : text.curatorNoteMatches) : noteLabel}
             onClick={act(onInfo)}
           >
-            <Info width={15} height={15} strokeWidth={1.8} aria-hidden="true" />
+            <RoundGlyph mark="i" fallback={<Info width={15} height={15} strokeWidth={1.8} aria-hidden="true" />} />
           </IconButton>
         )}
         <IconButton size="row" className="edit" label={text.edit(item.title)} onClick={act(onEdit)}>

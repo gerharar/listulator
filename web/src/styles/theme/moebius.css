@@ -79,3 +79,14 @@ html.theme-moebius {
   --o-tape: 0.92;
   --o-tape-ink: 0.6;
 }
+
+/*
+ * The controls (71.3, M-008): every line is 2px, the chosen tab's edge too, and a primary or danger button prints its own colour 3px off register. The drawing
+ * itself is `moebius-controls.css`.
+ */
+html.theme-moebius {
+  --line-w: 2px;
+  --e-selected-tab: inset 0 2px 0 var(--c-selected-line), inset 2px 0 0 var(--c-selected-line), inset -2px 0 0 var(--c-selected-line), 0 2px 0 var(--c-selected-line);
+  --e-button: 3px 3px 0 color-mix(in srgb, var(--mb-plateA) 55%, var(--mb-ink));
+  --e-button-danger: 3px 3px 0 color-mix(in srgb, var(--mb-danger) 55%, var(--mb-ink));
+}
