@@ -1,8 +1,7 @@
 /*
  * Pick a Category (design-system/components/CategoryTile, task 10.11).
  * Tile rules are ported from the design system's bundle.css; the art is
- * `CategoryArt` (task 10.4), which positions itself, so no `.q-tile-art`
- * rules here.
+ * `CategoryArt`, whose stylesheet places and colours it (H-059).
  */
 .q-picker {
   display: flex;
@@ -116,7 +115,7 @@
   font: var(--type-meta) var(--font-mono);
   color: var(--c-muted-ink);
 }
-/* Chips by kind (H-044): the count and "Free key needed" are facts, a quiet fill with no edge, 22 tall. The key chip sits over the tile's line art (H-018), so its fill is drawn on the card colour: the same look as a fact on a layer, but opaque. */
+/* Chips by kind (H-044): the count and "Free key needed" are facts, a quiet fill with no edge, 22 tall. The key chip's fill is drawn on the card colour (H-018): the same look as a fact on a layer, but opaque. On a Quantum tile both chips are (H-059, art/CategoryArt.css). */
 .q-count-chip,
 .q-key-chip {
   flex: none;

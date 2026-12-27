@@ -128,10 +128,10 @@ describe('CategoryPicker', () => {
     expect(tiles()).toHaveLength(13)
     const tile = tiles().at(-1)!
     expect(within(tile).getByText('Podcasts')).not.toBeNull()
-    // The fallback art box renders, holding no drawing (no code change needed for a new key).
-    const art = tile.querySelector('.q-category-art')
+    // The art box renders, holding no drawing (no code change needed for a new key).
+    const art = tile.querySelector('.q-tile-art')
     expect(art).not.toBeNull()
-    expect(art?.querySelectorAll('path')).toHaveLength(0)
+    expect(art?.querySelector('svg')).toBeNull()
   })
 
   it('a library-only category’s footer names the community library (F9)', async () => {
@@ -602,7 +602,7 @@ describe('CategoryPicker: the category banners (X-006, eX-Zed only)', () => {
     await waitFor(() => expect(tiles()).toHaveLength(3))
 
     for (const tile of tiles()) {
-      expect(tile.querySelector('.q-category-art'), 'no line art under eX-Zed').toBeNull()
+      expect(tile.querySelector('.q-tile-art'), 'no line art under eX-Zed').toBeNull()
       expect(tile.querySelectorAll('.q-catbanner'), 'one banner').toHaveLength(1)
     }
     const wrestling = tiles().find((tile) => within(tile).queryByText('Pro Wrestling'))!
@@ -620,7 +620,7 @@ describe('CategoryPicker: the category banners (X-006, eX-Zed only)', () => {
 
     const podcast = tiles().find((tile) => within(tile).queryByText('Podcasts'))!
     expect(podcast.querySelector('.q-catbanner')).toBeNull()
-    expect(podcast.querySelector('.q-category-art')).toBeNull()
+    expect(podcast.querySelector('.q-tile-art')).toBeNull()
     expect(within(podcast).getByText('Podcasts')).not.toBeNull()
   })
 
@@ -630,7 +630,7 @@ describe('CategoryPicker: the category banners (X-006, eX-Zed only)', () => {
     await waitFor(() => expect(tiles()).toHaveLength(3))
 
     expect(document.querySelector('.q-catbanner')).toBeNull()
-    for (const tile of tiles()) expect(tile.querySelector('.q-category-art')).not.toBeNull()
+    for (const tile of tiles()) expect(tile.querySelector('.q-tile-art svg')).not.toBeNull()
   })
 })
 
@@ -641,7 +641,7 @@ describe('CategoryPicker in Moebius (71.7, M-013)', () => {
     await waitFor(() => expect(tiles()).toHaveLength(4))
 
     expect(document.querySelectorAll('.q-tile-mask')).toHaveLength(3)
-    expect(document.querySelector('.q-category-art, .q-catbanner')).toBeNull()
+    expect(document.querySelector('.q-tile-art, .q-catbanner')).toBeNull()
     const podcast = tiles().find((tile) => within(tile).queryByText('Podcasts'))!
     expect(podcast.querySelector('.q-tile-mask')).toBeNull()
   })

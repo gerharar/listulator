@@ -244,7 +244,7 @@ test.describe('the picker’s tiles', () => {
     await quantum.waitForLoadState('networkidle')
     expect(askedInQuantum.filter((url) => [...bannerFiles].some((name) => url.includes(`/${name}`)))).toEqual([])
     expect(await quantum.locator('.q-catbanner').count()).toBe(0)
-    expect(await quantum.locator('.q-category-art').count()).toBe(12)
+    expect(await quantum.locator('.q-tile-art').count()).toBe(12)
     await quantum.close()
   })
 
@@ -264,7 +264,7 @@ test.describe('the picker’s tiles', () => {
     const podcast = page.locator('.q-tile', { hasText: 'Podcasts' })
     await expect(podcast).toHaveCount(1)
     expect(await podcast.locator('.q-catbanner').count()).toBe(0)
-    expect(await podcast.locator('.q-category-art').count()).toBe(0)
+    expect(await podcast.locator('.q-tile-art').count()).toBe(0)
     expect(await podcast.evaluate((element) => [...element.children].map((child) => child.className))).not.toContain('')
     expect(errors).toEqual([])
   })

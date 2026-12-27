@@ -244,7 +244,8 @@ const KEPT: Record<string, string> = {
   'components/quantum/HeaderPlate/HeaderPlate.css | [data-theme=\'light-grey\'] .q-plate > .h | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/SkinSwatch/SkinSwatch.css | .q-hex::after | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
-  'components/quantum/VaultBrowser/VaultBrowser.css | .q-vb-art | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/art/CategoryArt.css | :is(.q-tile-art, .q-vb-art) svg .f | fill': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
+  'components/quantum/art/CategoryArt.css | :is(.q-tile-art, .q-vb-art) svg .g | fill': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Wordmark/Wordmark.css | .q-wordmark > b | background': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
   'components/quantum/Wordmark/Wordmark.css | .q-wordmark > b | color': 'not a role (design): the atmosphere, the header plate, the skin swatch, the wordmark\'s skin block, the category art',
 }

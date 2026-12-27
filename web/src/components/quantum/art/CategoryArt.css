@@ -1,0 +1,21 @@
+/* Category art and the vault door (H-059), from design's `art.css`: one set of drawings, coloured by the skin's `sec`. Classes in the SVGs:
+   m main line · d detail · s fine hatching · c construction line · f filled plane · g stronger plane · h a hole: the tile's own ground.
+   Only Quantum renders `.q-tile-art` and `.q-vb-art`; eX-Zed and Moebius draw their own. */
+.q-tile-art { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.q-tile-art svg { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 176 / 126; }
+.q-tile-art, .q-vb-art { --al: color-mix(in srgb, var(--sec) 62%, var(--ink)); --ah: var(--card); }
+.q-tile.used .q-tile-art { --ah: color-mix(in srgb, var(--ink) 8%, var(--card)); }
+[data-theme^="light"] .q-tile.used .q-tile-art { --ah: color-mix(in srgb, var(--ink) 5.5%, var(--card)); } /* `fill` is weaker in the light skins */
+.q-vb-art { display: block; } .q-vb-art svg { display: block; width: 220px; height: 220px; }
+:is(.q-tile-art, .q-vb-art) svg * { fill: none; stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+:is(.q-tile-art, .q-vb-art) svg .m { stroke: color-mix(in srgb, var(--al) 62%, transparent); stroke-width: 1.5px; }
+:is(.q-tile-art, .q-vb-art) svg .d { stroke: color-mix(in srgb, var(--al) 36%, transparent); }
+:is(.q-tile-art, .q-vb-art) svg .s { stroke: color-mix(in srgb, var(--al) 17%, transparent); }
+:is(.q-tile-art, .q-vb-art) svg .c { stroke: color-mix(in srgb, var(--al) 24%, transparent); stroke-dasharray: 10 3 2 3; }
+:is(.q-tile-art, .q-vb-art) svg .f { fill: color-mix(in srgb, var(--sec) 16%, var(--card)); }
+:is(.q-tile-art, .q-vb-art) svg .g { fill: color-mix(in srgb, var(--sec) 35%, var(--card)); }
+:is(.q-tile-art, .q-vb-art) svg .h { fill: var(--ah); }
+/* A chip on a tile is opaque, so no line of the art shows through its words; on a tile that holds lists it is one `fill` stronger than the tile.
+   Keyed on the tile having an art box, which only Quantum renders: eX-Zed and Moebius keep their own chips. */
+.q-tile:has(> .q-tile-art) :is(.q-count-chip, .q-key-chip) { background: linear-gradient(var(--c-chip-ground), var(--c-chip-ground)), var(--c-surface-ground); }
+.q-tile.used:has(> .q-tile-art) :is(.q-count-chip, .q-key-chip) { background: linear-gradient(var(--c-chip-ground), var(--c-chip-ground)), linear-gradient(var(--c-tint-ground), var(--c-tint-ground)), var(--c-surface-ground); }

@@ -3,7 +3,8 @@ import { useTooltip } from '../Tooltip/useTooltip.js'
 import { ExternalLink } from '../ExternalLink/ExternalLink.js'
 import './VaultBrowser.css'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { Vault, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { VaultDoorArt } from '../art/CategoryArt.js'
 import type { LibraryBrowserEntry } from '../../../../../server/src/ingestion/customLists.js'
 import { api, type MediaType } from '../../../lib/api.js'
 import { categoryColumnLabel, categoryLabel, copy, sortCategories } from '../../../locale/index.js'
@@ -335,9 +336,7 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
               {theme === 'exzed' || theme === 'moebius' ? (
                 <span className="q-vb-door" aria-hidden="true" />
               ) : (
-                <span className="q-vb-art" aria-hidden="true">
-                  <Vault width={150} height={150} />
-                </span>
+                <VaultDoorArt />
               )}
               {/* A polite live region: Loading and out of reach are announced without a tab stop (design, 2026-10-27). */}
               <div className="q-vb-message" role="status">

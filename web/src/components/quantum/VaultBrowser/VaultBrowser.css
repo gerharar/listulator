@@ -262,14 +262,6 @@
   gap: 10px;
   text-align: center;
 }
-/* Drawn like the category tiles' art: the same stroke, ink at the art's opacity. */
-.q-vb-art {
-  display: block;
-  color: var(--ink);
-  opacity: var(--o-art);
-}
-.q-vb-art svg { stroke-width: var(--art-stroke); }
-.q-vb-art :is(path, rect, circle, line) { vector-effect: non-scaling-stroke; }
 .q-vb-message {
   display: flex;
   flex-direction: column;

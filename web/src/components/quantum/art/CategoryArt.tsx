@@ -1,51 +1,63 @@
-import { getCategoryArt } from './categoryArtData.js'
+import { createElement, type ReactElement } from 'react'
+import './CategoryArt.css'
+import vault from './vault.svg?raw'
+
+/**
+ * Quantum's category drawings and List Vault's door (H-059): schematics, one file a registry key in `category/` (design's, byte for byte). Inline, so the
+ * lines take the skin's colours (an `<img>` cannot). Each file is read into elements, never put in as markup (`markupSinks.guard.test.ts`).
+ */
+
+/** What design's drawings are made of. Anything else in a file is left out, and `CategoryArt.test.tsx` fails on it. */
+const TAGS = new Set(['svg', 'g', 'path', 'circle'])
+const ATTRIBUTES = new Map(['viewBox', 'class', 'd', 'cx', 'cy', 'r', 'transform'].map((name) => [name, name === 'class' ? 'className' : name]))
+
+function read(source: string): ReactElement {
+  const root: ReactElement[] = []
+  const open = [{ tag: '', attributes: {} as Record<string, string>, children: root }]
+  for (const [, closing, tag, attributes, empty] of source.matchAll(/<(\/?)([a-z]+)((?:\s+[\w-]+="[^"]*")*)\s*(\/?)>/g)) {
+    if (!TAGS.has(tag!)) continue
+    if (!closing) {
+      const kept = [...attributes!.matchAll(/([\w-]+)="([^"]*)"/g)].flatMap(([, name, value]) => (ATTRIBUTES.has(name!) ? [[ATTRIBUTES.get(name!)!, value!]] : []))
+      open.push({ tag: tag!, attributes: Object.fromEntries(kept), children: [] })
+    }
+    if (closing || empty) {
+      const done = open.pop()!
+      const parent = open.at(-1)!.children
+      parent.push(createElement(done.tag, { ...done.attributes, key: parent.length }, ...done.children))
+    }
+  }
+
+  return root[0]!
+}
+
+const BY_KEY = new Map(
+  Object.entries(import.meta.glob<string>('./category/*.svg', { query: '?raw', import: 'default', eager: true })).map(([path, svg]) => [
+    path.slice('./category/'.length, -'.svg'.length),
+    read(svg),
+  ]),
+)
 
 export interface CategoryArtProps {
   /** The category's registry key (`movie`, `tv`, …) — never a display label. */
   registryKey: string
 }
 
-/**
- * A category tile's corner drawing (Quantum theme.md §5): oversized,
- * cropped off the tile's bottom-right corner by the tile's own
- * `overflow: hidden`, stroked in `currentColor` inside an opacity-.17
- * container so line crossings don't double up. An unrecognised registry
- * key renders the same box with no drawing inside it (`FALLBACK_ART`),
- * never a throw — see `getCategoryArt`.
- */
+/** A tile's drawing: against its right edge and as tall as it, under its words. A key with no file has the box and draws nothing in it. */
 export function CategoryArt({ registryKey }: CategoryArtProps) {
-  const art = getCategoryArt(registryKey)
-
   return (
-    <div
-      className="q-category-art"
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        right: art.box.r,
-        bottom: art.box.b,
-        width: art.box.w,
-        height: art.box.h,
-        overflow: 'hidden',
-        opacity: 'var(--o-art)',
-        transform: art.box.flip ? 'scaleX(-1)' : undefined,
-        pointerEvents: 'none',
-      }}
-    >
-      <svg
-        width={art.box.w}
-        height={art.box.h}
-        viewBox={art.viewBox}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="var(--art-stroke)"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {art.paths.map((d, index) => (
-          <path key={index} d={d} vectorEffect="non-scaling-stroke" />
-        ))}
-      </svg>
-    </div>
+    <span className="q-tile-art" aria-hidden="true">
+      {BY_KEY.get(registryKey)}
+    </span>
+  )
+}
+
+const VAULT = read(vault)
+
+/** The door in List Vault's empty state. */
+export function VaultDoorArt() {
+  return (
+    <span className="q-vb-art" aria-hidden="true">
+      {VAULT}
+    </span>
   )
 }

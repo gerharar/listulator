@@ -155,7 +155,7 @@ describe('the committed moebius-tokens.css (70.1)', () => {
 
   it('gives a value to every palette name a shared stylesheet still reads; Quantum’s own art, which Moebius does not draw, is left out', () => {
     const palette = new Set(customProperties(read('styles/quantum/tokens.css').split('}')[0]!).keys())
-    const art = ['styles/quantum/tokens.css', 'styles/theme/contract.css', 'components/quantum/Atmosphere/Atmosphere.css', 'components/quantum/HeaderPlate/HeaderPlate.css']
+    const art = ['styles/quantum/tokens.css', 'styles/theme/contract.css', 'components/quantum/Atmosphere/Atmosphere.css', 'components/quantum/HeaderPlate/HeaderPlate.css', 'components/quantum/art/CategoryArt.css']
     const unset = new Set<string>()
     for (const file of stylesheets()) {
       if (art.includes(file) || file.includes('styles/theme/exzed')) continue
