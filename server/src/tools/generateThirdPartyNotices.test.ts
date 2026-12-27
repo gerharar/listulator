@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { chooseLicence, npmShippedPackages, renderNotices, type Notice } from './generateThirdPartyNotices.js'
+import { chooseLicence, npmShippedPackages, renderNotices, VENDORED_FONTS, type Notice } from './generateThirdPartyNotices.js'
 
 describe('chooseLicence', () => {
   it('takes a single licence as it is', () => {
@@ -66,6 +66,18 @@ describe('renderNotices', () => {
 
     expect(out).toContain('bare 1.0.0 (ISC)')
     expect(out).toContain('No licence file ships with this package; its licence is ISC: https://spdx.org/licenses/ISC.html')
+  })
+})
+
+describe('the fonts copied into the app (no package carries their licence)', () => {
+  it('are each named in the notices with their licence text', () => {
+    const notices = readFileSync(fileURLToPath(new URL('../../../THIRD-PARTY-NOTICES.txt', import.meta.url)), 'utf8')
+
+    for (const font of VENDORED_FONTS) {
+      expect(notices).toContain(`${font.name} ${font.version} (OFL-1.1)`)
+      expect(notices).toContain(readFileSync(fileURLToPath(new URL(`../../../${font.licenceFile}`, import.meta.url)), 'utf8').trim())
+    }
+    expect(VENDORED_FONTS.map((font) => font.name)).toEqual(['Geologica', 'IBM Plex Mono', 'Jura'])
   })
 })
 

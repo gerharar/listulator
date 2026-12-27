@@ -1,0 +1,34 @@
+/*
+ * Moebius's values for the theme contract (contract.css) that are not colours: inert unless `html` carries `theme-moebius`. The colours are generated
+ * (moebius-tokens.css).
+ */
+
+/* Type (70.3, design M-004): the three families and the ten roles, a step over Quantum's sizes. */
+html.theme-moebius {
+  --font-sans: 'Geologica', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-title: 'Jura', 'Geologica', sans-serif;
+  --type-title: 600 32px/1.1;
+  --type-title-line: 1.1;
+  --type-title-tracking: 0;
+  --type-subtitle: 600 24px/1.15;
+  --type-subtitle-line: 1.15;
+  --type-subtitle-tracking: 0;
+  --type-heading: 600 16px/1.3;
+  --type-heading-line: 1.3;
+  --type-name: 400 16px/1.25;
+  --type-name-line: 1.25;
+  --type-body: 400 15px/1.45;
+  --type-body-line: 1.45;
+  --type-small: 400 13px/1.4;
+  --type-small-line: 1.4;
+  --type-button: 600 14px/1;
+  --type-button-line: 1;
+  --type-figure: 500 15px/1.25;
+  --type-figure-line: 1.25;
+  --type-meta: 500 13px/1;
+  --type-meta-line: 1;
+  --type-caps: 500 12px/1;
+  --type-caps-line: 1;
+  --type-caps-tracking: 0.1em;
+}

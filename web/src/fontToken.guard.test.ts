@@ -83,6 +83,6 @@ describe('the font token', () => {
       .map(relPath)
       .sort()
 
-    expect(defining).toEqual(['styles/quantum/tokens.css', 'styles/theme/exzed.css'])
+    expect(defining).toEqual(['styles/quantum/tokens.css', 'styles/theme/exzed.css', 'styles/theme/moebius.css'])
   })
 })

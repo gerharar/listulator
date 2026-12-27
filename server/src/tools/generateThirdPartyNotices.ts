@@ -126,6 +126,13 @@ export function renderNotices(title: string, notices: readonly Notice[]): string
   return `${'='.repeat(78)}\n${title}\n${'='.repeat(78)}\n\n${blocks.map((block) => block.body).join(`\n${rule}\n\n`)}`
 }
 
+/** Fonts whose files are copied into the app from design's system, not installed as packages: the walk over the lock file never meets them. */
+export const VENDORED_FONTS = [
+  { name: 'Geologica', version: 'Fontsource 5.3.0', licenceFile: 'web/src/styles/theme/fonts/moebius/OFL-geologica.txt' },
+  { name: 'IBM Plex Mono', version: 'Fontsource 5.3.0', licenceFile: 'web/src/styles/theme/fonts/moebius/OFL-ibm-plex-mono.txt' },
+  { name: 'Jura', version: 'Fontsource 5.3.0', licenceFile: 'web/src/styles/theme/fonts/moebius/OFL-jura.txt' },
+] as const
+
 const LICENCE_FILE = /^(licen[cs]e|copying|notice)/i
 
 /** Licence files in a package folder; a `LICENSES/` folder (the REUSE layout) counts file by file. */
@@ -216,6 +223,11 @@ function main(): void {
     OUT,
     header +
       renderNotices(`Web app and desktop app: JavaScript packages (${npm.length})`, npm) +
+      '\n' +
+      renderNotices(
+        `Web app and desktop app: fonts copied into the app (${VENDORED_FONTS.length})`,
+        VENDORED_FONTS.map((font) => ({ name: font.name, version: font.version, licence: 'OFL-1.1', text: readFileSync(join(REPO, font.licenceFile), 'utf8').trim() })),
+      ) +
       '\n' +
       renderNotices(`Desktop app: Rust crates, all platforms (${rust.length})`, rust),
   )

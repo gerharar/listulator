@@ -78,7 +78,7 @@ describe('the italic face', () => {
   it('is declared in fonts.css as the italic of the same family, regular weight, beside the regular face', () => {
     const faces = [...read('styles/theme/fonts.css').matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1]!)
     const italic = faces.find((face) => face.includes('ZXSpectrum-Italic.ttf'))
-    expect(faces).toHaveLength(2)
+    expect(faces.filter((face) => face.includes("'ZX Spectrum'"))).toHaveLength(2)
     expect(italic).toMatch(/font-family:\s*'ZX Spectrum';/)
     expect(italic).toMatch(/font-weight:\s*400;\s*font-style:\s*italic;/)
   })

@@ -26,6 +26,7 @@ import './styles/theme/contract.css'
 import './styles/theme/exzed-tokens.css'
 // Moebius's colours and roles (70.1, generated): inert unless `html` carries `theme-moebius`.
 import './styles/theme/moebius-tokens.css'
+import './styles/theme/moebius.css'
 import './styles/theme/exzed.css'
 // eX-Zed's solid value for each of Quantum's colour tokens (49.3), after tokens.css so it wins at equal specificity.
 import './styles/theme/exzed-colours.css'

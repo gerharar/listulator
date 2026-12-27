@@ -320,7 +320,7 @@ describe('the skin art', () => {
   it('the build never inlines a picture of the art folder into the stylesheet (a data URI every Quantum user would download): the banners are 1 to 3 KB, under Vite’s 4 KB default', () => {
     const config = readFileSync(join(import.meta.dirname, '../../../vite.config.ts'), 'utf8')
 
-    expect(config).toMatch(/assetsInlineLimit:\s*\(file\)\s*=>\s*\(file\.includes\('\/styles\/theme\/art\/'\)\s*\?\s*false\s*:\s*undefined\)/)
+    expect(config).toMatch(/assetsInlineLimit:\s*\(file\)\s*=>\s*\(file\.includes\('\/styles\/theme\/art\/'\)[^?]*\?\s*false\s*:\s*undefined\)/)
   })
 
   it('the layers stand in design’s order: the ground, the stripes over it, the strip under the header over them', () => {

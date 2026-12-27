@@ -52,4 +52,7 @@ The eX-Zed theme sets its text in **ZX Spectrum Unicode** (version 001.000, `web
 https://github.com/jfsebastian/zx-spectrum-unicode-font. It is based on the Spectrum True Type font by Darko Stanicic. The italic of the same family (`web/src/styles/theme/fonts/ZXSpectrum-Italic.ttf`) was drawn for eX-Zed after the slanted 8x8 face of *Code Name: Viper* (Capcom, 1990), with
 the Russian letters drawn in its style and the regular face slanted the same way for the few glyphs it has not (ß, some punctuation).
 
+The Moebius theme sets its text in **Jura**, **Geologica** and **IBM Plex Mono** (`web/src/styles/theme/fonts/moebius/`, the subsets of Fontsource 5.3.0),
+each under the SIL Open Font License 1.1; the licence texts stand beside the files and in `THIRD-PARTY-NOTICES.txt`.
+
 The fonts of the default theme, Inter and JetBrains Mono, are listed with their licence texts in `THIRD-PARTY-NOTICES.txt`.

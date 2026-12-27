@@ -22,7 +22,7 @@ export default defineConfig({
   build: {
     // eX-Zed's art (X-006) is asked for only where a rule names it, and never by a Quantum user. Vite's default inlines a file under 4 KB into the stylesheet as a data URI, which
     // every user would then download: the category banners are 1 to 3 KB each. So no picture in the art folder is inlined; the build leaves each a file of its own.
-    assetsInlineLimit: (file) => (file.includes('/styles/theme/art/') ? false : undefined),
+    assetsInlineLimit: (file) => (file.includes('/styles/theme/art/') || file.includes('/styles/theme/fonts/moebius/') ? false : undefined),
   },
   // Excludes `e2e/` on top of vitest's own defaults, not instead of them —
   // an `include` override here once silently dropped `scripts/`'s own test
@@ -90,6 +90,8 @@ export default defineConfig({
         // The Spectrum font (`.ttf`, 94 KB) is in the shell since eX-Zed can be chosen (49.13): an offline start in eX-Zed draws in it from the first start. Quantum's
         // users download it with the install too; the alternative, a runtime cache, would leave a first offline start in eX-Zed without it.
         globPatterns: ['**/*.{js,css,html,woff2,ttf}'],
+        // Moebius's 24 font files stay out of the precache (70.3, M-004: loaded only for that theme) and are cached as they are first used, like the art below.
+        globIgnores: ['**/assets/{jura,geologica,ibm-plex-mono}-*.woff2'],
         /**
          * eX-Zed's art (X-006, 50.11; the owner: "Runtime cache is OK"): about 530 KB of pictures (and the finished bar's two SVGs, 57.11b), **not** in the precache, which would make every Quantum user download them for a
          * theme they never pick. They are cached the first time they are drawn (a skin's the first time it is used; the list header, the picker and the vault door likewise) and served
@@ -98,7 +100,7 @@ export default defineConfig({
          */
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/[^/?#]+\.(?:png|svg)$/,
+            urlPattern: /\/assets\/(?:[^/?#]+\.(?:png|svg)|(?:jura|geologica|ibm-plex-mono)-[^/?#]+\.woff2)$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'listulator-art',
