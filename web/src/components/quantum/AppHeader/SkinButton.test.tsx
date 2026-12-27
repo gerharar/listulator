@@ -22,7 +22,7 @@ describe('the skin button’s arrow', () => {
     render(
       <LiveRegionProvider>
         <OverlayManagerProvider>
-          <SkinButton skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} />
+          <SkinButton skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} />
         </OverlayManagerProvider>
       </LiveRegionProvider>,
     )
@@ -67,7 +67,7 @@ describe('the skin button and its menu follow the theme', () => {
       <LiveRegionProvider>
         <OverlayManagerProvider>
           <ThemeContext.Provider value={theme}>
-            <SkinButton skin="dark-orange" onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} />
+            <SkinButton skin="dark-orange" onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} />
           </ThemeContext.Provider>
         </OverlayManagerProvider>
       </LiveRegionProvider>,
@@ -119,5 +119,42 @@ describe('the skin button and its menu follow the theme', () => {
     expect(onSkinChange).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).toBeNull()
     await waitFor(() => expect(container.querySelector('.q-live')?.textContent).toBe('Switched to the Lotus skin'))
+  })
+})
+
+/** Task 72.1 (M-002, the Header and Popover cards): under Moebius the button shows its skin and the menu lists the eleven dark, a rule, the two light. */
+describe('the skin button under Moebius', () => {
+  function renderMoebius() {
+    const onMoebiusSkinChange = vi.fn()
+    const view = render(
+      <LiveRegionProvider>
+        <OverlayManagerProvider>
+          <ThemeContext.Provider value="moebius">
+            <SkinButton skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-02" onMoebiusSkinChange={onMoebiusSkinChange} />
+          </ThemeContext.Provider>
+        </OverlayManagerProvider>
+      </LiveRegionProvider>,
+    )
+    return { ...view, onMoebiusSkinChange, button: screen.getByRole('button', { name: 'Skin' }) }
+  }
+
+  it('shows the active skin’s swatch', () => {
+    const { button } = renderMoebius()
+
+    expect(button.querySelector('.q-mb-swatch')?.getAttribute('data-theme')).toBe('moebius-02')
+    expect(button.querySelector('.q-hex')).toBeNull()
+  })
+
+  it('lists the dark skins, a rule and the light ones, the current one marked, and picks by number', () => {
+    const { button, onMoebiusSkinChange } = renderMoebius()
+    act(() => button.click())
+
+    const menu = document.querySelector('.q-pop-menu')!
+    const rows = [...menu.children]
+    expect(rows.map((row) => (row.tagName === 'BUTTON' ? row.textContent : '—'))).toEqual(['Deus', 'Stasis', 'Hurlant', 'Blade', 'Cell', 'Derelict', 'Trench', 'Venus', 'Slumber', 'Ochros', 'Nox', '—', 'Altair', 'Barren'])
+    expect(rows.filter((row) => row.getAttribute('aria-current') === 'true').map((row) => row.textContent)).toEqual(['Stasis'])
+
+    act(() => screen.getByRole('button', { name: 'Altair' }).click())
+    expect(onMoebiusSkinChange).toHaveBeenCalledExactlyOnceWith('moebius-12')
   })
 })

@@ -377,6 +377,11 @@ export const en = {
       theme: 'Theme',
       themeQuantum: 'Quantum',
       themeExzed: 'eX-Zed',
+      themeMoebius: 'Moebius',
+      tape: 'Tape up the corners',
+      dashed: 'Use stylish disabled controls',
+      headerFill: 'Header background',
+      fills: { straight: 'Straight', slant: 'Slant', sun: 'Sun' },
       themeChanged: (label: string): string => `Switched to the ${label} theme`,
       skin: 'Skin',
       /** The group with full screen and reduced motion (owner, 2026-10-05: was "Motion"). */

@@ -32,7 +32,7 @@ describe('AppHeader while a whole-list run goes on (H-015)', () => {
     const onAbout = vi.fn()
     const view = (kind?: 'reset' | 'order' | 'undo') => (
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={onSettings} onAbout={onAbout} run={kind ? { kind, listName: 'Loki' } : undefined} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={onSettings} onAbout={onAbout} run={kind ? { kind, listName: 'Loki' } : undefined} />
       </Providers>
     )
     const { rerender } = render(view('reset'))
@@ -63,7 +63,7 @@ describe('AppHeader', () => {
     const onSettings = vi.fn()
     render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={onSettings} onAbout={vi.fn()} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={onSettings} onAbout={vi.fn()} />
       </Providers>,
     )
 
@@ -80,7 +80,7 @@ describe('AppHeader', () => {
     const onAbout = vi.fn()
     render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={onAbout} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={onAbout} />
       </Providers>,
     )
 
@@ -96,7 +96,7 @@ describe('AppHeader', () => {
   it('draws About as a (?), a 17px circle-help, not an (i) (H-031: (?) is about the app)', () => {
     render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
+        <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
       </Providers>,
     )
 
@@ -110,7 +110,7 @@ describe('AppHeader', () => {
     const onSkinChange = vi.fn()
     const { container } = render(
       <Providers>
-        <AppHeader skin="dark-orange" onSkinChange={onSkinChange} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
+        <AppHeader skin="dark-orange" onSkinChange={onSkinChange} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
       </Providers>,
     )
 
@@ -133,7 +133,7 @@ describe('AppHeader', () => {
       const run = running ? ({ kind: 'reset', listName: 'Loki' } as const) : undefined
       render(
         <Providers>
-          <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={run} />
+          <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={run} />
         </Providers>,
       )
     }
@@ -178,7 +178,7 @@ describe('AppHeader', () => {
         const view = render(
           <Providers>
             <ThemeContext.Provider value={theme}>
-              <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={{ kind: 'reset', listName: 'Loki' }} />
+              <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={quit} run={{ kind: 'reset', listName: 'Loki' }} />
             </ThemeContext.Provider>
           </Providers>,
         )
@@ -242,7 +242,7 @@ describe('AppHeader', () => {
       const mount = (extra: ReturnType<typeof held>, run: typeof RUN | undefined, quit = vi.fn(() => Promise.resolve())) => {
         const view = (r: typeof RUN | undefined) => (
           <Providers>
-            <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={{ platform: 'mac', quit, ...extra }} run={r} />
+            <AppHeader skin="dark-orange" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} quit={{ platform: 'mac', quit, ...extra }} run={r} />
           </Providers>
         )
         const rendered = render(view(run))
@@ -378,7 +378,7 @@ describe('AppHeader', () => {
   it('marks the current skin with aria-current in the menu', () => {
     render(
       <Providers>
-        <AppHeader skin="dark-blue" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
+        <AppHeader skin="dark-blue" onSkinChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} onSettings={vi.fn()} onAbout={vi.fn()} />
       </Providers>,
     )
 

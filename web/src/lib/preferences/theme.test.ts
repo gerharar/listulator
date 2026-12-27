@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { PreferencesStore } from './store.js'
-import { effectiveTheme, isTheme, OFFERED_THEMES, resolveTheme, setTheme, THEMES } from './theme.js'
+import { effectiveTheme, isTheme, offeredThemes, resolveTheme, setTheme, THEMES } from './theme.js'
 
 function fakeStore(initial: Record<string, string> = {}): PreferencesStore {
   const data = new Map(Object.entries(initial))
@@ -98,9 +98,12 @@ describe('effectiveTheme', () => {
   })
 })
 
-describe('the themes Settings offers', () => {
-  it('are Quantum and eX-Zed: Moebius is a theme the app draws, offered from task 72.1', () => {
-    expect(THEMES).toEqual(['quantum', 'exzed', 'moebius'])
-    expect(OFFERED_THEMES).toEqual(['quantum', 'exzed'])
+describe('the themes Settings offers (72.1, M-002)', () => {
+  it('are all three with a fine pointer', () => {
+    expect(offeredThemes(true)).toEqual(['quantum', 'exzed', 'moebius'])
+  })
+
+  it('are Quantum and Moebius on a touch-only device: only eX-Zed needs a mouse', () => {
+    expect(offeredThemes(false)).toEqual(['quantum', 'moebius'])
   })
 })

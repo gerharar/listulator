@@ -7,7 +7,10 @@ import { copy } from '../../locale/index.js'
 import { getPreferencesStore, type PreferencesStore } from '../../lib/preferences/store.js'
 import { LANGUAGES, setLanguage as persistLanguage, type Language } from '../../lib/preferences/language.js'
 import { SKINS, type Skin } from '../../lib/preferences/skin.js'
-import { OFFERED_THEMES, type OfferedTheme, type Theme } from '../../lib/preferences/theme.js'
+import { offeredThemes, type Theme } from '../../lib/preferences/theme.js'
+import { MOEBIUS_SKINS, MOEBIUS_SKIN_NAMES, type MoebiusSkin } from '../../lib/preferences/moebiusSkins.js'
+import { MOEBIUS_FILLS } from '../../lib/preferences/moebiusOptions.js'
+import { useMoebiusOptions } from '../../components/quantum/DocumentTheme/MoebiusOptions.js'
 import { EXZED_SKINS, EXZED_SKIN_NAMES, type ExzedSkin } from '../../lib/preferences/exzedSkins.js'
 import { IconButton } from '../../components/quantum/Button/Button.js'
 import { HeaderPlate } from '../../components/quantum/HeaderPlate/HeaderPlate.js'
@@ -31,21 +34,23 @@ export interface SettingsScreenProps {
   onSkinChange: (skin: Skin) => void
   exzedSkin: ExzedSkin
   onExzedSkinChange: (skin: ExzedSkin) => void
+  moebiusSkin: MoebiusSkin
+  onMoebiusSkinChange: (skin: MoebiusSkin) => void
   /** The theme in force, and the shell's switch (49.7): applied at once and stored there; this announces it. */
   theme: Theme
   onThemeChange: (theme: Theme) => void
-  /** False on a touch-only device (49.10): eX-Zed is not offered there, so the THEME row is not drawn and Quantum's skin row stays. */
-  canChooseTheme: boolean
+  /** False on a touch-only device (49.10): eX-Zed, which needs a mouse, is not offered there. */
+  canChooseExzed: boolean
   /** Where the language is remembered; the skin and reduced motion are persisted by their owners. */
   store?: PreferencesStore
 }
 
 /**
  * The Settings layer (task 10.30; prototype `isSettings`, plate left seed 5).
- * THEME has two choices, Quantum and eX-Zed (49.8); SKIN shows the skins of the theme in force: Quantum's five with the hexagon, eX-Zed's six with the
- * half-bucket swatch (design X-003). There is no atmosphere control (Q4). The API keys section is desktop only (task 10.31).
+ * THEME has Quantum, eX-Zed (49.8) and Moebius (72.1); SKIN shows the skins of the theme in force: Quantum's six with the hexagon, eX-Zed's six with the
+ * half-bucket swatch (design X-003), Moebius's thirteen as cards (M-002). There is no atmosphere control (Q4). The API keys section is desktop only (task 10.31).
  */
-export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme, onThemeChange, canChooseTheme, store }: SettingsScreenProps) {
+export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChange, moebiusSkin, onMoebiusSkinChange, theme, onThemeChange, canChooseExzed, store }: SettingsScreenProps) {
   const layerStack = useLayerStack()
   const { announce } = useLiveRegion()
   const { language, setLanguage } = useLanguage()
@@ -55,6 +60,7 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
   const peek = usePeekSetting()
   const autoCheck = useAutoCheckSetting()
   const spectrumBorder = useSpectrumBorder()
+  const moebius = useMoebiusOptions()
   const fullscreen = useWindowFullscreen()
   const text = copy.quantum.settings
 
@@ -68,10 +74,15 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
     announce(copy.quantum.skin.changed(EXZED_SKIN_NAMES[next]))
   }
 
-  // The names of the themes are names: not translated.
-  const themeNames: Record<OfferedTheme, string> = { quantum: text.themeQuantum, exzed: text.themeExzed }
+  function pickMoebiusSkin(next: MoebiusSkin): void {
+    onMoebiusSkinChange(next)
+    announce(copy.quantum.skin.changed(MOEBIUS_SKIN_NAMES[next]))
+  }
 
-  function pickTheme(next: OfferedTheme): void {
+  // The names of the themes are names: not translated.
+  const themeNames: Record<Theme, string> = { quantum: text.themeQuantum, exzed: text.themeExzed, moebius: text.themeMoebius }
+
+  function pickTheme(next: Theme): void {
     // The lit one is not a switch: nothing to apply, and nothing to announce.
     if (next === theme) return
     onThemeChange(next)
@@ -95,11 +106,10 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
 
       <div className="q-settings-body">
         <div className="q-settings-sections">
-          {canChooseTheme && (
-            <section>
+          <section>
               <span className="q-kicker">{text.theme}</span>
               <div className="q-settings-row">
-                {OFFERED_THEMES.map((id) => (
+                {offeredThemes(canChooseExzed).map((id) => (
                   <ToggleChip key={id} variant="choice" pressed={id === theme} onClick={() => pickTheme(id)}>
                     {themeNames[id]}
                   </ToggleChip>
@@ -123,12 +133,49 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
                   <HelpButton label={text.spectrumBorder} text={exzedSkin === 'exzed-1l' ? text.spectrumBorderLotusTip : text.spectrumBorderTip} />
                 </div>
               )}
+              {/* M-002, Moebius only: its three options, applied at once. None has an explanation, so none has a (?). */}
+              {theme === 'moebius' && (
+                <>
+                  <label className="q-settings-check">
+                    <input type="checkbox" checked={moebius.options.tape} onChange={(event) => moebius.set('tape', event.target.checked)} />
+                    {text.tape}
+                  </label>
+                  <label className="q-settings-check">
+                    <input type="checkbox" checked={moebius.options.dashed} onChange={(event) => moebius.set('dashed', event.target.checked)} />
+                    {text.dashed}
+                  </label>
+                  <div className="q-mb-fill" role="group" aria-label={text.headerFill}>
+                    <span className="q-mb-fill-label">{text.headerFill}</span>
+                    <div className="q-settings-row tight">
+                      {MOEBIUS_FILLS.map((id) => (
+                        <ToggleChip key={id} pressed={id === moebius.options.fill} onClick={() => moebius.set('fill', id)}>
+                          {text.fills[id]}
+                        </ToggleChip>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </section>
-          )}
 
           <section>
             <span className="q-kicker">{text.skin}</span>
-            <div className="q-settings-row">
+            <div className={theme === 'moebius' ? 'q-mb-cards' : 'q-settings-row'}>
+              {theme === 'moebius' &&
+                MOEBIUS_SKINS.map((id) => (
+                  <ToggleChip key={id} variant="choice" className="q-mb-card" pressed={id === moebiusSkin} onClick={() => pickMoebiusSkin(id)}>
+                    {/* The card (M-002): a small copy of the skin's art with a window drawn in its colours; decoration, the name says which. */}
+                    <span className="q-mb-art" data-theme={id} aria-hidden="true">
+                      <span className="q-mb-win">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    </span>
+                    <span className="q-mb-name">{MOEBIUS_SKIN_NAMES[id]}</span>
+                  </ToggleChip>
+                ))}
               {theme === 'exzed'
                 ? EXZED_SKINS.map((id) => (
                     <ToggleChip key={id} variant="choice" className="skin" pressed={id === exzedSkin} onClick={() => pickExzedSkin(id)}>
@@ -136,7 +183,8 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
                       {EXZED_SKIN_NAMES[id]}
                     </ToggleChip>
                   ))
-                : SKINS.map((id) => (
+                : theme === 'quantum' &&
+                  SKINS.map((id) => (
                     <ToggleChip key={id} variant="choice" className="skin" pressed={id === skin} onClick={() => pickSkin(id)}>
                       <SkinSwatch skin={id} small />
                       {copy.quantum.skin.labels[id]}

@@ -102,6 +102,7 @@ html.theme-moebius {
 
 /* What floats (71.5, M-011): plate A off register, hard-edged; a tooltip prints none, its line carries it. */
 html.theme-moebius {
+  --e-mb-card-on: 0 0 0 2px var(--c-selected-line);
   --e-pop: 4px 4px 0 var(--mb-plateA);
   --e-toast: 4px 4px 0 var(--mb-plateA);
   --e-sheet: 5px 5px 0 var(--mb-plateA);

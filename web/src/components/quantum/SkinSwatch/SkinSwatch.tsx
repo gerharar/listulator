@@ -1,6 +1,7 @@
 import './SkinSwatch.css'
 import type { Skin } from '../../../lib/preferences/skin.js'
 import type { ExzedSkin } from '../../../lib/preferences/exzedSkins.js'
+import type { MoebiusSkin } from '../../../lib/preferences/moebiusSkins.js'
 
 export interface SkinSwatchProps {
   /** Always its own skin, never the active one — `data-theme` on this element is what makes that true. */
@@ -34,4 +35,9 @@ export interface ExzedSkinSwatchProps {
  */
 export function ExzedSkinSwatch({ skin }: ExzedSkinSwatchProps) {
   return <span className="q-zx-swatch" data-theme={skin} aria-hidden="true" />
+}
+
+/** A Moebius skin's swatch (the Header card): a square split diagonally, `ground` over plate A, rimmed in the colour of the text beside it. */
+export function MoebiusSkinSwatch({ skin, small = false }: { skin: MoebiusSkin; small?: boolean }) {
+  return <span className={small ? 'q-mb-swatch sm' : 'q-mb-swatch'} data-theme={skin} aria-hidden="true" />
 }

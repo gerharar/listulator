@@ -8,11 +8,6 @@ export const THEMES = ['quantum', 'exzed', 'moebius'] as const
 
 export type Theme = (typeof THEMES)[number]
 
-/** The themes Settings offers. Moebius joins them when it is drawn (task 72.1); until then a stored `moebius` comes only from editing preferences. */
-export const OFFERED_THEMES = ['quantum', 'exzed'] as const satisfies readonly Theme[]
-
-export type OfferedTheme = (typeof OFFERED_THEMES)[number]
-
 /** Not `listulator:theme`: that was the old six-theme system's key and is never read. */
 const THEME_KEY = 'theme'
 
@@ -32,6 +27,11 @@ export async function resolveTheme(store: PreferencesStore): Promise<Theme> {
 
 export async function setTheme(store: PreferencesStore, theme: Theme): Promise<void> {
   await store.set(THEME_KEY, theme)
+}
+
+/** The themes Settings offers: all of them, less eX-Zed where there is no mouse (M-002: Moebius is offered everywhere). */
+export function offeredThemes(finePointer: boolean): readonly Theme[] {
+  return finePointer ? THEMES : THEMES.filter((theme) => theme !== 'exzed')
 }
 
 /**

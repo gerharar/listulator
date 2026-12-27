@@ -3,7 +3,7 @@
  * any shape, at any length, in any language. Inert unless `html` carries `theme-moebius`.
  */
 
-/* The ramp. Straight (the default) repeats down; `ramp-slant` and `ramp-sun` on the root, the person's choice (Settings, to come), are drawn once. */
+/* The ramp. Straight (the default) repeats down; `ramp-slant` and `ramp-sun` on the root, the person's choice (Settings, 72.1), are drawn once. */
 html.theme-moebius .q-ramp {
   background: var(--mb-plateA);
   -webkit-mask: url('./art/moebius-heads/halftone-ramp.png') right top / 1300px 312px repeat-y;

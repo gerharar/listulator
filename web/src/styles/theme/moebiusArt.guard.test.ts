@@ -32,7 +32,8 @@ const drawn = [...css.matchAll(/data-theme='(moebius-\d\d)'\] \.q-backdrop > \[d
 
 describe('Moebius’s skin art (70.4)', () => {
   it('is design’s thirteen files and no other', () => {
-    expect(readdirSync(ART).sort()).toEqual(Object.keys(SHA256).sort())
+    // A dot file or folder (a tool's, or the desktop's) is not art.
+    expect(readdirSync(ART).filter((name) => !name.startsWith('.')).sort()).toEqual(Object.keys(SHA256).sort())
     for (const [file, hash] of Object.entries(SHA256)) expect(createHash('sha256').update(readFileSync(join(ART, file))).digest('hex'), file).toBe(hash)
   })
 

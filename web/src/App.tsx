@@ -17,7 +17,9 @@ import { resolveSpectrumBorder } from './lib/preferences/spectrumBorder.js'
 import { SpectrumBorderProvider } from './components/quantum/DocumentTheme/SpectrumBorderSetting.js'
 import { activeSkin } from './lib/preferences/activeSkin.js'
 import type { ExzedSkin } from './lib/preferences/exzedSkins.js'
-import { resolveMoebiusSkin } from './lib/preferences/moebiusSkin.js'
+import { resolveMoebiusOptions, type MoebiusOptions } from './lib/preferences/moebiusOptions.js'
+import { MoebiusOptionsProvider } from './components/quantum/DocumentTheme/MoebiusOptions.js'
+import { resolveMoebiusSkin, setMoebiusSkin as persistMoebiusSkin } from './lib/preferences/moebiusSkin.js'
 import type { MoebiusSkin } from './lib/preferences/moebiusSkins.js'
 import { resolveLanguage, type Language } from './lib/preferences/language.js'
 import { resolveReducedMotionSetting } from './lib/preferences/motion.js'
@@ -78,6 +80,7 @@ interface BootState {
   exzedSkin: ExzedSkin
   /** Moebius's (70.2). Nothing in the app changes it until Settings does (72.1). */
   moebiusSkin: MoebiusSkin
+  moebiusOptions: MoebiusOptions
   /** Whether eX-Zed draws the Spectrum border (X-006), as stored: on unless a clear no. */
   spectrumBorder: boolean
   /** The theme (Phase 48), as stored at boot: the shell holds the live one in state (49.7). */
@@ -126,12 +129,13 @@ export function App() {
       resolveSpectrumBorder(store),
       resolvePeekBackground(store),
       resolveMoebiusSkin(store),
+      resolveMoebiusOptions(store),
     ])
-      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder, peekBackground, moebiusSkin]) => {
+      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder, peekBackground, moebiusSkin, moebiusOptions]) => {
         // Before the first render of the shell: its sizes are read from the page as it lays out (themeSizes.ts). On a touch-only device the stored eX-Zed is not
         // drawn (49.10) and is left as it is.
         applyLook(effectiveTheme(theme, finePointer()), { quantum: skin, exzed: exzedSkin, moebius: moebiusSkin })
-        setBoot({ skin, exzedSkin, moebiusSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, peekBackground })
+        setBoot({ skin, exzedSkin, moebiusSkin, moebiusOptions, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, peekBackground })
       })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.app.unknownError),
@@ -167,7 +171,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
   // eX-Zed's own skin (X-003): a second preference beside Quantum's, so each theme comes back with its last skin.
   const [exzedSkin, setExzedSkinState] = useState<ExzedSkin>(initial.exzedSkin)
   // The skins as of the last render, for the pointer subscription below, which outlives any one render.
-  const moebiusSkin = initial.moebiusSkin
+  const [moebiusSkin, setMoebiusSkinState] = useState<MoebiusSkin>(initial.moebiusSkin)
   const skins = useRef({ quantum: skin, exzed: exzedSkin, moebius: moebiusSkin })
   skins.current = { quantum: skin, exzed: exzedSkin, moebius: moebiusSkin }
   // A mouse plugged into a tablet, or taken off it, while the app runs: the class and the skin first, as in a switch (the layers read the page's sizes as they render),
@@ -201,6 +205,12 @@ function QuantumShell({ initial }: { initial: BootState }) {
     void persistExzedSkin(store, next)
   }
 
+  function handleMoebiusSkinChange(next: MoebiusSkin): void {
+    applyLook(shown, { ...skins.current, moebius: next })
+    setMoebiusSkinState(next)
+    void persistMoebiusSkin(store, next)
+  }
+
   function handleThemeChange(next: Theme): void {
     if (next === theme) return
     // A fresh switch to eX-Zed is a fresh question: the banner asks again, whatever was dismissed before.
@@ -232,14 +242,17 @@ function QuantumShell({ initial }: { initial: BootState }) {
                     <TimeLeftProvider on={initial.showTimeLeft} store={store}>
                       <AutoCheckProvider on={initial.autoCheck} store={store}>
                       <SpectrumBorderProvider on={initial.spectrumBorder} store={store}>
+                      <MoebiusOptionsProvider initial={initial.moebiusOptions} store={store}>
                       <LayerStackProvider home={homeLayer()}>
                         <AppShellBody
                           skin={skin}
                           onSkinChange={handleSkinChange}
                           exzedSkin={exzedSkin}
                           onExzedSkinChange={handleExzedSkinChange}
+                          moebiusSkin={moebiusSkin}
+                          onMoebiusSkinChange={handleMoebiusSkinChange}
                           theme={shown}
-                          canChooseTheme={fine}
+                          canChooseExzed={fine}
                           onThemeChange={handleThemeChange}
                           narrow={{
                             mode: notice.mode,
@@ -251,6 +264,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
                           }}
                         />
                       </LayerStackProvider>
+                      </MoebiusOptionsProvider>
                       </SpectrumBorderProvider>
                       </AutoCheckProvider>
                     </TimeLeftProvider>
@@ -344,11 +358,13 @@ interface AppShellBodyProps {
   onExzedSkinChange: (skin: ExzedSkin) => void
   theme: Theme
   /** False on a touch-only device: Settings does not offer the THEME choice there (49.10). */
-  canChooseTheme: boolean
+  moebiusSkin: MoebiusSkin
+  onMoebiusSkinChange: (skin: MoebiusSkin) => void
+  canChooseExzed: boolean
   onThemeChange: (theme: Theme) => void
 }
 
-function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme, canChooseTheme, onThemeChange, narrow }: AppShellBodyProps) {
+function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, moebiusSkin, onMoebiusSkinChange, theme, canChooseExzed, onThemeChange, narrow }: AppShellBodyProps) {
   // Subscribes the whole shell (header, Home) to the language, so a switch in
   // Settings re-renders them live rather than at the next unrelated render.
   useLanguage()
@@ -397,7 +413,7 @@ function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme,
 
   return (
     <div className="q-shell">
-      <AppHeader skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} onSettings={openSettings} onAbout={openAbout} quit={appQuit} run={layerStack.navigationRun ?? undefined} />
+      <AppHeader skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} moebiusSkin={moebiusSkin} onMoebiusSkinChange={onMoebiusSkinChange} onSettings={openSettings} onAbout={openAbout} quit={appQuit} run={layerStack.navigationRun ?? undefined} />
       {narrow.banner && <NarrowWindowBanner mode={narrow.mode} min={narrow.min} onEmbiggen={narrow.onEmbiggen} onKeep={narrow.onKeep} onDismiss={narrow.onDismiss} />}
       <div className="q-stage">
         {layerStack.visible.map((layer, index) => {
@@ -434,7 +450,7 @@ function AppShellBody({ skin, onSkinChange, exzedSkin, onExzedSkinChange, theme,
               {layer.kind === 'home' ? (
                 <Home onMediaTypesLoaded={setMediaTypes} startupCheck={autoCheck.on} />
               ) : layer.kind === 'settings' ? (
-                <SettingsScreen skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} theme={theme} canChooseTheme={canChooseTheme} onThemeChange={onThemeChange} />
+                <SettingsScreen skin={skin} onSkinChange={onSkinChange} exzedSkin={exzedSkin} onExzedSkinChange={onExzedSkinChange} theme={theme} canChooseExzed={canChooseExzed} onThemeChange={onThemeChange} moebiusSkin={moebiusSkin} onMoebiusSkinChange={onMoebiusSkinChange} />
               ) : layer.kind === 'about' ? (
                 <AboutScreen />
               ) : layer.kind === 'category-picker' ? (

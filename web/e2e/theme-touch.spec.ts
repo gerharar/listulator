@@ -64,13 +64,12 @@ test.describe('on a touch-only device', () => {
     }
   })
 
-  test('Settings offers no THEME choice and shows Quantum’s six skins', async ({ page }) => {
+  test('Settings offers Quantum and Moebius but not eX-Zed, and shows Quantum’s six skins', async ({ page }) => {
     await open(page, STORED)
     await openSettings(page)
 
     await expect(settings(page).getByRole('button', { name: 'eX-Zed', exact: true })).toHaveCount(0)
-    await expect(settings(page).getByRole('button', { name: 'Quantum', exact: true })).toHaveCount(0)
-    await expect(settings(page).locator('.q-kicker', { hasText: /^Theme$/i })).toHaveCount(0)
+    for (const name of ['Quantum', 'Moebius']) await expect(settings(page).getByRole('button', { name, exact: true })).toBeVisible()
     for (const name of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach']) await expect(settings(page).getByRole('button', { name, exact: true })).toBeVisible()
     await expect(settings(page).locator('.q-chip.skin .q-zx-swatch')).toHaveCount(0)
   })
@@ -83,7 +82,7 @@ test.describe('on a touch-only device', () => {
     expect(await look(page)).toEqual({ exzedClass: false, skin: 'dark-violet', stored: ['exzed', 'exzed-1c', 'dark-violet'], hexagon: 1, swatch: 0 })
   })
 
-  test('with nothing stored it is Quantum, with no THEME row either', async ({ page }) => {
+  test('with nothing stored it is Quantum, with no eX-Zed to choose', async ({ page }) => {
     await open(page, { reducedMotion: 'true', skin: 'dark-orange' })
     await openSettings(page)
 
@@ -154,7 +153,7 @@ test.describe('when the pointer changes while the app runs', () => {
     expect(await writes(page), 'no preference written by a change of pointer').toEqual([])
   })
 
-  test('an open Settings loses its THEME row when the mouse goes, and gets it back, and a row drawn at eX-Zed’s height is redrawn at Quantum’s', async ({ page }) => {
+  test('an open Settings loses its eX-Zed chip when the mouse goes, and gets it back, and a row drawn at eX-Zed’s height is redrawn at Quantum’s', async ({ page }) => {
     await open(page, STORED)
     await openSettings(page)
     await expect(settings(page).getByRole('button', { name: 'eX-Zed', exact: true })).toBeVisible()

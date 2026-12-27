@@ -123,7 +123,7 @@ describe('the app header’s icons', () => {
         skin="dark-orange"
         onSkinChange={vi.fn()}
         exzedSkin="exzed-1d"
-        onExzedSkinChange={vi.fn()}
+        onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()}
         onSettings={vi.fn()}
         onAbout={vi.fn()}
         quit={{ platform: 'mac', quit: vi.fn(() => Promise.resolve()), holdClose: vi.fn(() => Promise.resolve()), onQuitWhileRunning: vi.fn(() => Promise.resolve(() => {})) }}

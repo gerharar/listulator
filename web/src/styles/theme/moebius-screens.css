@@ -100,3 +100,157 @@ html.theme-moebius .q-about-status:not(.failed) .q-gl {
   order: 1;
   visibility: hidden;
 }
+
+/*
+ * Settings and the skin menu (72.1, M-002). The label over "Header background", then the thirteen skin cards, seven to a row: a small copy of the skin's art
+ * cropped from its centre, a window drawn over it in the skin's own colours, and the name. The art span and the swatches carry `data-theme`, so their
+ * `--mb-*` colours are their skin's, not the active one's.
+ */
+html.theme-moebius .q-mb-fill {
+  margin-top: 11px;
+}
+html.theme-moebius .q-mb-fill-label {
+  font: var(--type-body) var(--font-sans);
+  color: var(--c-text-2-ink);
+}
+html.theme-moebius .q-mb-fill .q-settings-row {
+  margin-top: 6px;
+  gap: 8px;
+}
+html.theme-moebius .q-mb-cards {
+  margin-top: 10px;
+  padding: 4px 3px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+html.theme-moebius .q-chip.choice.q-mb-card {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 2px solid var(--c-toggle-line);
+  background: var(--c-surface-ground);
+  color: var(--c-text-ink);
+  text-align: left;
+}
+html.theme-moebius .q-chip.choice.q-mb-card:where(:not(:disabled)):hover {
+  border-color: var(--c-pick-line);
+}
+html.theme-moebius .q-chip.choice.q-mb-card[aria-pressed='true'] {
+  border-color: var(--c-selected-line);
+  box-shadow: var(--e-mb-card-on);
+}
+html.theme-moebius .q-mb-art {
+  --e-mb-win: 0 0 0 2px var(--mb-paper), 0 0 0 3px var(--mb-ink), 2px 2px 0 3px var(--mb-plateA);
+  position: relative;
+  display: block;
+  flex: none;
+  height: 84px;
+  background: var(--mb-ground2) center / cover no-repeat;
+}
+html.theme-moebius .q-mb-win {
+  position: absolute;
+  inset: 16% 26% 12%;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--mb-ink);
+  background: var(--mb-ground);
+  box-shadow: var(--e-mb-win);
+}
+html.theme-moebius .q-mb-win i {
+  flex: none;
+  width: 80%;
+  height: 2px;
+  background: var(--mb-text2);
+}
+html.theme-moebius .q-mb-win i:nth-child(1) {
+  width: 50%;
+  height: 5px;
+  background: var(--mb-titleInk);
+}
+html.theme-moebius .q-mb-win i:nth-child(2) {
+  width: auto;
+  height: 5px;
+  margin: 0 -6px;
+  background: var(--mb-ground2);
+}
+html.theme-moebius .q-mb-win i:nth-child(4) {
+  width: 64%;
+}
+html.theme-moebius .q-mb-name {
+  padding: 7px 8px;
+  border-top: 2px solid var(--c-rule-line);
+  font: var(--type-name) var(--font-sans);
+}
+html.theme-moebius .q-mb-card[aria-pressed='true'] .q-mb-name {
+  border-top-color: var(--c-selected-line);
+  background: var(--c-selected-ground);
+  color: var(--c-selected-ink);
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-01'] {
+  background-image: url('./art/moebius-thumbs/s01-deus.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-02'] {
+  background-image: url('./art/moebius-thumbs/s02-stasis.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-03'] {
+  background-image: url('./art/moebius-thumbs/s03-hurlant.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-04'] {
+  background-image: url('./art/moebius-thumbs/s04-blade.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-05'] {
+  background-image: url('./art/moebius-thumbs/s05-cell.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-06'] {
+  background-image: url('./art/moebius-thumbs/s06-derelict.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-07'] {
+  background-image: url('./art/moebius-thumbs/s07-trench.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-08'] {
+  background-image: url('./art/moebius-thumbs/s08-venus.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-09'] {
+  background-image: url('./art/moebius-thumbs/s09-slumber.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-10'] {
+  background-image: url('./art/moebius-thumbs/s10-ochros.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-11'] {
+  background-image: url('./art/moebius-thumbs/s11-nox.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-12'] {
+  background-image: url('./art/moebius-thumbs/s12-altair.webp');
+}
+html.theme-moebius .q-mb-art[data-theme='moebius-13'] {
+  background-image: url('./art/moebius-thumbs/s13-barren.webp');
+}
+
+/* The header button (54 x 36) and the menu's rows: a square split diagonally, the skin's ground over its plate A, rimmed in the ink of the text beside it. */
+html.theme-moebius .q-appheader .q-skin-btn {
+  width: 54px;
+}
+html.theme-moebius .q-mb-swatch {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  background: linear-gradient(135deg, var(--mb-ground) 50%, var(--mb-plateA) 50%);
+}
+html.theme-moebius .q-mb-swatch.sm {
+  width: 16px;
+  height: 16px;
+}
+html.theme-moebius .q-pop-menu .q-mb-rule {
+  flex: none;
+  height: 2px;
+  margin: 0 14px;
+  border: 0;
+  background: var(--mb-plateB);
+}

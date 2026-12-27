@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEffect } from 'react'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { PreferencesStore } from '../../lib/preferences/store.js'
 import { SKINS } from '../../lib/preferences/skin.js'
 import { EXZED_SKINS, type ExzedSkin } from '../../lib/preferences/exzedSkins.js'
@@ -21,6 +21,9 @@ import { AutoCheckProvider } from '../../components/quantum/Home/AutoCheckSettin
 import { de } from '../../locale/de.js'
 import { en } from '../../locale/en.js'
 import { ru } from '../../locale/ru.js'
+import { DEFAULT_MOEBIUS_OPTIONS } from '../../lib/preferences/moebiusOptions.js'
+import { MoebiusOptionsProvider } from '../../components/quantum/DocumentTheme/MoebiusOptions.js'
+import type { MoebiusSkin } from '../../lib/preferences/moebiusSkins.js'
 import { SettingsScreen } from './SettingsScreen.js'
 
 const tauriWindow = vi.hoisted(() => ({
@@ -87,11 +90,12 @@ function screenBoxes(): (string | null | undefined)[] {
 }
 
 function renderSettings(
-  options: { skin?: 'dark-blue' | 'light-bone'; theme?: Theme; canChooseTheme?: boolean; exzedSkin?: ExzedSkin; reducedSetting?: boolean; markOpenGroups?: boolean; showTimeLeft?: boolean; autoCheck?: boolean; spectrumBorder?: boolean; peekBackground?: boolean } = {},
+  options: { skin?: 'dark-blue' | 'light-bone'; theme?: Theme; canChooseExzed?: boolean; exzedSkin?: ExzedSkin; moebiusSkin?: MoebiusSkin; reducedSetting?: boolean; markOpenGroups?: boolean; showTimeLeft?: boolean; autoCheck?: boolean; spectrumBorder?: boolean; peekBackground?: boolean } = {},
 ) {
   const onSkinChange = vi.fn()
   const onThemeChange = vi.fn()
   const onExzedSkinChange = vi.fn()
+  const onMoebiusSkinChange = vi.fn()
   const view = render(
     <LiveRegionProvider>
       <OverlayManagerProvider>
@@ -101,6 +105,7 @@ function renderSettings(
               <AutoCheckProvider on={options.autoCheck ?? true} store={store}>
               <SpectrumBorderProvider on={options.spectrumBorder ?? true} store={store}>
               <PeekProvider on={options.peekBackground ?? true} store={store}>
+              <MoebiusOptionsProvider initial={DEFAULT_MOEBIUS_OPTIONS} store={store}>
               <LanguageProvider>
                 <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'Home', content: '/' }}>
                   <StackReader />
@@ -112,14 +117,17 @@ function renderSettings(
                     skin={options.skin ?? 'dark-blue'}
                     onSkinChange={onSkinChange}
                     theme={options.theme ?? 'quantum'}
-                    canChooseTheme={options.canChooseTheme ?? true}
+                    canChooseExzed={options.canChooseExzed ?? true}
                     onThemeChange={onThemeChange}
                     exzedSkin={options.exzedSkin ?? 'exzed-1d'}
                     onExzedSkinChange={onExzedSkinChange}
+                    moebiusSkin={options.moebiusSkin ?? 'moebius-01'}
+                    onMoebiusSkinChange={onMoebiusSkinChange}
                     store={store}
                   />
                 </LayerStackProvider>
               </LanguageProvider>
+              </MoebiusOptionsProvider>
               </PeekProvider>
               </SpectrumBorderProvider>
               </AutoCheckProvider>
@@ -129,13 +137,13 @@ function renderSettings(
       </OverlayManagerProvider>
     </LiveRegionProvider>,
   )
-  return { ...view, onSkinChange, onThemeChange, onExzedSkinChange }
+  return { ...view, onSkinChange, onThemeChange, onExzedSkinChange, onMoebiusSkinChange }
 }
 
 const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
 
 describe('SettingsScreen', () => {
-  it('offers the two themes, Quantum lit while it is the theme and eX-Zed not', () => {
+  it('lights Quantum while it is the theme and the others not', () => {
     renderSettings()
 
     expect(pressed('Quantum')).toBe('true')
@@ -143,12 +151,10 @@ describe('SettingsScreen', () => {
     expect(screen.queryByRole('button', { name: 'Modernist' })).toBeNull()
   })
 
-  it('offers no Moebius yet, and lights neither chip while it is the theme (70.2)', () => {
+  it('lights Moebius instead when it is the theme', () => {
     renderSettings({ theme: 'moebius' })
 
-    expect(screen.queryByRole('button', { name: 'Moebius' })).toBeNull()
-    expect(pressed('Quantum')).toBe('false')
-    expect(pressed('eX-Zed')).toBe('false')
+    expect([pressed('Quantum'), pressed('eX-Zed'), pressed('Moebius')]).toEqual(['false', 'false', 'true'])
   })
 
   it('lights eX-Zed instead when it is the theme', () => {
@@ -213,20 +219,20 @@ describe('SettingsScreen', () => {
     })
   })
 
-  it('on a touch-only device offers no THEME choice at all, and the SKIN row is Quantum\u2019s six', () => {
-    renderSettings({ canChooseTheme: false })
+  it('on a touch-only device offers Quantum and Moebius but not eX-Zed, which needs a mouse', () => {
+    renderSettings({ canChooseExzed: false })
 
-    expect(screen.queryByText('Theme')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Quantum' })).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Moebius' })).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'eX-Zed' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Quantum' })).toBeNull()
     for (const name of ['Destiny', 'Jupiter', 'Deluge', 'Romans', 'Jouhou', 'Breach']) expect(screen.getByRole('button', { name })).not.toBeNull()
   })
 
-  it('where a fine pointer is there, shows the THEME row with its kicker', () => {
-    renderSettings({ canChooseTheme: true })
+  it('where a fine pointer is there, offers all three themes under the kicker', () => {
+    renderSettings()
 
     expect(screen.getByText('Theme')).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'eX-Zed' })).not.toBeNull()
+    for (const name of ['Quantum', 'eX-Zed', 'Moebius']) expect(screen.getByRole('button', { name })).not.toBeNull()
   })
 
   it('under Quantum shows no eX-Zed skin: the SKIN row is the six Quantum skins only', () => {
@@ -402,7 +408,7 @@ describe('SettingsScreen', () => {
             <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'Home', content: '/' }}>
               <PushSettings />
               <StackReader />
-              <SettingsScreen skin="dark-blue" onSkinChange={vi.fn()} theme="quantum" canChooseTheme onThemeChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} store={store} />
+              <SettingsScreen skin="dark-blue" onSkinChange={vi.fn()} theme="quantum" canChooseExzed onThemeChange={vi.fn()} exzedSkin="exzed-1d" onExzedSkinChange={vi.fn()} moebiusSkin="moebius-01" onMoebiusSkinChange={vi.fn()} store={store} />
             </LayerStackProvider>
           </LanguageProvider>
         </MotionProvider>
@@ -811,5 +817,53 @@ describe('SettingsScreen: Check my lists for new items at start (58.8)', () => {
     const dialog = screen.getByRole('dialog')
     expect(dialog.querySelector('strong')?.textContent).toBe(label)
     expect(dialog.textContent).toContain(en.quantum.settings.autoCheckTip)
+  })
+})
+
+describe('Settings in Moebius (72.1, M-002)', () => {
+  const NAMES = ['Deus', 'Stasis', 'Hurlant', 'Blade', 'Cell', 'Derelict', 'Trench', 'Venus', 'Slumber', 'Ochros', 'Nox', 'Altair', 'Barren']
+  const text = en.quantum.settings
+
+  it('lists the thirteen skins as cards, the chosen one pressed, and no other theme’s', () => {
+    const { container } = renderSettings({ theme: 'moebius', moebiusSkin: 'moebius-03' })
+
+    const cards = [...container.querySelectorAll('.q-mb-card')]
+    expect(cards.map((card) => card.textContent)).toEqual(NAMES)
+    expect(cards.map((card) => card.getAttribute('aria-pressed'))).toEqual(NAMES.map((name) => String(name === 'Hurlant')))
+    expect(cards[2]!.querySelector('[data-theme="moebius-03"]')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Destiny' })).toBeNull()
+  })
+
+  it('a card picks its skin and says so', async () => {
+    const { container, onMoebiusSkinChange, onSkinChange } = renderSettings({ theme: 'moebius' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Barren' }))
+
+    expect(onMoebiusSkinChange).toHaveBeenCalledExactlyOnceWith('moebius-13')
+    expect(onSkinChange).not.toHaveBeenCalled()
+    await waitFor(() => expect(container.querySelector('.q-live')?.textContent).toBe('Switched to the Barren skin'))
+  })
+
+  it('has the tape and dashed checkboxes and the three header backgrounds under the theme', () => {
+    renderSettings({ theme: 'moebius' })
+
+    const tape = screen.getByRole('checkbox', { name: text.tape }) as HTMLInputElement
+    const dashed = screen.getByRole('checkbox', { name: text.dashed }) as HTMLInputElement
+    expect([tape.checked, dashed.checked]).toEqual([true, false])
+    expect(screen.getByText(text.headerFill)).not.toBeNull()
+    expect([text.fills.straight, text.fills.slant, text.fills.sun].map((name) => pressed(name))).toEqual(['true', 'false', 'false'])
+
+    fireEvent.click(tape)
+    fireEvent.click(dashed)
+    fireEvent.click(screen.getByRole('button', { name: text.fills.sun }))
+    expect([tape.checked, dashed.checked, pressed(text.fills.sun)]).toEqual([false, true, 'true'])
+  })
+
+  it.each(['quantum', 'exzed'] as const)('shows none of the three under %s', (theme) => {
+    renderSettings({ theme })
+
+    expect(screen.queryByRole('checkbox', { name: text.tape })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: text.dashed })).toBeNull()
+    expect(screen.queryByText(text.headerFill)).toBeNull()
   })
 })
