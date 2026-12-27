@@ -90,3 +90,10 @@ html.theme-moebius {
   --e-button: 3px 3px 0 color-mix(in srgb, var(--mb-plateA) 55%, var(--mb-ink));
   --e-button-danger: 3px 3px 0 color-mix(in srgb, var(--mb-danger) 55%, var(--mb-ink));
 }
+
+/* Rows and chips (71.4, M-009, M-010): the pulse's and the current entry's bar is 6px; a bare status mark is 20px; the drop line has a 1px ink edge either side, so it reads on a lit row. */
+html.theme-moebius {
+  --stripe-w: 6px;
+  --mark: 20px;
+  --e-dropline: 0 -1px 0 var(--mb-ink), 0 1px 0 var(--mb-ink);
+}

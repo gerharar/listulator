@@ -163,7 +163,7 @@ function KeyRow({ id, fields, values, current, onEdit, onInfo, onTest }: KeyRowP
         {text.test}
       </Button>
       <span className={`q-key-pill ${current}`} role="status">
-        {(current === 'rejected' || current === 'failed' || current === 'unreachable') && <CircleAlert width={12} height={12} strokeWidth={2.1} aria-hidden="true" />}
+        {(current === 'rejected' || current === 'failed' || current === 'unreachable') && <RoundGlyph mark="!" fallback={<CircleAlert width={12} height={12} strokeWidth={2.1} aria-hidden="true" />} />}
         {text.status[current]}
       </span>
       {shown && checks.message(shown)}

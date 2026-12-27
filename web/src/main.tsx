@@ -32,6 +32,7 @@ import './styles/theme/moebius-header.css'
 import './styles/theme/moebius-heads.css'
 import './styles/theme/moebius-windows.css'
 import './styles/theme/moebius-controls.css'
+import './styles/theme/moebius-rows.css'
 import './styles/theme/exzed.css'
 // eX-Zed's solid value for each of Quantum's colour tokens (49.3), after tokens.css so it wins at equal specificity.
 import './styles/theme/exzed-colours.css'

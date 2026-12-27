@@ -1,0 +1,52 @@
+/*
+ * Moebius's chips, rows, group heads and progress (71.4, design M-009 and M-010: the Caption, ItemRow, GroupHead, HomeRow, Meter and DragAndDrop cards).
+ * The colours are the roles of `moebius-tokens.css` (flat plate A bars, hatched when done; the pulse; the chips); the sizes of the progress sentence are in
+ * `ProgressSentence.tsx`. Inert unless `html` carries `theme-moebius`.
+ */
+
+/* A finished group's figure stays in the text colour: the hatching is the reward, not the number. */
+html.theme-moebius .q-pct.full {
+  color: var(--c-text-ink);
+}
+
+/* Every chip in a row is 22px tall. */
+html.theme-moebius .q-item :is(.q-plat, .q-plat-gap, .q-tag.kind, .q-tag-add) {
+  height: 22px;
+}
+
+/* A done title: muted and struck through by 2px, one step up under the pointer and while its row pulses, where the muted colour would be too faint. */
+html.theme-moebius .q-item.is-done .title {
+  text-decoration-thickness: 2px;
+}
+html.theme-moebius .q-item.is-done:is([data-pointer], .is-hover, .pulse) .title {
+  color: var(--c-text-2-ink);
+}
+
+/* Under reduced motion a row brought to is lit for the same 1900ms, then off, with no fade. */
+html.theme-moebius[data-reduced] :is(.q-item, .q-group).pulse {
+  animation: q-rowPulse 1900ms step-end;
+}
+
+html.theme-moebius :is(.q-dropline, .q-droppin) {
+  box-shadow: var(--e-dropline);
+}
+html.theme-moebius .q-droppin > span {
+  border: var(--line-w) solid var(--c-primary-ink);
+}
+
+/* A group's name is edited in a plate A field. */
+html.theme-moebius .q-group-input:not([aria-invalid='true']) {
+  border-color: var(--c-accent-ink);
+}
+
+/* The curated star is plate A with an ink keyline. */
+html.theme-moebius .q-star svg {
+  stroke: var(--mb-ink);
+  stroke-width: 1.5px;
+}
+
+/* An API key's pill is 124 by 28 for every state; a failed one's (!) is the round disc. */
+html.theme-moebius .q-key-pill {
+  min-width: 124px;
+  height: 28px;
+}

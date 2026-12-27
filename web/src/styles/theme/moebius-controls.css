@@ -44,13 +44,20 @@ html.theme-moebius :is(.q-create-head, .q-vb-head, .q-preview-head) .q-tabs butt
   background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)), var(--c-surface-ground);
 }
 
-/* A checked box has an ink keyline; the "some done" dash sits in the middle of a 16px interior. */
+/* A checked box has an ink keyline. */
 html.theme-moebius .q-done[aria-checked='true'] > span {
   border-color: var(--c-check-line);
 }
+/* Some done: the box is plate A like a ticked one, with an 8px ink dash in its middle. */
+html.theme-moebius .q-done[aria-checked='mixed'] > span {
+  border-color: var(--c-check-line);
+  background: var(--c-check-ground);
+}
 html.theme-moebius .q-done[aria-checked='mixed'] > span::after {
-  left: 3px;
+  left: 4px;
   top: 7px;
+  width: 8px;
+  background: var(--c-check-mark);
 }
 
 /* A wrong value changes the line's colour only: the line is 2px already, so the padding stays the one at rest. */

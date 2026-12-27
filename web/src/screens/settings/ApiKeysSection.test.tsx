@@ -29,7 +29,7 @@ function Providers({ children }: { children: ReactNode }) {
   return <OverlayManagerProvider>{children}</OverlayManagerProvider>
 }
 
-function setup(saved: LocalSettings = {}, result: KeyTestResult = 'working', theme: 'quantum' | 'exzed' = 'quantum') {
+function setup(saved: LocalSettings = {}, result: KeyTestResult = 'working', theme: 'quantum' | 'exzed' | 'moebius' = 'quantum') {
   const save = vi.fn<(patch: Partial<LocalSettings>) => Promise<void>>(async () => {})
   const test = vi.fn<(source: KeySource, values: LocalSettings) => Promise<KeyTestResult>>(async () => result)
   const view = render(
@@ -196,6 +196,17 @@ describe('ApiKeysSection', () => {
 
     await waitFor(() => expect(within(comic).getByRole('status').textContent).toBe(pill))
     expect(test).toHaveBeenCalledWith('comicVine', expect.objectContaining({ comicVineApiKey: 'cv' }))
+  })
+
+  it('under Moebius a bad result’s (!) is the round disc (71.4)', async () => {
+    setup({ comicVineApiKey: 'cv' }, 'rejected', 'moebius')
+    await ready()
+    const comic = row('Comic Vine')
+
+    act(() => within(comic).getByRole('button', { name: 'Test' }).click())
+
+    await waitFor(() => expect(within(comic).getByRole('status').textContent).toContain('Rejected'))
+    expect(within(comic).getByRole('status').querySelector('.q-gl.bang')).not.toBeNull()
   })
 
   it('shows Testing while the answer is pending', async () => {

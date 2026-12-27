@@ -53,7 +53,10 @@ export function HomeRow({
   const cluster = useRef<HTMLSpanElement>(null)
   const { on: showTime } = useTimeLeftSetting()
   // The Spectrum font has one body size (16px, design X-004): its percentage and time left are not the 11 to 13px Quantum sets inline.
-  const exzed = useTheme() === 'exzed'
+  const theme = useTheme()
+  const exzed = theme === 'exzed'
+  // Moebius's figures are its `t-figure` (15px), its finished label `t-caps` (12px).
+  const moebius = theme === 'moebius'
   const { left, allDone } = formatProgress(done, total, minutesLeft, status, runtimesPending ?? 0)
   // `✓ All Done` reads as `All Done` here: the tick is the column's glyph, and a tooltip has no column.
   const time = left === null ? copy.quantum.progress.emptyList : left.replace(/^✓\s*/, '')
@@ -82,14 +85,14 @@ export function HomeRow({
       <span ref={cluster} className="q-home-cluster" onPointerEnter={onPointerEnter}>
         <span className="q-home-bar">
           <MeterBar done={done} total={total} />
-          <PercentLabel done={done} total={total} px={exzed ? 16 : 14} />
+          <PercentLabel done={done} total={total} px={exzed ? 16 : moebius ? 15 : 14} />
         </span>
         <span className="q-home-count">{copy.quantum.progress.homeCount(done, total)}</span>
       </span>
       {showTime && left !== null && (
         <Tip
           className={allDone ? 'q-left all-done' : 'q-left'}
-          style={{ fontSize: exzed ? 16 : allDone ? 11 : 13 }}
+          style={{ fontSize: exzed ? 16 : moebius ? (allDone ? 12 : 15) : allDone ? 11 : 13 }}
           text={!allDone && runtimesPending ? copy.quantum.progress.runtimesPendingTip(runtimesPending) : undefined}
         >
           <LeftText text={left} />

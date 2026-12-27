@@ -15,6 +15,12 @@ const SENTENCE_SIZES = {
   group: { count: 12, time: 12, percent: 12 },
 } as const
 
+/** Moebius's figures are its type roles (71.4): `t-figure` in a list's head, `t-meta` on a group head. */
+const MOEBIUS_SIZES = {
+  header: { count: 15, time: 15, percent: 15 },
+  group: { count: 13, time: 13, percent: 13 },
+} as const
+
 export type ProgressSentenceSize = keyof typeof SENTENCE_SIZES
 
 /** The Spectrum font has one body size (design, X-004), so under eX-Zed every part of the sentence is it, whatever the place (51.7). */
@@ -195,8 +201,9 @@ export function ProgressSentence({
   bar,
 }: ProgressSentenceProps) {
   const { count, allDone, left } = formatProgress(done, total, minutesLeft, status, runtimesPending)
-  const exzed = useTheme() === 'exzed'
-  const sizes = exzed ? SPECTRUM_SIZES : SENTENCE_SIZES[size]
+  const theme = useTheme()
+  const exzed = theme === 'exzed'
+  const sizes = exzed ? SPECTRUM_SIZES : (theme === 'moebius' ? MOEBIUS_SIZES : SENTENCE_SIZES)[size]
 
   // A group head's count and time sit in slots the list screen sizes for every head at once (BL-160); the header's do not.
   const slotted = size === 'group'
