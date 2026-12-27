@@ -18,10 +18,6 @@
   --wa: 16%;
   --wd: 20%;
 }
-.q-atmo-cover {
-  -webkit-mask-image: linear-gradient(#000 80px, transparent 150px, transparent calc(100% - 100px), #000 calc(100% - 30px));
-  mask-image: linear-gradient(#000 80px, transparent 150px, transparent calc(100% - 100px), #000 calc(100% - 30px));
-}
 .q-atmo > i {
   position: absolute;
   inset: 0;

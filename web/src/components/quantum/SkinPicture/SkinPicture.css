@@ -2,8 +2,19 @@
  * H-056 and H-058 (canvas): Quantum's picture per skin, behind the windows at all times. The full height of the window at 3:2, centred, over the grid and
  * under everything else; only its sides fade into the grid. One rule for every skin but the blend: on a dark ground only what is lighter shows, on a light
  * one only what is darker. It fades in once when it is loaded. Quantum's own art: eX-Zed never renders it.
+ *
+ * A second fade, crossed with the side one, takes the picture away at the top and bottom of the screen, so no thin slice of it shows above or below a
+ * window (H-058). The hold lifts it over the time the rest of the screen takes to go: `--q-picture-edge` is how much of the picture is there at those
+ * two edges. It is one masked picture and not a second Atmosphere over it, which WebKit painted far slower.
  */
+@property --q-picture-edge {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 .q-skin-picture {
+  --q-picture-edge: 0;
+  transition: --q-picture-edge var(--d-scrim) linear;
   position: fixed;
   top: 0;
   left: 50%;
@@ -13,8 +24,10 @@
   object-fit: cover;
   z-index: 0;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 9%, #000 20%, #000 80%, rgba(0, 0, 0, 0.5) 91%, transparent);
-  mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 9%, #000 20%, #000 80%, rgba(0, 0, 0, 0.5) 91%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 9%, #000 20%, #000 80%, rgba(0, 0, 0, 0.5) 91%, transparent), linear-gradient(rgb(0 0 0 / var(--q-picture-edge)) 80px, #000 150px, #000 calc(100% - 100px), rgb(0 0 0 / var(--q-picture-edge)) calc(100% - 30px));
+  mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 9%, #000 20%, #000 80%, rgba(0, 0, 0, 0.5) 91%, transparent), linear-gradient(rgb(0 0 0 / var(--q-picture-edge)) 80px, #000 150px, #000 calc(100% - 100px), rgb(0 0 0 / var(--q-picture-edge)) calc(100% - 30px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   mix-blend-mode: lighten;
   animation: q-skin-picture-in var(--d-scrim) linear;
 }
@@ -27,6 +40,10 @@
 [data-theme='light-grey'] .q-skin-picture {
   mix-blend-mode: multiply;
 }
+html[data-peek] .q-skin-picture {
+  --q-picture-edge: 1;
+}
 html[data-reduced] .q-skin-picture {
   animation: none;
+  transition: none;
 }

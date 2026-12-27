@@ -175,7 +175,7 @@ for (const skin of ['dark-orange', 'light-bone', 'light-grey']) {
   })
 }
 
-test('the covering grid takes no press: a right press on it is a press on the background', async ({
+test('a right press in the gap above the window is a press on the background', async ({
   page,
 }) => {
   await open(page)
@@ -216,7 +216,7 @@ test('with "Peek at the background" off the picture is there and a right press d
   await up(page)
 })
 
-test('eX-Zed loads no picture and has no second atmosphere', async ({ page }) => {
+test('eX-Zed loads no picture and has no atmosphere', async ({ page }) => {
   const asked = watch(page)
   await open(page, { theme: 'exzed' })
   await page.waitForTimeout(1500)
@@ -249,3 +249,25 @@ for (const reduced of ['false', 'true']) {
     expect(faded).toHaveLength(reduced === 'true' ? 0 : 1)
   })
 }
+
+/** The fade that keeps the top and bottom free goes with the rest of the screen, not in one jump. */
+test('with motion on, the top and bottom of the picture fade in during the hold and out on release', async ({ page }) => {
+  await open(page, { reducedMotion: 'false' })
+  await arrived(page)
+  await page.evaluate(() => {
+    const faded: string[] = []
+    Object.assign(window, { faded })
+    document.addEventListener('transitionrun', (event) => faded.push(event.propertyName), true)
+  })
+  const fades = () =>
+    page.evaluate(
+      () => (window as unknown as { faded: string[] }).faded.filter((name) => name === '--q-picture-edge').length,
+    )
+  const edge = () => picture(page).evaluate((node) => getComputedStyle(node).getPropertyValue('--q-picture-edge').trim())
+  await down(page)
+  await expect.poll(fades).toBe(1)
+  await expect.poll(edge).toBe('1')
+  await up(page)
+  await expect.poll(fades).toBe(2)
+  await expect.poll(edge).toBe('0')
+})

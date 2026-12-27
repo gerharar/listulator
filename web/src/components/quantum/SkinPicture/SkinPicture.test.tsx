@@ -94,6 +94,20 @@ describe('SkinPicture', () => {
 })
 
 describe('SkinPicture.css', () => {
+  const sheet = () => read('components/quantum/SkinPicture/SkinPicture.css')
+
+  it('keeps the top and bottom of the screen free of the picture with a second fade, crossed with the side one (H-058)', () => {
+    expect(sheet()).toContain('rgb(0 0 0 / var(--q-picture-edge)) 80px, #000 150px, #000 calc(100% - 100px), rgb(0 0 0 / var(--q-picture-edge)) calc(100% - 30px)')
+    expect(sheet()).toMatch(/-webkit-mask-composite: source-in;\s*mask-composite: intersect;/)
+  })
+
+  it('lifts that fade during the hold, over the time the rest takes to go, and at once under reduced motion', () => {
+    expect(sheet()).toMatch(/@property --q-picture-edge \{\s*syntax: '<number>';\s*inherits: false;\s*initial-value: 0;/)
+    expect(sheet()).toMatch(/transition: --q-picture-edge var\(--d-scrim\) linear;/)
+    expect(sheet()).toMatch(/html\[data-peek\] \.q-skin-picture \{\s*--q-picture-edge: 1;/)
+    expect(sheet()).toMatch(/html\[data-reduced\] \.q-skin-picture \{\s*animation: none;\s*transition: none;/)
+  })
+
   it('multiplies on both light skins, so only what is darker than the ground shows (H-056, H-057)', () => {
     const css = read('components/quantum/SkinPicture/SkinPicture.css')
     expect(css).toMatch(/\[data-theme='light-bone'\] \.q-skin-picture,\s*\[data-theme='light-grey'\] \.q-skin-picture \{\s*mix-blend-mode: multiply;/)
