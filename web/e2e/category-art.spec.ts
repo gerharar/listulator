@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { de } from '../src/locale/de.js'
 import { en } from '../src/locale/en.js'
 import { ru } from '../src/locale/ru.js'
+import { decodePng, type Pixels } from './pngPixels.js'
 
 /**
  * H-059, in both engines: Quantum's tile drawings are schematics. One box for all, as tall as the tile and against its right edge, under its words; a chip on a
@@ -47,13 +48,32 @@ const putChips = (page: Page, { used, label }: { used: boolean; label: string })
     { used, label },
   )
 
-/** The whole pixels inside a box: a screenshot of the element rounds outward and takes in a row of what lies beside it. */
-const inside = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) => ({
-  x: Math.ceil(x),
-  y: Math.ceil(y),
-  width: Math.floor(x + width) - Math.ceil(x),
-  height: Math.floor(y + height) - Math.ceil(y),
-})
+/**
+ * Every chip's box in a picture of the page, in the picture's own pixels and whole ones inside the chip: a box rounded outward takes in a row of what lies beside it.
+ */
+const chipBoxes = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.q-tile .q-count-chip, .q-tile .q-key-chip')].map((chip) => {
+      const { left, top, right, bottom } = chip.getBoundingClientRect()
+      const scale = window.devicePixelRatio
+
+      return {
+        name: `${chip.closest('.q-tile')!.querySelector('b')!.textContent} ${chip.className}`,
+        left: Math.ceil(left * scale),
+        top: Math.ceil(top * scale),
+        right: Math.floor(right * scale),
+        bottom: Math.floor(bottom * scale),
+      }
+    }),
+  )
+
+const sameInside = (a: Pixels, b: Pixels, box: { left: number; top: number; right: number; bottom: number }) => {
+  for (let y = box.top; y < box.bottom; y++) {
+    for (let at = (y * a.width + box.left) * 4; at < (y * a.width + box.right) * 4; at++) if (a.data[at] !== b.data[at]) return false
+  }
+
+  return true
+}
 
 const showArt = (page: Page, shown: boolean) =>
   page.evaluate((shown) => {
@@ -62,20 +82,23 @@ const showArt = (page: Page, shown: boolean) =>
 
 for (const language of ['en', 'de', 'ru'] as const) {
   test(`at 800 in ${language}: no line of the art shows in a chip, on a tile with lists or without`, async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 900 })
+    // Tall enough for all twelve tiles at once: two pictures of the page then hold every chip. A pair per chip ran past the CI runner's test timeout.
+    await page.setViewportSize({ width: 800, height: 2400 })
     await openPicker(page, { language })
 
     for (const used of [false, true]) {
       await putChips(page, { used, label: WORDS[language].categoryPicker.keyNeeded! })
-      for (const chip of await page.locator('.q-tile .q-count-chip, .q-tile .q-key-chip').all()) {
-        await chip.scrollIntoViewIfNeeded()
-        const clip = inside((await chip.boundingBox())!)
-        const over = await page.screenshot({ clip })
-        await showArt(page, false)
-        const clear = await page.screenshot({ clip })
-        await showArt(page, true)
-        expect(over.equals(clear), `used ${used}: ${await chip.evaluate((el) => `${el.closest('.q-tile')!.querySelector('b')!.textContent} ${el.className}`)}`).toBe(true)
-      }
+      const over = decodePng(await page.screenshot())
+      // Measured after the picture, which waits for fonts: a label brings in its script's face, and until then its chip is the fallback face's width.
+      const boxes = await chipBoxes(page)
+      await showArt(page, false)
+      const clear = decodePng(await page.screenshot())
+      await showArt(page, true)
+
+      expect(boxes).toHaveLength(24)
+      // A box outside the picture would compare nothing and pass.
+      expect(boxes.filter((box) => box.right <= box.left || box.bottom <= box.top || box.right > over.width || box.bottom > over.height)).toEqual([])
+      expect(boxes.filter((box) => !sameInside(over, clear, box)).map((box) => `used ${used}: ${box.name}`)).toEqual([])
     }
   })
 }
