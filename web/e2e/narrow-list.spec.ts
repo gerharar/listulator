@@ -439,9 +439,10 @@ test(`${theme} at 1600: a list of 1500 groups gets the bar its longest name need
 
   const drawn = await expectQuantumList(page)
   expect(drawn.length, 'a windowed list draws only the heads in view').toBeLessThan(100)
-  // Short of the whole bar (178), not under the smallest: this list's longest name leaves it room for about 110px beside its years at this width.
+  // Short of the whole bar (178) and above the smallest, so it is the name that decides it. How much room that leaves turns on the face's widths: on the Mac 123px in
+  // Quantum and 72px in Moebius, and 11px less in Moebius on the Linux runner.
   expect(drawn[0]!.bar).toBeLessThan(170)
-  expect(drawn[0]!.bar).toBeGreaterThan(QUANTUM_LEAST + 5)
+  expect(drawn[0]!.bar).toBeGreaterThan(QUANTUM_LEAST)
 })
 
 test(`${theme} at 1600: a face that arrives after the heads were measured is measured again (BL-261)`, async ({ page }) => {

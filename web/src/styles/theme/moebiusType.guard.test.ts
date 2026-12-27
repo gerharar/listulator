@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { customProperties, read } from './cssGuard.js'
@@ -8,7 +8,9 @@ import { customProperties, read } from './cssGuard.js'
  * Task 70.3 (M-004): Moebius's fonts and the ten type roles, held to design's `tokens.json` snapshot, and the font files to the design system
  * (version `1798285540-e91f`) byte for byte.
  */
-const tokens = JSON.parse(readFileSync(join(import.meta.dirname, '../../../../docs/design/claude-design/moebius/tokens.json'), 'utf8')) as {
+// docs/ is a private repo that a public clone and CI do not have: what compares with the snapshot runs wherever it is.
+const snapshot = join(import.meta.dirname, '../../../../docs/design/claude-design/moebius/tokens.json')
+const tokens = (existsSync(snapshot) ? JSON.parse(readFileSync(snapshot, 'utf8')) : { type: { fonts: [], groups: [] } }) as {
   type: {
     fonts: { family: string; file: string; weight: string; style: string; unicodeRange: string }[]
     groups: { styles: { name: string; fontSize: string; lineHeight: number; fontWeight: number; letterSpacing?: string }[] }[]
@@ -48,7 +50,7 @@ const SHA256: Record<string, string> = {
 }
 
 describe('the ten type roles in Moebius', () => {
-  it('knows the ten', () => expect(styles).toHaveLength(10))
+  it.runIf(existsSync(snapshot))('knows the ten', () => expect(styles).toHaveLength(10))
 
   it.each(styles)('gives $name design’s weight, size and line', ({ name, fontWeight, fontSize, lineHeight, letterSpacing }) => {
     const role = name.slice(2)
@@ -81,7 +83,7 @@ describe('Moebius’s font files', () => {
       }
     })
 
-  it('are declared as design’s tokens list them, all 24', () => {
+  it.runIf(existsSync(snapshot))('are declared as design’s tokens list them, all 24', () => {
     expect(faces).toEqual(tokens.type.fonts.map((font) => ({ ...font, file: font.file.replace('fonts/', '') })))
     expect(faces).toHaveLength(24)
   })
