@@ -1,9 +1,9 @@
 import type { Theme } from './theme.js'
 
 /**
- * The skin the page carries as `data-theme`: the active theme’s own, never the other’s. Quantum and eX-Zed each keep a skin (`skin`,
- * `exzedSkin`), and an `exzed-…` key on a Quantum page, or a Quantum key on an eX-Zed one, would match none of the other theme’s token blocks.
+ * The skin the page carries as `data-theme`: the active theme’s own, never another’s. Each theme keeps a skin (`skin`, `exzedSkin`, `moebiusSkin`), and
+ * a key of one theme on a page of another would match none of its token blocks.
  */
-export function activeSkin<Q extends string, E extends string>(theme: Theme, skins: { quantum: Q; exzed: E }): Q | E {
-  return theme === 'exzed' ? skins.exzed : skins.quantum
+export function activeSkin<Q extends string, E extends string, M extends string>(theme: Theme, skins: { quantum: Q; exzed: E; moebius: M }): Q | E | M {
+  return skins[theme]
 }

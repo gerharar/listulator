@@ -6,13 +6,13 @@ import { ThemeContext } from './ThemeContext.js'
 export interface DocumentThemeProps {
   /** The active skin — becomes `data-theme`, which every generated token block keys off. */
   skin: string
-  /** The theme: eX-Zed puts `theme-exzed` on `<html>`; Quantum, the default, puts nothing, so its CSS never meets a rule of the other. */
+  /** The theme: eX-Zed puts `theme-exzed` on `<html>` and Moebius `theme-moebius`; Quantum, the default, puts nothing, so its CSS never meets a rule of another. */
   theme?: Theme
   children: ReactNode
 }
 
 /** The class a theme sets on `<html>`; Quantum has none. */
-const THEME_CLASS = 'theme-exzed'
+const THEME_CLASSES: Record<Theme, string | null> = { quantum: null, exzed: 'theme-exzed', moebius: 'theme-moebius' }
 
 /**
  * Puts the theme's class on `<html>` (and takes the other's off). `App` calls it as soon as the stored theme is read, before the first render: what is
@@ -20,7 +20,9 @@ const THEME_CLASS = 'theme-exzed'
  * effect after that would leave it laid out for Quantum.
  */
 export function applyThemeClass(theme: Theme): void {
-  document.documentElement.classList.toggle(THEME_CLASS, theme === 'exzed')
+  for (const [name, themeClass] of Object.entries(THEME_CLASSES)) {
+    if (themeClass) document.documentElement.classList.toggle(themeClass, name === theme)
+  }
 }
 
 /**
@@ -58,7 +60,7 @@ export function DocumentTheme({ skin, theme = 'quantum', children }: DocumentThe
     () => () => {
       const root = document.documentElement
       for (const name of ['data-theme', 'data-reduced']) root.removeAttribute(name)
-      root.classList.remove(THEME_CLASS)
+      applyThemeClass('quantum')
     },
     [],
   )

@@ -1,5 +1,6 @@
 /* Generated from design’s Moebius tokens.json by generateMoebiusTokens.ts. Do not edit by hand. */
 html.theme-moebius {
+  color-scheme: dark;
   --mb-danger: #e0432a;
   --mb-overprint-grey: #5a5a5a;
   --c-stage-ground: var(--mb-ground2);
@@ -337,6 +338,7 @@ html[data-theme="moebius-11"], html [data-theme="moebius-11"] {
   --mb-pulse: #473a56;
 }
 html[data-theme="moebius-12"], html [data-theme="moebius-12"] {
+  color-scheme: light;
   --mb-paper: #ecdcae;
   --mb-ink: #0f1612;
   --mb-ground: #f3e9cc;
@@ -356,6 +358,7 @@ html[data-theme="moebius-12"], html [data-theme="moebius-12"] {
   --mb-pulse: #ebd8af;
 }
 html[data-theme="moebius-13"], html [data-theme="moebius-13"] {
+  color-scheme: light;
   --mb-paper: #ebdbb1;
   --mb-ink: #050305;
   --mb-ground: #f4ead2;

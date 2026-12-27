@@ -7,7 +7,7 @@ import { copy } from '../../locale/index.js'
 import { getPreferencesStore, type PreferencesStore } from '../../lib/preferences/store.js'
 import { LANGUAGES, setLanguage as persistLanguage, type Language } from '../../lib/preferences/language.js'
 import { SKINS, type Skin } from '../../lib/preferences/skin.js'
-import { THEMES, type Theme } from '../../lib/preferences/theme.js'
+import { OFFERED_THEMES, type OfferedTheme, type Theme } from '../../lib/preferences/theme.js'
 import { EXZED_SKINS, EXZED_SKIN_NAMES, type ExzedSkin } from '../../lib/preferences/exzedSkins.js'
 import { IconButton } from '../../components/quantum/Button/Button.js'
 import { HeaderPlate } from '../../components/quantum/HeaderPlate/HeaderPlate.js'
@@ -69,9 +69,9 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
   }
 
   // The names of the themes are names: not translated.
-  const themeNames: Record<Theme, string> = { quantum: text.themeQuantum, exzed: text.themeExzed }
+  const themeNames: Record<OfferedTheme, string> = { quantum: text.themeQuantum, exzed: text.themeExzed }
 
-  function pickTheme(next: Theme): void {
+  function pickTheme(next: OfferedTheme): void {
     // The lit one is not a switch: nothing to apply, and nothing to announce.
     if (next === theme) return
     onThemeChange(next)
@@ -99,7 +99,7 @@ export function SettingsScreen({ skin, onSkinChange, exzedSkin, onExzedSkinChang
             <section>
               <span className="q-kicker">{text.theme}</span>
               <div className="q-settings-row">
-                {THEMES.map((id) => (
+                {OFFERED_THEMES.map((id) => (
                   <ToggleChip key={id} variant="choice" pressed={id === theme} onClick={() => pickTheme(id)}>
                     {themeNames[id]}
                   </ToggleChip>

@@ -1,13 +1,17 @@
 import type { PreferencesStore } from './store.js'
 
 /**
- * The app's themes: Quantum, and eX-Zed (the ZX Spectrum look, Phase 48). A theme is the drawing; a skin (`skin.ts`) is a colour set inside it.
- * `setTheme` writes the choice (X-003); until Settings offers it (49.8) a stored `exzed` can only come from a test or from someone editing their own
- * preferences.
+ * The app's themes: Quantum, eX-Zed (the ZX Spectrum look, Phase 48) and Moebius (3.0, M-001). A theme is the drawing; a skin (`skin.ts`) is a colour
+ * set inside it.
  */
-export const THEMES = ['quantum', 'exzed'] as const
+export const THEMES = ['quantum', 'exzed', 'moebius'] as const
 
 export type Theme = (typeof THEMES)[number]
+
+/** The themes Settings offers. Moebius joins them when it is drawn (task 72.1); until then a stored `moebius` comes only from editing preferences. */
+export const OFFERED_THEMES = ['quantum', 'exzed'] as const satisfies readonly Theme[]
+
+export type OfferedTheme = (typeof OFFERED_THEMES)[number]
 
 /** Not `listulator:theme`: that was the old six-theme system's key and is never read. */
 const THEME_KEY = 'theme'
@@ -31,9 +35,9 @@ export async function setTheme(store: PreferencesStore, theme: Theme): Promise<v
 }
 
 /**
- * The theme the app is drawn in: the stored one where the device has a fine pointer that can hover, Quantum on a touch-only device (design, answer 8: eX-Zed is a
- * desktop theme). What is stored is only read here and never rewritten, because the preference may be shared with a desktop that does have the pointer.
+ * The theme the app is drawn in: the stored one, except eX-Zed on a touch-only device, which is Quantum there (design, answer 8: eX-Zed needs a mouse; Moebius does
+ * not, M-002). What is stored is only read here and never rewritten, because the preference may be shared with a desktop that does have the pointer.
  */
 export function effectiveTheme(stored: Theme, finePointer: boolean): Theme {
-  return finePointer ? stored : 'quantum'
+  return !finePointer && stored === 'exzed' ? 'quantum' : stored
 }

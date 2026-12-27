@@ -26,6 +26,9 @@ const ALIAS = /^\{s\d\d-([A-Za-z0-9]+)\}$/
 /** A slot that is one skin colour, with or without a remark after it: `sNN-ink (the keyline of a plate A fill)`, `sNN-text, 2px`. */
 const SKIN_SLOT = /^sNN-([A-Za-z0-9]+)(?:$|,| \(| over )/
 
+/** Altair (12) and Barren (13) are light; the scrollbar and the form controls follow (M-002). */
+const LIGHT_SKINS = ['moebius-12', 'moebius-13']
+
 const WASH = 'color-mix(in srgb, currentColor 18%, transparent)'
 const role = (name: string) => `var(${PREFIX}${name})`
 
@@ -141,15 +144,14 @@ export function generateMoebiusTokenCss(tokens: MoebiusTokens): string {
     const nested = `${SCOPE} [data-theme="${key}"]`
     const selector = index === 0 ? `${SCOPE}.theme-moebius, ${SCOPE}[data-theme="${key}"], ${nested}` : `${SCOPE}[data-theme="${key}"], ${nested}`
 
-    return block(
-      selector,
-      names.map((name): [string, string] => [`${PREFIX}${name}`, colours.get(name)!]),
-    )
+    const scheme: [string, string][] = LIGHT_SKINS.includes(key) ? [['color-scheme', 'light']] : []
+
+    return block(selector, [...scheme, ...names.map((name): [string, string] => [`${PREFIX}${name}`, colours.get(name)!])])
   })
 
   return [
     '/* Generated from design’s Moebius tokens.json by generateMoebiusTokens.ts. Do not edit by hand. */',
-    block(`${SCOPE}.theme-moebius`, [...shared, ...roles, ...Object.entries(EXTRA), ...palette]),
+    block(`${SCOPE}.theme-moebius`, [['color-scheme', 'dark'], ...shared, ...roles, ...Object.entries(EXTRA), ...palette]),
     ...skinBlocks,
   ].join('\n')
 }

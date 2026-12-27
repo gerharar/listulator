@@ -17,6 +17,8 @@ import { resolveSpectrumBorder } from './lib/preferences/spectrumBorder.js'
 import { SpectrumBorderProvider } from './components/quantum/DocumentTheme/SpectrumBorderSetting.js'
 import { activeSkin } from './lib/preferences/activeSkin.js'
 import type { ExzedSkin } from './lib/preferences/exzedSkins.js'
+import { resolveMoebiusSkin } from './lib/preferences/moebiusSkin.js'
+import type { MoebiusSkin } from './lib/preferences/moebiusSkins.js'
 import { resolveLanguage, type Language } from './lib/preferences/language.js'
 import { resolveReducedMotionSetting } from './lib/preferences/motion.js'
 import { resolveMarkOpenGroups } from './lib/preferences/groupLine.js'
@@ -73,6 +75,8 @@ interface BootState {
   skin: Skin
   /** eX-Zed's own skin (X-003), read at boot beside Quantum's: the page carries the active theme's (`activeSkin`). */
   exzedSkin: ExzedSkin
+  /** Moebius's (70.2). Nothing in the app changes it until Settings does (72.1). */
+  moebiusSkin: MoebiusSkin
   /** Whether eX-Zed draws the Spectrum border (X-006), as stored: on unless a clear no. */
   spectrumBorder: boolean
   /** The theme (Phase 48), as stored at boot: the shell holds the live one in state (49.7). */
@@ -120,12 +124,13 @@ export function App() {
       resolveAutoCheck(store),
       resolveSpectrumBorder(store),
       resolvePeekBackground(store),
+      resolveMoebiusSkin(store),
     ])
-      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder, peekBackground]) => {
+      .then(([skin, exzedSkin, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, spectrumBorder, peekBackground, moebiusSkin]) => {
         // Before the first render of the shell: its sizes are read from the page as it lays out (themeSizes.ts). On a touch-only device the stored eX-Zed is not
         // drawn (49.10) and is left as it is.
-        applyLook(effectiveTheme(theme, finePointer()), skin, exzedSkin)
-        setBoot({ skin, exzedSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, peekBackground })
+        applyLook(effectiveTheme(theme, finePointer()), { quantum: skin, exzed: exzedSkin, moebius: moebiusSkin })
+        setBoot({ skin, exzedSkin, moebiusSkin, spectrumBorder, theme, language, reducedSetting, markOpenGroups, showTimeLeft, autoCheck, peekBackground })
       })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.app.unknownError),
@@ -144,9 +149,9 @@ export function App() {
  * page's tokens as they render, and `DocumentTheme`'s own effect writes the same things only after). A skin can move the layers (Ikigai's ledge shift, 50.4), so the skin goes
  * with the class: without it a start in Ikigai lays the window out for the last skin and slides it 24px into place.
  */
-function applyLook(drawn: Theme, quantum: Skin, exzed: ExzedSkin): void {
+function applyLook(drawn: Theme, skins: { quantum: Skin; exzed: ExzedSkin; moebius: MoebiusSkin }): void {
   applyThemeClass(drawn)
-  applyDocumentSkin(activeSkin(drawn, { quantum, exzed }))
+  applyDocumentSkin(activeSkin(drawn, skins))
 }
 
 function QuantumShell({ initial }: { initial: BootState }) {
@@ -161,14 +166,15 @@ function QuantumShell({ initial }: { initial: BootState }) {
   // eX-Zed's own skin (X-003): a second preference beside Quantum's, so each theme comes back with its last skin.
   const [exzedSkin, setExzedSkinState] = useState<ExzedSkin>(initial.exzedSkin)
   // The skins as of the last render, for the pointer subscription below, which outlives any one render.
-  const skins = useRef({ quantum: skin, exzed: exzedSkin })
-  skins.current = { quantum: skin, exzed: exzedSkin }
+  const moebiusSkin = initial.moebiusSkin
+  const skins = useRef({ quantum: skin, exzed: exzedSkin, moebius: moebiusSkin })
+  skins.current = { quantum: skin, exzed: exzedSkin, moebius: moebiusSkin }
   // A mouse plugged into a tablet, or taken off it, while the app runs: the class and the skin first, as in a switch (the layers read the page's sizes as they render),
   // then the state. Nothing is written: the preference did not change.
   useEffect(
     () =>
       subscribeFinePointer((next) => {
-        applyLook(effectiveTheme(storedTheme.current, next), skins.current.quantum, skins.current.exzed)
+        applyLook(effectiveTheme(storedTheme.current, next), skins.current)
         setFine(next)
       }),
     [],
@@ -183,13 +189,13 @@ function QuantumShell({ initial }: { initial: BootState }) {
   useFullscreenKey()
 
   function handleSkinChange(next: Skin): void {
-    applyLook(shown, next, exzedSkin)
+    applyLook(shown, { ...skins.current, quantum: next })
     setSkinState(next)
     void persistSkin(store, next)
   }
 
   function handleExzedSkinChange(next: ExzedSkin): void {
-    applyLook(shown, skin, next)
+    applyLook(shown, { ...skins.current, exzed: next })
     setExzedSkinState(next)
     void persistExzedSkin(store, next)
   }
@@ -200,7 +206,7 @@ function QuantumShell({ initial }: { initial: BootState }) {
     if (next === 'exzed') notice.reopen()
     // The class goes on <html> first, as at boot: what is laid out from the page's sizes (the row model, the rail's placement, the layers' cascade) reads
     // them while it renders, and DocumentTheme's own effect runs only after its children have rendered. Written at once, so a quit right after keeps it.
-    applyLook(effectiveTheme(next, fine), skin, exzedSkin)
+    applyLook(effectiveTheme(next, fine), skins.current)
     setThemeState(next)
     void persistTheme(store, next)
       .then(() => store.flush?.())
@@ -212,9 +218,9 @@ function QuantumShell({ initial }: { initial: BootState }) {
       initialReducedSetting={initial.reducedSetting}
       store={store}
     >
-      <DocumentTheme skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} theme={shown}>
+      <DocumentTheme skin={activeSkin(shown, skins.current)} theme={shown}>
         <PeekProvider on={initial.peekBackground} store={store}>
-        <ThemeBackdrop skin={activeSkin(shown, { quantum: skin, exzed: exzedSkin })} />
+        <ThemeBackdrop skin={activeSkin(shown, skins.current)} />
         {/* Everything in front of the background, in one box: it fades as one picture (H-054). */}
         <div className="q-front">
           <LiveRegionProvider>

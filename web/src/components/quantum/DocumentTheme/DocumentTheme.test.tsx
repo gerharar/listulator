@@ -104,6 +104,15 @@ describe('DocumentTheme', () => {
       expect(html.classList.contains('theme-exzed')).toBe(true)
     })
 
+    it('puts theme-moebius on <html> for Moebius, one theme class at a time, and takes it off', () => {
+      const { unmount } = renderTheme('moebius-05', false, 'moebius')
+      expect([html.classList.contains('theme-moebius'), html.classList.contains('theme-exzed')]).toEqual([true, false])
+      expect(html.getAttribute('data-theme')).toBe('moebius-05')
+
+      unmount()
+      expect(html.classList.contains('theme-moebius')).toBe(false)
+    })
+
     it('takes the class off when it unmounts, again leaving the others', () => {
       html.classList.add('keep-me')
       const { unmount } = renderTheme('dark-blue', false, 'exzed')

@@ -143,6 +143,14 @@ describe('SettingsScreen', () => {
     expect(screen.queryByRole('button', { name: 'Modernist' })).toBeNull()
   })
 
+  it('offers no Moebius yet, and lights neither chip while it is the theme (70.2)', () => {
+    renderSettings({ theme: 'moebius' })
+
+    expect(screen.queryByRole('button', { name: 'Moebius' })).toBeNull()
+    expect(pressed('Quantum')).toBe('false')
+    expect(pressed('eX-Zed')).toBe('false')
+  })
+
   it('lights eX-Zed instead when it is the theme', () => {
     renderSettings({ theme: 'exzed' })
 

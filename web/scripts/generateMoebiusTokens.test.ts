@@ -87,6 +87,18 @@ describe('generateMoebiusTokenCss', () => {
   })
 })
 
+describe('the page’s colour scheme (M-002)', () => {
+  it('is dark in Moebius, and light in Altair (12) and Barren (13)', () => {
+    const tokens = fixture()
+    tokens.color.tokens.push({ name: 's12-paper', value: '#ffffff' }, { name: 's12-ink', value: '#000000' }, { name: 's12-onB', value: '{s12-ink}' })
+    const css = generateMoebiusTokenCss(tokens)
+
+    expect(css).toMatch(/html\.theme-moebius \{\s*color-scheme: dark;/)
+    expect(css).toContain('html[data-theme="moebius-12"], html [data-theme="moebius-12"] {\n  color-scheme: light;')
+    expect(css.match(/color-scheme: light/g)).toHaveLength(1)
+  })
+})
+
 describe('writeMoebiusTokens', () => {
   let folder: string
   beforeEach(() => (folder = mkdtempSync(join(tmpdir(), 'moebius-tokens-'))))

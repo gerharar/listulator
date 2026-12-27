@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { PreferencesStore } from './store.js'
-import { effectiveTheme, isTheme, resolveTheme, setTheme, THEMES } from './theme.js'
+import { effectiveTheme, isTheme, OFFERED_THEMES, resolveTheme, setTheme, THEMES } from './theme.js'
 
 function fakeStore(initial: Record<string, string> = {}): PreferencesStore {
   const data = new Map(Object.entries(initial))
@@ -72,8 +72,9 @@ describe('setTheme', () => {
 })
 
 describe('isTheme', () => {
-  it('accepts exactly the two themes', () => {
-    expect(THEMES).toEqual(['quantum', 'exzed'])
+  it('accepts exactly the three themes', () => {
+    expect(THEMES).toEqual(['quantum', 'exzed', 'moebius'])
+    expect(isTheme('moebius')).toBe(true)
     expect(isTheme('quantum')).toBe(true)
     expect(isTheme('exzed')).toBe(true)
     expect(isTheme('dark-orange')).toBe(false)
@@ -88,7 +89,18 @@ describe('effectiveTheme', () => {
     expect(effectiveTheme(theme, true)).toBe(theme)
   })
 
-  it.each(THEMES)('is Quantum on a touch-only device, whatever is stored (%s)', (theme) => {
+  it.each(['quantum', 'exzed'] as const)('is Quantum on a touch-only device for %s', (theme) => {
     expect(effectiveTheme(theme, false)).toBe('quantum')
+  })
+
+  it('keeps Moebius on a touch-only device: it needs no mouse (M-002)', () => {
+    expect(effectiveTheme('moebius', false)).toBe('moebius')
+  })
+})
+
+describe('the themes Settings offers', () => {
+  it('are Quantum and eX-Zed: Moebius is a theme the app draws, offered from task 72.1', () => {
+    expect(THEMES).toEqual(['quantum', 'exzed', 'moebius'])
+    expect(OFFERED_THEMES).toEqual(['quantum', 'exzed'])
   })
 })
