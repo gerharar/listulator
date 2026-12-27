@@ -50,7 +50,8 @@ export default defineConfig({
      * spec skips itself outside Chromium (no cross-engine equivalent API);
      * everything else here runs for real under both.
      */
-    { name: 'webkit', dependencies: ['seed'], use: { ...devices['Desktop Safari'] } },
+    // Twice the time on CI only: WebKit takes screenshots slower with Quantum's picture drawn behind the windows (H-058), and the Linux runners paint without a GPU.
+    { name: 'webkit', dependencies: ['seed'], use: { ...devices['Desktop Safari'] }, ...(process.env['CI'] && { timeout: 60_000 }) },
   ],
   webServer: [
     // `port`, not `url`: a held port fails the run even when what holds it does not answer (BL-196).
