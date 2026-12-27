@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { en } from './locale/en'
 
 /**
  * BL-179: the stems specs (`e2e/theme-exzed-stems.spec.ts`) read the pixels of eX-Zed's text and expect two colours (ground and ink) at 100% and at 200%. On the Linux runner Chromium smoothed the text with
@@ -53,7 +54,9 @@ describe('the identity tool’s states find the list header’s ⋮ by its name 
   it('say List Actions, never More', () => {
     const states = readFileSync(join(import.meta.dirname, '..', 'e2e-tools/identity/states.ts'), 'utf8')
 
-    expect(states).toMatch(/name: 'List Actions'/)
+    // By the locale's key since 72.2, so the states also run in Russian and German.
+    expect(states).toMatch(/name: q\.list\.moreMenu\.kicker/)
+    expect(en.quantum.list.moreMenu.kicker).toBe('List Actions')
     expect(states).not.toMatch(/name: 'More'/)
   })
 })

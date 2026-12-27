@@ -1,11 +1,23 @@
 import type { Page } from '@playwright/test'
-import { en } from '../../src/locale/en.js'
+import { categoryColumnLabel, categoryLabel, copy, setActiveLanguage } from '../../src/locale/index.js'
+import { LANGUAGES, type Language } from '../../src/lib/preferences/language.js'
 
 /**
  * The screens and held-still moments every theme is captured in. One list for all themes: a new screen is added here once and every theme
  * and skin gets it (Phase 48.0). A state may only read; the few that need a write (a toast, a drag) make a list of their own and remove it.
  */
-const q = en.quantum
+/** The language the screens are driven in (72.2, M-015: the fit check in Russian and German): English unless `IDENTITY_LANGUAGE` says otherwise. */
+const asked = process.env['IDENTITY_LANGUAGE'] || 'en'
+if (!LANGUAGES.some((known) => known === asked)) throw new Error(`IDENTITY_LANGUAGE=${asked}: one of ${LANGUAGES.join(', ')}`)
+export const LANGUAGE = asked as Language
+setActiveLanguage(LANGUAGE)
+const q = copy.quantum
+const KEYS = { Movies: 'movie', Music: 'music', Games: 'game' } as const
+type CategoryName = keyof typeof KEYS
+/** A category's tile, asked for by its English name. */
+const tileName = (category: CategoryName): RegExp => new RegExp(`^${categoryLabel({ key: KEYS[category], label: category })}`)
+/** The search tab's field, whatever source it names. */
+const SEARCH_FIELD = new RegExp(`^${q.search.queryLabel('\u0000').replace('\u0000', '.*')}$`)
 
 /** What Preview and Surprise Me read from the network, answered the same every time. */
 const previewItems = Array.from({ length: 12 }, (_, n) => ({ title: `Preview track ${n + 1}`, timeToConsumeMinutes: 3 + (n % 4), group: n < 6 ? 'Side A' : 'Side B' }))
@@ -57,7 +69,7 @@ const home = async (page: Page) => {
 const aboutUpToDate = async (page: Page) => {
   await page.goto('/?aboutUpdate=latest')
   await page.locator('.q-home-row').first().waitFor()
-  await page.getByRole('button', { name: 'About', exact: true }).click()
+  await page.getByRole('button', { name: q.appHeader.about, exact: true }).click()
   // Off the header's About button: the check takes longer than the tooltip's half second, so its hover would be in some captures and not others.
   await page.mouse.move(0, 0)
   await page.waitForFunction(() => document.querySelector('.q-about-update-block .q-btn:not(:disabled)') !== null)
@@ -69,10 +81,10 @@ const openList = async (page: Page, title: string) => {
   await page.locator('.q-item').first().waitFor()
 }
 
-const newList = async (page: Page, category: string) => {
+const newList = async (page: Page, category: CategoryName) => {
   await home(page)
   await page.getByRole('button', { name: q.home.newList }).click()
-  await page.locator('.q-tile', { hasText: new RegExp(`^${category}`) }).click()
+  await page.locator('.q-tile', { hasText: tileName(category) }).click()
 }
 
 /** The Music search and expansion answers a Preview needs; `items=true` is answered as asked (the default `preview` state has its own routes). */
@@ -91,10 +103,10 @@ const previewRoutes = async (page: Page, answer: 'pending' | 'fail' | 'empty') =
 
 const openPreviewOf = async (page: Page) => {
   await newList(page, 'Music')
-  await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByLabel(SEARCH_FIELD).fill('identity')
+  await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
   await page.locator('.q-result').first().click()
-  await page.getByRole('button', { name: 'Preview', exact: true }).first().click()
+  await page.getByRole('button', { name: q.search.previewButton, exact: true }).first().click()
   await page.locator('.q-preview-head').waitFor()
 }
 
@@ -232,7 +244,7 @@ export const STATES: readonly IdentityState[] = [
         })
       })
       await page.getByRole('button', { name: q.home.newList }).click()
-      await page.locator('.q-tile', { hasText: /^Games/ }).click()
+      await page.locator('.q-tile', { hasText: tileName('Games') }).click()
       await page.locator('.q-keycard').waitFor()
     },
   },
@@ -243,8 +255,8 @@ export const STATES: readonly IdentityState[] = [
     setup: async (page) => {
       await page.route('**/api/media-types/music/search**', () => new Promise<void>(() => undefined))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-search-progress').waitFor()
     },
   },
@@ -254,8 +266,8 @@ export const STATES: readonly IdentityState[] = [
     setup: async (page) => {
       await page.route('**/api/media-types/music/search**', (route) => route.fulfill({ status: 409, json: { code: 'search.unavailableOffline', params: { category: 'Music' } } }))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-error-block').waitFor()
     },
   },
@@ -276,8 +288,8 @@ export const STATES: readonly IdentityState[] = [
       )
       await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-result').first().click()
       await page.locator('.q-result-more').waitFor()
     },
@@ -291,8 +303,8 @@ export const STATES: readonly IdentityState[] = [
       )
       await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-error-strip').waitFor()
       await page.locator('.q-result').first().waitFor()
     },
@@ -317,8 +329,8 @@ export const STATES: readonly IdentityState[] = [
       )
       await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-hint').click()
       await page.locator('.q-hint-more').waitFor()
     },
@@ -332,8 +344,8 @@ export const STATES: readonly IdentityState[] = [
       )
       await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-search-stop').waitFor()
     },
   },
@@ -352,8 +364,8 @@ export const STATES: readonly IdentityState[] = [
       )
       await page.route('**/api/media-types/music/expansion**', (route) => route.fulfill({ json: { itemCount: 5 } }))
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-result').first().click()
       await page.locator('.q-result-more .unavailable').waitFor()
     },
@@ -411,7 +423,7 @@ export const STATES: readonly IdentityState[] = [
       await home(page)
       await page.getByRole('button', { name: q.home.newList }).click()
       await page.getByRole('button', { name: q.vaultShelf.browse }).click()
-      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: /^Movies/ }).click()
+      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: new RegExp(`^${categoryColumnLabel({ key: 'movie', label: 'Movies' })}`) }).click()
       await page.locator('.q-vb-row').first().waitFor()
     },
   },
@@ -442,7 +454,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'settings',
     setup: async (page) => {
       await home(page)
-      await page.getByRole('button', { name: 'Settings' }).click()
+      await page.getByRole('button', { name: q.appHeader.settings }).click()
     },
   },
   {
@@ -450,7 +462,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'settings-help-open',
     setup: async (page) => {
       await home(page)
-      await page.getByRole('button', { name: 'Settings' }).click()
+      await page.getByRole('button', { name: q.appHeader.settings }).click()
       await page.getByRole('button', { name: q.settings.aboutLabel(q.settings.markOpenGroups), exact: true }).click()
       await page.getByRole('dialog').waitFor()
     },
@@ -474,14 +486,14 @@ export const STATES: readonly IdentityState[] = [
     setup: async (page) => {
       await page.goto('/?aboutUpdate=available')
       await page.locator('.q-home-row').first().waitFor()
-      await page.getByRole('button', { name: 'About', exact: true }).click()
+      await page.getByRole('button', { name: q.appHeader.about, exact: true }).click()
       const button = page.locator('.q-about-update-block .q-btn')
       await page.waitForFunction(() => document.querySelector('.q-about-update-block .q-btn:not(:disabled)') !== null)
       await button.click()
-      await page.waitForFunction(() => {
+      await page.waitForFunction((words) => {
         const stack = document.querySelector('.q-about-update-block .q-btn .q-about-stack')
-        return stack !== null && [...stack.children].some((variant) => variant.getAttribute('aria-hidden') !== 'true' && variant.textContent === 'Restarting…')
-      })
+        return stack !== null && [...stack.children].some((variant) => variant.getAttribute('aria-hidden') !== 'true' && variant.textContent === words)
+      }, q.about.restarting)
     },
   },
   { id: 'list', setup: (page) => openList(page, SEED.saga) },
@@ -506,7 +518,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'list-more-menu',
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
+      await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
       await page.locator('.q-pop').first().waitFor()
     },
   },
@@ -515,7 +527,7 @@ export const STATES: readonly IdentityState[] = [
     keepPointer: true,
     setup: async (page) => {
       await home(page)
-      await page.getByRole('button', { name: 'Settings' }).hover()
+      await page.getByRole('button', { name: q.appHeader.settings }).hover()
       await page.getByRole('tooltip').waitFor()
     },
   },
@@ -540,11 +552,11 @@ export const STATES: readonly IdentityState[] = [
         route.fulfill({ json: route.request().url().includes('items=true') ? { itemCount: previewItems.length, status: 'complete', items: previewItems } : { itemCount: previewItems.length } }),
       )
       await newList(page, 'Music')
-      await page.getByLabel(/^Search .* or List Vault$/).fill('identity')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel(SEARCH_FIELD).fill('identity')
+      await page.getByRole('button', { name: q.search.searchButton, exact: true }).click()
       await page.locator('.q-result').first().waitFor()
       await page.locator('.q-result').first().click()
-      await page.getByRole('button', { name: 'Preview', exact: true }).first().click()
+      await page.getByRole('button', { name: q.search.previewButton, exact: true }).first().click()
       await page.locator('.q-preview-row').first().waitFor()
     },
   },
@@ -553,7 +565,7 @@ export const STATES: readonly IdentityState[] = [
     setup: async (page) => {
       await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [{ externalRef: 'canonical:lists/book/lotr.yaml', title: 'The Lord of the Rings', category: 'book', itemCount: 3, description: 'Three volumes.', status: 'complete' }], reachable: true } }))
       await home(page)
-      await page.getByRole('button', { name: 'Surprise Me' }).click()
+      await page.getByRole('button', { name: q.home.helpButtons.surpriseMe }).click()
       await page.locator('.q-sheet').waitFor()
     },
   },
@@ -563,9 +575,9 @@ export const STATES: readonly IdentityState[] = [
     setup: async (page) => {
       await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [{ externalRef: 'canonical:lists/book/lotr.yaml', title: 'The Lord of the Rings', category: 'book', itemCount: 3, description: 'Three volumes.', status: 'complete' }], reachable: true } }))
       await home(page)
-      await page.getByRole('button', { name: 'Surprise Me' }).click()
+      await page.getByRole('button', { name: q.home.helpButtons.surpriseMe }).click()
       await page.locator('.q-sheet').waitFor()
-      await page.getByRole('button', { name: 'Spin To Win!' }).click()
+      await page.getByRole('button', { name: q.helper.surprise.spin }).click()
       await page.locator('.q-digit.on').nth(2).waitFor()
       await page.locator('.q-reel-name .q-curated').waitFor()
     },
@@ -574,7 +586,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'item-edit-popover',
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'Edit Saga Three' }).click()
+      await page.getByRole('button', { name: q.list.itemActions.edit('Saga Three') }).click()
       await page.locator('.q-pop').first().waitFor()
     },
   },
@@ -598,8 +610,8 @@ export const STATES: readonly IdentityState[] = [
     id: 'list-edit-popover',
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
-      await page.getByRole('button', { name: 'Edit List', exact: true }).click()
+      await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
+      await page.getByRole('button', { name: q.list.moreMenu.edit, exact: true }).click()
       await page.locator('.q-pop .q-edit').waitFor()
     },
   },
@@ -615,7 +627,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'group-combobox',
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.locator('.q-add-item').getByLabel('Group').click()
+      await page.locator('.q-add-item').getByLabel(q.list.addItem.groupLabel).click()
       await page.locator('.q-add-item').getByRole('listbox').waitFor()
     },
   },
@@ -632,7 +644,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'item-platform-panel',
     setup: async (page) => {
       await openList(page, SEED.games)
-      await page.getByRole('button', { name: 'Edit Game Alpha' }).click()
+      await page.getByRole('button', { name: q.list.itemActions.edit('Game Alpha') }).click()
       await page.locator('.q-platfield').click()
       await page.locator('.q-platpanel').waitFor()
     },
@@ -642,7 +654,7 @@ export const STATES: readonly IdentityState[] = [
     id: 'item-platform-picked',
     setup: async (page) => {
       await openList(page, SEED.games)
-      await page.getByRole('button', { name: 'Edit Game Alpha' }).click()
+      await page.getByRole('button', { name: q.list.itemActions.edit('Game Alpha') }).click()
       await page.locator('.q-platfield').click()
       await page.locator('.q-platpanel-row').first().click()
       await page.locator('.q-platpanel-token').first().waitFor()
@@ -702,7 +714,7 @@ export const STATES: readonly IdentityState[] = [
       await home(page)
       await page.getByRole('button', { name: q.home.newList }).click()
       await page.getByRole('button', { name: q.vaultShelf.browse }).click()
-      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: /^Movies/ }).click()
+      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: new RegExp(`^${categoryColumnLabel({ key: 'movie', label: 'Movies' })}`) }).click()
       await page.locator('.q-vb-row', { hasText: 'Identity mine' }).click()
       await page.getByRole('button', { name: q.preview.openMyList }).waitFor()
     },
@@ -713,6 +725,8 @@ export const STATES: readonly IdentityState[] = [
     setup: async (page) => {
       await openList(page, SEED.saga)
       const handle = page.locator('.q-item', { hasText: 'Saga Three' }).locator('.q-handle')
+      // In a small window the row can be under the Add row's edge (72.2, fit mode): nothing to scroll at the captures' size.
+      await handle.scrollIntoViewIfNeeded()
       const from = (await handle.boundingBox())!
       await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
       await page.mouse.down()
@@ -766,8 +780,8 @@ export const STATES: readonly IdentityState[] = [
     keepPointer: true,
     setup: async (page) => {
       await openList(page, SEED.saga)
-      await page.getByRole('button', { name: 'List Actions', exact: true }).click()
-      await page.getByRole('button', { name: 'Delete List' }).click()
+      await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
+      await page.getByRole('button', { name: q.list.moreMenu.delete }).click()
       await page.locator('.q-btn.danger').hover()
     },
   },

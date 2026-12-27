@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test'
-import { en } from '../../src/locale/en.js'
+import { categoryColumnLabel, copy } from '../../src/locale/index.js'
 import { ownedIds, type IdentityState } from './states.js'
 
 /**
  * The states the fit check needs and the captures do not (H-049): the longest words the shipped lists have, and what opens over a list or Home. Kept apart from `STATES`, so a
  * capture and a compare see the same list of screens as before.
  */
-const q = en.quantum
+// The language is set by `states.js`, imported above.
+const q = copy.quantum
 
 /** The longest list, group and item titles in `lists/` on 2026-12-19. */
 const LIST = 'Watchmen comic book series: original and prequels (DC; release order)'
@@ -65,7 +66,7 @@ const edit = async (page: Page) => {
 /** "I'm Tired, Boss" asks about the list opened last: the long one is opened and closed first. */
 const openedLast = async (page: Page) => {
   await openList(page, LIST)
-  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: q.list.close }).click()
   await page.locator('.q-home-row').first().waitFor()
 }
 
@@ -113,13 +114,13 @@ export const FIT_STATES: readonly IdentityState[] = [
     },
   },
   onLongList('long-list-edit', async (page) => {
-    await page.getByRole('button', { name: 'List Actions', exact: true }).click()
-    await page.getByRole('button', { name: 'Edit List', exact: true }).click()
+    await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
+    await page.getByRole('button', { name: q.list.moreMenu.edit, exact: true }).click()
     await page.locator('.q-pop .q-edit').waitFor()
   }),
   onLongList('long-delete-confirm', async (page) => {
-    await page.getByRole('button', { name: 'List Actions', exact: true }).click()
-    await page.getByRole('button', { name: 'Delete List' }).click()
+    await page.getByRole('button', { name: q.list.moreMenu.kicker, exact: true }).click()
+    await page.getByRole('button', { name: q.list.moreMenu.delete }).click()
     await page.locator('.q-pop .q-btn.danger').waitFor()
   }),
   helper('helper-finalizer', q.home.helpButtons.finalizer),
@@ -147,7 +148,7 @@ export const FIT_STATES: readonly IdentityState[] = [
       await home(page)
       await page.getByRole('button', { name: q.home.newList }).click()
       await page.getByRole('button', { name: q.vaultShelf.browse }).click()
-      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: /^Movies/ }).click()
+      await page.getByRole('navigation', { name: q.vaultBrowser.categoriesLabel }).getByRole('button', { name: new RegExp(`^${categoryColumnLabel({ key: 'movie', label: 'Movies' })}`) }).click()
       await page.locator('.q-vb-row').first().waitFor()
     },
   },

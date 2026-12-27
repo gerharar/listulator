@@ -254,3 +254,11 @@ html.theme-moebius .q-pop-menu .q-mb-rule {
   border: 0;
   background: var(--mb-plateB);
 }
+
+/* 72.2: Geologica's italic is wider than Quantum's face, and two examples were cut in their fields: less padding where the field's width is fixed. */
+html.theme-moebius .q-edit-year .q-input:not([aria-invalid='true']) {
+  padding-inline: 8px;
+}
+html.theme-moebius .q-keycard-field .q-input:not([aria-invalid='true']) {
+  padding-left: 7px;
+}

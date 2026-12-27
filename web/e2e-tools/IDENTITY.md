@@ -47,13 +47,16 @@ IDENTITY_MODE=fit IDENTITY_SIZE=800x600 IDENTITY_FIT_OUT=/tmp/fit npm run identi
 IDENTITY_MODE=fit IDENTITY_SIZE=1440x900 IDENTITY_FIT_OUT=/tmp/fit npm run identity
 ```
 
+`IDENTITY_LANGUAGE=ru` or `de` drives the screens in that language; `fit` writes them to their own folder (`800x600-ru`). `-g "moebius / moebius-01 /"` runs
+one skin. Subtract Quantum's findings at the same size as well, to see what a theme adds.
+
 `IDENTITY_NO_NOTICE=1` measures eX-Zed with its narrow-window notice dismissed. A finding is a lead: look at the screenshot before believing it.
 
 ## Adding a theme, a skin or a screen
 
 - A theme or a skin: an entry in `identity/themes.ts`: its skin keys, the preferences that select it (`seed`) and the preference its skin is stored under
   (`skinKey`: Quantum's `skin`, eX-Zed's `exzedSkin`). No state and no capture code changes. `identityThemes.guard.test.ts` (in `npm test`) keeps eX-Zed's
-  list equal to the app's six skins.
+  and Moebius's lists equal to the app's skins. Moebius has no baseline until task 72.3: compare with `-g "(quantum|exzed) /"`.
 - A screen: an entry in `identity/states.ts`. One list for every theme, so a new screen is added once. A state only reads; one that has to write
   (a toast, a drag) makes a list of its own with `ownList` and removes it.
 - Routine for a new theme: capture every existing theme at the commit before, add the theme, compare every existing theme (zero difference), then

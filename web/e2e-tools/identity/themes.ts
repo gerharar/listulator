@@ -23,4 +23,10 @@ export const THEMES: Readonly<Record<string, ThemeDefinition>> = {
     seed: { theme: 'exzed' },
     skinKey: 'exzedSkin',
   },
+  // Design's thirteen by number (72.2; baselines and the walk are task 72.3).
+  moebius: {
+    skins: ['moebius-01', 'moebius-02', 'moebius-03', 'moebius-04', 'moebius-05', 'moebius-06', 'moebius-07', 'moebius-08', 'moebius-09', 'moebius-10', 'moebius-11', 'moebius-12', 'moebius-13'],
+    seed: { theme: 'moebius' },
+    skinKey: 'moebiusSkin',
+  },
 }

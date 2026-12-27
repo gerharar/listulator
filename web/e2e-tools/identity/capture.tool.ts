@@ -7,7 +7,7 @@ import { decodePng } from '../../e2e/pngPixels.js'
 import { summarise, sweepDump } from './sweep.js'
 import { dumpPage, type PageDump } from './dump.js'
 import { LIBRARY } from './library.js'
-import { SEED, STATES, ownedIds, type IdentityState } from './states.js'
+import { SEED, STATES, ownedIds, type IdentityState, LANGUAGE } from './states.js'
 import { findFit } from './fit.js'
 import { FIT_STATES } from './fitStates.js'
 import { THEMES } from './themes.js'
@@ -49,7 +49,7 @@ async function steady(page: Page, skin: string, skinKey: string, seed: Readonly<
       }
     },
     // `updates:auto`: the app does not look at a source by itself at start (58.8), so no screen shows a band that was not drawn on purpose.
-    Object.entries({ ...seed, [skinKey]: skin, reducedMotion: 'true', 'updates:auto': 'false' }),
+    Object.entries({ ...seed, [skinKey]: skin, reducedMotion: 'true', 'updates:auto': 'false', ...(LANGUAGE === 'en' ? {} : { language: LANGUAGE }) }),
   )
   await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"))
   // eX-Zed's Choose Your Fighter picks one of two bottom scenes at random each time it opens (50.8): fixed, so a capture and a compare draw the same one (the desk). Only for eX-Zed,
@@ -173,7 +173,7 @@ for (const [themeName, theme] of themes) {
           await settle(page, state.pending !== true, state.pending === true)
           const picture = await page.screenshot({ caret: 'hide', animations: 'allow' })
           if (mode === 'fit') {
-            const folder = join(fitOut!, `${size![0]}${noNotice ? '-dismissed' : ''}`, themeName, skin, browserName)
+            const folder = join(fitOut!, `${size![0]}${noNotice ? '-dismissed' : ''}${LANGUAGE === 'en' ? '' : `-${LANGUAGE}`}`, themeName, skin, browserName)
             mkdirSync(folder, { recursive: true })
             writeFileSync(join(folder, `${state.id}.png`), picture)
             writeFileSync(join(folder, `${state.id}.json`), JSON.stringify(await findFit(page)))
