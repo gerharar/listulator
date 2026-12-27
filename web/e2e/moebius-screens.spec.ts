@@ -49,6 +49,10 @@ test('a tile is 118px of plate B with its art a mask in plate B, and plate A und
   expect(Math.abs(art.width - (box.width - 4) * 0.62)).toBeLessThan(1)
   expect(Math.abs(art.x + art.width - (box.x + box.width - 2))).toBeLessThan(1)
 
+  // A used category is told by its edge alone.
+  expect(await style(page.locator('.q-tile.used').first(), 'border-top-color')).toEqual([await colour(page, 'var(--mb-text2)')])
+  expect(await style(page.locator('.q-tile:not(.used)').first(), 'border-top-color')).toEqual([plateB])
+
   await tile.hover()
   expect(await style(mask, 'background-color')).toEqual([plateA])
   expect(await style(tile, 'border-top-color')).toEqual([plateA])
@@ -134,4 +138,29 @@ test('the update block is ground2 with a plate B line and the ramp mirrored over
   })
   expect(ramp[0]).toContain('halftone-ramp')
   expect(ramp.slice(1)).toEqual(['0.55', 'matrix(-1, 0, 0, 1, 0, 0)', await colour(page, 'var(--mb-plateA)'), 'absolute'])
+})
+
+test('the failed disc holds its room when it is not shown, so the update block keeps its width', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'About' }).click()
+  const block = page.locator('.q-about-update-block')
+  await expect(block).toBeVisible()
+
+  // A browser has no updater, so the status line is put in by hand, as the component draws it.
+  const [idle, failed] = await block.evaluate((node) => {
+    const text = node.querySelector('.q-about-update-text')!
+    return ['q-about-status', 'q-about-status failed'].map((name) => {
+      const line = document.createElement('span')
+      line.className = name
+      line.innerHTML = '<span class="q-gl bang">!</span><span>A status line long enough to set the width of the whole block</span>'
+      text.prepend(line)
+      const disc = line.querySelector('.q-gl')!
+      const found = { width: node.getBoundingClientRect().width, seen: getComputedStyle(disc).visibility, first: disc.getBoundingClientRect().left < line.lastElementChild!.getBoundingClientRect().left }
+      line.remove()
+      return found
+    })
+  })
+  expect(failed!.width).toBe(idle!.width)
+  expect([idle!.seen, idle!.first]).toEqual(['hidden', false])
+  expect([failed!.seen, failed!.first]).toEqual(['visible', true])
 })

@@ -128,15 +128,17 @@ export function UpdateBlock({ state, current, next, onCheck, onDownload, platfor
   // The version line shows the update's version from the offer on, and keeps it after a failed install.
   const showsNext = state === 'available' || state === 'installError' || state === 'installStuck' || (state !== undefined && inProgress(state))
   // Moebius (M-013, the Band card): a failed state's sentence starts with the (!) disc; never red, no bar.
-  const banged = useTheme() === 'moebius' && (state === 'error' || state === 'installError' || state === 'installStuck')
+  const discs = useTheme() === 'moebius'
+  const failed = state === 'error' || state === 'installError' || state === 'installStuck'
   const line = state !== undefined && <Stack active={state} variants={STATES.map((key) => ({ key, text: updateStatusText(key) }))} />
 
   return (
     <div className="q-about-update-block">
       <HeaderPlate side="left" seed={6} wash />
       <div className="q-about-update-text" role="status">
-        {banged ? (
-          <span className="q-about-failed">
+        {discs && state !== undefined ? (
+          // The disc is in every state, unseen but for a failure, so the block keeps its width (zero layout shift).
+          <span className={failed ? 'q-about-status failed' : 'q-about-status'}>
             <RoundGlyph mark="!" fallback={null} />
             {line}
           </span>

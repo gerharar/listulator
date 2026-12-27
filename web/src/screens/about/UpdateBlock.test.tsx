@@ -316,7 +316,7 @@ describe('the notice row (canvas H-017): the window will close and reopen', () =
   })
 })
 
-/** Task 71.7 (M-013, the Band card): in Moebius a failed state's sentence starts with the (!) disc; nothing else changes, and the other themes have no disc. */
+/** Task 71.7 (M-013, the Band card): in Moebius a failed state's sentence starts with the (!) disc. Its room is held in every state, so the button never moves. */
 describe('the (!) disc of a failed update', () => {
   const block = (theme: 'quantum' | 'moebius', state: UpdateBlockState) =>
     render(
@@ -325,17 +325,20 @@ describe('the (!) disc of a failed update', () => {
           <UpdateBlock state={state} current="1.0.0" next="1.1.0" />
         </OverlayManagerProvider>
       </ThemeContext.Provider>,
-    ).container.querySelector('.q-gl.bang')
+    ).container
 
-  it.each(['error', 'installError', 'installStuck'] as const)('Moebius: %s has it', (state) => {
-    expect(block('moebius', state)).not.toBeNull()
+  it.each(['error', 'installError', 'installStuck'] as const)('Moebius: %s shows it', (state) => {
+    expect(block('moebius', state).querySelector('.q-about-status.failed .q-gl.bang')).not.toBeNull()
   })
 
-  it.each(['latest', 'checking', 'available', 'downloading', 'installing', 'restarting'] as const)('Moebius: %s has none', (state) => {
-    expect(block('moebius', state)).toBeNull()
+  it.each(['latest', 'checking', 'available', 'downloading', 'installing', 'restarting'] as const)('Moebius: %s holds its room without showing it', (state) => {
+    const container = block('moebius', state)
+
+    expect(container.querySelector('.q-about-status .q-gl.bang')).not.toBeNull()
+    expect(container.querySelector('.q-about-status.failed')).toBeNull()
   })
 
-  it('Quantum has none', () => {
-    expect(block('quantum', 'error')).toBeNull()
+  it('Quantum has neither', () => {
+    expect(block('quantum', 'error').querySelector('.q-gl, .q-about-status')).toBeNull()
   })
 })

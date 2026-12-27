@@ -90,8 +90,13 @@ html.theme-moebius .q-about-update-block::before {
   transform: scaleX(-1);
   pointer-events: none;
 }
-html.theme-moebius .q-about-failed {
+/* The (!) disc before a failed status; in every other state its room is held after the words, so the words and the button stay put. */
+html.theme-moebius .q-about-status {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+html.theme-moebius .q-about-status:not(.failed) .q-gl {
+  order: 1;
+  visibility: hidden;
 }
