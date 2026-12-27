@@ -1,0 +1,58 @@
+/*
+ * Moebius's disabled and busy (71.6, design M-012: the States card). Two looks: faded (the default, Quantum's own rules, nothing here) and, with the theme's setting
+ * "Use stylish disabled controls" (`mb-dashed` on the root, written by Settings in 72.1), dashed: a 2px dashed `text2` line with no fill, a dashed ink line inside a
+ * header button, and the busy list printed over. What is disabled, when, and what the pointer shows are the app's and the same both ways.
+ * Inert unless `html` carries `theme-moebius` and `mb-dashed`.
+ */
+/* Nothing fades: the two looks the app reads are whole. */
+html.theme-moebius.mb-dashed {
+  --o-disabled: 1;
+  --o-busy: 1;
+}
+
+html.theme-moebius.mb-dashed :is(.q-btn:disabled, .q-chip:disabled, .q-chip.none, .q-icon-btn:disabled) {
+  background: transparent;
+  color: var(--c-text-2-ink);
+  border: var(--line-w) dashed var(--c-text-2-ink);
+  box-shadow: none;
+}
+
+/* A header button stands on the paper: a dashed ink line inside it. */
+html.theme-moebius.mb-dashed .q-appheader .q-icon-btn:disabled {
+  border-color: transparent;
+  color: color-mix(in srgb, var(--mb-ink) 40%, var(--mb-paper));
+  outline: var(--line-w) dashed color-mix(in srgb, var(--mb-ink) 40%, var(--mb-paper));
+  outline-offset: -6px;
+}
+
+/* The ends button: a half at its end is faint, and the frame and its rule turn dashed. */
+html.theme-moebius.mb-dashed .q-ends:has(.q-ends-half:disabled) {
+  border-style: dashed;
+  border-color: var(--c-text-2-ink);
+}
+html.theme-moebius.mb-dashed .q-ends:has(.q-ends-half:disabled) .q-ends-half + .q-ends-half {
+  border-top: var(--line-w) dashed var(--c-text-2-ink);
+}
+html.theme-moebius.mb-dashed .q-ends-half:disabled {
+  color: color-mix(in srgb, var(--c-text-2-ink) 60%, var(--c-surface-ground));
+}
+
+/* A list being rewritten keeps its colours and is printed over, after the 300ms the app's fade waits, so a quick run never flickers. */
+html.theme-moebius.mb-dashed .q-hold.is-busy {
+  position: relative;
+}
+html.theme-moebius.mb-dashed .q-hold.is-busy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--mb-overprint);
+  mix-blend-mode: multiply;
+  visibility: hidden;
+  animation: mb-busy 0s linear 300ms forwards;
+}
+@keyframes mb-busy {
+  to {
+    visibility: visible;
+  }
+}

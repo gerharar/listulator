@@ -37,6 +37,7 @@ const curve = (value: string) => value.replace(/\s+/g, '').replace(/\b0\./g, '.'
 const NOT_THE_TOKEN: Record<string, string> = {
   'components/quantum/GroupTriangle/GroupTriangle.css 140ms': "the triangle's turn, not the scrim's fade (--d-scrim)",
   'screens/list/ListScreen.css 300ms': "the busy list's wait before it dims (H-012), not the layer shift (--d-layer-shift)",
+  'styles/theme/moebius-states.css 300ms': "the same wait, before Moebius's dashed look prints over the busy list",
 }
 
 describe('Quantum reads the motion tokens (54.1, durations and easing)', () => {
