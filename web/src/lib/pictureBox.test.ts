@@ -30,7 +30,7 @@ describe('the cap on the app', () => {
   }
   afterEach(() => {
     vi.unstubAllGlobals()
-    root.classList.remove('theme-moebius')
+    root.classList.remove('theme-moebius', 'mb-framed')
     root.style.removeProperty('--app-max')
   })
 
@@ -43,6 +43,23 @@ describe('the cap on the app', () => {
     root.classList.remove('theme-moebius')
     applyPictureBox()
     expect(root.style.getPropertyValue('--app-max')).toBe('')
+  })
+
+  it('marks the root as framed only while paper shows beside the box, and only under Moebius', () => {
+    root.classList.add('theme-moebius')
+    resize(3000, 900)
+    applyPictureBox()
+    expect(root.classList.contains('mb-framed')).toBe(true)
+
+    resize(2560, 900)
+    applyPictureBox()
+    expect(root.classList.contains('mb-framed')).toBe(false)
+
+    resize(3000, 900)
+    applyPictureBox()
+    root.classList.remove('theme-moebius')
+    applyPictureBox()
+    expect(root.classList.contains('mb-framed')).toBe(false)
   })
 
   it('follows a resize before anything that listens later, until it is told to stop', () => {

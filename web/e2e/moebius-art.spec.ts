@@ -94,6 +94,8 @@ for (const { scale, windows } of SCREENS) {
         await expect(page.locator(".q-backdrop > [data-slot='art']")).toHaveCSS('background-position', '50% 100%')
         expect(Math.abs((await box(page, '.q-shell')).width - art.width)).toBeLessThanOrEqual(1)
 
+        await expectFrame(page, wide < width ? wide : null)
+
         const window = await box(page, '.q-stage .q-layer')
         expect((await box(page, '.q-appheader .q-wordmark')).left).toBe(window.left)
         expect((await box(page, '.q-appheader .tools')).right).toBe(window.right)
@@ -101,6 +103,59 @@ for (const { scale, windows } of SCREENS) {
     }
   })
 }
+
+/*
+ * The frame (M-005, 72.4b): where paper shows beside the box, a 2px ink line inside it on all four sides, and the header's line only as wide as it; where the
+ * picture fills the width, the header's line alone, right across.
+ */
+async function expectFrame(page: Page, wide: number | null) {
+  // WebKit snaps a line to whole screen pixels: 2px reads as 1.6px at 125%.
+  const line = /^(1\.6|2)px$/
+  // Waited for: a resize reaches the page after the call that made it.
+  await expect(page.locator(".q-backdrop > [data-slot='art']")).toHaveCSS('border-top-width', wide === null ? '0px' : line)
+  const art = await page.locator(".q-backdrop > [data-slot='art']").evaluate((node) => {
+    const style = getComputedStyle(node)
+    return { widths: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth], color: style.borderTopColor }
+  })
+  const header = await page.locator('.q-appheader').evaluate((node) => {
+    const style = getComputedStyle(node)
+    return { line: style.borderBottomWidth, color: style.borderBottomColor, image: style.backgroundImage, size: style.backgroundSize, ink: style.color }
+  })
+  const ink = await page.locator('.q-appheader .q-icon-btn').first().evaluate((node) => getComputedStyle(node).color)
+
+  expect(header.line).toMatch(line)
+  if (wide === null) {
+    expect(art.widths).toEqual(['0px', '0px', '0px', '0px'])
+    expect(header.color).toBe(ink)
+    expect(header.image).toBe('none')
+    return
+  }
+  expect(art.widths).toEqual([header.line, header.line, header.line, header.line])
+  expect(art.color).toBe(ink)
+  expect(header.color).toBe('rgba(0, 0, 0, 0)')
+  expect(header.image).toContain(ink)
+  const [across, down] = header.size.split(' ').map(parseFloat)
+  expect(Math.abs(across! - wide)).toBeLessThanOrEqual(1)
+  expect(down).toBe(2)
+}
+
+test.describe('the frame’s colour and its coming and going', () => {
+  // One scale in both engines: the widths here are those of 100%.
+  test.use({ deviceScaleFactor: 1 })
+
+  for (const skin of ['moebius-01', 'moebius-12']) {
+    test(`${skin}: the frame is the skin’s ink, and goes and comes with the window’s size and the theme`, async ({ page }) => {
+      await page.setViewportSize({ width: 3000, height: 900 })
+      await open(page, { theme: 'moebius', moebiusSkin: skin })
+      await expectFrame(page, 2560)
+
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await expectFrame(page, null)
+      await page.setViewportSize({ width: 3000, height: 900 })
+      await expectFrame(page, 2560)
+    })
+  }
+})
 
 test.describe('the jump rail in the box', () => {
   test.use({ deviceScaleFactor: 2 })

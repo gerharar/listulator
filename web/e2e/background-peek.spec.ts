@@ -73,6 +73,19 @@ test('eX-Zed’s strip under the header hides with the header', async ({ page })
   expect(await opacity(page, strip)).toBe('1')
 })
 
+test('Moebius’s frame stays through a hold: the header’s line goes, and the box’s top line closes it at the top of the screen (M-005)', async ({ page }) => {
+  await open(page, { theme: 'moebius', reducedMotion: 'true' })
+  await page.setViewportSize({ width: 3000, height: 800 })
+  const art = page.locator(".q-backdrop > [data-slot='art']")
+
+  await hold(page, BESIDE)
+  expect(await opacity(page, '.q-front')).toBe('0')
+  await expect(art).toHaveCSS('border-top-width', '2px')
+  await expect(art).toHaveCSS('opacity', '1')
+  expect((await art.boundingBox())!.y).toBe(0)
+  await page.mouse.up({ button: 'right' })
+})
+
 /*
  * Task 67.2: nothing is closed or changed while hidden. A popover, a sheet over its scrim and the Edit window each come back as they were,
  * and neither a key, the wheel nor another press reaches them meanwhile.
