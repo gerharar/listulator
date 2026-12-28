@@ -703,7 +703,8 @@ export const ru: Locale = {
       comingSoon: 'Скоро',
       noGroup: 'Без группы',
       /** The Group field's hint while it has focus: a name typed there makes a group (owner). */
-      typeToCreate: 'Введите, чтобы создать новую',
+      groupHint: 'Нет',
+      newGroupHint: 'Новая',
       tags: {
         platform: 'Платформа',
         notSet: 'Не указана',

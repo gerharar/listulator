@@ -91,7 +91,7 @@ for (const skin of SKINS) {
 
     const targets: [string, Locator, string | null][] = [
       ['the add row’s title placeholder', page.getByPlaceholder('Add an item…'), '::placeholder'],
-      ['the Group field’s "No group"', page.getByPlaceholder('No group'), '::placeholder'],
+      ['the Group field’s "None"', page.getByPlaceholder('None'), '::placeholder'],
       ['the add row’s empty platform', page.locator('.q-add-plat-value.empty'), null],
     ]
     for (const [label, target, pseudo] of targets) {
@@ -108,7 +108,7 @@ for (const skin of SKINS) {
     }
 
     // "No group" in the group menu is a helper too (D21a; X-038 4, BL-215), the groups' names are not.
-    await page.getByPlaceholder('No group').click()
+    await page.getByPlaceholder('None').click()
     const none = page.locator('.q-add-item .q-combo-list li', { hasText: 'No group' }).locator('.q-combo-text')
     expect(await styleOf(none, null), 'the menu’s "No group"').toMatchObject({ style: 'italic', size: '16px', weight: '400', color: ink2 })
     // Under the pointer it takes the highlight's words, as every option: grey on the lit block would not read.

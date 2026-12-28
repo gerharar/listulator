@@ -793,7 +793,9 @@ export const en = {
       comingSoon: 'Coming soon',
       noGroup: 'No group',
       /** The Group field's hint while it has focus: a name typed there makes a group (owner). */
-      typeToCreate: 'Type to create new',
+      /** The empty field's hints (X-058): at most nine characters, which is what eX-Zed's field holds. `noGroup` is the list's option. */
+      groupHint: 'None',
+      newGroupHint: 'New name',
       /** U5: an item's tags by hand — the Platform field and panel, and the short fixed-set dropdown. */
       tags: {
         platform: 'Platform',

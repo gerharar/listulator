@@ -18,6 +18,19 @@ import { ru } from './ru.js'
 import { de } from './de.js'
 import { arrayLengthMismatches, extraKeys, missingKeys } from './mergeLocale.js'
 
+// X-058: eX-Zed's Group field holds nine of its characters, so both hints are that short in every language. The list's own option has the room and keeps its words.
+describe('the Group field’s hints', () => {
+  it.each([
+    ['en', en, 'None', 'New name', 'No group'],
+    ['de', de, 'Keine', 'Neue', 'Keine Gruppe'],
+    ['ru', ru, 'Нет', 'Новая', 'Без группы'],
+  ] as const)('in %s', (_, words, atRest, focused, option) => {
+    const list = words.quantum!.list!
+    expect([list.groupHint, list.newGroupHint, list.noGroup]).toEqual([atRest, focused, option])
+    expect(Math.max([...list.groupHint!].length, [...list.newGroupHint!].length)).toBeLessThanOrEqual(9)
+  })
+})
+
 // BL-264 (X-055 item 7): German's documentary column, and the category's name where the TMDB key is explained.
 describe('German’s documentaries', () => {
   it('says Dokus in the List Vault column only', () => {

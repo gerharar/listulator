@@ -66,7 +66,7 @@ test('"No group" reads as empty, not as a group’s name: muted italic in the li
       return colour
     })
     const field = page.locator('.q-add-item').getByLabel('Group')
-    await expect(field).toHaveAttribute('placeholder', 'No group')
+    await expect(field).toHaveAttribute('placeholder', 'None')
     const placeholder = await field.evaluate((element) => {
       const style = getComputedStyle(element, '::placeholder')
 

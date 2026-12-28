@@ -41,7 +41,7 @@ export function GroupCombobox({
   const listId = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  // In the field, the hint says a typed name makes a group (owner); "No group" leads the list instead.
+  // In the field, the hint asks for a new name (X-058); "No group" leads the list instead.
   const [focused, setFocused] = useState(false)
   // Where the list opens: below, or — at the foot of a long list — just above the field.
   const [above, setAbove] = useState<CSSProperties | null>(null)
@@ -122,7 +122,7 @@ export function GroupCombobox({
           aria-controls={listId}
           aria-autocomplete="list"
           value={value}
-          placeholder={focused ? text.typeToCreate : text.noGroup}
+          placeholder={focused ? text.newGroupHint : text.groupHint}
           maxLength={NAME_MAX_LENGTH}
           spellCheck={false}
           autoComplete="off"

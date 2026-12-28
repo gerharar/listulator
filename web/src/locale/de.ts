@@ -696,7 +696,8 @@ export const de: Locale = {
       comingSoon: 'Bald verfügbar',
       noGroup: 'Keine Gruppe',
       /** The Group field's hint while it has focus: a name typed there makes a group (owner). */
-      typeToCreate: 'Tippen, um eine neue anzulegen',
+      groupHint: 'Keine',
+      newGroupHint: 'Neue',
       tags: {
         platform: 'Plattform',
         notSet: 'Nicht gesetzt',

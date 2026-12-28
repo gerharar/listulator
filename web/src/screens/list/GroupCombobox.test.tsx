@@ -189,17 +189,17 @@ describe('GroupCombobox', () => {
     expect(screen.getByRole('listbox').classList.contains('up')).toBe(true)
   })
 
-  it('says it takes a new name while it has focus, and No group otherwise (owner)', () => {
+  it('asks for a new name while it has focus, and says None otherwise; the list keeps No group (X-058)', () => {
     render(<Harness />)
-    expect(input().placeholder).toBe('No group')
+    expect(input().placeholder).toBe('None')
 
     fireEvent.focus(input())
-    expect(input().placeholder).toBe('Type to create new')
+    expect(input().placeholder).toBe('New name')
     // Clearing the group is still one pick away.
     expect(options()[0]).toBe('No group')
 
     fireEvent.blur(input())
-    expect(input().placeholder).toBe('No group')
+    expect(input().placeholder).toBe('None')
   })
 })
 
