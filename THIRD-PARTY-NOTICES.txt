@@ -1046,7 +1046,7 @@ Desktop app: Rust crates, all platforms (575)
 adler2 2.0.1 (MIT)
 anyhow 1.0.104 (MIT)
 async-channel 2.5.0 (MIT)
-async-executor 1.14.0 (MIT)
+async-executor 1.14.1 (MIT)
 async-io 2.6.0 (MIT)
 async-lock 3.4.2 (MIT)
 async-process 2.5.0 (MIT)
@@ -1080,19 +1080,19 @@ num_enum_derive 0.7.6 (MIT)
 once_cell 1.21.4 (MIT)
 ordered-stream 0.2.0 (MIT)
 parking 2.2.1 (MIT)
-pin-project-lite 0.2.17 (MIT)
+pin-project-lite 0.2.19 (MIT)
 piper 0.2.5 (MIT)
 polling 3.11.0 (MIT)
 proc-macro-crate 3.5.0 (MIT)
 proc-macro2 1.0.107 (MIT)
 quote 1.0.47 (MIT)
 rustc-hash 2.1.3 (MIT)
-rustix 1.1.5 (MIT)
+rustix 1.1.6 (MIT)
 rustversion 1.0.23 (MIT)
 semver 1.0.28 (MIT)
-serde 1.0.229 (MIT)
-serde_core 1.0.229 (MIT)
-serde_derive 1.0.229 (MIT)
+serde 1.0.230 (MIT)
+serde_core 1.0.230 (MIT)
+serde_derive 1.0.230 (MIT)
 serde_derive_internals 0.29.1 (MIT)
 serde_json 1.0.157 (MIT)
 serde_repr 0.1.21 (MIT)
@@ -4784,7 +4784,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ------------------------------------------------------------------------------
 
-field-offset 0.3.6 (MIT)
+field-offset 0.3.8 (MIT)
 
 MIT License
 
@@ -9963,7 +9963,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-tokio 1.53.1 (MIT)
+tokio 1.54.2 (MIT)
 tokio-stream 0.1.19 (MIT)
 tokio-util 0.7.19 (MIT)
 
@@ -11031,8 +11031,8 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-zbus 5.19.0 (MIT)
-zbus_macros 5.19.0 (MIT)
+zbus 5.19.1 (MIT)
+zbus_macros 5.19.1 (MIT)
 zbus_names 4.3.4 (MIT)
 zvariant 5.15.0 (MIT)
 zvariant_derive 5.15.0 (MIT)
