@@ -30,6 +30,10 @@ html.theme-moebius .q-appheader .q-icon-btn,
 html.theme-moebius .q-appheader .q-skin-btn {
   border-color: transparent;
 }
+/* The skin button takes the header's ink too: its wash is its own ink at 18%, and in the window's ink it did not show on the paper. */
+html.theme-moebius .q-appheader .q-skin-btn {
+  color: var(--c-header-ink);
+}
 html.theme-moebius .q-appheader .q-skin-caret {
   color: var(--c-header-ink);
 }

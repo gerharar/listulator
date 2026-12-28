@@ -60,6 +60,23 @@ html.theme-moebius .q-done[aria-checked='mixed'] > span::after {
   background: var(--c-check-mark);
 }
 
+/* A box under the pointer takes the wash (M-008: everything that reacts does), the 26px square a row's icons have (Button.css): a 3px rim round the 20px box. */
+html.theme-moebius .q-done:where(:not(:disabled)):hover {
+  color: var(--c-icon-hover);
+  background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)) center / 26px 26px no-repeat;
+}
+/* A setting's row is its box's label, so the pointer anywhere on it washes the box. */
+html.theme-moebius .q-settings-check:hover input[type='checkbox']:where(:not(:disabled)) {
+  color: var(--c-text-ink);
+}
+/* The rim is an outline, so the keyboard's ring, which is one too, stays as it is. */
+html.theme-moebius .q-settings-check:hover input[type='checkbox']:where(:not(:disabled, :focus-visible)) {
+  outline: 3px solid var(--c-hover-ground);
+}
+html.theme-moebius .q-settings-check:hover input[type='checkbox']:where(:not(:disabled, :checked)) {
+  background-image: linear-gradient(var(--c-hover-ground), var(--c-hover-ground));
+}
+
 /*
  * Settings' checkboxes (BL-272, the prototype's `.box`): the native input, so keyboard, label and state stay, with a 20px box drawn on it. Unticked it is the ground with a `text2` edge; ticked
  * it is keyed like a row's box, and the tick is the prototype's path, masked in the check mark's ink. The focus ring is the app's own.
