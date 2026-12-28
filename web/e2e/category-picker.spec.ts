@@ -430,6 +430,9 @@ test('a tile’s source name and the count chip are in the mono font, as designe
   await page.goto('/')
   await page.getByRole('button', { name: 'New List' }).click()
   await expect(page.getByRole('heading', { name: picker.title })).toBeVisible()
+  // The heading shows before the registry and the lists answer: wait for what is read.
+  await expect(page.locator('.q-tile-src').first()).toBeVisible()
+  await expect(page.locator('.q-count-chip')).toBeVisible()
 
   const read = await page.evaluate(() => {
     const look = (selector: string) => {
