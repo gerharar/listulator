@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { declared, definitions, plain, read, stylesheets } from './cssGuard.js'
 
 /**
- * Phase 62, task 62.1 (H-044, owner 2026-12-07; eX-Zed X-022): chips by kind, only a control has an edge. A fact (a list's status, the kind tag, In My Lists, Free key needed, the count chips, a key not
+ * Phase 62, task 62.1 (H-044, owner 2026-12-07; eX-Zed X-022): chips by kind, only a control has an edge. A fact (a list's status, the kind tag, In My Lists, Key needed, the count chips, a key not
  * tested yet) is `c-chip`'s fill with `ink2` words and no edge; NEW is `info` with `card` words; a Test's result is the loudest, Working `ok` and Rejected, Offline and Failed `ink`, both with `card` words;
  * gold is your own progress only and teal is news only; "Click to edit" and the unused KindTag variant are gone. Quantum's own: eX-Zed draws each by its own rule under `html.theme-exzed`.
  */
@@ -41,7 +41,7 @@ describe('the chips read the roles and draw no edge (62.1)', () => {
     expect(plain(declared(read(file), selector, 'border') ?? '')).toBe('var(--line-w) solid transparent')
   })
 
-  it('has the count chip and Free key needed on a transparent border, the key chip’s fill drawn on the card (it floats over the tile’s art)', () => {
+  it('has the count chip and Key needed on a transparent border, the key chip’s fill drawn on the card (it floats over the tile’s art)', () => {
     const css = read('components/quantum/CategoryPicker/CategoryPicker.css')
     expect(plain(declared(css, '.q-count-chip,\n.q-key-chip', 'border') ?? declared(css, '.q-count-chip', 'border') ?? '')).toBe('var(--line-w) solid transparent')
     expect(plain(declared(css, '.q-key-chip', 'background') ?? '')).toBe('linear-gradient(var(--c-chip-ground),var(--c-chip-ground)),var(--c-surface-ground)')

@@ -524,7 +524,7 @@ export const de: Locale = {
         body: 'Filme, Serien, Animation und Dokumentationen durchsuchen alle TMDB. Einen Schlüssel zu bekommen dauert etwa zwei Minuten. Musik, Bücher, Pro-Wrestling, MMA und Mega funktionieren sofort.',
       },
       byHand: 'von Hand',
-      keyNeeded: 'Schlüssel nötig',
+      keyNeeded: 'Key nötig',
       keyNeededTip: (source: string): string => `Füge einen kostenlosen ${source}-Schlüssel hinzu, um in der ${source}-Datenbank zu suchen`,
       countTitle: 'Bereits erfasste Listen in dieser Kategorie',
       closeLabel: 'Schließen',

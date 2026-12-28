@@ -6,7 +6,7 @@ import { read } from './cssGuard.js'
 /**
  * eX-Zed's tags, marks and chips (51.6, X-007), `styles/theme/exzed-tags.css`: under `html.theme-exzed` only, in the skin's roles only (no literal colour, alpha, radius, opacity, filter or
  * shadow: the ring round a tag is an outline), the Tag, Mark and board sizes, every hover rule excluding a disabled control, and the Tag card's colours as X-022 (62.1) has them: a fact (a list's
- * status, the medium tag, In My Lists, Untested and Testing, the tile's count and Free key needed) the `ink2` block with `paper` words inside the 2px `chip-ink` ring, NEW `info`, the key results
+ * status, the medium tag, In My Lists, Untested and Testing, the tile's count and Key needed) the `ink2` block with `paper` words inside the 2px `chip-ink` ring, NEW `info`, the key results
  * `ok` and `warn`, the platform chip and the add chip the only outlined chips.
  */
 const FILE = 'styles/theme/exzed-tags.css'

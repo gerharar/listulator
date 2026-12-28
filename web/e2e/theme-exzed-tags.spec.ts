@@ -383,7 +383,7 @@ test.describe('the free-key chip on a tile', () => {
       await tile.locator('.q-tile-foot').evaluate((foot) => {
         const chip = document.createElement('span')
         chip.className = 'q-key-chip'
-        chip.textContent = 'Free key needed'
+        chip.textContent = 'Key needed'
         foot.append(chip)
       })
       const chip = tile.locator('.q-key-chip')

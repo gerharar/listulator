@@ -589,7 +589,7 @@ export const en = {
       /** A category whose registry entry has no search source. */
       byHand: 'by hand',
       /** The chip on a tile whose source has no key yet (desktop app only), and what it says when pointed at. */
-      keyNeeded: 'Free key needed',
+      keyNeeded: 'Key needed',
       keyNeededTip: (source: string): string => `Add a free ${source} key to search in ${source} database`,
       countTitle: 'Lists already tracked in this category',
       closeLabel: 'Close',

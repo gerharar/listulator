@@ -1,6 +1,6 @@
 /*
  * eX-Zed's tags, marks and chips (Phase 51, 51.6, X-007; design's Tag and Mark cards, the Choose Your Fighter board, answer 4), drawn on Quantum's own classes:
- *  - X-022 (62.1, H-044: only a control has an outline): a fact (`.q-status` Complete and Ongoing, the kind tag `.q-tag`, In My Lists, Untested and Testing, the tile's count and Free key needed) is the `ink2` block
+ *  - X-022 (62.1, H-044: only a control has an outline): a fact (`.q-status` Complete and Ongoing, the kind tag `.q-tag`, In My Lists, Untested and Testing, the tile's count and Key needed) is the `ink2` block
  *    with `paper` words inside a 2px `chip-ink` ring, in every skin, Complete and Ongoing told apart by the word (the stock icon the chip draws in Quantum is not shown); NEW is `info` and a Test's result `ok` or `warn`, with
  *    `chip-ink` text; the platform chip and the add chip are the only outlined chips (`ctl`). Before: Complete `ok`, Ongoing `info`, the medium tag an `ink2` outline.
  *  - a status tag (`.q-status`, `.q-new`) is a 20px block of its colour with `chip-ink` text and a 2px
@@ -10,7 +10,7 @@
  *  - the medium tag (`.q-tag`, in a list row and in Preview) and the platform chip (`.q-plat`) are the Tag card's `medium`: a 20px box with a 2px `ink2` outline, no fill, centred text; a column
  *    is as wide as the longest (the list gives its characters as `--kind-ch` and `--plat-ch`; each is that many advances plus the 8px of padding and border). A platform chip is a button, so its
  *    hover is the highlight; the add chip an untagged row shows is the same box;
- *  - the count chip and "free key needed" on a tile are the board's: 20px, `0 2px`, a 2px `frame` border, no fill on the count chip (the name's plate is behind it) and the paper on the key chip (it floats over the art), the border the highlight's ink on hover; the
+ *  - the count chip and "key needed" on a tile are the board's: 20px, `0 2px`, a 2px `frame` border, no fill on the count chip (the name's plate is behind it) and the paper on the key chip (it floats over the art), the border the highlight's ink on hover; the
  *    key chip stands above the source line (the board's column, 6px between), so the source gets the tile's whole width (the map's overflow row);
  *  - the add-tag chip carries the `add` pixel icon (D17), "all done" the `done` icon before its words (D19), the Music Live flag is a 4x4 square (D20);
  *  - Settings' key states and List Vault's "In My Lists" are tags too: Working `ok`, Rejected, Offline and Failed `warn`, Untested, Testing and In My Lists the outline.
@@ -233,7 +233,7 @@ html.theme-exzed .q-tag-mark {
   border-radius: 0;
 }
 
-/* Choose Your Fighter: the count chip and "free key needed", the board's 20px boxes on the tile's plate; the key chip above the source line. */
+/* Choose Your Fighter: the count chip and "key needed", the board's 20px boxes on the tile's plate; the key chip above the source line. */
 html.theme-exzed .q-count-chip,
 html.theme-exzed .q-key-chip {
   box-sizing: border-box;

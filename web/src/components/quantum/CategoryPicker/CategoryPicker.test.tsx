@@ -216,7 +216,7 @@ describe('CategoryPicker', () => {
   })
 })
 
-describe('the “Free key needed” chip (H-018, 33.1)', () => {
+describe('the “Key needed” chip (H-018, 33.1)', () => {
   const KEYLESS: MediaType[] = [
     mediaType({ key: 'movie', label: 'Movies', sortOrder: 10, searchAvailable: false }),
     mediaType({ key: 'tv', label: 'TV Shows', sortOrder: 20, searchAvailable: true }),
@@ -251,7 +251,7 @@ describe('the “Free key needed” chip (H-018, 33.1)', () => {
     inDesktop()
     renderPicker(KEYLESS)
 
-    expect(chip('Movies')!.textContent).toBe('Free key needed')
+    expect(chip('Movies')!.textContent).toBe('Key needed')
     expect(chip('Movies')!.getAttribute('aria-description')).toBe(en.quantum.categoryPicker.keyNeededTip('TMDB'))
   })
 

@@ -98,7 +98,7 @@
   line-height: 1.15;
   letter-spacing: var(--type-subtitle-tracking);
 }
-/* The bottom row: the source name at the left, the "Free key needed" chip at the right. It keeps the chip's height (22px, a fact's: H-044) with or without it,
+/* The bottom row: the source name at the left, the "Key needed" chip at the right. It keeps the chip's height (22px, a fact's: H-044) with or without it,
    so the source names stay level across a row of tiles (H-018). */
 .q-tile-foot {
   position: relative;
@@ -115,7 +115,7 @@
   font: var(--type-meta) var(--font-mono);
   color: var(--c-muted-ink);
 }
-/* Chips by kind (H-044): the count and "Free key needed" are facts, a quiet fill with no edge, 22 tall. The key chip's fill is drawn on the card colour (H-018): the same look as a fact on a layer, but opaque. On a Quantum tile both chips are (H-059, art/CategoryArt.css). */
+/* Chips by kind (H-044): the count and "Key needed" are facts, a quiet fill with no edge, 22 tall. The key chip's fill is drawn on the card colour (H-018): the same look as a fact on a layer, but opaque. On a Quantum tile both chips are (H-059, art/CategoryArt.css). */
 .q-count-chip,
 .q-key-chip {
   flex: none;
