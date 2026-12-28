@@ -1,5 +1,6 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import type { Theme } from '../../../lib/preferences/theme.js'
+import { applyPictureBox } from '../../../lib/pictureBox.js'
 import { useMotion } from '../Motion/MotionContext.js'
 import { ThemeContext } from './ThemeContext.js'
 
@@ -23,6 +24,8 @@ export function applyThemeClass(theme: Theme): void {
   for (const [name, themeClass] of Object.entries(THEME_CLASSES)) {
     if (themeClass) document.documentElement.classList.toggle(themeClass, name === theme)
   }
+  // Moebius's cap on the app is worked out from the window, and is there with the class for the same reason (M-005).
+  applyPictureBox()
 }
 
 /**

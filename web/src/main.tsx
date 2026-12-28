@@ -102,11 +102,14 @@ import { App } from './App.js'
 import { startLocalRuntimeFill, startLocalSourceCopySchedule } from './lib/api.local.js'
 import { installContextMenuGuard } from './lib/contextMenu.js'
 import { keepIsolationFrameAwake } from './lib/isolationFrame.js'
+import { watchPictureBox } from './lib/pictureBox.js'
 import { previousRunVersion } from './lib/runVersion.js'
 import { traceStartAfterUpdate } from './lib/updateTrace.js'
 import { AppErrorBoundary } from './components/quantum/AppErrorBoundary/AppErrorBoundary.js'
 
 installContextMenuGuard()
+// Before the app is mounted: the cap must be set before anything that reads it on a resize (M-005).
+watchPictureBox()
 
 // The desktop app keeps fetched lists' stored copies within their sources' limits (12.4).
 if ('__TAURI_INTERNALS__' in window) {

@@ -145,7 +145,8 @@ test('the jump rail outside the window is a drawer pulled out of its frame', asy
   const items = Array.from({ length: 30 }, (_, n) => `  - { title: "Episode ${n}", minutes: 30, group: "Season ${Math.floor(n / 10)}" }`).join('\n')
   const made = await page.request.post('/api/lists/from-file', { data: { yaml: `title: "Drawer ${info.testId}"\ncategory: movie\nitems:\n${items}\n` } })
   const { id } = (await made.json()) as { id: string }
-  await page.setViewportSize({ width: 1800, height: 900 })
+  // 1800 x 1125: a window wider than 1.6 times its height has paper beside a narrower app at a scale of 2 (M-005), and no room for the drawer.
+  await page.setViewportSize({ width: 1800, height: 1125 })
   // The real home, not the fixture: the list just made has to be in it.
   await page.addInitScript(() => localStorage.setItem('theme', 'moebius'))
   await page.goto('/')

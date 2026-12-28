@@ -40,7 +40,7 @@ export function railGeometry(): RailGeometry {
 }
 
 /**
- * The width the app is laid out in (Phase 48.5): the window's, up to the cap the page sets on the app (`--app-max`: none in Quantum, 2560px in eX-Zed).
+ * The width the app is laid out in (Phase 48.5): the window's, up to the cap the page sets on the app (`--app-max`: none in Quantum, 2560px in eX-Zed, the picture's box in Moebius).
  * Beyond the cap the shell is centred and the stage shows around it, so the rail's rule must see this width and never the browser window's: a 3440px
  * window has the margin of a 2560px one. Not an eX-Zed special case: the same rule on the width the app really has.
  */

@@ -1,6 +1,7 @@
 /*
  * Moebius's skin art (70.4, M-005): one 2560 x 1600 picture a skin, drawn as a CSS background so that only the skin in force is asked for (the other skins' rules never match).
- * It covers the whole height of the app, the header's band over its top, up to `--app-max` wide and centred; beyond that, plain paper. No Atmosphere: that is Quantum's.
+ * It covers the whole height of the app, the header's band over its top, `--app-max` wide and centred, on the bottom edge (what does not fit is cut at the top);
+ * beyond that, plain paper. The cap is the picture's box, set from the window and the screen's scale (lib/pictureBox.ts). No Atmosphere: that is Quantum's.
  * moebiusArt.guard.test.ts pins the rules and the checksum of every file (the design system's, `1798285540-e91f`).
  */
 html.theme-moebius {
@@ -15,7 +16,7 @@ html.theme-moebius .q-backdrop > [data-slot='art'] {
   left: calc((100% - min(100%, var(--app-max))) / 2);
   width: min(100%, var(--app-max));
   background-color: var(--c-stage-ground);
-  background-position: center;
+  background-position: center bottom;
   background-size: cover;
   background-repeat: no-repeat;
 }

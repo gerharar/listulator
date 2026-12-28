@@ -67,19 +67,74 @@ test('the header is a 56px paper band with a 2px ink line, and the picture reach
   expect((await box(page, ".q-backdrop > [data-slot='art']")).top).toBe(0)
 })
 
-for (const width of [1080, 1920, 3000]) {
-  test(`at ${width}px the header’s ends line up with the window’s sides, and the picture stops at 2560px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await open(page, { theme: 'moebius', moebiusSkin: 'moebius-01' })
+/*
+ * M-005 (changed 2026-12-28): the picture's box is at most 2560 real pixels wide whatever the zoom, or as wide as the window's height needs, and the app is
+ * as wide as it. The sizes are a 3440 x 1440 and a 4K screen, and the windows the header's test always had.
+ */
+const SCREENS = [
+  { scale: 1, windows: [[1080, 900, 1080], [1920, 900, 1920], [3000, 900, 2560], [3440, 1440, 2560], [3840, 2160, 3456]] },
+  { scale: 1.25, windows: [[2752, 1152, 2048], [3072, 1728, 2765]] },
+  { scale: 1.5, windows: [[2293, 960, 1707], [2560, 1440, 2304]] },
+  { scale: 2, windows: [[1440, 900, 1440], [1720, 720, 1280], [1920, 1080, 1728]] },
+] as const
 
-    const window = await box(page, '.q-stage .q-layer')
-    expect((await box(page, '.q-appheader .q-wordmark')).left).toBe(window.left)
-    expect((await box(page, '.q-appheader .tools')).right).toBe(window.right)
-    const art = await box(page, ".q-backdrop > [data-slot='art']")
-    expect(art.width).toBe(Math.min(width, 2560))
-    expect(art.left).toBe((width - art.width) / 2)
+for (const { scale, windows } of SCREENS) {
+  test.describe(`at scale ${scale}`, () => {
+    test.use({ deviceScaleFactor: scale })
+
+    for (const [width, height, wide] of windows) {
+      test(`${width} x ${height}: the picture and the app are ${wide}px wide, on the bottom edge`, async ({ page }) => {
+        await page.setViewportSize({ width, height })
+        await open(page, { theme: 'moebius', moebiusSkin: 'moebius-01' })
+
+        const art = await box(page, ".q-backdrop > [data-slot='art']")
+        expect(Math.abs(art.width - wide)).toBeLessThanOrEqual(1)
+        expect(Math.abs(art.left - (width - art.width) / 2)).toBeLessThanOrEqual(1)
+        expect([art.top, art.height]).toEqual([0, height])
+        await expect(page.locator(".q-backdrop > [data-slot='art']")).toHaveCSS('background-position', '50% 100%')
+        expect(Math.abs((await box(page, '.q-shell')).width - art.width)).toBeLessThanOrEqual(1)
+
+        const window = await box(page, '.q-stage .q-layer')
+        expect((await box(page, '.q-appheader .q-wordmark')).left).toBe(window.left)
+        expect((await box(page, '.q-appheader .tools')).right).toBe(window.right)
+      })
+    }
   })
 }
+
+test.describe('the jump rail in the box', () => {
+  test.use({ deviceScaleFactor: 2 })
+
+  test('its room ends at the picture’s sides, and it is right after a resize that changes the box alone', async ({ page }, info) => {
+    const items = Array.from({ length: 30 }, (_, n) => `  - { title: "Episode ${n}", minutes: 30, group: "Season ${Math.floor(n / 10)}" }`).join('\n')
+    const title = `Boxed ${info.project.name} ${Date.now()} ${Math.random().toString(36).slice(2, 7)}`
+    const made = await page.request.post('/api/lists/from-file', { data: { yaml: `title: "${title}"\ncategory: movie\nitems:\n${items}\n` } })
+    const { id } = (await made.json()) as { id: string }
+    try {
+      // 3000 wide, but the box is 1440: no room beside the window, so the rail stays inside.
+      await page.setViewportSize({ width: 3000, height: 900 })
+      await page.addInitScript(() => localStorage.setItem('theme', 'moebius'))
+      await page.goto('/')
+      await page.locator('.q-home-row', { hasText: title }).click()
+      await page.locator('.q-item').first().waitFor()
+      await expect(page.locator('.q-rail-out')).toHaveCount(0)
+
+      // Taller, not wider: the box grows to 2080, and the rail goes outside, within it.
+      await page.setViewportSize({ width: 3000, height: 1300 })
+      await expect(page.locator('.q-rail-out')).toBeVisible()
+      const art = await box(page, ".q-backdrop > [data-slot='art']")
+      const rail = await box(page, '.q-rail-out')
+      expect(art.width).toBe(2080)
+      expect(rail.left).toBeGreaterThanOrEqual(art.left)
+      expect(rail.right).toBeLessThanOrEqual(art.right)
+
+      await page.setViewportSize({ width: 3000, height: 900 })
+      await expect(page.locator('.q-rail-out')).toHaveCount(0)
+    } finally {
+      await page.request.delete(`/api/lists/${id}`)
+    }
+  })
+})
 
 test('the keyboard’s ring on the header is ink', async ({ page }) => {
   await open(page, { theme: 'moebius', moebiusSkin: 'moebius-01' })

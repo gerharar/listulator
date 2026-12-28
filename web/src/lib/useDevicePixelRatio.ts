@@ -20,7 +20,8 @@ function watch(): void {
   stopWatching = () => query.removeEventListener('change', onChange)
 }
 
-function subscribe(listener: () => void): () => void {
+/** Calls `listener` when the screen's scale changes; returns what stops it. */
+export function watchDevicePixelRatio(listener: () => void): () => void {
   if (typeof matchMedia !== 'function') return () => undefined
   listeners.add(listener)
   if (listeners.size === 1) watch()
@@ -41,5 +42,5 @@ const snapshot = (): number => {
 }
 
 export function useDevicePixelRatio(): number {
-  return useSyncExternalStore(subscribe, snapshot, () => 1)
+  return useSyncExternalStore(watchDevicePixelRatio, snapshot, () => 1)
 }

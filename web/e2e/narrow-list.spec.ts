@@ -41,7 +41,8 @@ const SUMMARY = { ...base, id: 'L1', title: LIST, mediaType: 'game', source: 'ma
 const SHORT_WINDOW = { width: 800, height: 600 }
 const WIDE_WINDOW = { width: 1440, height: 900 }
 /** Quantum's list is 1076px wide in a 1440 window with the rail open, 4px under the bar's cutoff (1080), so its whole-bar tests open this one. */
-const QUANTUM_BAR_WINDOW = { width: 1600, height: 900 }
+// 1600 x 1000, no wider than 1.6 times its height: under Moebius at a scale of 2 (WebKit's device) a wider window has paper beside a narrower app (M-005).
+const QUANTUM_BAR_WINDOW = { width: 1600, height: 1000 }
 /** eX-Zed's own narrowest supported window. */
 const EXZED_WINDOW = { width: 1184, height: 600 }
 /** A list under 960px in each theme. eX-Zed's window is taller: at 600 its narrow-window notice leaves the list no height until it is dismissed. */
@@ -332,7 +333,7 @@ test(`${theme} at 1600 and 1920: a list whose every head fits keeps the whole ba
   await page.locator('.q-home-row').first().click()
   await expect(page.locator('.q-group')).toHaveCount(3)
   for (const width of [1600, 1920]) {
-    await page.setViewportSize({ width, height: 900 })
+    await page.setViewportSize({ width, height: width / 1.6 })
     await expect.poll(async () => (await expectQuantumList(page)).map((head) => head.bar)).toEqual([QUANTUM_FULL, QUANTUM_FULL, QUANTUM_FULL])
   }
 })
