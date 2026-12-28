@@ -139,8 +139,8 @@ for (const skin of SKINS) {
   })
 }
 
-/** X-055: the column stays as wide as it was (the 16px its words moved pay for the wider gap), and in Russian no name is cut. */
-for (const [language, width] of [['en', 266], ['de', 298], ['ru', undefined]] as const) {
+/** X-055: the column stays as wide as it was (the 16px its words moved pay for the wider gap), and no name is cut. German's is as narrow as English's since the column says "Dokus" (BL-264). */
+for (const [language, width] of [['en', 266], ['de', 266], ['ru', undefined]] as const) {
   test(`with the theme exzed in ${language}: the category column ${width ? `is ${width}px wide` : 'cuts no name'} (X-055)`, async ({ page }) => {
     await openVault(page, 'exzed-1d', 'ready', language)
     if (width) expect((await box(page.locator('.q-vb-column'))).width).toBe(width)
