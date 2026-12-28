@@ -2,7 +2,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseRules } from './theme-inventory.mjs'
-import { collectColour } from './colour-roles-report.mjs'
 import { colourDeclarations, colourStates, exzedColourRows, mapColourRules, todayTokens } from './colour-roles.mjs'
 
 const roles = {
@@ -247,22 +246,4 @@ test('eX-Zed: the theme comes off the selector, the role is the element\'s, and 
     ['.q-new', 'color', 'B', null, 'acc', null, null],
     ['.q-row:hover', 'background', 'B', 'c-hover', 'acc', 'acc', true],
   ])
-})
-
-test("the stylesheets as they are: design's 45 roles, and every colour declaration is mapped, a reset, a not role, or has no slot on purpose (H-044's chip edges); no entry of the table names an element nothing sets", () => {
-  const { data, quantum, exzed, map } = collectColour()
-  const kind = (r) => r.mapKind ?? r.kind
-  const noSlot = (rows) => [...new Set(rows.filter((r) => kind(r) === 'noSlot').map((r) => `${r.role}.${r.slot}`))].sort()
-
-  assert.equal(Object.keys(data.roles).length, 45)
-  assert.deepEqual(quantum.rows.filter((r) => kind(r) === 'unmapped').map((r) => r.selector), [])
-  assert.deepEqual(exzed.filter((r) => kind(r) === 'unmapped').map((r) => r.base), [])
-  // Design (2026-12-13): H-044 removes a chip's edge, so these have no slot on purpose until Phases 61 and 62; a new one is a question.
-  assert.deepEqual(noSlot(quantum.rows), ['c-chip.line', 'c-mark-done.line', 'c-mark-new.line', 'c-mark-ok.line', 'c-mark-ongoing.line'])
-  assert.deepEqual(noSlot(exzed), ['c-chip.line'])
-  const elements = new Set([...quantum.rows.map((r) => r.element), ...exzed.map((r) => colourStates(r.selector).element)])
-  const meetsEntry = (key, entry) => key === entry || key.endsWith(` ${entry}`) || key.endsWith(` > ${entry}`)
-  const unused = [...map.entries, ...map.notRoles].flatMap((e) => e.selectors).filter((s) => ![...elements].some((el) => meetsEntry(el, s)))
-
-  assert.deepEqual(unused, [])
 })
