@@ -349,31 +349,31 @@ html.theme-exzed[data-reduced] .q-backdrop > .q-peek-art {
   transition: none;
 }
 
-/* 1d Lode: a heart cut out of the wall, centred and snapped to the wall's brick joints (60px across, 42px down, from the wall's own origin), one size, never scaled. */
+/*
+ * 1d Lode: a heart cut out of the wall, centred and snapped to the wall's brick joints (60px across, 42px down, from the wall's own origin), size and joints times the
+ * factor of the 3px art (X-057). The smaller one where the larger would come near the window's edges: the script that sets the factors says which fits.
+ */
 html[data-theme='exzed-1d'] .q-backdrop > .q-peek-art::before {
   content: '';
   position: absolute;
-  left: round(nearest, calc((100% - 840px) / 2), 60px);
-  top: round(nearest, calc((100% - 672px) / 2), 42px);
-  width: 840px;
-  height: 672px;
-  background: url('./art/lode-heart-8.png') 0 0 / 840px 672px no-repeat;
+  left: round(nearest, calc((100% - calc(600px * var(--zx-f3))) / 2), calc(60px * var(--zx-f3)));
+  top: round(nearest, calc((100% - calc(504px * var(--zx-f3))) / 2), calc(42px * var(--zx-f3)));
+  width: calc(600px * var(--zx-f3));
+  height: calc(504px * var(--zx-f3));
+  background: url('./art/lode-heart-6.png') 0 0 / 100% 100% no-repeat;
 }
-/* A window the heart would touch the edges of gets the smaller one. */
-@media (max-width: 1079px), (max-height: 767px) {
-  html[data-theme='exzed-1d'] .q-backdrop > .q-peek-art::before {
-    left: round(nearest, calc((100% - 600px) / 2), 60px);
-    top: round(nearest, calc((100% - 504px) / 2), 42px);
-    width: 600px;
-    height: 504px;
-    background: url('./art/lode-heart-6.png') 0 0 / 600px 504px no-repeat;
-  }
+html[data-theme='exzed-1d'][data-zx-big-heart] .q-backdrop > .q-peek-art::before {
+  left: round(nearest, calc((100% - calc(840px * var(--zx-f3))) / 2), calc(60px * var(--zx-f3)));
+  top: round(nearest, calc((100% - calc(672px * var(--zx-f3))) / 2), calc(42px * var(--zx-f3)));
+  width: calc(840px * var(--zx-f3));
+  height: calc(672px * var(--zx-f3));
+  background-image: url('./art/lode-heart-8.png');
 }
 
 /*
  * 1c Xen, 1e Ikigai: a whole scene (X-056, items 4 and 5). It covers the backdrop (the layer is black) and stands on even px; the side art changes sides, so that its
- * cut edge stands on the screen's edge, not mirrored. Everything is placed from the scene's own size (`cqw`, `cqh`), and a window of 2368 x 1200 or more lays the
- * scene out at half that size and draws it twice as large. Ground line of Xen: the parapet's top, 28px up. A divided or percentage place is rounded down to
+ * cut edge stands on the screen's edge, not mirrored. Everything is placed from the scene's own size (`cqw`, `cqh`): the scene is laid out for the window divided by
+ * the factor of the 2px art and drawn at that factor (X-057), one size on every screen; the stars, a 3px art, have their own factor divided by it. Ground line of Xen: the parapet's top, 28px up. A divided or percentage place is rounded down to
  * even px a thousandth over: WebKit works 144 × 2 / 3 out as 95.999…, which alone would round down to 94.
  */
 html[data-theme='exzed-1c'] .q-backdrop > .q-peek-art,
@@ -382,22 +382,16 @@ html[data-theme='exzed-1e'] .q-backdrop > .q-peek-art {
 }
 html.theme-exzed .q-peek-scene {
   position: relative;
-  width: round(down, 100%, 2px);
-  height: round(down, 100%, 2px);
+  width: round(down, calc(100% / var(--zx-f2) + 0.001px), 2px);
+  height: round(down, calc(100% / var(--zx-f2) + 0.001px), 2px);
   overflow: hidden;
   container-type: size;
-}
-@media (min-width: 2368px) and (min-height: 1200px) {
-  html.theme-exzed .q-peek-scene {
-    width: round(down, 50%, 2px);
-    height: round(down, 50%, 2px);
-    transform: scale(2);
-    transform-origin: 0 0;
-  }
+  transform: scale(var(--zx-f2));
+  transform-origin: 0 0;
 }
 html[data-theme='exzed-1c'] .q-peek-scene,
 html[data-theme='exzed-1e'] .q-peek-scene {
-  background: url('./art/star-tile.png') 0 0 / 510px 510px repeat;
+  background: url('./art/star-tile.png') 0 0 / calc(510px * var(--zx-f3) / var(--zx-f2)) calc(510px * var(--zx-f3) / var(--zx-f2)) repeat;
 }
 html.theme-exzed .q-peek-scene > [data-piece] {
   position: absolute;
@@ -433,7 +427,7 @@ html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='right'] {
 }
 html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='planet'] {
   left: min(round(down, 50cqw, 2px) + 120px, 100cqw - 544px);
-  top: round(down, max(32px, 9cqh) + 0.001px, 2px);
+  top: min(round(down, max(32px, 9cqh) + 0.001px, 2px), 100cqh - 476px);
   width: 264px;
   height: 144px;
   background: url('./art/xen-planet.png') 0 0 / 264px 144px no-repeat;

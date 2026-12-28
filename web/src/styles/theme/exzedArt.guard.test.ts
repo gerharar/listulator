@@ -198,13 +198,22 @@ describe('the skin art', () => {
     }
   })
 
-  it('during the hold (X-056): Lode’s heart is snapped to the wall’s joints and never scaled, the smaller one only under 1080x768', () => {
+  it('during the hold (X-056): Lode’s heart is snapped to the wall’s joints, its size and joints by the wall’s factor (X-057), the larger one only where it is said to fit', () => {
     const lode = rulesFor('exzed-1d').join('\n')
 
-    expect(lode).toMatch(/left:\s*round\(nearest, calc\(\(100% - 840px\) \/ 2\), 60px\);\s*top:\s*round\(nearest, calc\(\(100% - 672px\) \/ 2\), 42px\)/)
-    expect(lode).toMatch(/lode-heart-8\.png'\) 0 0 \/ 840px 672px no-repeat/)
-    expect(lode).toMatch(/lode-heart-6\.png'\) 0 0 \/ 600px 504px no-repeat/)
-    expect(css).toMatch(/@media \(max-width: 1079px\), \(max-height: 767px\)/)
+    for (const [w, h, file] of [[600, 504, 6], [840, 672, 8]]) {
+      expect(lode).toMatch(new RegExp(`left:\\s*round\\(nearest, calc\\(\\(100% - ${w}px\\) / 2\\), 60px\\);\\s*top:\\s*round\\(nearest, calc\\(\\(100% - ${h}px\\) / 2\\), 42px\\);\\s*width:\\s*${w}px;\\s*height:\\s*${h}px`))
+      expect(lode).toContain(`lode-heart-${file}.png`)
+    }
+    expect(css).toContain("html[data-theme='exzed-1d'][data-zx-big-heart] .q-backdrop > .q-peek-art::before")
+    for (const joint of ['calc(60px * var(--zx-f3))', 'calc(42px * var(--zx-f3))']) expect(written('exzed-1d').join('\n')).toContain(joint)
+  })
+
+  it('during the hold Xen’s and Ikigai’s scenes are drawn at the factor of the 2px art, the stars at their own within it, at one size on every screen (X-057)', () => {
+    expect(css).toMatch(/\.q-peek-scene\s*{[^}]*width:\s*round\(down, calc\(100% \/ var\(--zx-f2\) \+ 0\.001px\), 2px\);[^}]*transform:\s*scale\(var\(--zx-f2\)\);/)
+    expect(css).toContain('calc(510px * var(--zx-f3) / var(--zx-f2)) calc(510px * var(--zx-f3) / var(--zx-f2)) repeat')
+    expect(css).not.toContain('min-width: 2368px')
+    expect(css).toContain('100cqh - 476px')
   })
 
   it('at all times (X-056 item 3): Focal’s and Glemt’s stripes run right across, a second copy of each 2208px along its line, in the same pseudo-element', () => {

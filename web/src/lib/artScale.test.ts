@@ -57,6 +57,45 @@ describe('the factors on <html>', () => {
     expect(factors()).toEqual(['', '', '', ''])
   })
 
+  // Lode's heart at the hold is 840 x 672 times its factor, and needs 120px and 48px around it.
+  it.each([
+    [1, 1080, 768, true],
+    [1, 1079, 768, false],
+    [1, 1080, 767, false],
+    [1.25, 1248, 903, true], // the factor is 4 / 3.75: 896 x 716.8, and the 240 and 96 around it
+    [1.25, 1135, 900, false],
+    [1.75, 1040, 740, true], // 5 / 5.25: 800 x 640
+  ])('at %f a %i x %i window says whether the larger heart fits', (ratio, width, height, fits) => {
+    vi.stubGlobal('devicePixelRatio', ratio)
+    vi.stubGlobal('innerWidth', width)
+    vi.stubGlobal('innerHeight', height)
+    root.classList.add('theme-exzed')
+    applyArtScale()
+    expect(root.hasAttribute('data-zx-big-heart')).toBe(fits)
+
+    root.classList.remove('theme-exzed')
+    applyArtScale()
+    expect(root.hasAttribute('data-zx-big-heart')).toBe(false)
+  })
+
+  it('looks at the window again when it changes size', () => {
+    vi.stubGlobal('devicePixelRatio', 1)
+    vi.stubGlobal('innerWidth', 800)
+    vi.stubGlobal('innerHeight', 900)
+    root.classList.add('theme-exzed')
+    applyArtScale()
+    const stop = watchArtScale()
+
+    vi.stubGlobal('innerWidth', 1400)
+    window.dispatchEvent(new Event('resize'))
+    expect(root.hasAttribute('data-zx-big-heart')).toBe(true)
+    stop()
+
+    vi.stubGlobal('innerWidth', 800)
+    window.dispatchEvent(new Event('resize'))
+    expect(root.hasAttribute('data-zx-big-heart'), 'stopped').toBe(true)
+  })
+
   it('are worked out again when the screen’s scale changes', () => {
     let change = (): void => undefined
     vi.stubGlobal('matchMedia', () => ({ addEventListener: (_: string, listener: () => void) => (change = listener), removeEventListener: () => undefined }))

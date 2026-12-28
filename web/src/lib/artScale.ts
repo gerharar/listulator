@@ -24,13 +24,22 @@ export function applyArtScale(): void {
   // One screen pixel in CSS px: an offset that would end between two is rounded to it.
   if (exzed) root.style.setProperty('--zx-px', `${1 / (window.devicePixelRatio || 1)}px`)
   else root.style.removeProperty('--zx-px')
+  // Lode's heart at the hold (X-056) is the larger one only where it fits at its drawn size, which no media query can ask.
+  const f = artScale(3, window.devicePixelRatio || 1)
+  root.toggleAttribute('data-zx-big-heart', exzed && window.innerWidth >= 840 * f + 240 && window.innerHeight >= 672 * f + 96)
   for (const cell of CELLS) {
     if (exzed) root.style.setProperty(`--zx-f${cell}`, `${artScale(cell, window.devicePixelRatio || 1)}`)
     else root.style.removeProperty(`--zx-f${cell}`)
   }
 }
 
-/** Keeps the factors right when the screen's scale changes (a zoom, a window moved to another screen); returns what stops it. */
+/** Keeps the factors right when the screen's scale changes (a zoom, a window moved to another screen) or the window's size does; returns what stops it. */
 export function watchArtScale(): () => void {
-  return watchDevicePixelRatio(applyArtScale)
+  const stopScale = watchDevicePixelRatio(applyArtScale)
+  window.addEventListener('resize', applyArtScale)
+
+  return () => {
+    stopScale()
+    window.removeEventListener('resize', applyArtScale)
+  }
 }
