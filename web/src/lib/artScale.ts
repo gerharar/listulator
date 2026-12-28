@@ -21,6 +21,9 @@ export function artScale(cell: ArtCell, pixelRatio: number): number {
 export function applyArtScale(): void {
   const root = document.documentElement
   const exzed = root.classList.contains('theme-exzed')
+  // One screen pixel in CSS px: an offset that would end between two is rounded to it.
+  if (exzed) root.style.setProperty('--zx-px', `${1 / (window.devicePixelRatio || 1)}px`)
+  else root.style.removeProperty('--zx-px')
   for (const cell of CELLS) {
     if (exzed) root.style.setProperty(`--zx-f${cell}`, `${artScale(cell, window.devicePixelRatio || 1)}`)
     else root.style.removeProperty(`--zx-f${cell}`)

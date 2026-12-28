@@ -14,6 +14,7 @@ html.theme-exzed {
   --zx-f2: 1;
   --zx-f3: 1;
   --zx-f4: 1;
+  --zx-px: 1px;
 }
 
 html.theme-exzed .q-backdrop > [data-slot] {
@@ -78,20 +79,20 @@ html[data-theme='exzed-1d'] .q-backdrop > [data-slot='header'] {
 /* 1a Focal: blue stones (2-colour), the dither fade under the header, and the side stripes. Its wall is its own drawing since D72 and D73 (the owner, 2026-12-02): smaller stones at Glemt's
    scale, laid out afresh with no mirror axes, 1448x1086; Glemt's wall is the old drawing, 2004x1542. */
 html[data-theme='exzed-1a'] .q-backdrop > [data-slot='window'] {
-  background: url('./art/blue-stones-wall.png') 0 0 / 1448px 1086px repeat;
+  background: url('./art/blue-stones-wall.png') 0 0 / calc(1448px * var(--zx-f1)) calc(1086px * var(--zx-f1)) repeat;
 }
 html[data-theme='exzed-1a'] .q-backdrop > [data-slot='header'] {
-  height: 16px;
-  background: url('./art/blue-stones-separator.png') 0 0 / 8px 16px repeat-x;
+  height: calc(16px * var(--zx-f2));
+  background: url('./art/blue-stones-separator.png') 0 0 / calc(8px * var(--zx-f2)) calc(16px * var(--zx-f2)) repeat-x;
 }
 
 /* 1b Glemt: grey stones (2-colour) and the dither fade under the header (its rail and cornice are spare: design's answer of 2026-11-11), and the side stripes. */
 html[data-theme='exzed-1b'] .q-backdrop > [data-slot='window'] {
-  background: url('./art/grey-stones-wall.png') 0 0 / 2004px 1542px repeat;
+  background: url('./art/grey-stones-wall.png') 0 0 / calc(2004px * var(--zx-f1)) calc(1542px * var(--zx-f1)) repeat;
 }
 html[data-theme='exzed-1b'] .q-backdrop > [data-slot='header'] {
-  height: 16px;
-  background: url('./art/grey-stones-separator.png') 0 0 / 8px 16px repeat-x;
+  height: calc(16px * var(--zx-f2));
+  background: url('./art/grey-stones-separator.png') 0 0 / calc(8px * var(--zx-f2)) calc(16px * var(--zx-f2)) repeat-x;
 }
 
 /*
@@ -113,25 +114,25 @@ html[data-theme='exzed-1a'] .q-backdrop > [data-slot='sides']::before,
 html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::before {
   content: '';
   position: absolute;
-  left: calc(var(--header-gutter) + 128px - 2304px);
-  bottom: -1824px;
-  width: 4512px;
-  height: 4512px;
+  left: calc(var(--header-gutter) + round(nearest, (128px - 2304px) * var(--zx-f3), var(--zx-px)));
+  bottom: calc(-1824px * var(--zx-f3));
+  width: calc(4512px * var(--zx-f3));
+  height: calc(4512px * var(--zx-f3));
   background:
-    url('./art/side-stripes.png') 0 100% / 2304px 2304px no-repeat,
-    url('./art/side-stripes.png') 100% 0 / 2304px 2304px no-repeat;
+    url('./art/side-stripes.png') 0 100% / calc(2304px * var(--zx-f3)) calc(2304px * var(--zx-f3)) no-repeat,
+    url('./art/side-stripes.png') 100% 0 / calc(2304px * var(--zx-f3)) calc(2304px * var(--zx-f3)) no-repeat;
 }
 html[data-theme='exzed-1a'] .q-backdrop > [data-slot='sides']::after,
 html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::after {
   content: '';
   position: absolute;
-  left: calc(100% - var(--header-gutter) - 2408px);
-  top: -1860px;
-  width: 4512px;
-  height: 4512px;
+  left: calc(100% - var(--header-gutter) - round(nearest, 2408px * var(--zx-f3), var(--zx-px)));
+  top: calc(-1860px * var(--zx-f3));
+  width: calc(4512px * var(--zx-f3));
+  height: calc(4512px * var(--zx-f3));
   background:
-    url('./art/side-stripes.png') 100% 0 / 2304px 2304px no-repeat,
-    url('./art/side-stripes.png') 0 100% / 2304px 2304px no-repeat;
+    url('./art/side-stripes.png') 100% 0 / calc(2304px * var(--zx-f3)) calc(2304px * var(--zx-f3)) no-repeat,
+    url('./art/side-stripes.png') 0 100% / calc(2304px * var(--zx-f3)) calc(2304px * var(--zx-f3)) no-repeat;
 }
 
 /*
@@ -142,12 +143,12 @@ html[data-theme='exzed-1b'] .q-backdrop > [data-slot='sides']::after {
  * slot's own pseudo-elements, as the stripes of 1a and 1b are (the window's left edge is `--header-gutter`, its right edge `100% - --header-gutter`).
  */
 html[data-theme='exzed-1c'] .q-backdrop > [data-slot='window'] {
-  background: url('./art/star-tile.png') 0 0 / 510px 510px repeat;
+  background: url('./art/star-tile.png') 0 0 / calc(510px * var(--zx-f3)) calc(510px * var(--zx-f3)) repeat;
 }
 html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom'] {
   bottom: 0;
-  height: 28px;
-  background: url('./art/space-parapet.png') 0 0 / 48px 28px repeat-x;
+  height: calc(28px * var(--zx-f4));
+  background: url('./art/space-parapet.png') 0 0 / calc(48px * var(--zx-f4)) calc(28px * var(--zx-f4)) repeat-x;
 }
 html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides'] {
   top: 0;
@@ -157,20 +158,20 @@ html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides'] {
 html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::before {
   content: '';
   position: absolute;
-  left: calc(var(--header-gutter) - 16px - 320px);
-  bottom: 28px;
-  width: 320px;
-  height: 1400px;
-  background: url('./art/space-left.png') 0 0 / 320px 1400px no-repeat;
+  left: calc(var(--header-gutter) - 16px - 320px * var(--zx-f2));
+  bottom: calc(28px * var(--zx-f4));
+  width: calc(320px * var(--zx-f2));
+  height: calc(1400px * var(--zx-f2));
+  background: url('./art/space-left.png') 0 0 / calc(320px * var(--zx-f2)) calc(1400px * var(--zx-f2)) no-repeat;
 }
 html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
   content: '';
   position: absolute;
   left: calc(100% - var(--header-gutter) + 16px);
-  bottom: 28px;
-  width: 320px;
-  height: 1400px;
-  background: url('./art/space-right.png') 0 0 / 320px 1400px no-repeat;
+  bottom: calc(28px * var(--zx-f4));
+  width: calc(320px * var(--zx-f2));
+  height: calc(1400px * var(--zx-f2));
+  background: url('./art/space-right.png') 0 0 / calc(320px * var(--zx-f2)) calc(1400px * var(--zx-f2)) no-repeat;
 }
 
 /*
@@ -179,26 +180,27 @@ html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
  * the side art's outer edge out to the box edge, 28px up like the art: the rubble ground for Xen, `space-ground-left` / `-right`, 80x30. They are the `bottom` slot's own
  * pseudo-elements (under the side art, which is a slot above it; over the star field; the slot holds no DOM). The left one is anchored on its right edge and the right one on
  * its left, so the tile next to the art is whole and its edge column is the art's own; the tile at the box edge is cut. Asked for only on a screen wide enough to have a gap
- * (the window's gutter is more than the art and its 16px clearance: 2 x (320 + 16) + 1620 = 2292px).
+ * (the window's gutter is more than the art and its 16px clearance). The art is at its narrowest at a factor of 0.8 (X-057, any scale from 100% up):
+ * 2 x (0.8 x 320 + 16) + 1620 = 2164px. Between that and where the gap opens at this scale, `max(0px, …)` draws nothing.
  */
-@media (min-width: 2293px) {
+@media (min-width: 2165px) {
   html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom']::before {
     content: '';
     position: absolute;
     left: 0;
-    bottom: 28px;
-    width: max(0px, calc(var(--header-gutter) - 16px - 320px));
-    height: 30px;
-    background: url('./art/space-ground-left.png') right bottom / 80px 30px repeat-x;
+    bottom: calc(28px * var(--zx-f4));
+    width: max(0px, calc(var(--header-gutter) - 16px - 320px * var(--zx-f2)));
+    height: calc(30px * var(--zx-f2));
+    background: url('./art/space-ground-left.png') right bottom / calc(80px * var(--zx-f2)) calc(30px * var(--zx-f2)) repeat-x;
   }
   html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom']::after {
     content: '';
     position: absolute;
     right: 0;
-    bottom: 28px;
-    width: max(0px, calc(var(--header-gutter) - 16px - 320px));
-    height: 30px;
-    background: url('./art/space-ground-right.png') left bottom / 80px 30px repeat-x;
+    bottom: calc(28px * var(--zx-f4));
+    width: max(0px, calc(var(--header-gutter) - 16px - 320px * var(--zx-f2)));
+    height: calc(30px * var(--zx-f2));
+    background: url('./art/space-ground-right.png') left bottom / calc(80px * var(--zx-f2)) calc(30px * var(--zx-f2)) repeat-x;
   }
 }
 
@@ -210,20 +212,20 @@ html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
  * bar's black under the hills itself (the layer under the picture), and the bar paints its own black only above the strip, its top 40px, so nothing is drawn twice.
  */
 html[data-theme='exzed-1e'] .q-backdrop > [data-slot='window'] {
-  background: url('./art/star-tile.png') 0 0 / 510px 510px repeat;
+  background: url('./art/star-tile.png') 0 0 / calc(510px * var(--zx-f3)) calc(510px * var(--zx-f3)) repeat;
 }
 html[data-theme='exzed-1e'] .q-backdrop > [data-slot='header'] {
-  top: calc(var(--header-h) - 24px);
-  height: 40px;
-  background: url('./art/island-cornice.png') 0 0 / 380px 40px repeat-x, linear-gradient(var(--zx-hdr), var(--zx-hdr)) 0 0 / 100% 24px no-repeat;
+  top: calc(var(--header-h) - calc(24px * var(--zx-f2)));
+  height: calc(40px * var(--zx-f2));
+  background: url('./art/island-cornice.png') 0 0 / calc(380px * var(--zx-f2)) calc(40px * var(--zx-f2)) repeat-x, linear-gradient(var(--zx-hdr), var(--zx-hdr)) 0 0 / 100% calc(24px * var(--zx-f2)) no-repeat;
 }
 html[data-theme='exzed-1e'] .q-appheader {
-  background: linear-gradient(var(--zx-hdr), var(--zx-hdr)) 0 0 / 100% 40px no-repeat;
+  background: linear-gradient(var(--zx-hdr), var(--zx-hdr)) 0 0 / 100% calc(var(--header-h) - calc(24px * var(--zx-f2))) no-repeat;
 }
 html[data-theme='exzed-1e'] .q-backdrop > [data-slot='bottom'] {
   bottom: 0;
-  height: 28px;
-  background: url('./art/island-waves.png') 0 0 / 444px 28px repeat-x;
+  height: calc(28px * var(--zx-f2));
+  background: url('./art/island-waves.png') 0 0 / calc(444px * var(--zx-f2)) calc(28px * var(--zx-f2)) repeat-x;
 }
 html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides'] {
   top: 0;
@@ -233,42 +235,42 @@ html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides'] {
 html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides']::before {
   content: '';
   position: absolute;
-  left: calc(var(--header-gutter) - 16px - 332px);
-  bottom: 28px;
-  width: 332px;
-  height: 1400px;
-  background: url('./art/island-shore-left.png') 0 0 / 332px 1400px no-repeat;
+  left: calc(var(--header-gutter) - 16px - 332px * var(--zx-f2));
+  bottom: calc(28px * var(--zx-f2));
+  width: calc(332px * var(--zx-f2));
+  height: calc(1400px * var(--zx-f2));
+  background: url('./art/island-shore-left.png') 0 0 / calc(332px * var(--zx-f2)) calc(1400px * var(--zx-f2)) no-repeat;
 }
 html[data-theme='exzed-1e'] .q-backdrop > [data-slot='sides']::after {
   content: '';
   position: absolute;
   left: calc(100% - var(--header-gutter) + 16px);
-  bottom: 28px;
-  width: 352px;
-  height: 1400px;
-  background: url('./art/island-shore-right.png') 0 0 / 352px 1400px no-repeat;
+  bottom: calc(28px * var(--zx-f2));
+  width: calc(352px * var(--zx-f2));
+  height: calc(1400px * var(--zx-f2));
+  background: url('./art/island-shore-right.png') 0 0 / calc(352px * var(--zx-f2)) calc(1400px * var(--zx-f2)) no-repeat;
 }
 
 /* The bridge tiles for Ikigai (50.14, as Xen's above): the shores' sea, `island-sea-left` and the sea and sand of `island-sea-right`, 96x132, from each shore's outer edge (332 and
-   352 wide) out to the box edge. A gap exists from 2 x (332 + 16) + 1620 = 2316px (left); the right one's from 2356px, and its box is empty until then. */
-@media (min-width: 2317px) {
+   352 wide) out to the box edge. A gap can exist from 2 x (0.8 x 332 + 16) + 1620 = 2183px (the left shore at its narrowest, as above); each box is empty until its own gap opens. */
+@media (min-width: 2184px) {
   html[data-theme='exzed-1e'] .q-backdrop > [data-slot='bottom']::before {
     content: '';
     position: absolute;
     left: 0;
-    bottom: 28px;
-    width: max(0px, calc(var(--header-gutter) - 16px - 332px));
-    height: 132px;
-    background: url('./art/island-sea-left.png') right bottom / 96px 132px repeat-x;
+    bottom: calc(28px * var(--zx-f2));
+    width: max(0px, calc(var(--header-gutter) - 16px - 332px * var(--zx-f2)));
+    height: calc(132px * var(--zx-f2));
+    background: url('./art/island-sea-left.png') right bottom / calc(96px * var(--zx-f2)) calc(132px * var(--zx-f2)) repeat-x;
   }
   html[data-theme='exzed-1e'] .q-backdrop > [data-slot='bottom']::after {
     content: '';
     position: absolute;
     right: 0;
-    bottom: 28px;
-    width: max(0px, calc(var(--header-gutter) - 16px - 352px));
-    height: 132px;
-    background: url('./art/island-sea-right.png') left bottom / 96px 132px repeat-x;
+    bottom: calc(28px * var(--zx-f2));
+    width: max(0px, calc(var(--header-gutter) - 16px - 352px * var(--zx-f2)));
+    height: calc(132px * var(--zx-f2));
+    background: url('./art/island-sea-right.png') left bottom / calc(96px * var(--zx-f2)) calc(132px * var(--zx-f2)) repeat-x;
   }
 }
 

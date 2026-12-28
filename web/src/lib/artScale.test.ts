@@ -50,6 +50,7 @@ describe('the factors on <html>', () => {
     root.classList.add('theme-exzed')
     applyArtScale()
     expect(factors()).toEqual(['0.5', '1', '1', '1'])
+    expect(root.style.getPropertyValue('--zx-px'), 'one screen pixel, to round offsets to').toBe('0.5px')
 
     root.classList.remove('theme-exzed')
     applyArtScale()

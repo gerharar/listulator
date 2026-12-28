@@ -89,9 +89,15 @@ const FILES: Record<string, readonly string[]> = {
   'exzed-1l': [],
 }
 
-const rulesFor = (skin: string) => [...css.matchAll(new RegExp(`html\\[data-theme='${skin}'\\][^{]*{[^}]*}`, 'g'))].map((match) => match[0])
-/** The sizes as design gives them, at 100%: what X-057's factor multiplies, without the factor. */
-const atFull = (rules: string) => rules.replace(/calc\((\d+px) \* var\(--zx-f[1-4]\)\)/g, '$1')
+/** The sizes as design gives them, at 100%: without X-057's factors, and without the rounding of an offset to a whole screen pixel. */
+const atFull = (rules: string) =>
+  rules
+    .replace(/round\(nearest, \(([^()]+)\) \* var\(--zx-f[1-4]\), var\(--zx-px\)\)/g, '$1')
+    .replace(/round\(nearest, (\d+px) \* var\(--zx-f[1-4]\), var\(--zx-px\)\)/g, '$1')
+    .replace(/calc\((-?\d+px) \* var\(--zx-f[1-4]\)\)/g, '$1')
+    .replace(/(\d+px) \* var\(--zx-f[1-4]\)/g, '$1')
+const written = (skin: string) => [...css.matchAll(new RegExp(`html\\[data-theme='${skin}'\\][^{]*{[^}]*}`, 'g'))].map((match) => match[0])
+const rulesFor = (skin: string) => written(skin).map(atFull)
 const urls = [...css.matchAll(/url\(['"]?\.\/art\/([^'")]+)['"]?\)/g)].map((match) => match[1]!)
 
 describe('the skin art', () => {
@@ -143,7 +149,7 @@ describe('the skin art', () => {
 
   it('draws pixel for pixel: pixelated, at each file’s own size (Focal’s wall 1448x1086, Glemt’s 2004x1542, the side stripes 2304 square)', () => {
     expect(css).toMatch(/image-rendering:\s*pixelated/)
-    const lode = atFull(rulesFor('exzed-1d').join('\n'))
+    const lode = rulesFor('exzed-1d').join('\n')
     expect(lode).toMatch(/red-bricks-wall\.png'\) 0 0 \/ 240px 84px repeat/)
     expect(lode).toMatch(/red-bricks-cornice\.png'\) 0 0 \/ 64px 16px repeat-x/)
     for (const [skin, wall, fade, size] of [['exzed-1a', 'blue-stones-wall', 'blue-stones-separator', '1448px 1086px'], ['exzed-1b', 'grey-stones-wall', 'grey-stones-separator', '2004px 1542px']] as const) {
@@ -155,11 +161,31 @@ describe('the skin art', () => {
   })
 
   it('each picture is sized by the factor of its own art pixel (X-057): Lode’s wall 3px, its cornice 4px, the border 2px', () => {
-    const lode = rulesFor('exzed-1d').join('\n')
+    const lode = written('exzed-1d').join('\n')
     expect(lode).toContain('0 0 / calc(240px * var(--zx-f3)) calc(84px * var(--zx-f3)) repeat')
     expect(lode).toContain('height: calc(16px * var(--zx-f4));')
     expect(lode).toContain('0 0 / calc(64px * var(--zx-f4)) calc(16px * var(--zx-f4)) repeat-x')
     expect(css).toContain('background-size: calc(8px * var(--zx-f2)) calc(1440px * var(--zx-f2));')
+  })
+
+  it('the other skins too (X-057): stones by their own factor, stripes and stars 3px, the parapet 4px, the rest 2px, and an offset rounded to a whole screen pixel', () => {
+    const [focal, glemt, xen, ikigai] = (['exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e'] as const).map((skin) => written(skin).join('\n'))
+
+    expect(focal).toContain('0 0 / calc(1448px * var(--zx-f1)) calc(1086px * var(--zx-f1)) repeat')
+    expect(glemt).toContain('0 0 / calc(2004px * var(--zx-f1)) calc(1542px * var(--zx-f1)) repeat')
+    for (const stones of [focal, glemt]) {
+      expect(stones).toContain('0 0 / calc(8px * var(--zx-f2)) calc(16px * var(--zx-f2)) repeat-x')
+      expect(stones).toContain('round(nearest, (128px - 2304px) * var(--zx-f3), var(--zx-px))')
+      expect(stones).toContain('round(nearest, 2408px * var(--zx-f3), var(--zx-px))')
+      expect(stones).toContain('calc(2304px * var(--zx-f3)) calc(2304px * var(--zx-f3)) no-repeat')
+    }
+    for (const sky of [xen, ikigai]) expect(sky).toContain('0 0 / calc(510px * var(--zx-f3)) calc(510px * var(--zx-f3)) repeat')
+    expect(xen).toContain('0 0 / calc(48px * var(--zx-f4)) calc(28px * var(--zx-f4)) repeat-x')
+    expect(xen).toContain('0 0 / calc(320px * var(--zx-f2)) calc(1400px * var(--zx-f2)) no-repeat')
+    // What stands on the parapet stands on its height: the parapet's factor, not the art's own.
+    expect(xen).toContain('bottom: calc(28px * var(--zx-f4));')
+    expect(ikigai).toContain('0 0 / calc(380px * var(--zx-f2)) calc(40px * var(--zx-f2)) repeat-x')
+    expect(ikigai).toContain('bottom: calc(28px * var(--zx-f2));')
   })
 
   it('the side stripes are tied to the window: 128px inside its left edge and 200px inside its right, as design gives them', () => {
@@ -211,7 +237,7 @@ describe('the skin art', () => {
       /\[data-slot='header'\]\s*{\s*top:\s*calc\(var\(--header-h\) - 24px\);\s*height:\s*40px;\s*background:\s*url\('\.\/art\/island-cornice\.png'\) 0 0 \/ 380px 40px repeat-x,\s*linear-gradient\(var\(--zx-hdr\), var\(--zx-hdr\)\) 0 0 \/ 100% 24px no-repeat/,
     )
     // The bar paints its own black only above the strip, so the strip's top 24px (which carry the bar's black themselves) are what shows there.
-    expect(rules).toMatch(/\.q-appheader\s*{\s*background:\s*linear-gradient\(var\(--zx-hdr\), var\(--zx-hdr\)\) 0 0 \/ 100% 40px no-repeat/)
+    expect(rules).toMatch(/\.q-appheader\s*{\s*background:\s*linear-gradient\(var\(--zx-hdr\), var\(--zx-hdr\)\) 0 0 \/ 100% calc\(var\(--header-h\) - 24px\) no-repeat/)
     expect(rules).toMatch(/\[data-slot='bottom'\]\s*{\s*bottom:\s*0;\s*height:\s*28px;\s*background:\s*url\('\.\/art\/island-waves\.png'\) 0 0 \/ 444px 28px repeat-x/)
     expect(rules).toMatch(/left:\s*calc\(var\(--header-gutter\) - 16px - 332px\);\s*bottom:\s*28px[^}]*island-shore-left\.png'\) 0 0 \/ 332px 1400px no-repeat/)
     expect(rules).toMatch(/left:\s*calc\(100% - var\(--header-gutter\) \+ 16px\);\s*bottom:\s*28px[^}]*island-shore-right\.png'\) 0 0 \/ 352px 1400px no-repeat/)
@@ -259,8 +285,8 @@ describe('the skin art', () => {
       const pattern = new RegExp(`url\\('\\./art/${art}\\.png'\\) ${side === 'left' ? 'right' : 'left'} bottom / ${w}px ${h}px repeat-x`)
       expect(rules, `${art}: ${w}x${h}, repeat-x, anchored against the side art`).toMatch(pattern)
     }
-    expect(css).toMatch(/@media \(min-width: 2293px\)/)
-    expect(css).toMatch(/@media \(min-width: 2317px\)/)
+    expect(css).toMatch(/@media \(min-width: 2165px\)/)
+    expect(css).toMatch(/@media \(min-width: 2184px\)/)
     expect(xen).toMatch(/\[data-slot='bottom'\]::before/)
     expect(ikigai).toMatch(/\[data-slot='bottom'\]::after/)
     expect(xen + ikigai).toMatch(/bottom:\s*28px/)

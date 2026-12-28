@@ -24,14 +24,20 @@ interface Layer {
   repeatX: boolean
   repeatY: boolean
   clip: { left: number; top: number; right: number; bottom: number }
+  /** CSS px to a pixel of the file: 1 unless X-057 makes the art pixel another number of screen pixels. */
+  scale?: number
 }
 
-/** The layer's pixel at a page position as `[r, g, b, alpha]`, or `null` where it is not drawn. */
-function sample(layer: Layer, px: number, py: number): [number, number, number, number] | null {
+/**
+ * The layer's pixel at a screen pixel (its centre, in screen pixels) as `[r, g, b, alpha]`, or `null` where it is not drawn. A picture's corner is on a whole
+ * screen pixel, as the engine puts it.
+ */
+function sample(layer: Layer, rx: number, ry: number, ratio: number): [number, number, number, number] | null {
   const { image, clip } = layer
-  if (px < clip.left || px >= clip.right || py < clip.top || py >= clip.bottom) return null
-  let u = px - layer.x
-  let v = py - layer.y
+  if (rx < clip.left * ratio || rx >= clip.right * ratio || ry < clip.top * ratio || ry >= clip.bottom * ratio) return null
+  const size = (layer.scale ?? 1) * ratio
+  let u = Math.floor((rx - Math.round(layer.x * ratio)) / size)
+  let v = Math.floor((ry - Math.round(layer.y * ratio)) / size)
   if (layer.repeatX) u = ((u % image.width) + image.width) % image.width
   if (layer.repeatY) v = ((v % image.height) + image.height) % image.height
   if (u < 0 || u >= image.width || v < 0 || v >= image.height) return null
@@ -41,11 +47,11 @@ function sample(layer: Layer, px: number, py: number): [number, number, number, 
 }
 
 /** What the page shows at a position: the layers from the bottom up, each over what is under it, on the stage's black. */
-function expectedAt(layers: readonly Layer[], px: number, py: number, ground: Colour = [0, 0, 0]): { colour: Colour; touchedBy: Set<Layer> } {
+function expectedAt(layers: readonly Layer[], rx: number, ry: number, ratio: number, ground: Colour = [0, 0, 0]): { colour: Colour; touchedBy: Set<Layer> } {
   let colour: Colour = ground
   const touchedBy = new Set<Layer>()
   for (const layer of layers) {
-    const pixel = sample(layer, px, py)
+    const pixel = sample(layer, rx, ry, ratio)
     if (!pixel || pixel[3] === 0) continue
     touchedBy.add(layer)
     const alpha = pixel[3] / 255
@@ -84,29 +90,71 @@ async function open(page: Page, art = true) {
 }
 
 /**
- * How many device pixels of `clip` (page coordinates) differ from the expected picture, and which layers the clip really shows. A screenshot has `devicePixelRatio`
- * device pixels to a CSS pixel (WebKit's runs at 2) and the art is drawn pixelated, so each CSS pixel of a picture must be a whole square of its colour.
+ * How many screen pixels of `clip` (page coordinates) differ from the expected picture, and which layers the clip really shows. A screenshot has `devicePixelRatio`
+ * screen pixels to a CSS pixel (WebKit's runs at 2), and the art is drawn pixelated.
  */
-async function compare(page: Page, layers: readonly Layer[], clip: { x: number; y: number; width: number; height: number }, ground: Colour = [0, 0, 0]) {
+async function compare(page: Page, layers: readonly Layer[], clip: { x: number; y: number; width: number; height: number }, ground: Colour = [0, 0, 0], near = false) {
   const ratio = await page.evaluate(() => window.devicePixelRatio)
   const seen = decodePng(await page.screenshot({ clip }))
   expect([seen.width, seen.height], 'the screenshot is the clip at the device ratio').toEqual([clip.width * ratio, clip.height * ratio])
-  let different = 0
+  // Not the last column or the first row at a fractional scale: there WebKit's screenshot draws the clip's own edge a pixel out, wherever the clip is.
+  const [columns, firstRow] = Number.isInteger(ratio) ? [seen.width, 0] : [seen.width - 1, 1]
   const shown = new Set<Layer>()
-  for (let y = 0; y < clip.height; y++) {
-    for (let x = 0; x < clip.width; x++) {
-      const { colour, touchedBy } = expectedAt(layers, clip.x + x, clip.y + y, ground)
-      touchedBy.forEach((layer) => shown.add(layer))
-      for (let dy = 0; dy < ratio; dy++) {
-        for (let dx = 0; dx < ratio; dx++) {
-          const at = ((y * ratio + dy) * seen.width + x * ratio + dx) * 4
-          if (seen.data[at] !== colour[0] || seen.data[at + 1] !== colour[1] || seen.data[at + 2] !== colour[2]) different++
-        }
+  /** How many of the screenshot's pixels are not those of `drawn`. */
+  const mismatches = (drawn: readonly Layer[]) => {
+    let count = 0
+    for (let y = firstRow; y < seen.height; y++) {
+      for (let x = 0; x < columns; x++) {
+        const { colour, touchedBy } = expectedAt(drawn, clip.x * ratio + x + 0.5, clip.y * ratio + y + 0.5, ratio, ground)
+        if (drawn === layers) touchedBy.forEach((layer) => shown.add(layer))
+        const at = (y * seen.width + x) * 4
+        if (seen.data[at] !== colour[0] || seen.data[at + 1] !== colour[1] || seen.data[at + 2] !== colour[2]) count++
       }
     }
+
+    return count
+  }
+  let different = mismatches(layers)
+  // `near`, at a fractional scale: an engine may place a picture a screen pixel off and half-shade its edge rows. So each picture (all its copies together) may
+  // settle one screen pixel from its place, and then up to 3% of the clip may differ. A picture of the wrong size differs in far more of it; at a whole scale
+  // nothing may differ.
+  if (near && !Number.isInteger(ratio) && different > 0) {
+    let drawn = layers
+    for (const image of new Set(layers.map((layer) => layer.image))) {
+      let best = drawn
+      for (const dx of [-1, 0, 1]) {
+        for (const dy of [-1, 0, 1]) {
+          const moved = drawn.map((layer) => (layer.image === image ? { ...layer, x: layer.x + dx / ratio, y: layer.y + dy / ratio } : layer))
+          const count = mismatches(moved)
+          if (count < different) [different, best] = [count, moved]
+        }
+      }
+      drawn = best
+    }
+    if (different <= 0.03 * seen.width * seen.height) different = 0
   }
 
   return { different, shown }
+}
+
+/** The widest stretch of the header bar with neither wordmark nor button on it, where the strip behind it can be read. */
+async function freeStretch(page: Page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector('.q-appheader')!
+    const used = [...bar.querySelectorAll('*')]
+      .filter((el) => el.children.length === 0 || el.matches('button, a, img, svg'))
+      .map((el) => el.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+      .sort((a, b) => a.left - b.left)
+    let best = { left: 0, width: 0 }
+    let from = bar.getBoundingClientRect().left
+    for (const rect of [...used, { left: bar.getBoundingClientRect().right } as DOMRect]) {
+      if (rect.left - from > best.width) best = { left: from, width: rect.left - from }
+      from = Math.max(from, (rect as DOMRect).right ?? from)
+    }
+
+    return best
+  })
 }
 
 const SCREENS = [[1440, 900], [2560, 1600], [3440, 1440]] as const
@@ -154,7 +202,9 @@ for (const [skin, key, wallName, separatorName] of [
       const at = await places(page, width, height)
       const box = { left: at.boxLeft, top: 0, right: at.boxLeft + at.boxWidth, bottom: height }
       const stripes = png('side-stripes')
-      const wall: Layer = { image: png(wallName), x: at.boxLeft, y: 0, repeatX: true, repeatY: true, clip: box }
+      // X-057: a stone is one screen pixel up to 200%, so on a 2x screen the wall is half the size it was.
+      const stone = 1 / (await page.evaluate(() => window.devicePixelRatio))
+      const wall: Layer = { image: png(wallName), x: at.boxLeft, y: 0, repeatX: true, repeatY: true, clip: box, scale: stone }
       // The window's border box is where the stripes are tied: the left one 128px inside its left edge, its bottom 1824px below the screen's; the right one 200px inside its right
       // edge, its top 1860px above the screen's.
       const left: Layer = { image: stripes, x: at.layerLeft + 128 - 2304, y: height + 1824 - 2304, repeatX: false, repeatY: false, clip: box }
@@ -326,22 +376,7 @@ for (const [width, height] of SCREENS) {
     expect((await compare(page, layers, { x: at.boxLeft, y: 64, width: 400, height: 16 })).different, 'hills at the left end').toBe(0)
     expect((await compare(page, layers, { x: edge - 400, y: 64, width: 400, height: 16 })).different, 'hills at the right end').toBe(0)
     // ...and the strip's top 24px behind the header: a stretch of the bar with neither wordmark nor button on it, the whole 40px of the strip.
-    const free = await page.evaluate(() => {
-      const bar = document.querySelector('.q-appheader')!
-      const used = [...bar.querySelectorAll('*')]
-        .filter((el) => el.children.length === 0 || el.matches('button, a, img, svg'))
-        .map((el) => el.getBoundingClientRect())
-        .filter((rect) => rect.width > 0 && rect.height > 0)
-        .sort((a, b) => a.left - b.left)
-      let best = { left: 0, width: 0 }
-      let from = bar.getBoundingClientRect().left
-      for (const rect of [...used, { left: bar.getBoundingClientRect().right } as DOMRect]) {
-        if (rect.left - from > best.width) best = { left: from, width: rect.left - from }
-        from = Math.max(from, (rect as DOMRect).right ?? from)
-      }
-
-      return best
-    })
+    const free = await freeStretch(page)
     expect(free.width, 'the header has a stretch of at least 120px with nothing on it').toBeGreaterThanOrEqual(120)
     const stretch = { x: Math.ceil(free.left) + 4, width: Math.min(Math.floor(free.width) - 8, 380) }
     expect((await compare(page, layers, { ...stretch, y: 40, height: 40 })).different, 'the strip, whole, behind the header').toBe(0)
@@ -809,46 +844,6 @@ const REAL: Record<number, { three: number; four: number; two: number }> = {
   2: { two: 4, three: 6, four: 8 },
 }
 
-interface Scaled {
-  image: Pixels
-  /** Top left and clip, in CSS px. */
-  x: number
-  y: number
-  clip: Layer['clip']
-  repeatY: boolean
-  /** Real pixels to a pixel of the file. */
-  scale: number
-}
-
-async function differences(page: Page, ratio: number, layers: readonly Scaled[], clip: { x: number; y: number; width: number; height: number }) {
-  const seen = decodePng(await page.screenshot({ clip }))
-  expect([seen.width, seen.height]).toEqual([clip.width * ratio, clip.height * ratio])
-  let different = 0
-  for (let j = 0; j < seen.height; j++) {
-    // Not the last column: at a fractional scale WebKit's screenshot draws the clip's own right edge a pixel out, wherever the clip ends.
-    for (let i = 0; i < seen.width - 1; i++) {
-      const px = clip.x * ratio + i + 0.5
-      const py = clip.y * ratio + j + 0.5
-      let colour: Colour = [0, 0, 0]
-      for (const layer of layers) {
-        const box = layer.clip
-        if (px < box.left * ratio || px >= box.right * ratio || py < box.top * ratio || py >= box.bottom * ratio) continue
-        const u = Math.floor((px - layer.x * ratio) / layer.scale) % layer.image.width
-        let v = Math.floor((py - layer.y * ratio) / layer.scale)
-        if (layer.repeatY) v %= layer.image.height
-        if (u < 0 || v < 0 || v >= layer.image.height) continue
-        const at = (v * layer.image.width + u) * 4
-        const alpha = layer.image.data[at + 3]! / 255
-        colour = [0, 1, 2].map((c) => Math.round(layer.image.data[at + c]! * alpha + colour[c]! * (1 - alpha))) as Colour
-      }
-      const at = (j * seen.width + i) * 4
-      if (seen.data[at] !== colour[0] || seen.data[at + 1] !== colour[1] || seen.data[at + 2] !== colour[2]) different++
-    }
-  }
-
-  return different
-}
-
 for (const [ratio, real] of Object.entries(REAL).map(([key, value]) => [Number(key), value] as const)) {
   test.describe(`at a scale of ${ratio}`, () => {
     test.use({ deviceScaleFactor: ratio })
@@ -858,14 +853,14 @@ for (const [ratio, real] of Object.entries(REAL).map(([key, value]) => [Number(k
       await boot(page, { theme: 'exzed', exzedSkin: 'exzed-1d' }, 2760, 900)
       await open(page)
       const box = { left: 100, top: 0, right: 2660, bottom: 900 }
-      const wall: Scaled = { image: png('red-bricks-wall'), x: 100, y: 0, clip: box, repeatY: true, scale: real.three / 3 }
+      const wall: Layer = { image: png('red-bricks-wall'), x: 100, y: 0, repeatX: true, repeatY: true, clip: box, scale: real.three / 3 / ratio }
       const height = (16 * real.four) / (4 * ratio)
-      const cornice: Scaled = { image: png('red-bricks-cornice'), x: 100, y: 64, clip: { ...box, top: 64, bottom: 64 + height }, repeatY: false, scale: real.four / 4 }
-      const stripes: Scaled = { image: png('border-stripes'), x: 0, y: 0, clip: { left: 0, top: 0, right: 2760, bottom: 900 }, repeatY: true, scale: real.two / 2 }
+      const cornice: Layer = { image: png('red-bricks-cornice'), x: 100, y: 64, repeatX: true, repeatY: false, clip: { ...box, top: 64, bottom: 64 + height }, scale: real.four / 4 / ratio }
+      const stripes: Layer = { image: png('border-stripes'), x: 0, y: 0, repeatX: true, repeatY: true, clip: { left: 0, top: 0, right: 2760, bottom: 900 }, scale: real.two / 2 / ratio }
 
-      expect(await differences(page, ratio, [wall], { x: 100, y: 100, width: 400, height: 400 }), 'the wall’s pixels that differ').toBe(0)
-      expect(await differences(page, ratio, [wall, cornice], { x: 100, y: 64, width: 400, height: 28 }), 'the cornice’s').toBe(0)
-      expect(await differences(page, ratio, [stripes], { x: 0, y: 0, width: 100, height: 900 }), 'the border’s').toBe(0)
+      expect((await compare(page, [wall], { x: 100, y: 100, width: 400, height: 400 })).different, 'the wall’s pixels that differ').toBe(0)
+      expect((await compare(page, [wall, cornice], { x: 100, y: 64, width: 400, height: 28 })).different, 'the cornice’s').toBe(0)
+      expect((await compare(page, [stripes], { x: 0, y: 0, width: 100, height: 900 })).different, 'the border’s').toBe(0)
       const places = await page.evaluate(() => {
         const header = document.querySelector('.q-appheader')!.getBoundingClientRect()
         const slot = document.querySelector('.q-backdrop > [data-slot="window"]')!.getBoundingClientRect()
@@ -876,3 +871,127 @@ for (const [ratio, real] of Object.entries(REAL).map(([key, value]) => [Number(k
     })
   })
 }
+
+/*
+ * X-057 for the other skins. The screen is 2556 x 900: the window is 1620 wide and 468 from each edge (a whole screen pixel at all five scales), there is a gap
+ * beyond the side art for the bridge tiles, and no border. `f(c, n)` is the factor of a c px art pixel that is n screen pixels.
+ */
+const WIDE = 2556
+const WINDOW = { left: 468, right: 2088 }
+
+for (const [ratio, real] of Object.entries(REAL).map(([key, value]) => [Number(key), value] as const)) {
+  test.describe(`at a scale of ${ratio}`, () => {
+    test.use({ deviceScaleFactor: ratio })
+    const two = real.two / 2 / ratio
+    const three = real.three / 3 / ratio
+    const four = real.four / 4 / ratio
+    const box = { left: 0, top: 0, right: WIDE, bottom: 900 }
+    const still = (page: Page) => page.evaluate(() => [document.querySelector('.q-appheader')!.getBoundingClientRect().height, document.querySelector('.q-layer')!.getBoundingClientRect().left])
+
+    for (const [skin, key, wallName, separatorName] of [
+      ['Focal', 'exzed-1a', 'blue-stones-wall', 'blue-stones-separator'],
+      ['Glemt', 'exzed-1b', 'grey-stones-wall', 'grey-stones-separator'],
+    ] as const) {
+      test(`${skin}: a stone is one screen pixel, the stripes ${real.three} and the fade ${real.two} to the art pixel, the stripes still tied to the window (X-057)`, async ({ page }) => {
+        await boot(page, { theme: 'exzed', exzedSkin: key }, WIDE, 900)
+        await open(page)
+        const stripes = png('side-stripes')
+        const wall: Layer = { image: png(wallName), x: 0, y: 0, repeatX: true, repeatY: true, clip: box, scale: 1 / ratio }
+        const stripe = (x: number, y: number): Layer => ({ image: stripes, x, y, repeatX: false, repeatY: false, clip: box, scale: three })
+        // X-057: an offset that would end between two screen pixels is rounded to a whole one.
+        const whole = (css: number) => Math.round(css * ratio) / ratio
+        const left = stripe(WINDOW.left + whole((128 - 2304) * three), 900 + (1824 - 2304) * three)
+        const leftOn = stripe(left.x + 2208 * three, left.y - 2208 * three)
+        const right = stripe(WINDOW.right - whole(2408 * three) + 2208 * three, -1860 * three)
+        const rightOn = stripe(right.x - 2208 * three, right.y + 2208 * three)
+        const fade: Layer = { image: png(separatorName), x: 0, y: 64, repeatX: true, repeatY: false, clip: { ...box, top: 64, bottom: 64 + 16 * two }, scale: two }
+        const layers = [wall, leftOn, rightOn, left, right, fade]
+
+        for (const [name, clip, layer] of [
+          ['left of the window', { x: 0, y: 200, width: 452, height: 660 }, left],
+          ['right of it', { x: 2104, y: 100, width: 452, height: 700 }, right],
+          ['above it', { x: WINDOW.left, y: 84, width: 1620, height: 8 }, leftOn],
+          ['below it', { x: WINDOW.left, y: 892, width: 1620, height: 8 }, rightOn],
+          ['the fade', { x: 0, y: 64, width: 400, height: 24 }, fade],
+        ] as const) {
+          const seen = await compare(page, layers, clip, [0, 0, 0], true)
+          expect(seen.different, `pixels that differ, ${name}`).toBe(0)
+          expect(seen.shown.has(layer), `the picture is in the clip, ${name}`).toBe(true)
+        }
+        expect(await still(page)).toEqual([64, WINDOW.left])
+      })
+    }
+
+    test(`Xen: the stars, the parapet, the outposts on it and the ground beyond them are whole screen pixels, the outposts 16px from the window (X-057)`, async ({ page }) => {
+      await boot(page, { theme: 'exzed', exzedSkin: 'exzed-1c' }, WIDE, 900)
+      await open(page)
+      const up = 900 - 28 * four
+      const inner = { left: WINDOW.left - 16 - 320 * two, right: WINDOW.right + 16 + 320 * two }
+      const stars: Layer = { image: png('star-tile'), x: 0, y: 0, repeatX: true, repeatY: true, clip: box, scale: three }
+      const parapet: Layer = { image: png('space-parapet'), x: 0, y: up, repeatX: true, repeatY: false, clip: { ...box, top: up }, scale: four }
+      const art = (name: string, x: number): Layer => ({ image: png(name), x, y: up - 1400 * two, repeatX: false, repeatY: false, clip: box, scale: two })
+      const ground = (name: string, x: number, from: number, to: number): Layer => ({ image: png(name), x, y: up - 30 * two, repeatX: true, repeatY: false, clip: { left: from, top: up - 30 * two, right: to, bottom: up }, scale: two })
+      const left = art('space-left', inner.left)
+      const right = art('space-right', WINDOW.right + 16)
+      const groundLeft = ground('space-ground-left', inner.left - 80 * two, 0, inner.left)
+      const groundRight = ground('space-ground-right', inner.right, inner.right, WIDE)
+      const layers = [stars, parapet, groundLeft, groundRight, left, right]
+
+      for (const [name, clip, column, bridge] of [
+        ['left', { x: 0, y: 100, width: 452, height: 800 }, left, groundLeft],
+        ['right', { x: 2104, y: 100, width: 452, height: 800 }, right, groundRight],
+      ] as const) {
+        const seen = await compare(page, layers, clip, [0, 0, 0], true)
+        expect(seen.different, `pixels that differ, ${name}`).toBe(0)
+        expect([column, bridge, parapet].map((layer) => seen.shown.has(layer)), `the outpost, its ground and the parapet, ${name}`).toEqual([true, true, true])
+      }
+      expect(await still(page)).toEqual([64, WINDOW.left])
+    })
+
+    test(`Ikigai: the stars, the waves, the shores and their sea are whole screen pixels, and the hills keep their split at the header’s bottom (X-057)`, async ({ page }) => {
+      await boot(page, { theme: 'exzed', exzedSkin: 'exzed-1e' }, WIDE, 900)
+      await open(page)
+      const up = 900 - 28 * two
+      const stars: Layer = { image: png('star-tile'), x: 0, y: 0, repeatX: true, repeatY: true, clip: { ...box, top: 64 }, scale: three }
+      const waves: Layer = { image: png('island-waves'), x: 0, y: up, repeatX: true, repeatY: false, clip: { ...box, top: up }, scale: two }
+      const shore = (name: string, x: number): Layer => ({ image: png(name), x, y: up - 1400 * two, repeatX: false, repeatY: false, clip: box, scale: two })
+      const sea = (name: string, x: number, from: number, to: number): Layer => ({ image: png(name), x, y: up - 132 * two, repeatX: true, repeatY: false, clip: { left: from, top: up - 132 * two, right: to, bottom: up }, scale: two })
+      const castle = shore('island-shore-left', WINDOW.left - 16 - 332 * two)
+      const columns = shore('island-shore-right', WINDOW.right + 16)
+      const seaLeft = sea('island-sea-left', castle.x - 96 * two, 0, castle.x)
+      const seaRight = sea('island-sea-right', WINDOW.right + 16 + 352 * two, WINDOW.right + 16 + 352 * two, WIDE)
+      const hills: Layer = { image: png('island-cornice'), x: 0, y: 64 - 24 * two, repeatX: true, repeatY: false, clip: { ...box, top: 64 - 24 * two, bottom: 64 + 16 * two }, scale: two }
+      const layers = [stars, waves, seaLeft, seaRight, castle, columns, hills]
+
+      for (const [name, clip, column, water] of [
+        ['left', { x: 0, y: 100, width: 452, height: 800 }, castle, seaLeft],
+        ['right', { x: 2104, y: 100, width: 452, height: 800 }, columns, seaRight],
+      ] as const) {
+        const seen = await compare(page, layers, clip, [0, 0, 0], true)
+        expect(seen.different, `pixels that differ, ${name}`).toBe(0)
+        expect([column, water, waves].map((layer) => seen.shown.has(layer)), `the shore, its sea and the waves, ${name}`).toEqual([true, true, true])
+      }
+      expect((await compare(page, layers, { x: 0, y: 64, width: 400, height: 24 }, [0, 0, 0], true)).different, 'the hills under the header').toBe(0)
+      const free = await freeStretch(page)
+      const stretch = { x: Math.ceil(free.left / 4) * 4 + 4, width: Math.min(Math.floor(free.width / 4) * 4 - 8, 380) }
+      expect((await compare(page, layers, { ...stretch, y: 32, height: 52 }, [0, 0, 0], true)).different, 'the hills behind the header').toBe(0)
+      expect(await still(page)).toEqual([64, WINDOW.left])
+    })
+  })
+}
+
+test.describe('at a scale of 1.1, where a 2px art pixel is drawn smaller than in the file (X-057)', () => {
+  test.use({ deviceScaleFactor: 1.1 })
+
+  // The side art is 0.91 of its width, so a gap opens beside it on a narrower screen: the tiles have to be there.
+  for (const [skin, key, art, width] of [['Xen', 'exzed-1c', 320, 2240], ['Ikigai', 'exzed-1e', 332, 2280]] as const) {
+    test(`${skin}: the bridge tiles fill the gap that opens beside the narrower side art`, async ({ page }) => {
+      await boot(page, { theme: 'exzed', exzedSkin: key }, width, 900)
+      await open(page)
+      const gap = (width - 1620) / 2 - 16 - art * (2 / 2.2)
+      expect(gap, 'there is a gap at this width').toBeGreaterThan(0)
+      const drawn = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.q-backdrop > [data-slot="bottom"]')!, '::before').width))
+      expect(drawn).toBeCloseTo(gap, 0)
+    })
+  }
+})
