@@ -60,6 +60,39 @@ html.theme-moebius .q-done[aria-checked='mixed'] > span::after {
   background: var(--c-check-mark);
 }
 
+/*
+ * Settings' checkboxes (BL-272, the prototype's `.box`): the native input, so keyboard, label and state stay, with a 20px box drawn on it. Unticked it is the ground with a `text2` edge; ticked
+ * it is keyed like a row's box, and the tick is the prototype's path, masked in the check mark's ink. The focus ring is the app's own.
+ */
+html.theme-moebius .q-settings-check input[type='checkbox'] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid var(--c-rule-line);
+  background: var(--c-surface-ground);
+  cursor: pointer;
+}
+html.theme-moebius .q-settings-check input[type='checkbox']:checked {
+  border-color: var(--c-check-line);
+  background: var(--c-check-ground);
+}
+html.theme-moebius .q-settings-check input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--c-check-mark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.6 2.5L10 3' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.6 2.5L10 3' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
 /* A wrong value changes the line's colour only: the line is 2px already, so the padding stays the one at rest. */
 html.theme-moebius .q-input[aria-invalid='true'] {
   padding: 0 13px;

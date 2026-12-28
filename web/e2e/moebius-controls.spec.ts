@@ -131,3 +131,30 @@ test('Quantum keeps its icons and 1px edges', async ({ page }) => {
   await expect(page.locator('.q-gl')).toHaveCount(0)
   expect(await style(page.locator('.q-settings-head .q-icon-btn'), 'border-top-width')).toEqual(['1px'])
 })
+
+test('Settings: a checkbox is a 20px box keyed like the row’s, and ticked it is plate A with an ink tick (BL-272)', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  // Off until asked for, so both states are one click apart.
+  const box = page.getByRole('checkbox', { name: 'Use stylish disabled controls' })
+  await expect(box).not.toBeChecked()
+  const tick = () => box.evaluate((node) => {
+    const after = getComputedStyle(node, '::after')
+    return [after.content, after.backgroundColor, after.width, after.height]
+  })
+
+  const look = () => style(box, 'appearance', 'width', 'height', 'border-top-width', 'border-top-color', 'background-color')
+  await page.mouse.move(0, 0)
+  expect(await look()).toEqual(['none', '20px', '20px', '2px', await colour(page, 'var(--mb-text2)'), await colour(page, 'var(--mb-ground)')])
+  expect((await tick())[0]).toBe('none')
+
+  // The keyboard works it, and the ring shows where it is.
+  await box.focus()
+  await page.keyboard.press('Space')
+  await expect(box).toBeChecked()
+  await settled(page)
+  expect((await style(box, 'outline-style'))[0]).toBe('solid')
+  expect(await look()).toEqual(['none', '20px', '20px', '2px', await colour(page, 'var(--mb-ink)'), await colour(page, 'var(--mb-plateA)')])
+  expect(await tick()).toEqual(['""', await colour(page, 'var(--mb-ink)'), '12px', '12px'])
+  await box.uncheck()
+})
