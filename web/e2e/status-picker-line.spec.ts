@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { de } from '../src/locale/de.js'
 import { en } from '../src/locale/en.js'
 import { ru } from '../src/locale/ru.js'
 
-/** Edit List's three status buttons stand on one line in every theme (owner, 2026-12-29). German's are wider than the card in all three and wrap there. */
+/** Edit List's three status buttons stand on one line in every theme (owner, 2026-12-29). */
 for (const theme of ['quantum', 'exzed', 'moebius'] as const) {
-  for (const [language, words] of [['en', en], ['ru', ru]] as const) {
+  for (const [language, words] of [['en', en], ['de', de], ['ru', ru]] as const) {
     test(`${theme}, ${language}: Edit List’s status buttons are on one line`, async ({ page }) => {
       await page.setViewportSize({ width: 1184, height: 800 })
       await page.addInitScript(

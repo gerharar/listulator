@@ -245,7 +245,7 @@ export const de: Locale = {
       doneForNow: '✓ Erledigt (vorerst)',
     },
     status: {
-      complete: 'Abgeschlossen',
+      complete: 'Beendet',
       ongoing: 'Laufend',
     },
     marks: {
@@ -921,7 +921,7 @@ export const de: Locale = {
         renamed: (title: string): string => `Umbenannt in „${title}“.`,
         descriptionUpdated: 'Beschreibung aktualisiert',
         statusMarked: (status: 'complete' | 'ongoing'): string =>
-          `Listenstatus geändert auf ${status === 'complete' ? 'Abgeschlossen' : 'Laufend'}.`,
+          `Listenstatus geändert auf ${status === 'complete' ? 'Beendet' : 'Laufend'}.`,
         statusCleared: 'Der Listenstatus wurde geschrödingert',
         listSaved: 'Liste aktualisiert',
         reverted: (title: string): string => `Zurückgesetzt auf ${title}`,
