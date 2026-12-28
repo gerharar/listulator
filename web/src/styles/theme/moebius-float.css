@@ -35,3 +35,8 @@ html.theme-moebius .q-help-anchor {
 html.theme-moebius .q-scrim {
   mix-blend-mode: multiply;
 }
+
+/* Edit List is 360px: Geologica's status buttons, with their 2px edges, do not fit Quantum's 320px and stood on two lines. The prototype draws the card 340px, which holds English but not Russian (356px). */
+html.theme-moebius .q-pop.w320:has(.q-status-picker) {
+  width: 360px;
+}
