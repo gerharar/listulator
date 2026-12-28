@@ -59,7 +59,7 @@ for (const [skin, want] of Object.entries(SKINS)) {
     let id = ''
 
     test.beforeEach(async ({ page }) => {
-      title = `e2e tab ${skin} ${test.info().project.name} ${Date.now()}`
+      title = `e2e tab ${skin} ${test.info().project.name} ${Date.now()} ${Math.random().toString(36).slice(2, 8)}`
       id = await makeList(page.request, title)
       await stack(page, title, skin)
     })
