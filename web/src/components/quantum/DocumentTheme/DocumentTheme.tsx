@@ -1,5 +1,6 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import type { Theme } from '../../../lib/preferences/theme.js'
+import { applyArtScale } from '../../../lib/artScale.js'
 import { applyPictureBox } from '../../../lib/pictureBox.js'
 import { useMotion } from '../Motion/MotionContext.js'
 import { ThemeContext } from './ThemeContext.js'
@@ -26,6 +27,8 @@ export function applyThemeClass(theme: Theme): void {
   }
   // Moebius's cap on the app is worked out from the window, and is there with the class for the same reason (M-005).
   applyPictureBox()
+  // eX-Zed's art factors come with its class too (X-057).
+  applyArtScale()
 }
 
 /**

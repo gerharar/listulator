@@ -90,6 +90,8 @@ const FILES: Record<string, readonly string[]> = {
 }
 
 const rulesFor = (skin: string) => [...css.matchAll(new RegExp(`html\\[data-theme='${skin}'\\][^{]*{[^}]*}`, 'g'))].map((match) => match[0])
+/** The sizes as design gives them, at 100%: what X-057's factor multiplies, without the factor. */
+const atFull = (rules: string) => rules.replace(/calc\((\d+px) \* var\(--zx-f[1-4]\)\)/g, '$1')
 const urls = [...css.matchAll(/url\(['"]?\.\/art\/([^'")]+)['"]?\)/g)].map((match) => match[1]!)
 
 describe('the skin art', () => {
@@ -141,7 +143,7 @@ describe('the skin art', () => {
 
   it('draws pixel for pixel: pixelated, at each file’s own size (Focal’s wall 1448x1086, Glemt’s 2004x1542, the side stripes 2304 square)', () => {
     expect(css).toMatch(/image-rendering:\s*pixelated/)
-    const lode = rulesFor('exzed-1d').join('\n')
+    const lode = atFull(rulesFor('exzed-1d').join('\n'))
     expect(lode).toMatch(/red-bricks-wall\.png'\) 0 0 \/ 240px 84px repeat/)
     expect(lode).toMatch(/red-bricks-cornice\.png'\) 0 0 \/ 64px 16px repeat-x/)
     for (const [skin, wall, fade, size] of [['exzed-1a', 'blue-stones-wall', 'blue-stones-separator', '1448px 1086px'], ['exzed-1b', 'grey-stones-wall', 'grey-stones-separator', '2004px 1542px']] as const) {
@@ -150,6 +152,14 @@ describe('the skin art', () => {
       expect(rules, skin).toMatch(new RegExp(`${fade}\\.png'\\) 0 0 / 8px 16px repeat-x`))
       expect(rules, skin).toMatch(/side-stripes\.png'\) 0 100% \/ 2304px 2304px no-repeat/)
     }
+  })
+
+  it('each picture is sized by the factor of its own art pixel (X-057): Lode’s wall 3px, its cornice 4px, the border 2px', () => {
+    const lode = rulesFor('exzed-1d').join('\n')
+    expect(lode).toContain('0 0 / calc(240px * var(--zx-f3)) calc(84px * var(--zx-f3)) repeat')
+    expect(lode).toContain('height: calc(16px * var(--zx-f4));')
+    expect(lode).toContain('0 0 / calc(64px * var(--zx-f4)) calc(16px * var(--zx-f4)) repeat-x')
+    expect(css).toContain('background-size: calc(8px * var(--zx-f2)) calc(1440px * var(--zx-f2));')
   })
 
   it('the side stripes are tied to the window: 128px inside its left edge and 200px inside its right, as design gives them', () => {
@@ -235,7 +245,7 @@ describe('the skin art', () => {
   })
 
   it('the Spectrum border: the stripes tile at its own size behind the app, only on a screen wider than the app (2560px), and nothing of it in a skin’s own rules', () => {
-    expect(css).toMatch(/@media \(min-width: 2561px\)\s*{\s*html\.theme-exzed \.q-backdrop\s*{\s*background-image:\s*url\('\.\/art\/border-stripes\.png'\);\s*background-size:\s*8px 1440px;\s*background-repeat:\s*repeat;/)
+    expect(atFull(css)).toMatch(/@media \(min-width: 2561px\)\s*{\s*html\.theme-exzed \.q-backdrop\s*{\s*background-image:\s*url\('\.\/art\/border-stripes\.png'\);\s*background-size:\s*8px 1440px;\s*background-repeat:\s*repeat;/)
     // The ground under it is the stage's own colour (plain black in the dark skins), so no picture means a plain ground.
     expect(css).toMatch(/html\.theme-exzed \.q-backdrop\s*{\s*background-color:\s*var\(--zx-stage\);[^}]*}/)
     for (const skin of BUILT) expect(rulesFor(skin).join('\n'), skin).not.toMatch(/border-stripes/)

@@ -796,3 +796,83 @@ test('the bridge tiles are asked for only on a screen wide enough to have a gap 
   expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1d' }, 3440), 'Lode, wide').toEqual([])
   expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1l' }, 3440), 'Lotus, wide').toEqual([])
 })
+
+/**
+ * X-057: at any scale an art pixel is a whole number of real pixels, the nearest to its CSS size, halves up. The screenshot is composited again here in real
+ * pixels: a file pixel is N / c real pixels (c the art pixel of the file, N what it becomes), so every block of the art is exactly N of them.
+ */
+const REAL: Record<number, { three: number; four: number; two: number }> = {
+  1: { two: 2, three: 3, four: 4 },
+  1.25: { two: 3, three: 4, four: 5 },
+  1.5: { two: 3, three: 5, four: 6 },
+  1.75: { two: 4, three: 5, four: 7 },
+  2: { two: 4, three: 6, four: 8 },
+}
+
+interface Scaled {
+  image: Pixels
+  /** Top left and clip, in CSS px. */
+  x: number
+  y: number
+  clip: Layer['clip']
+  repeatY: boolean
+  /** Real pixels to a pixel of the file. */
+  scale: number
+}
+
+async function differences(page: Page, ratio: number, layers: readonly Scaled[], clip: { x: number; y: number; width: number; height: number }) {
+  const seen = decodePng(await page.screenshot({ clip }))
+  expect([seen.width, seen.height]).toEqual([clip.width * ratio, clip.height * ratio])
+  let different = 0
+  for (let j = 0; j < seen.height; j++) {
+    // Not the last column: at a fractional scale WebKit's screenshot draws the clip's own right edge a pixel out, wherever the clip ends.
+    for (let i = 0; i < seen.width - 1; i++) {
+      const px = clip.x * ratio + i + 0.5
+      const py = clip.y * ratio + j + 0.5
+      let colour: Colour = [0, 0, 0]
+      for (const layer of layers) {
+        const box = layer.clip
+        if (px < box.left * ratio || px >= box.right * ratio || py < box.top * ratio || py >= box.bottom * ratio) continue
+        const u = Math.floor((px - layer.x * ratio) / layer.scale) % layer.image.width
+        let v = Math.floor((py - layer.y * ratio) / layer.scale)
+        if (layer.repeatY) v %= layer.image.height
+        if (u < 0 || v < 0 || v >= layer.image.height) continue
+        const at = (v * layer.image.width + u) * 4
+        const alpha = layer.image.data[at + 3]! / 255
+        colour = [0, 1, 2].map((c) => Math.round(layer.image.data[at + c]! * alpha + colour[c]! * (1 - alpha))) as Colour
+      }
+      const at = (j * seen.width + i) * 4
+      if (seen.data[at] !== colour[0] || seen.data[at + 1] !== colour[1] || seen.data[at + 2] !== colour[2]) different++
+    }
+  }
+
+  return different
+}
+
+for (const [ratio, real] of Object.entries(REAL).map(([key, value]) => [Number(key), value] as const)) {
+  test.describe(`at a scale of ${ratio}`, () => {
+    test.use({ deviceScaleFactor: ratio })
+
+    test(`Lode’s wall, its cornice and the border are ${real.three}, ${real.four} and ${real.two} real pixels to the art pixel, and nothing else moves (X-057)`, async ({ page }) => {
+      // 100px of border each side of the 2560px app, at every scale.
+      await boot(page, { theme: 'exzed', exzedSkin: 'exzed-1d' }, 2760, 900)
+      await open(page)
+      const box = { left: 100, top: 0, right: 2660, bottom: 900 }
+      const wall: Scaled = { image: png('red-bricks-wall'), x: 100, y: 0, clip: box, repeatY: true, scale: real.three / 3 }
+      const height = (16 * real.four) / (4 * ratio)
+      const cornice: Scaled = { image: png('red-bricks-cornice'), x: 100, y: 64, clip: { ...box, top: 64, bottom: 64 + height }, repeatY: false, scale: real.four / 4 }
+      const stripes: Scaled = { image: png('border-stripes'), x: 0, y: 0, clip: { left: 0, top: 0, right: 2760, bottom: 900 }, repeatY: true, scale: real.two / 2 }
+
+      expect(await differences(page, ratio, [wall], { x: 100, y: 100, width: 400, height: 400 }), 'the wall’s pixels that differ').toBe(0)
+      expect(await differences(page, ratio, [wall, cornice], { x: 100, y: 64, width: 400, height: 28 }), 'the cornice’s').toBe(0)
+      expect(await differences(page, ratio, [stripes], { x: 0, y: 0, width: 100, height: 900 }), 'the border’s').toBe(0)
+      const places = await page.evaluate(() => {
+        const header = document.querySelector('.q-appheader')!.getBoundingClientRect()
+        const slot = document.querySelector('.q-backdrop > [data-slot="window"]')!.getBoundingClientRect()
+
+        return [header.height, slot.left, slot.width]
+      })
+      expect(places, 'the header’s height and the app’s box').toEqual([64, 100, 2560])
+    })
+  })
+}

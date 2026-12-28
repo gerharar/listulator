@@ -4,7 +4,18 @@
  * They cover the app's screen, which stops growing at `--app-max` (2560px) and is centred, so on a wider screen the art starts where the app does (the Spectrum
  * border is what shows beyond it, 50.6). Every picture is drawn at its own pixel size, `pixelated` (docs/design/exzed-art-geometry.md, sections 1, 2 and 9).
  * exzedArt.guard.test.ts pins which skins are built and the checksum of every file.
+ *
+ * X-057: a picture's art pixel is a whole number of real pixels at every zoom. Each length that belongs to a picture is multiplied by the factor of its art pixel,
+ * `--zx-f1` (the stones) to `--zx-f4`, set on `<html>` from the screen's scale (lib/artScale.ts). The app's own lengths (the box, the gutter, the header) are not.
  */
+/* The factors at 100%, for a page where nothing has set them yet: the script writes them on `<html>`'s own style, which wins. */
+html.theme-exzed {
+  --zx-f1: 1;
+  --zx-f2: 1;
+  --zx-f3: 1;
+  --zx-f4: 1;
+}
+
 html.theme-exzed .q-backdrop > [data-slot] {
   left: calc((100% - min(100%, var(--app-max))) / 2);
   width: min(100%, var(--app-max));
@@ -25,7 +36,7 @@ html.theme-exzed .q-backdrop {
 @media (min-width: 2561px) {
   html.theme-exzed .q-backdrop {
     background-image: url('./art/border-stripes.png');
-    background-size: 8px 1440px;
+    background-size: calc(8px * var(--zx-f2)) calc(1440px * var(--zx-f2));
     background-repeat: repeat;
   }
 }
@@ -57,11 +68,11 @@ html.theme-exzed .q-backdrop > [data-slot='header'] {
 
 /* 1d Lode: red bricks, and the cornice under the header. */
 html[data-theme='exzed-1d'] .q-backdrop > [data-slot='window'] {
-  background: url('./art/red-bricks-wall.png') 0 0 / 240px 84px repeat;
+  background: url('./art/red-bricks-wall.png') 0 0 / calc(240px * var(--zx-f3)) calc(84px * var(--zx-f3)) repeat;
 }
 html[data-theme='exzed-1d'] .q-backdrop > [data-slot='header'] {
-  height: 16px;
-  background: url('./art/red-bricks-cornice.png') 0 0 / 64px 16px repeat-x;
+  height: calc(16px * var(--zx-f4));
+  background: url('./art/red-bricks-cornice.png') 0 0 / calc(64px * var(--zx-f4)) calc(16px * var(--zx-f4)) repeat-x;
 }
 
 /* 1a Focal: blue stones (2-colour), the dither fade under the header, and the side stripes. Its wall is its own drawing since D72 and D73 (the owner, 2026-12-02): smaller stones at Glemt's
