@@ -462,10 +462,10 @@ export const de: Locale = {
       kicker: 'Farbschema',
       changed: (label: string): string => `Farbschema gewechselt: ${label}.`,
       labels: {
-        'dark-orange': 'Schicksal',
+        'dark-orange': 'Destiny',
         'dark-green': 'Jupiter',
-        'dark-blue': 'Sintflut',
-        'dark-violet': 'Römer',
+        'dark-blue': 'Deluge',
+        'dark-violet': 'Romans',
         'light-bone': 'Jouhou',
         'light-grey': 'Breach',
       },

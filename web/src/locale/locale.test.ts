@@ -31,6 +31,18 @@ describe('the Group field’s hints', () => {
   })
 })
 
+// Skin and theme names are names: every language shows them as English writes them (owner, 2026-12-29). eX-Zed's and Moebius's skins are not in the locales at all.
+describe('skin and theme names', () => {
+  it.each([
+    ['de', de],
+    ['ru', ru],
+  ] as const)('are not translated in %s', (_, words) => {
+    expect(words.quantum!.skin!.labels).toEqual(en.quantum!.skin!.labels)
+    const { themeQuantum, themeExzed, themeMoebius } = words.quantum!.settings!
+    expect([themeQuantum, themeExzed, themeMoebius]).toEqual(['Quantum', 'eX-Zed', 'Moebius'])
+  })
+})
+
 // BL-264 (X-055 item 7): German's documentary column, and the category's name where the TMDB key is explained.
 describe('German’s documentaries', () => {
   it('says Dokus in the List Vault column only', () => {
@@ -255,7 +267,10 @@ const SAME_AS_ENGLISH: Record<'ru' | 'de', readonly string[]> = {
     'quantum.list.filter.optionLabels.Mini',
     'quantum.list.filter.optionLabels.Compilation',
     'quantum.home.helpButtons.finalizer',
+    'quantum.skin.labels.dark-orange',
     'quantum.skin.labels.dark-green',
+    'quantum.skin.labels.dark-blue',
+    'quantum.skin.labels.dark-violet',
     'quantum.skin.labels.light-bone',
     'quantum.skin.labels.light-grey',
     'quantum.statusPicker.notKnown',
