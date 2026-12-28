@@ -104,6 +104,7 @@ export const de: Locale = {
     },
     documentary: {
       label: 'Dokumentationen',
+      columnLabel: 'Dokus',
       handTitlePlaceholder: 'Dokumentationen von David Attenborough',
       handItemsPlaceholder:
         'Unser blauer Planet:\nOzeanwelt\nDie Tiefsee\n\n# Planet Erde\nVon Pol zu Pol\nGebirge\nSüßwasser',
@@ -324,7 +325,7 @@ export const de: Locale = {
         comicVine: 'Comics',
         youtube: 'Playlists und Kanäle',
         wikipedia: 'Wrestling- und MMA-Events',
-        tmdb: 'Filme, Serien, Animation und Dokumentarfilme',
+        tmdb: 'Filme, Serien, Animation und Dokumentationen',
       },
     },
     settings: {

@@ -18,6 +18,14 @@ import { ru } from './ru.js'
 import { de } from './de.js'
 import { arrayLengthMismatches, extraKeys, missingKeys } from './mergeLocale.js'
 
+// BL-264 (X-055 item 7): German's documentary column, and the category's name where the TMDB key is explained.
+describe('German’s documentaries', () => {
+  it('says Dokus in the List Vault column only', () => {
+    expect(de.categories!.documentary).toMatchObject({ label: 'Dokumentationen', columnLabel: 'Dokus' })
+    expect(JSON.stringify(de)).not.toContain('Dokumentarfilme')
+  })
+})
+
 describe('locale', () => {
   it('falls back to the server registry for categories it does not name', () => {
     // The point of the whole file. `media_type` is an open registry (SPEC.md
