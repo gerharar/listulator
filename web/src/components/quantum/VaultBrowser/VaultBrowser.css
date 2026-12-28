@@ -103,6 +103,8 @@
   line-height: 1.3;
 }
 .q-vb-cat:hover { background: var(--c-hover-ground); }
+/* The column scrolls, so it clips what is drawn outside a row: the ring goes inside, as the list's rows have it (BL-263). */
+.q-vb-cat:focus-visible { outline-offset: -2px; }
 .q-vb-cat.on {
   background: var(--c-current-ground);
   font-weight: 600;

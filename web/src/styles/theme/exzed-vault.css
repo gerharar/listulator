@@ -36,6 +36,10 @@ html.theme-exzed .q-vb-cat {
   letter-spacing: 0;
   color: var(--zx-ink);
 }
+/* The ring stays outside the row here (BL-263): the picked row is a block in the ring's own colour, so a ring inside it would not show. How to draw it whole is still to be chosen. */
+html.theme-exzed .q-vb-cat:focus-visible {
+  outline-offset: 2px;
+}
 html.theme-exzed .q-vb-cat:not(.empty):hover {
   color: var(--zx-hl-ink);
 }
