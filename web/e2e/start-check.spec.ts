@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 /**
  * The check at start (58.6, the owner's request of 2026-12-10), in the browser, in both engines and both themes. The source's answers are stubbed (no network to a real
- * source, no write to the database): a list with a new item upstream gets its band on its own, with no press of ⟳; a source that errors says nothing; nothing is applied.
+ * source, no write to the database): a list with a new item upstream gets it added on its own, with no press of ⟳, and a toast says so (H-062); a source that errors says nothing.
  */
 const summary = (id: string, title: string, externalRef: string | null, status: string | null = 'ongoing') => ({
   id,
@@ -21,6 +21,12 @@ const LISTS = [summary('A', 'Alpha show', 'e2e:a'), summary('B', 'Bravo show', '
 
 async function open(page: Page, theme: 'quantum' | 'exzed', answers: { a: 'new' | 'error' | 'offline'; b: 'new' | 'error' | 'offline' }, auto: 'true' | 'false' = 'true') {
   const asked: string[] = []
+  const added: string[] = []
+  await page.route('**/api/lists/*/items/import', (route) => {
+    added.push(new URL(route.request().url()).pathname.split('/')[3]!)
+
+    return route.fulfill({ status: 201, json: [] })
+  })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
   await page.route('**/api/lists', (route) => route.fulfill({ json: LISTS }))
@@ -45,35 +51,32 @@ async function open(page: Page, theme: 'quantum' | 'exzed', answers: { a: 'new' 
   await page.goto('/')
   await page.locator('.q-home-row').first().waitFor()
 
-  return asked
+  return Object.assign(asked, { added })
 }
 
 for (const theme of ['quantum', 'exzed'] as const) {
   test.describe(`${theme}: the check at start`, () => {
-    test('a list with a new item upstream gets its band with no press, and nothing is asked of a Complete list or one with no source', async ({ page }) => {
+    test('new items upstream are added with no press and a toast says so; nothing is asked of a Complete list or one with no source', async ({ page }) => {
       const asked = await open(page, theme, { a: 'new', b: 'new' })
 
-      await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toBeVisible()
-      await expect(page.locator('.q-banner', { hasText: 'Bravo show' })).toBeVisible()
-      expect(asked.sort()).toEqual(['A', 'B'])
-      // Nothing was applied: the list still shows its own count.
-      await expect(page.locator('.q-home-row', { hasText: 'Alpha show' })).toBeVisible()
+      await expect(page.locator('.q-toast')).toContainText('Added 2 new items to 2 lists')
+      expect([...asked].sort()).toEqual(['A', 'B'])
+      expect([...asked.added].sort()).toEqual(['A', 'B'])
+      await expect(page.locator('.q-banner')).toHaveCount(0)
     })
 
-    test('says nothing when a source errors: no toast, and the other list still gets its band', async ({ page }) => {
-      await open(page, theme, { a: 'error', b: 'new' })
+    test('says nothing of a source that errors: the other list is still added to and named', async ({ page }) => {
+      const asked = await open(page, theme, { a: 'error', b: 'new' })
 
-      await expect(page.locator('.q-banner', { hasText: 'Bravo show' })).toBeVisible()
-      await page.waitForTimeout(600)
-      await expect(page.locator('.q-toast')).toHaveCount(0)
-      await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toHaveCount(0)
+      await expect(page.locator('.q-toast')).toContainText('Added 1 new item to “Bravo show”')
+      expect(asked.added).toEqual(['B'])
     })
 
     test('with the switch off in Settings, a start asks nothing at all, and says nothing', async ({ page }) => {
       const asked = await open(page, theme, { a: 'new', b: 'new' }, 'false')
       await page.waitForTimeout(800)
 
-      expect(asked).toEqual([])
+      expect([...asked]).toEqual([])
       await expect(page.locator('.q-banner')).toHaveCount(0)
       await expect(page.locator('.q-toast')).toHaveCount(0)
     })
@@ -81,7 +84,7 @@ for (const theme of ['quantum', 'exzed'] as const) {
     test('Settings → Updates has the box, ticked by default, and unticking it is kept for the next start', async ({ page }) => {
       await open(page, theme, { a: 'new', b: 'new' }, 'true')
       await page.getByRole('button', { name: 'Settings' }).click()
-      const box = page.getByRole('checkbox', { name: 'Check my lists for new items at start' })
+      const box = page.getByRole('checkbox', { name: 'Add new items to my lists at start' })
       await expect(box).toBeChecked()
       const geometry = await box.evaluate((input) => {
         const line = input.closest('.q-settings-line')!.getBoundingClientRect()
@@ -100,8 +103,8 @@ for (const theme of ['quantum', 'exzed'] as const) {
 
     test('a second start within the day asks nothing again (at most once a day, 58.7)', async ({ page }) => {
       const asked = await open(page, theme, { a: 'new', b: 'new' })
-      await expect(page.locator('.q-banner', { hasText: 'Alpha show' })).toBeVisible()
-      // Both lists are asked, one after the other: the first banner can show while the second is on its way (BL-210).
+      await expect(page.locator('.q-toast')).toBeVisible()
+      // Both lists are asked, one after the other (BL-210).
       await expect.poll(() => asked.length).toBe(2)
 
       await page.reload()
@@ -121,7 +124,7 @@ for (const theme of ['quantum', 'exzed'] as const) {
       await expect.poll(() => asked.length).toBe(4)
     })
 
-    test('says nothing when every source is out of reach: no band, no toast', async ({ page }) => {
+    test('says nothing when every source is out of reach', async ({ page }) => {
       const asked = await open(page, theme, { a: 'offline', b: 'offline' })
 
       await expect.poll(() => asked.length).toBe(2)

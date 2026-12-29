@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { api, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
 import { subscribeListsChanged } from '../../lib/listsChanged.js'
-import { createPendingUpdates } from '../../lib/pendingUpdates.js'
+import { createUpdateState } from '../../lib/updateState.js'
 import { LiveRegionProvider } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
 import { ToastProvider } from '../../components/quantum/Toast/Toast.js'
@@ -75,7 +75,7 @@ async function open(detail: MediaListDetail = list(), onLeave = vi.fn()) {
     <LiveRegionProvider>
       <ToastProvider>
         <OverlayManagerProvider>
-          <ListScreen listId="L1" mediaTypes={TYPES} pendingUpdates={createPendingUpdates({ get: async () => undefined, set: async () => {} })} onLeave={onLeave} />
+          <ListScreen listId="L1" mediaTypes={TYPES} updateState={createUpdateState({ get: async () => undefined, set: async () => {} })} onLeave={onLeave} />
         </OverlayManagerProvider>
       </ToastProvider>
     </LiveRegionProvider>,

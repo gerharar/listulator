@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { api, type MediaListDetail, type MediaType } from '../../lib/api.js'
-import { createPendingUpdates } from '../../lib/pendingUpdates.js'
+import { createUpdateState } from '../../lib/updateState.js'
 import { LiveRegionProvider } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
 import { ThemeContext } from '../../components/quantum/DocumentTheme/ThemeContext.js'
@@ -47,7 +47,7 @@ async function open(mediaType: string, theme: Theme) {
       <LiveRegionProvider>
         <ToastProvider>
           <OverlayManagerProvider>
-            <ListScreen listId="L1" mediaTypes={TYPES} pendingUpdates={createPendingUpdates({ get: async () => undefined, set: async () => {} })} />
+            <ListScreen listId="L1" mediaTypes={TYPES} updateState={createUpdateState({ get: async () => undefined, set: async () => {} })} />
           </OverlayManagerProvider>
         </ToastProvider>
       </LiveRegionProvider>

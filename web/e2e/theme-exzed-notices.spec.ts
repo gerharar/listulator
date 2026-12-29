@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
-import { FIXTURE_LIST_ID, q, useHomeFixture } from './fixtures.js'
+import { q } from './fixtures.js'
 
 /**
  * eX-Zed's notices (51.10, X-007; design's Toast and Banner cards), on the real screens, in both engines and all six skins. **The toast is one line at the top centre: a `frame-hi` 2px border and the
@@ -43,6 +43,21 @@ async function makeList(request: APIRequestContext, title: string): Promise<stri
 
   return list.id
 }
+
+/** Opens a new list marked as the first run's sample: its banner is the one a list still draws over its rows (H-062 took the update banners). */
+async function openSample(page: Page) {
+  const title = `e2e banner ${Date.now()} ${Math.random().toString(36).slice(2, 6)}`
+  const { id } = await (await page.request.post('/api/lists', { data: { title, mediaType: 'tv' } })).json()
+  await page.request.patch(`/api/lists/${id}`, { data: { isSample: true } })
+  made.push(id)
+  await page.goto('/')
+  await page.locator('.q-home-row', { hasText: title }).click()
+}
+
+const made: string[] = []
+test.afterEach(async ({ request }) => {
+  for (const id of made.splice(0)) await request.delete(`/api/lists/${id}`)
+})
 
 for (const skin of SKINS) {
   test.describe(`with the theme exzed, skin ${skin}`, () => {
@@ -154,10 +169,8 @@ for (const skin of SKINS) {
 
     test('the Banner: a 2px info-line border on the paper, 16px text with the name in ink, and bracketed 24px buttons 8px apart', async ({ page }) => {
       await seed(page, skin)
-      await useHomeFixture(page)
       await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
-      await page.addInitScript(([id]) => localStorage.setItem('updates:pending', JSON.stringify({ [id!]: { count: 2, checkedAt: '2026-01-01T00:00:00.000Z' } })), [FIXTURE_LIST_ID])
-      await page.goto('/')
+      await openSample(page)
       const banner = page.locator('.q-banner').first()
       await expect(banner).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
@@ -178,9 +191,6 @@ for (const skin of SKINS) {
         'padding-right': '2px',
         gap: '16px',
       })
-      // On Home the board sets it 24px in from the window and 8px under the rule above it.
-      expect(await style(banner, ['margin-top', 'margin-left', 'margin-right', 'margin-bottom'])).toEqual({ 'margin-top': '8px', 'margin-left': '24px', 'margin-right': '24px', 'margin-bottom': '0px' })
-      expect(await style(banner.locator('b'), ['color', 'font-weight', 'font-size'])).toEqual({ color: css(r.ink), 'font-weight': '400', 'font-size': '16px' })
       const buttons = banner.locator('.q-btn')
       await expect(buttons).toHaveCount(2)
       for (const at of [0, 1]) {
@@ -189,7 +199,9 @@ for (const skin of SKINS) {
       }
       const [first, second] = [await box(buttons.nth(0)), await box(buttons.nth(1))]
       expect(second.x - (first.x + first.width), 'the buttons are 8px apart').toBe(8)
-      expect((await box(banner)).height, '24px buttons in a 2px border and 2px padding').toBe(32)
+      // The sample's sentence takes two lines (its own measure), so the box is what is in it plus the frame.
+      const tallest = Math.max(...(await banner.evaluate((el) => Array.from(el.children, (child) => child.getBoundingClientRect().height))))
+      expect((await box(banner)).height - tallest, 'a 2px border and 2px padding, top and bottom').toBe(8)
       // Hover: the highlight on the button's own box.
       await buttons.nth(1).hover()
       expect(await style(buttons.nth(1), ['background-color', 'color'])).toEqual({ 'background-color': css(r.acc), color: css(r['acc-ink']) })
@@ -263,10 +275,8 @@ for (const skin of SKINS) {
 
     test('only the narrow-window banner is filled: the news banner keeps its paper (D43)', async ({ page }) => {
       await seed(page, skin)
-      await useHomeFixture(page)
       await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
-      await page.addInitScript(([id]) => localStorage.setItem('updates:pending', JSON.stringify({ [id!]: { count: 2, checkedAt: '2026-01-01T00:00:00.000Z' } })), [FIXTURE_LIST_ID])
-      await page.goto('/')
+      await openSample(page)
       const news = page.locator('.q-banner').first()
       await expect(news).toBeVisible()
       const r = await roles(page)
@@ -410,10 +420,8 @@ for (const skin of SKINS) {
 
 test('Quantum is as it was: the toast keeps its 1px rule and its slide, the banner its fill', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('reducedMotion', 'false'))
-  await useHomeFixture(page)
   await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
-  await page.addInitScript(([id]) => localStorage.setItem('updates:pending', JSON.stringify({ [id!]: { count: 2, checkedAt: '2026-01-01T00:00:00.000Z' } })), [FIXTURE_LIST_ID])
-  await page.goto('/')
+  await openSample(page)
   const banner = page.locator('.q-banner').first()
   await expect(banner).toBeVisible()
   expect((await style(banner, ['border-top-width', 'border-bottom-width']))).toEqual({ 'border-top-width': '0px', 'border-bottom-width': '1px' })

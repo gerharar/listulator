@@ -7,7 +7,7 @@ import { LiveRegionProvider } from '../../components/quantum/LiveRegion/LiveRegi
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
 import { ToastProvider } from '../../components/quantum/Toast/Toast.js'
 import { subscribeListsChanged } from '../../lib/listsChanged.js'
-import { createPendingUpdates, type PendingUpdates } from '../../lib/pendingUpdates.js'
+import { createUpdateState, type UpdateState } from '../../lib/updateState.js'
 import { LayerStackProvider, useLayerStack } from '../../components/quantum/layerStack/LayerStackContext.js'
 import { ListScreen } from './ListScreen.js'
 
@@ -61,11 +61,11 @@ vi.mock('../../lib/api.js', async () => {
   }
 })
 
-let pending: PendingUpdates
+let pending: UpdateState
 
 beforeEach(async () => {
   store.clear()
-  pending = createPendingUpdates({
+  pending = createUpdateState({
     get: async (key) => store.get(key),
     set: async (key, value) => void store.set(key, value),
   })
@@ -146,7 +146,7 @@ function renderScreen(listId: string) {
     <LiveRegionProvider>
       <ToastProvider>
         <OverlayManagerProvider>
-          <ListScreen listId={listId} mediaTypes={TYPES} pendingUpdates={pending} onLeave={onLeave} onClose={onClose} />
+          <ListScreen listId={listId} mediaTypes={TYPES} updateState={pending} onLeave={onLeave} onClose={onClose} />
         </OverlayManagerProvider>
       </ToastProvider>
     </LiveRegionProvider>,
@@ -1217,7 +1217,7 @@ describe('ListScreen updates (task 10.25)', () => {
     })
   })
 
-  describe('Check for updates and the found band', () => {
+  describe('Check for updates', () => {
     const findings = (n: number, extra: object = {}) => ({
       newItems: Array.from({ length: n }, (_, i) => ({ title: `Fresh ${i}`, externalRef: `ref:${i}` })),
       upstreamCount: 10,
@@ -1225,8 +1225,6 @@ describe('ListScreen updates (task 10.25)', () => {
       dismissedCount: 0,
       ...extra,
     })
-    const foundBand = () =>
-      (Array.from(document.querySelectorAll('.q-banner')) as HTMLElement[]).find((b) => /found/.test(b.textContent ?? ''))
     const checkButton = () => screen.getByRole('button', { name: 'Check for updates' }) as HTMLButtonElement
 
     it('is offered only on a list that has a source to check', async () => {
@@ -1242,48 +1240,28 @@ describe('ListScreen updates (task 10.25)', () => {
       expect(checkButton().textContent).toBe('')
     })
 
-    it('shows no band, and checks nothing, until asked', async () => {
+    it('checks nothing until asked', async () => {
       await open(sourced())
 
-      expect(foundBand()).toBeUndefined()
       expect(api.checkForUpdates).not.toHaveBeenCalled()
     })
 
-    it('shows what an earlier check found, with the choice to apply or dismiss it', async () => {
-      await pending.set('L1', 3)
+    it('the check icon adds what is new as arrivals, shows them as NEW, and says how many (H-062)', async () => {
+      const fresh = findings(2)
+      vi.mocked(api.checkForUpdates).mockResolvedValue(fresh)
+      vi.mocked(api.importItems).mockResolvedValue([])
       await open(sourced())
-
-      expect(foundBand()!.textContent).toMatch(/3 new items found/)
-      expect(within(foundBand()!).getByRole('button', { name: 'Update List' })).toBeTruthy()
-      expect(within(foundBand()!).getByRole('button', { name: 'Dismiss' })).toBeTruthy()
-    })
-
-    it('says "1 new item found" for one', async () => {
-      await pending.set('L1', 1)
-      await open(sourced())
-
-      expect(foundBand()!.textContent).toMatch(/1 new item found/)
-    })
-
-    it('shows a band for a finding that arrives while it is open', async () => {
-      await open(sourced())
-
-      await act(async () => pending.set('L1', 2))
-
-      expect(foundBand()!.textContent).toMatch(/2 new items found/)
-    })
-
-    it('the check icon finds, records, and shows the band; it adds nothing', async () => {
-      vi.mocked(api.checkForUpdates).mockResolvedValue(findings(2))
-      await open(sourced())
+      vi.mocked(api.list).mockResolvedValue(
+        sourced({ items: [item({ id: 'a', title: 'Alpha' }), item({ id: 'd', title: 'Fresh 0', isNew: true }), item({ id: 'e', title: 'Fresh 1', isNew: true })] }),
+      )
 
       fireEvent.click(checkButton())
 
-      await waitFor(() => expect(foundBand()).toBeDefined())
-      expect(foundBand()!.textContent).toMatch(/2 new items found/)
+      await waitFor(() => expect(screen.getAllByText('NEW')).toHaveLength(2))
       expect(api.checkForUpdates).toHaveBeenCalledWith('L1', false)
-      expect(api.importItems).not.toHaveBeenCalled()
-      expect(pending.get()['L1']?.count).toBe(2)
+      expect(api.importItems).toHaveBeenCalledExactlyOnceWith('L1', fresh.newItems, 'import', true)
+      expect(document.querySelector('.q-toast')!.textContent).toMatch(/Added 2 new items/)
+      expect(screen.queryByRole('button', { name: 'Update List' })).toBeNull()
     })
 
     it('spins, and locks itself, while it looks', async () => {
@@ -1303,128 +1281,24 @@ describe('ListScreen updates (task 10.25)', () => {
       expect(checkButton().querySelector('.q-spin')).toBeNull()
     })
 
-    it('answers "No updates found" with a toast when there is nothing, and clears an old band', async () => {
-      await pending.set('L1', 2)
+    it('answers "No updates found" with a toast when there is nothing', async () => {
       vi.mocked(api.checkForUpdates).mockResolvedValue(findings(0))
       await open(sourced())
 
       fireEvent.click(checkButton())
 
       await waitFor(() => expect(document.querySelector('.q-toast')?.textContent).toMatch(/No updates found/))
-      expect(foundBand()).toBeUndefined()
+      expect(api.importItems).not.toHaveBeenCalled()
     })
 
-    it('shows an error, and no band, when the check fails', async () => {
-      vi.mocked(api.checkForUpdates).mockRejectedValue(new Error('Source is down'))
+    it('shows the error when the check or the add fails', async () => {
+      vi.mocked(api.checkForUpdates).mockResolvedValue(findings(1))
+      vi.mocked(api.importItems).mockRejectedValue(new Error('Could not write'))
       await open(sourced())
 
       fireEvent.click(checkButton())
 
-      expect(await screen.findByText('Source is down')).toBeTruthy()
-      expect(foundBand()).toBeUndefined()
-    })
-
-    describe('Update List', () => {
-      it('adds what is new as arrivals, then shows them as NEW under the usual band', async () => {
-        await pending.set('L1', 2)
-        const fresh = findings(2)
-        vi.mocked(api.checkForUpdates).mockResolvedValue(fresh)
-        vi.mocked(api.importItems).mockResolvedValue([])
-        await open(sourced())
-        vi.mocked(api.list).mockResolvedValue(
-          sourced({
-            items: [
-              item({ id: 'a', title: 'Alpha' }),
-              item({ id: 'd', title: 'Fresh 0', isNew: true }),
-              item({ id: 'e', title: 'Fresh 1', isNew: true }),
-            ],
-          }),
-        )
-
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Update List' }))
-
-        await waitFor(() => expect(screen.getAllByText('NEW')).toHaveLength(2))
-        expect(api.importItems).toHaveBeenCalledWith('L1', fresh.newItems, 'import', true)
-        expect(foundBand()).toBeUndefined()
-        expect(screen.getByText(/2 new items were added/)).toBeTruthy()
-        expect(pending.get()).toEqual({})
-        expect(document.querySelector('.q-toast')!.textContent).toMatch(/Added 2 new items/)
-      })
-
-      it('adds nothing, and says so, when the source has nothing new any more', async () => {
-        await pending.set('L1', 2)
-        vi.mocked(api.checkForUpdates).mockResolvedValue(findings(0))
-        await open(sourced())
-
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Update List' }))
-
-        await waitFor(() => expect(foundBand()).toBeUndefined())
-        expect(api.importItems).not.toHaveBeenCalled()
-        // The toast is raised by the same async step that clears the band, not before it.
-        await waitFor(() => expect(document.querySelector('.q-toast')?.textContent).toMatch(/No updates found/))
-      })
-
-      it('keeps the band, and says why, when it fails', async () => {
-        await pending.set('L1', 2)
-        vi.mocked(api.checkForUpdates).mockResolvedValue(findings(2))
-        vi.mocked(api.importItems).mockRejectedValue(new Error('nope'))
-        await open(sourced())
-
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Update List' }))
-
-        expect(await screen.findByText('Couldn\'t add updates')).toBeTruthy()
-        expect(foundBand()).toBeDefined()
-      })
-
-      it('cannot be pressed twice while it works', async () => {
-        await pending.set('L1', 2)
-        let release!: () => void
-        vi.mocked(api.checkForUpdates).mockReturnValue(new Promise((resolve) => (release = () => resolve(findings(0)))))
-        await open(sourced())
-
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Update List' }))
-
-        await waitFor(() =>
-          expect((within(foundBand()!).getByRole('button', { name: 'Update List' }) as HTMLButtonElement).disabled).toBe(true),
-        )
-        await act(async () => release())
-      })
-    })
-
-    describe('Dismiss', () => {
-      it('hides the band and forgets the finding, without asking the source anything', async () => {
-        await pending.set('L1', 2)
-        await open(sourced())
-
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Dismiss' }))
-
-        await waitFor(() => expect(foundBand()).toBeUndefined())
-        expect(pending.get()).toEqual({})
-        expect(api.checkForUpdates).not.toHaveBeenCalled()
-        expect(api.importItems).not.toHaveBeenCalled()
-      })
-
-      it('remembers the items the band covered, so an automatic check leaves them out (58.5)', async () => {
-        await pending.set('L1', 2, ['x:1', 'x:2'])
-        await open(sourced())
-
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Dismiss' }))
-
-        await waitFor(() => expect(foundBand()).toBeUndefined())
-        expect(pending.dismissedKeys('L1')).toEqual(['x:1', 'x:2'])
-      })
-
-      it('comes back the next time the check finds it', async () => {
-        await pending.set('L1', 2)
-        vi.mocked(api.checkForUpdates).mockResolvedValue(findings(2))
-        await open(sourced())
-        fireEvent.click(within(foundBand()!).getByRole('button', { name: 'Dismiss' }))
-        await waitFor(() => expect(foundBand()).toBeUndefined())
-
-        fireEvent.click(checkButton())
-
-        await waitFor(() => expect(foundBand()).toBeDefined())
-      })
+      expect(await screen.findByText('Could not write')).toBeTruthy()
     })
   })
 })
@@ -1943,11 +1817,10 @@ describe('ListScreen order menu (task 10.22)', () => {
     })
 
     it('while a run goes on the toolbar, the update banners, the rail and the rows are held, and refresh, List Actions and Close are disabled: the list cannot be left while the run goes on (H-012, 28.3)', async () => {
-      await pending.set('L1', 2)
       vi.mocked(api.resetPreview).mockResolvedValue(preview)
       let finish!: (value: ReturnType<typeof result>) => void
       vi.mocked(api.resetList).mockReturnValue(new Promise((resolve) => (finish = resolve)))
-      await openReset(sourced({ groups: [] }))
+      await openReset(sourced({ groups: [], items: [item({ isNew: true })] }))
       await pop().findByText(/12 done marks/)
       const held = () => Array.from(document.querySelectorAll('[inert]')).filter((node) => node.querySelector('.q-filterbar, .q-item, .q-banner') !== null || node.classList.contains('q-list-cols'))
       expect(held()).toHaveLength(0)
@@ -1998,7 +1871,7 @@ describe('ListScreen order menu (task 10.22)', () => {
               <LayerStackProvider home={{ id: 'home', kind: 'home', tabLabel: 'My Lists', content: '/' }}>
                 <Opener />
                 <Probe />
-                <ListScreen listId="L1" mediaTypes={TYPES} pendingUpdates={pending} onLeave={onLeave} onClose={onClose} />
+                <ListScreen listId="L1" mediaTypes={TYPES} updateState={pending} onLeave={onLeave} onClose={onClose} />
               </LayerStackProvider>
             </OverlayManagerProvider>
           </ToastProvider>
@@ -2156,9 +2029,10 @@ describe('ListScreen order menu (task 10.22)', () => {
       expect(toastEl()).toBeNull()
     })
 
-    it('an API list then checks for updates by itself, and shows what it found as a band', async () => {
+    it('an API list then checks for updates by itself and adds what it finds, without a word: the Reset message stays (H-062)', async () => {
       vi.mocked(api.resetPreview).mockResolvedValue(preview)
       vi.mocked(api.resetList).mockResolvedValue(result(true))
+      vi.mocked(api.importItems).mockResolvedValue([])
       vi.mocked(api.checkForUpdates).mockResolvedValue({
         newItems: [{ title: 'Fresh', externalRef: 'r' }],
         upstreamCount: 3,
@@ -2170,9 +2044,10 @@ describe('ListScreen order menu (task 10.22)', () => {
 
       fireEvent.click(pop().getByRole('button', { name: 'Reset' }))
 
-      await waitFor(() => expect(document.body.textContent).toMatch(/1 new item found/))
-      expect(api.checkForUpdates).toHaveBeenCalledWith('L1', false)
-      expect(api.importItems).not.toHaveBeenCalled()
+      await waitFor(() => expect(api.importItems).toHaveBeenCalledWith('L1', [{ title: 'Fresh', externalRef: 'r' }], 'import', true))
+      await act(async () => {})
+      expect(within(toastEl()!).getByRole('button', { name: 'Undo' })).toBeTruthy()
+      expect(toastEl()!.textContent).not.toMatch(/Added/)
     })
 
     it('the check that follows says nothing when it finds nothing: the Reset message (with its Undo) stays', async () => {
@@ -2337,7 +2212,7 @@ describe('an Undo does not put back folds the reader changed since (BL-260)', ()
     <LiveRegionProvider>
       <ToastProvider>
         <OverlayManagerProvider>
-          {shown && <ListScreen key={key} listId="L1" mediaTypes={TYPES} pendingUpdates={pending} onLeave={onLeave} onClose={onClose} />}
+          {shown && <ListScreen key={key} listId="L1" mediaTypes={TYPES} updateState={pending} onLeave={onLeave} onClose={onClose} />}
         </OverlayManagerProvider>
       </ToastProvider>
     </LiveRegionProvider>

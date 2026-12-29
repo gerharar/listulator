@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { api, type ListGroup, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
-import { createPendingUpdates } from '../../lib/pendingUpdates.js'
+import { createUpdateState } from '../../lib/updateState.js'
 import { en } from '../../locale/en.js'
 import { LiveRegionProvider } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { OverlayManagerProvider, useEscLadder } from '../../components/quantum/overlay/OverlayManagerContext.js'
@@ -145,7 +145,7 @@ async function open(mediaType = 'game', tweak?: (detail: MediaListDetail) => voi
             listId="L1"
             mediaTypes={TYPES}
             {...(active === undefined ? {} : { active })}
-            pendingUpdates={createPendingUpdates({ get: async () => undefined, set: async () => {} })}
+            updateState={createUpdateState({ get: async () => undefined, set: async () => {} })}
           />
         </OverlayManagerProvider>
       </ToastProvider>
@@ -783,7 +783,7 @@ describe('fold all', () => {
       <LiveRegionProvider>
         <ToastProvider>
           <OverlayManagerProvider>
-            <ListScreen listId="L1" mediaTypes={TYPES} pendingUpdates={createPendingUpdates({ get: async () => undefined, set: async () => {} })} />
+            <ListScreen listId="L1" mediaTypes={TYPES} updateState={createUpdateState({ get: async () => undefined, set: async () => {} })} />
           </OverlayManagerProvider>
         </ToastProvider>
       </LiveRegionProvider>,

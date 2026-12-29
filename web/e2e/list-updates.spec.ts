@@ -2,15 +2,12 @@ import { expect, test } from '@playwright/test'
 import { q } from './fixtures.js'
 
 /**
- * The update flow end to end (tasks 10.25, 10.22c): nothing checks by itself;
- * Home's ⟳ looks at every list with a source and raises a band per finding;
- * the finding survives a reload; Update List applies it from Home; the list
- * shows NEW rows and Mark all seen; and the list's own check icon raises the
- * found band, which Dismiss puts away. The source's answers are stubbed in the
- * browser (no network to a real source); the import and Mark all seen are real
- * writes against the dev server, removed in a `finally`.
+ * The update flow end to end (tasks 10.25, 10.22c, H-062): opening checks nothing here; Home's ⟳ looks at every list with
+ * a source and adds what is new, saying so; the list shows NEW rows; and the list's own check adds the next one. The
+ * source's answers are stubbed in the browser (no network to a real source); the import and Mark all seen are real writes
+ * against the dev server, removed in a `finally`.
  */
-test('check from Home, apply from Home, review in the list', async ({ page }) => {
+test('a check from Home adds what is new; the list’s own check adds the next', async ({ page }) => {
   const title = `e2e list-updates ${Date.now()}`
   const created = await page.request.post('/api/lists', {
     data: { title, mediaType: 'tv', source: 'api', externalRef: 'e2e:fake' },
@@ -41,21 +38,12 @@ test('check from Home, apply from Home, review in the list', async ({ page }) =>
     await page.goto('/')
     const row = page.locator('.q-home-row', { hasText: title })
     await expect(row).toBeVisible()
-    // Nothing checks on open.
-    await expect(page.locator('.q-banner', { hasText: title })).toBeHidden()
+    await expect(row).not.toContainText(q.marks.newCount(2))
 
     await page.locator('.q-home-actions').getByRole('button', { name: q.home.checkForUpdates }).click()
-    const band = page.locator('.q-banner', { hasText: title })
-    await expect(band).toContainText(q.home.pendingBand(2).trim())
-
-    // What it found is still there after a reload.
-    await page.reload()
-    await expect(band).toContainText(q.home.pendingBand(2).trim())
-
-    // Apply from Home, without opening the list.
-    await band.getByRole('button', { name: q.list.updates.updateList }).click()
-    await expect(band).toBeHidden()
+    await expect(page.locator('.q-toast')).toContainText(q.home.updateApplied(2, title))
     await expect(row).toContainText(q.marks.newCount(2))
+    await expect(page.locator('.q-banner', { hasText: title })).toHaveCount(0)
     const saved = await (await page.request.get(`/api/lists/${list.id}`)).json()
     expect(saved.stats.newItems).toBe(2)
 
@@ -68,13 +56,12 @@ test('check from Home, apply from Home, review in the list', async ({ page }) =>
     await page.getByRole('button', { name: q.list.updates.markAllSeen }).click()
     await expect(page.getByText(q.marks.newItem, { exact: true })).toHaveCount(0)
 
-    // The list's own check raises the found band; nothing is added; Dismiss puts it away.
+    // The list's own check adds at once.
     answer = [{ title: 'Delta', timeToConsumeMinutes: 30 }]
     await actions.getByRole('button', { name: q.home.checkForUpdates }).click()
-    await expect(page.getByText(q.list.updates.foundBand(1))).toBeVisible()
-    expect((await (await page.request.get(`/api/lists/${list.id}`)).json()).items).toHaveLength(3)
-    await page.locator('.q-list .q-banner', { hasText: q.list.updates.foundBand(1) }).getByRole('button', { name: q.list.updates.dismissFound }).click()
-    await expect(page.getByText(q.list.updates.foundBand(1))).toBeHidden()
+    await expect(page.locator('.q-toast')).toContainText(q.list.updates.appliedToast(1))
+    await expect(page.locator('.q-item').filter({ hasText: 'Delta' }).getByText(q.marks.newItem)).toBeVisible()
+    expect((await (await page.request.get(`/api/lists/${list.id}`)).json()).items).toHaveLength(4)
 
     // ✕ closes the layer.
     await actions.getByRole('button', { name: 'Close' }).click()

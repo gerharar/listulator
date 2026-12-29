@@ -3,31 +3,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { copy } from '../../locale/index.js'
 import type { ListItem } from '../../lib/api.js'
-import type { PendingUpdates } from '../../lib/pendingUpdates.js'
+import type { UpdateState } from '../../lib/updateState.js'
 import { useUpdatesCheck } from './useUpdatesCheck.js'
 
-const { showToast, announce, markSeen, checkList, applyUpdate } = vi.hoisted(() => ({
+const { showToast, announce, markSeen, checkList } = vi.hoisted(() => ({
   showToast: vi.fn(),
   announce: vi.fn(),
   markSeen: vi.fn(),
   checkList: vi.fn(),
-  applyUpdate: vi.fn(),
 }))
 
 vi.mock('../../lib/api.js', () => ({ api: { markSeen } }))
-vi.mock('../../lib/updateCheck.js', () => ({ checkList, applyUpdate }))
+vi.mock('../../lib/updateCheck.js', () => ({ checkList }))
 vi.mock('../../components/quantum/Toast/Toast.js', () => ({ useToast: () => ({ showToast, hideToast: vi.fn() }) }))
 vi.mock('../../components/quantum/LiveRegion/LiveRegion.js', () => ({ useLiveRegion: () => ({ announce }) }))
 
 const text = copy.quantum.list.updates
-const pending = { tag: 'pending' } as unknown as PendingUpdates
+const updates = { tag: 'updates' } as unknown as UpdateState
 
-/** The hook as ListView uses it (BL-070 slice 1): the list's own update check, the Update List button, and Mark all seen. */
+/** The hook as ListView uses it (BL-070 slice 1): the list's own update check, the Mark all seen. */
 function setup() {
   const setError = vi.fn()
   const setItems = vi.fn()
   const refresh = vi.fn(async () => undefined)
-  const view = renderHook(() => useUpdatesCheck({ listId: 'L1', pending, setError, setItems, refresh }))
+  const view = renderHook(() => useUpdatesCheck({ listId: 'L1', updates, setError, setItems, refresh }))
 
   return { ...view, setError, setItems, refresh }
 }
@@ -37,7 +36,6 @@ beforeEach(() => {
   announce.mockReset()
   markSeen.mockReset()
   checkList.mockReset()
-  applyUpdate.mockReset()
 })
 
 afterEach(() => {
@@ -57,7 +55,7 @@ describe('checkForUpdates', () => {
     })
     await waitFor(() => expect(result.current.checking).toBe(true))
     expect(setError).toHaveBeenCalledWith(null)
-    expect(checkList).toHaveBeenCalledWith('L1', { api: expect.objectContaining({ markSeen }), pending })
+    expect(checkList).toHaveBeenCalledWith('L1', { api: expect.objectContaining({ markSeen }), updates })
 
     await act(async () => {
       finish(2)
@@ -66,23 +64,33 @@ describe('checkForUpdates', () => {
     expect(result.current.checking).toBe(false)
   })
 
-  it('says "nothing new" when it finds nothing, and nothing when it finds something (the band says that)', async () => {
-    const { result } = setup()
+  it('says "nothing new" when it finds nothing, without reading the list again', async () => {
+    const { result, refresh } = setup()
     checkList.mockResolvedValueOnce(0)
     await act(() => result.current.checkForUpdates())
-    expect(showToast).toHaveBeenCalledWith({ text: text.nothingNew })
 
-    showToast.mockReset()
-    checkList.mockResolvedValueOnce(3)
-    await act(() => result.current.checkForUpdates())
-    expect(showToast).not.toHaveBeenCalled()
+    expect(showToast).toHaveBeenCalledWith({ text: text.nothingNew })
+    expect(refresh).not.toHaveBeenCalled()
   })
 
-  it('quiet: the check after a Reset says nothing when it finds nothing', async () => {
-    const { result } = setup()
+  it('reads the list again after adding, then says how many arrived', async () => {
+    const { result, refresh } = setup()
+    checkList.mockResolvedValueOnce(3)
+    await act(() => result.current.checkForUpdates())
+
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(showToast).toHaveBeenCalledWith({ text: text.appliedToast(3) })
+  })
+
+  it('quiet: the check after a Reset says nothing, whether it adds or not, so the Reset message and its Undo stay', async () => {
+    const { result, refresh } = setup()
     checkList.mockResolvedValueOnce(0)
     await act(() => result.current.checkForUpdates({ quiet: true }))
+    checkList.mockResolvedValueOnce(2)
+    await act(() => result.current.checkForUpdates({ quiet: true }))
+
     expect(showToast).not.toHaveBeenCalled()
+    expect(refresh).toHaveBeenCalledTimes(1)
   })
 
   it('a failure shows the error’s own message, or the plain sentence when it is not an Error, and stops checking', async () => {
@@ -95,37 +103,6 @@ describe('checkForUpdates', () => {
     checkList.mockRejectedValueOnce('nope')
     await act(() => result.current.checkForUpdates())
     expect(setError).toHaveBeenLastCalledWith(text.checkFailed)
-  })
-})
-
-describe('applyFound', () => {
-  it('is applying while it runs, reads the list again, then says how many arrived', async () => {
-    const { result, refresh } = setup()
-    applyUpdate.mockResolvedValueOnce(4)
-    await act(() => result.current.applyFound())
-
-    expect(applyUpdate).toHaveBeenCalledWith('L1', { api: expect.objectContaining({ markSeen }), pending })
-    expect(refresh).toHaveBeenCalledTimes(1)
-    expect(showToast).toHaveBeenCalledWith({ text: text.appliedToast(4) })
-    expect(result.current.applying).toBe(false)
-  })
-
-  it('says "nothing new" when nothing was added', async () => {
-    const { result } = setup()
-    applyUpdate.mockResolvedValueOnce(0)
-    await act(() => result.current.applyFound())
-    expect(showToast).toHaveBeenCalledWith({ text: text.nothingNew })
-  })
-
-  it('a failure shows the plain sentence, says nothing else, and stops applying', async () => {
-    const { result, setError, refresh } = setup()
-    applyUpdate.mockRejectedValueOnce(new Error('boom'))
-    await act(() => result.current.applyFound())
-
-    expect(setError).toHaveBeenLastCalledWith(text.addFailed)
-    expect(showToast).not.toHaveBeenCalled()
-    expect(refresh).not.toHaveBeenCalled()
-    expect(result.current.applying).toBe(false)
   })
 })
 

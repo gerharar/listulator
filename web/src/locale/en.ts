@@ -402,8 +402,8 @@ export const en = {
       peekBackgroundTip: 'Hold the right mouse button on the background to hide everything in front of it',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
-      autoCheck: 'Check my lists for new items at start',
-      autoCheckTip: 'When Listulator starts, it checks once a day if the lists that come from a source have an update',
+      autoCheck: 'Add new items to my lists at start',
+      autoCheckTip: 'Once a day, when Listulator starts, it checks the lists that come from a source and adds any new items',
       /** eX-Zed only (X-006). The label is the owner's (2026-11-11); the tooltip is design's proposal (the owner may change it). */
       spectrumBorder: 'Show Spectrum border',
       spectrumBorderTip: 'Above 2560px the app stops growing. You can fill the space around it with classic tape-loading stripes. Off: plain black.',
@@ -1156,11 +1156,6 @@ export const en = {
         checkFailed: 'Couldn\'t check for updates',
         checking: 'Checking for updates…',
         nothingNew: 'No updates found',
-        addFailed: 'Couldn\'t add updates',
-        /** The band an explicit check raises; nothing is added until Update List. */
-        foundBand: (n: number): string => `${n} new ${selectPlural(n, 'en', { one: 'item', other: 'items' })} found`,
-        updateList: 'Update List',
-        dismissFound: 'Dismiss',
         appliedToast: (n: number): string => `Added ${n} new ${selectPlural(n, 'en', { one: 'item', other: 'items' })}`,
         /** The list's own banner (design prototype): the sentence, then Mark all seen. */
         newBand: (n: number): string => `${n} new ${selectPlural(n, 'en', { one: 'item was', other: 'items were' })} added`,
@@ -1261,12 +1256,10 @@ export const en = {
       orphanedTitle: 'Uncategorised',
       orphanedNote: 'category no longer exists',
       /** The name is bold in the sentence; this is what follows it. */
-      pendingBand: (n: number): string => ` has ${n} new ${selectPlural(n, 'en', { one: 'item', other: 'items' })}`,
-      updateList: 'Update List',
-      dismissUpdate: 'Dismiss',
       noNewUpstream: 'Nothing new up there',
+      addedAcross: (items: number, lists: number): string =>
+        `Added ${items} new ${selectPlural(items, 'en', { one: 'item', other: 'items' })} to ${lists} ${selectPlural(lists, 'en', { one: 'list', other: 'lists' })}`,
       updateApplied: (n: number, title: string): string => `Added ${n} new ${selectPlural(n, 'en', { one: 'item', other: 'items' })} to “${title}”`,
-      updateFailed: 'Couldn\'t update this list',
       /** Lists a check could not reach, said once at the end. */
       checkPartial: (titles: readonly string[]): string => `Couldn't check ${titles.length} ${selectPlural(titles.length, 'en', { one: 'list', other: 'lists' })}: ${titles.join(', ')}`,
       /** The whole check failed before it could look at anything. */

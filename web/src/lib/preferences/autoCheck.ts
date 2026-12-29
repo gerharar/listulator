@@ -1,9 +1,9 @@
 import type { PreferencesStore } from './store.js'
 
 /**
- * 58.8, the owner's request of 2026-12-10: whether the app looks at the lists that have a source, by itself, when it starts, and puts a band on each that has something new
- * (at most once a day, silent, applying nothing: `updateCheck.ts`). The key `updates:auto` in the desktop's `preferences.json`, or the same key in the browser's `localStorage`;
- * the Settings checkbox "Check my lists for new items at start" reads and writes it. **On by default**: only a clear no turns it off.
+ * 58.8, the owner's request of 2026-12-10: whether the app looks at the lists that have a source, by itself, when it starts, and adds what is new (H-062; at
+ * most once a day: `updateCheck.ts`). The key `updates:auto` in the desktop's `preferences.json`, or the same key in the browser's `localStorage`;
+ * the Settings checkbox "Add new items to my lists at start" reads and writes it. **On by default**: only a clear no turns it off.
  */
 export const AUTO_CHECK_KEY = 'updates:auto'
 

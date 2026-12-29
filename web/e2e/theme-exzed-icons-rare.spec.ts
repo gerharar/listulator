@@ -63,16 +63,15 @@ test('the toast with Undo draws no line icon', async ({ page }) => {
   }
 })
 
-test('the update banner under Home’s header draws no line icon, and the header’s refresh is the pixel icon', async ({ page }) => {
+test('Home’s header draws no line icon, and its refresh is the pixel icon', async ({ page }) => {
   await useHomeFixture(page)
   await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))
-  await page.addInitScript(([id]) => localStorage.setItem('updates:pending', JSON.stringify({ [id!]: { count: 2, checkedAt: '2026-01-01T00:00:00.000Z' } })), [FIXTURE_LIST_ID])
   await boot(page)
   await page.goto('/')
-  await page.locator('.q-banner').first().waitFor()
+  await page.locator('.q-home-row').first().waitFor()
 
   await expect(page.locator('.q-home-actions svg[data-pixel-icon="refresh"]')).toHaveCount(1)
-  expect(await lineIcons(page), 'Home with an update banner').toEqual([])
+  expect(await lineIcons(page), 'Home').toEqual([])
 })
 
 test('the Preview of a list the person already has (Open My List) draws no line icon', async ({ page }) => {

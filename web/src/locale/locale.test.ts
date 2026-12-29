@@ -376,10 +376,13 @@ describe('plural forms', () => {
     expect(forms(25)).toBe('25 списков')
   })
 
-  it('Russian adjectives agree with the count too', () => {
-    expect(ru.quantum.list.updates.foundBand(1)).toBe('Найдено: 1 новый элемент.')
-    expect(ru.quantum.list.updates.foundBand(3)).toBe('Найдено: 3 новых элемента.')
-    expect(ru.quantum.list.updates.foundBand(7)).toBe('Найдено: 7 новых элементов.')
+  it('Russian adjectives agree with the count too, and a list is “списка” after 2 (H-062)', () => {
+    const said = ru.quantum.home.addedAcross
+    expect(said(1, 2)).toBe('Добавлен 1 новый элемент в 2 списка')
+    expect(said(23, 4)).toBe('Добавлено 23 новых элемента в 4 списка')
+    expect(said(7, 5)).toBe('Добавлено 7 новых элементов в 5 списков')
+    expect(de.quantum.home.addedAcross(23, 4)).toBe('23 neue Einträge zu 4 Listen hinzugefügt')
+    expect(en.quantum.home.addedAcross(23, 4)).toBe('Added 23 new items to 4 lists')
   })
 
   it('German counts use one / other', () => {

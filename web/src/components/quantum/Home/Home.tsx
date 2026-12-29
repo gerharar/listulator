@@ -10,7 +10,6 @@ import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
 import { HeaderPlate } from '../HeaderPlate/HeaderPlate.js'
 import { HomeRow } from '../HomeRow/HomeRow.js'
 import { useTimeLeftSetting } from './TimeLeftSetting.js'
-import { Banner } from '../Banner/Banner.js'
 import { ErrorBlock } from '../ErrorBlock/ErrorBlock.js'
 import { ExternalLink } from '../ExternalLink/ExternalLink.js'
 import { getBackupsInfo, type BackupsInfo } from '../../../lib/backupsInfo.js'
@@ -27,8 +26,8 @@ import { FinalizerSheet } from '../HelperSheet/FinalizerSheet.js'
 import { JustOneFixSheet } from '../HelperSheet/JustOneFixSheet.js'
 import { SurpriseSheet } from '../HelperSheet/SurpriseSheet.js'
 import { TiredBossSheet } from '../HelperSheet/TiredBossSheet.js'
-import { getPendingUpdates, useChecking, usePendingMap, type PendingUpdates } from '../../../lib/pendingUpdates.js'
-import { applyUpdate, checkLists, runStartCheck } from '../../../lib/updateCheck.js'
+import { getUpdateState, useChecking, type UpdateState } from '../../../lib/updateState.js'
+import { checkLists, runStartCheck, type CheckSummary } from '../../../lib/updateCheck.js'
 import type { LibraryEntry } from '../../../../../server/src/ingestion/customLists.js'
 import type { LayerDescriptor } from '../layerStack/layerStack.js'
 
@@ -52,12 +51,10 @@ const SHEET_DROP = 18
 /** How often the lists are read again while some list's lengths are still being looked up (15.7). */
 const HOME_RUNTIME_POLL_MS = 3000
 
-/** At most this many update bands at once; handling one lets the next take its place. */
-const MAX_UPDATE_BANDS = 3
 
 export interface HomeProps {
   /** For a test; the app's own store otherwise. */
-  pendingUpdates?: PendingUpdates
+  updateState?: UpdateState
   /**
    * Run the check at start (58.6): once, after the first load that has lists, silently, in the background. Off by default, so a test of Home is not
    * a start; the app's own shell turns it on.
@@ -85,7 +82,7 @@ function BackupsNote({ folder }: { folder: string }) {
  * A real Quantum screen, not routed: it talks to `useLayerStack()` directly
  * instead of going through `LegacyRouteHost`'s path-based navigation.
  */
-export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false }: HomeProps) {
+export function Home({ onMediaTypesLoaded, updateState, startupCheck = false }: HomeProps) {
   const layerStack = useLayerStack()
   const { showToast } = useToast()
   const isTop = layerStack.stack.length === 1
@@ -126,12 +123,11 @@ export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false 
     return () => window.removeEventListener('resize', measure)
   })
 
-  // What checks have found and nobody has applied or dismissed yet
-  // (persisted; owner rulings, 10.22c). Only the reader's ⟳ and the one check at start (58.6) look.
-  const [pending] = useState(() => pendingUpdates ?? getPendingUpdates())
-  const pendingMap = usePendingMap(pending)
-  const checkingUpdates = useChecking(pending)
-  const [applying, setApplying] = useState<ReadonlySet<string>>(new Set())
+  // Only the reader's ⟳ and the one check at start (58.6) look at the sources; what they find is added at once (H-062).
+  const [updates] = useState(() => updateState ?? getUpdateState())
+  const checkingUpdates = useChecking(updates)
+  // A list got items (from here or from its own screen): the rows' counts come from a fresh read.
+  useEffect(() => updates.onAdded(() => setRetryToken((token) => token + 1)), [updates])
 
   // Refetches every time Home becomes the top layer again (not just on first
   // mount) — Home is never unmounted while covered, so a mount-only effect
@@ -161,7 +157,7 @@ export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false 
         hasLoadedRef.current = true
         onMediaTypesLoaded(fetchedTypes)
         // A list that is gone takes its pending update with it.
-        void pending.prune(fetchedLists.map((entry) => entry.id))
+        void updates.prune(fetchedLists.map((entry) => entry.id))
         // What the app remembered per list (shut groups, last row, rail) goes too, once per start (BL-150).
         void forgetDeletedListsOnce(getPreferencesStore(), fetchedLists.map((entry) => entry.id))
 
@@ -246,49 +242,34 @@ export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false 
   useEffect(() => {
     if (!startupCheck || startCheckDone.current || phase !== 'ready' || lists.length === 0) return
     startCheckDone.current = true
-    void runStartCheck(lists, { api, pending, sourceOf })
+    void runStartCheck(lists, { api, updates, sourceOf }).then((summary) => summary && sayAdded(summary))
     // `lists` and `mediaTypes` are the state of the load that made the phase ready; the guard keeps this to one run.
   }, [startupCheck, phase, lists])
 
-  /** Home's explicit check: every list with a source that is not Complete (BL-130), a band appearing as each is answered. */
+  /** Says what a check added, from the reader's ⟳ or from the start; `false` when it added nothing. */
+  function sayAdded({ added }: CheckSummary): boolean {
+    const [first] = added
+    if (!first) return false
+    const items = added.reduce((sum, entry) => sum + entry.count, 0)
+    showToast({ text: added.length === 1 ? copy.quantum.home.updateApplied(items, first.title) : copy.quantum.home.addedAcross(items, added.length) })
+
+    return true
+  }
+
+  /** Home's explicit check: every list with a source that is not Complete (BL-130). */
   async function checkUpdatesNow() {
     try {
-      const summary = await checkLists(lists, { api, pending, sourceOf })
+      const summary = await checkLists(lists, { api, updates, sourceOf })
       if (!summary) return
 
       if (summary.failed.length > 0) {
         showToast({ text: copy.quantum.home.checkPartial(summary.failed.map((entry) => entry.title)) })
-      } else if (summary.found === 0) {
+      } else if (!sayAdded(summary)) {
         showToast({ text: copy.quantum.home.noNewUpstream })
       }
     } catch (cause) {
       showToast({
         text: cause instanceof Error ? cause.message : copy.quantum.home.checkUpdatesFailed,
-      })
-    }
-  }
-
-  /** Update List from its band: adds what is new as arrivals, right here, without opening the list. */
-  async function applyFromBand(target: MediaList) {
-    setApplying((current) => new Set(current).add(target.id))
-
-    try {
-      const added = await applyUpdate(target.id, { api, pending })
-      showToast({
-        text:
-          added === 0
-            ? copy.quantum.home.noNewUpstream
-            : copy.quantum.home.updateApplied(added, target.title),
-      })
-      // The row's N NEW badge comes from a fresh read.
-      setRetryToken((token) => token + 1)
-    } catch (cause) {
-      showToast({ text: cause instanceof Error ? cause.message : copy.quantum.home.updateFailed })
-    } finally {
-      setApplying((current) => {
-        const next = new Set(current)
-        next.delete(target.id)
-        return next
       })
     }
   }
@@ -335,13 +316,6 @@ export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false 
     layerStack.push(listLayer(list))
   }
 
-  // The lists in the order they are shown, so "the first three" is what the reader sees first.
-  const shownOrder = [...used.flatMap((bucket) => bucket.lists), ...orphaned]
-  const bandIds = pending.visible(
-    shownOrder.map((entry) => entry.id),
-    MAX_UPDATE_BANDS,
-  )
-
   return (
     <div className="q-home" ref={homeRef}>
       <HomeHeader
@@ -355,27 +329,6 @@ export function Home({ onMediaTypesLoaded, pendingUpdates, startupCheck = false 
         )}
         onNew={() => layerStack.push(categoryPickerLayer())}
       />
-
-      {bandIds.map((id) => {
-        const target = shownOrder.find((entry) => entry.id === id)!
-        const count = pendingMap[id]!.count
-
-        return (
-          <Banner
-            key={id}
-            dismissLabel={copy.quantum.home.dismissUpdate}
-            onDismiss={() => void pending.dismiss(id)}
-            action={{
-              label: copy.quantum.home.updateList,
-              onClick: () => void applyFromBand(target),
-              busy: applying.has(id),
-            }}
-          >
-            <b>{target.title}</b>
-            {copy.quantum.home.pendingBand(count)}
-          </Banner>
-        )
-      })}
 
       <div className="q-help-row">
         <span className="q-kicker section">{copy.quantum.home.needHelp}</span>

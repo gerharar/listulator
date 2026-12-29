@@ -769,9 +769,9 @@ describe('SettingsScreen: Check my lists for new items at start (58.8)', () => {
   const box = () => screen.getByRole('checkbox', { name: label }) as HTMLInputElement
 
   it('is worded in en, ru and de, with no « » in the Russian', () => {
-    expect(label).toBe('Check my lists for new items at start')
-    expect(ru.quantum.settings.autoCheck).toBe('Проверять мои списки на новые элементы при запуске')
-    expect(de.quantum.settings.autoCheck).toBe('Meine Listen beim Start auf neue Einträge prüfen')
+    expect(label).toBe('Add new items to my lists at start')
+    expect(ru.quantum.settings.autoCheck).toBe('Добавлять новые элементы при запуске')
+    expect(de.quantum.settings.autoCheck).toBe('Neue Einträge beim Start hinzufügen')
     for (const text of [ru.quantum.settings.autoCheck, ru.quantum.settings.autoCheckTip, ru.quantum.settings.updates]) expect(text).not.toMatch(/[«»]/)
   })
 

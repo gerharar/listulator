@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { api, type ListGroup, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
-import { createPendingUpdates } from '../../lib/pendingUpdates.js'
+import { createUpdateState } from '../../lib/updateState.js'
 import { LiveRegionProvider } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
 import { ToastProvider } from '../../components/quantum/Toast/Toast.js'
@@ -75,7 +75,7 @@ function Harness() {
       <ToastProvider>
         <OverlayManagerProvider>
           <button>outside</button>
-          {shown && <ListScreen listId="L1" mediaTypes={TYPES} pendingUpdates={createPendingUpdates({ get: async () => undefined, set: async () => {} })} />}
+          {shown && <ListScreen listId="L1" mediaTypes={TYPES} updateState={createUpdateState({ get: async () => undefined, set: async () => {} })} />}
         </OverlayManagerProvider>
       </ToastProvider>
     </LiveRegionProvider>

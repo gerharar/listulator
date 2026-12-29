@@ -1,5 +1,5 @@
 import type { api as Api, MediaList } from './api.js'
-import type { PendingUpdates } from './pendingUpdates.js'
+import type { UpdateState } from './updateState.js'
 
 /** Only what these need from the API, so a test can hand in a stub. */
 export interface UpdateApi {
@@ -9,7 +9,7 @@ export interface UpdateApi {
 
 interface Deps {
   api: UpdateApi
-  pending: PendingUpdates
+  updates: UpdateState
   /**
    * Which source a list is checked against (BL-054): no two lists of one source are checked at once, so each
    * source's own pacing holds and none is asked more than it allows. Home says it from the category's source
@@ -19,57 +19,51 @@ interface Deps {
   sourceOf?: (list: MediaList) => string
 }
 
-/**
- * Who asked. **Explicit** (Home's ⟳, a list's own check, the Reset follow-up) shows everything the source has, dismissed or not. **Automatic**
- * (the check at start, 58.6) leaves out what the reader dismissed (58.5), so it raises a band only for what is new since.
- */
-export type CheckMode = 'explicit' | 'automatic'
-
-/** An item's key in a dismissal: its reference at the source, or its title when it has none (a hand-made source). */
-const itemKey = (item: { title: string; externalRef?: string | undefined }): string => item.externalRef ?? item.title
-
-/** What a check found, as the pending store keeps it: how many, and which. The automatic mode drops what was dismissed. */
-function finding(items: readonly { title: string; externalRef?: string | undefined }[], listId: string, pending: PendingUpdates, mode: CheckMode) {
-  const dismissed = new Set(mode === 'automatic' ? pending.dismissedKeys(listId) : [])
-  const keys = items.map(itemKey).filter((key) => !dismissed.has(key))
-
-  return { count: keys.length, keys }
-}
-
-/** How many lists an explicit check looks at together, at most, when they are of different sources. */
+/** How many lists a check looks at together, at most, when they are of different sources. */
 export const CHECK_CONCURRENCY = 4
 
 export interface CheckSummary {
   checked: number
-  /** Lists that turned out to have something new. */
-  found: number
+  /** The lists that got new items, and how many, in the order they are shown. */
+  added: { listId: string; title: string; count: number }[]
   failed: { listId: string; title: string; message: string }[]
 }
 
 /**
- * Home's explicit check (owner ruling, 10.22c): every list that has a source and is not Complete (BL-130:
- * a Complete list can get no new items, so asking its source is wasted; only the List Status counts, never
- * ticks; Ongoing and unknown are checked), recording each finding the
- * moment it arrives so its band can appear while the rest are still being looked at. A list it cannot reach
- * keeps whatever entry it had and is reported at the end. Returns `null` when a check is already running.
+ * One list's check (H-062): asks its source what the list does not have and adds it at once, as arrivals (NEW); says
+ * how many. Items the reader deleted are never among them (the check skips those, and so those dismissed before 3.0).
+ * **One run per list at a time**: the list's own check and the start-up one can meet, and both would add; the second
+ * gets the first's answer. A failure goes through.
+ */
+export function checkList(listId: string, { api, updates }: Deps): Promise<number> {
+  return updates.once(listId, async () => {
+    const dismissed = new Set(updates.dismissedKeys(listId))
+    const items = (await api.checkForUpdates(listId, false)).newItems.filter((item) => !dismissed.has(item.externalRef ?? item.title))
+    if (items.length > 0) await api.importItems(listId, items, 'import', true)
+
+    return items.length
+  })
+}
+
+/**
+ * Every list that has a source and is not Complete (BL-130: a Complete list can get no new items, so asking its
+ * source is wasted; only the List Status counts, never ticks; Ongoing and unknown are checked). A list it cannot reach
+ * or add to is reported at the end. Returns `null` when a check is already running.
  *
  * Up to `CHECK_CONCURRENCY` lists at once, **never two of the same source** (BL-054, owner: "option 1 is OK,
  * if it's robust"): one at a time took the sum of every wait (19 s for 21 lists), and lists of different
  * sources do not wait on each other. Each source's own pacing still holds, since it only ever sees one
  * list at a time from here. The order is the order shown, except that a list whose source is busy lets the
- * ones behind it go first.
- *
- * Robust by construction: no check is abandoned or left running when the run ends (it ends when every
- * started check has), one list failing or failing to be remembered never stops the others, and a failure to
- * remember a finding is raised after everything has finished, as it was when this ran one at a time.
+ * ones behind it go first. No check is abandoned or left running when the run ends.
  */
-export async function checkLists(lists: readonly MediaList[], { api, pending, sourceOf }: Deps, mode: CheckMode = 'explicit'): Promise<CheckSummary | null> {
-  if (pending.isChecking()) return null
-  pending.setChecking(true)
+export async function checkLists(lists: readonly MediaList[], deps: Deps): Promise<CheckSummary | null> {
+  const { updates, sourceOf } = deps
+  if (updates.isChecking()) return null
+  updates.setChecking(true)
 
-  const summary: CheckSummary = { checked: 0, found: 0, failed: [] }
-  const failures: { index: number; failure: CheckSummary['failed'][number] }[] = []
-  let remembering: unknown
+  let checked = 0
+  const added: { index: number; entry: CheckSummary['added'][number] }[] = []
+  const failed: { index: number; entry: CheckSummary['failed'][number] }[] = []
 
   const queue = lists.flatMap((list, index) =>
     list.externalRef && list.status !== 'complete' ? [{ list, index, source: sourceOf?.(list) ?? '' }] : [],
@@ -78,25 +72,13 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
   const running = new Set<Promise<void>>()
 
   async function check({ list, index }: (typeof queue)[number]): Promise<void> {
-    summary.checked += 1
-
-    let found: ReturnType<typeof finding>
+    checked += 1
+    const { id: listId, title } = list
     try {
-      found = finding((await api.checkForUpdates(list.id, false)).newItems, list.id, pending, mode)
+      const count = await checkList(listId, deps)
+      if (count > 0) added.push({ index, entry: { listId, title, count } })
     } catch (cause) {
-      failures.push({
-        index,
-        failure: { listId: list.id, title: list.title, message: cause instanceof Error ? cause.message : String(cause) },
-      })
-      return
-    }
-
-    // Not with the check: failing to remember a finding is not "could not reach the source".
-    try {
-      await pending.set(list.id, found.count, found.keys)
-      if (found.count > 0) summary.found += 1
-    } catch (cause) {
-      remembering ??= cause
+      failed.push({ index, entry: { listId, title, message: cause instanceof Error ? cause.message : String(cause) } })
     }
   }
 
@@ -120,13 +102,12 @@ export async function checkLists(lists: readonly MediaList[], { api, pending, so
       await Promise.race(running)
     }
   } finally {
-    pending.setChecking(false)
+    updates.setChecking(false)
   }
 
-  summary.failed = failures.sort((a, b) => a.index - b.index).map((entry) => entry.failure)
-  if (remembering !== undefined) throw remembering
+  const inShownOrder = <T>(found: { index: number; entry: T }[]) => found.sort((a, b) => a.index - b.index).map(({ entry }) => entry)
 
-  return summary
+  return { checked, added: inShownOrder(added), failed: inShownOrder(failed) }
 }
 
 /** At most once a day: the start check waits this long after the last automatic run (58.7). */
@@ -141,58 +122,24 @@ export function startCheckDue(lastRun: Date | undefined, now: Date): boolean {
 }
 
 /**
- * The check at start (58.6, the owner's request of 2026-12-10): the automatic mode over every list that has a source and is not Complete,
- * in the background and **silent**. It never throws and says nothing, whatever happens (nothing new, some lists failed, all failed, offline,
- * a finding that could not be stored): the app's own checks fail silently (10.10), and a band appears as each list is answered, as for ⟳.
- * It applies nothing: Update List stays the reader's press. It does not start while a check is running, so the explicit one wins; pacing is
- * `checkLists`' own (BL-054). **At most once a day** (58.7): it runs only when `startCheckDue`, and stamps when it ends and not every check failed;
- * `now` is injectable for a test.
+ * The check at start (58.6; adds since H-062): `checkLists` in the background. It never throws, and a failure is silent
+ * (10.10); what it added is returned for the caller to say, and nothing is said when that is nothing. It does not start
+ * while a check is running, so the reader's own wins. **At most once a day** (58.7): it runs only when `startCheckDue`,
+ * and stamps when it ends and not every check failed; `now` is injectable for a test. `null` when it did not run.
  */
-export async function runStartCheck(lists: readonly MediaList[], deps: Deps, now: () => Date = () => new Date()): Promise<void> {
-  if (!startCheckDue(deps.pending.lastAuto(), now())) return
+export async function runStartCheck(lists: readonly MediaList[], deps: Deps, now: () => Date = () => new Date()): Promise<CheckSummary | null> {
+  if (!startCheckDue(deps.updates.lastAuto(), now())) return null
 
-  let summary: CheckSummary | null
-  try {
-    summary = await checkLists(lists, deps, 'automatic')
-  } catch {
-    // Silent by design: a start must never complain about a source it could not reach. A finding that could not be stored leaves the day open too.
-    return
-  }
+  const summary = await checkLists(lists, deps)
 
   // Nothing ran because the reader's own check was running; or every check failed (an offline start does not use the day up). A start with nothing to check stamps.
-  if (!summary || (summary.checked > 0 && summary.failed.length === summary.checked)) return
+  if (!summary || (summary.checked > 0 && summary.failed.length === summary.checked)) return summary
 
   try {
-    await deps.pending.markAuto(now())
+    await deps.updates.markAuto(now())
   } catch {
     // Not remembering that it ran only means it runs again at the next start.
   }
-}
 
-/** One list's own check: records what it found and says how many. A failure goes through. */
-export async function checkList(listId: string, { api, pending }: Deps, mode: CheckMode = 'explicit'): Promise<number> {
-  const result = await api.checkForUpdates(listId, false)
-  const found = finding(result.newItems, listId, pending, mode)
-  await pending.set(listId, found.count, found.keys)
-
-  return found.count
-}
-
-/**
- * Update List: asks the source again (what was counted may be out of date) and
- * adds what is new as arrivals, so it shows as NEW until marked seen. Items the
- * reader deleted are never among them: a check skips those. Returns how many
- * were added; the entry is cleared once there is nothing left to offer, and
- * kept if the source or the add fails. What the reader had dismissed is forgotten with it (58.5).
- */
-export async function applyUpdate(listId: string, { api, pending }: Deps): Promise<number> {
-  const result = await api.checkForUpdates(listId, false)
-
-  if (result.newItems.length > 0) {
-    await api.importItems(listId, result.newItems, 'import', true)
-  }
-  await pending.remove(listId)
-  await pending.forgetDismissed(listId)
-
-  return result.newItems.length
+  return summary
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { MediaList, MediaType } from '../../../lib/api.js'
 import { api } from '../../../lib/api.js'
 import { getBackupsInfo } from '../../../lib/backupsInfo.js'
@@ -10,7 +10,7 @@ import { ToastProvider } from '../Toast/Toast.js'
 import { hoverTooltip } from '../Tooltip/hoverTooltip.js'
 import { LayerStackProvider, useLayerStack } from '../layerStack/LayerStackContext.js'
 import { notifyListsChanged } from '../../../lib/listsChanged.js'
-import { createPendingUpdates, type PendingUpdates } from '../../../lib/pendingUpdates.js'
+import { createUpdateState, type UpdateState } from '../../../lib/updateState.js'
 import { resetForgetDeletedListsOnce } from '../../../lib/preferences/forgetLists.js'
 import type { PreferencesStore } from '../../../lib/preferences/store.js'
 import { Home } from './Home.js'
@@ -90,16 +90,10 @@ function memoryStore(initial: Record<string, string> = {}): PreferencesStore {
   return { get: async (k) => data.get(k), set: async (k, v) => void data.set(k, v) }
 }
 
-const stored = (entries: Record<string, number>) => ({
-  'updates:pending': JSON.stringify(
-    Object.fromEntries(Object.entries(entries).map(([id, count]) => [id, { count, checkedAt: '2026-01-01T00:00:00.000Z' }])),
-  ),
-})
-
-async function pendingWith(entries: Record<string, number> = {}, store = memoryStore(stored(entries))) {
-  const pending = createPendingUpdates(store)
-  await pending.load()
-  return { pending, store }
+async function loadedUpdates(store = memoryStore()) {
+  const updates = createUpdateState(store)
+  await updates.load()
+  return { updates, store }
 }
 
 /** A button that flips the Settings box, as the Settings screen's checkbox does. */
@@ -113,8 +107,8 @@ function TimeLeftToggle() {
   )
 }
 
-function renderHome(onMediaTypesLoaded = vi.fn(), pending?: PendingUpdates, timeLeft?: { on: boolean }, startupCheck = false) {
-  const home = <Home onMediaTypesLoaded={onMediaTypesLoaded} {...(pending ? { pendingUpdates: pending } : {})} {...(startupCheck ? { startupCheck } : {})} />
+function renderHome(onMediaTypesLoaded = vi.fn(), updates?: UpdateState, timeLeft?: { on: boolean }, startupCheck = false) {
+  const home = <Home onMediaTypesLoaded={onMediaTypesLoaded} {...(updates ? { updateState: updates } : {})} {...(startupCheck ? { startupCheck } : {})} />
 
   return render(
     <LiveRegionProvider>
@@ -551,38 +545,39 @@ describe('Home updates (task 10.22c)', () => {
     vi.mocked(api.mediaTypes).mockResolvedValue(MEDIA_TYPES)
     vi.mocked(api.lists).mockResolvedValue(lists)
   }
-  const bands = () => Array.from(document.querySelectorAll('.q-banner')) as HTMLElement[]
-  const bandFor = (title: string) => bands().find((b) => b.textContent?.includes(title))
+  const said = () => Array.from(document.querySelectorAll('.q-toast'), (node) => node.textContent)
+  const settled = () => act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
 
-  describe('the check at start (58.6)', () => {
-    const toasts = () => document.querySelectorAll('.q-toast')
-
-    it('with the prop on, checks every eligible list once after the lists load, and a band appears with no press', async () => {
+  describe('the check at start (58.6, H-062)', () => {
+    it('with the prop on, checks every eligible list once, adds what is new, says so and reads the rows again', async () => {
       setupLists([two('a', 'Alpha'), list({ id: 'b', title: 'Bravo', externalRef: null }), two('c', 'Charlie', { status: 'complete' }), two('d', 'Delta')])
       vi.mocked(api.checkForUpdates).mockImplementation(async (id) => found(id === 'a' ? 2 : 0))
-      const { pending } = await pendingWith()
+      vi.mocked(api.importItems).mockResolvedValue([])
+      const { updates } = await loadedUpdates()
 
-      renderHome(vi.fn(), pending, undefined, true)
+      renderHome(vi.fn(), updates, undefined, true)
 
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-      expect(bandFor('Alpha')!.textContent).toMatch(/has 2 new items/)
+      expect(await screen.findAllByText('Added 2 new items to “Alpha”')).not.toHaveLength(0)
       expect(vi.mocked(api.checkForUpdates).mock.calls).toEqual([['a', false], ['d', false]])
+      expect(api.importItems).toHaveBeenCalledExactlyOnceWith('a', found(2).newItems, 'import', true)
+      await waitFor(() => expect(vi.mocked(api.lists).mock.calls.length).toBeGreaterThan(1))
+      expect(document.querySelectorAll('.q-banner')).toHaveLength(0)
     })
 
-    it('says nothing in any outcome: found, nothing new, one list failing, every list failing', async () => {
-      for (const outcome of ['found', 'nothing', 'one fails', 'all fail'] as const) {
+    it('says nothing when it finds nothing, or every source fails', async () => {
+      for (const outcome of ['nothing', 'all fail'] as const) {
         setupLists([two('a', 'Alpha'), two('b', 'Bravo')])
-        vi.mocked(api.checkForUpdates).mockImplementation(async (id) => {
-          if (outcome === 'all fail' || (outcome === 'one fails' && id === 'a')) throw new Error('Source is down')
+        vi.mocked(api.checkForUpdates).mockImplementation(async () => {
+          if (outcome === 'all fail') throw new Error('Source is down')
 
-          return found(outcome === 'nothing' ? 0 : 1)
+          return found(0)
         })
-        const { pending } = await pendingWith()
-        renderHome(vi.fn(), pending, undefined, true)
+        const { updates } = await loadedUpdates()
+        renderHome(vi.fn(), updates, undefined, true)
         await waitFor(() => expect(api.checkForUpdates).toHaveBeenCalledTimes(2))
-        await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+        await settled()
 
-        expect(toasts(), outcome).toHaveLength(0)
+        expect(said().join(''), outcome).toBe('')
         cleanup()
         vi.clearAllMocks()
       }
@@ -591,7 +586,7 @@ describe('Home updates (task 10.22c)', () => {
     it('does not run again when Home becomes the top layer again', async () => {
       setupLists([two('a', 'Alpha')])
       vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
-      const { pending } = await pendingWith()
+      const { updates: pending } = await loadedUpdates()
 
       function Harness() {
         const layerStack = useLayerStack()
@@ -600,7 +595,7 @@ describe('Home updates (task 10.22c)', () => {
           <>
             <button onClick={() => layerStack.push({ id: 'x', kind: 'list', tabLabel: 'x', content: '/x' })}>cover home</button>
             <button onClick={() => layerStack.popToIndex(0)}>back to home</button>
-            <Home onMediaTypesLoaded={vi.fn()} pendingUpdates={pending} startupCheck />
+            <Home onMediaTypesLoaded={vi.fn()} updateState={pending} startupCheck />
           </>
         )
       }
@@ -627,7 +622,7 @@ describe('Home updates (task 10.22c)', () => {
 
     it('does not start while the reader’s own check is running', async () => {
       setupLists([two('a', 'Alpha')])
-      const { pending } = await pendingWith()
+      const { updates: pending } = await loadedUpdates()
       pending.setChecking(true)
 
       renderHome(vi.fn(), pending, undefined, true)
@@ -640,188 +635,34 @@ describe('Home updates (task 10.22c)', () => {
 
   it('checks nothing by itself when it opens', async () => {
     setupLists([two('a', 'Alpha')])
-    const { pending } = await pendingWith()
+    const { updates } = await loadedUpdates()
 
-    renderHome(vi.fn(), pending)
+    renderHome(vi.fn(), updates)
 
     await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
     expect(api.checkForUpdates).not.toHaveBeenCalled()
-    expect(bands()).toHaveLength(0)
   })
 
-  it('shows what an earlier check found, with the choice to apply or dismiss it', async () => {
+  it('reads the rows again when a list got items from somewhere else (its own screen)', async () => {
     setupLists([two('a', 'Alpha')])
-    const { pending } = await pendingWith({ a: 2 })
-
-    renderHome(vi.fn(), pending)
-
-    await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-    const band = within(bandFor('Alpha')!)
-    expect(band.getByText('Alpha', { selector: 'b' })).not.toBeNull()
-    expect(bandFor('Alpha')!.textContent).toMatch(/has 2 new items/)
-    expect(band.getByRole('button', { name: 'Update List' })).not.toBeNull()
-    expect(band.getByRole('button', { name: 'Dismiss' })).not.toBeNull()
-  })
-
-  it('says "1 new item" for one', async () => {
-    setupLists([two('a', 'Alpha')])
-    const { pending } = await pendingWith({ a: 1 })
-
-    renderHome(vi.fn(), pending)
-
-    await waitFor(() => expect(bandFor('Alpha')!.textContent).toMatch(/has 1 new item/))
-  })
-
-  it('shows at most three bands, in the order the lists are shown, and the next when one is handled', async () => {
-    setupLists([two('a', 'Alpha'), two('b', 'Bravo'), two('c', 'Charlie'), two('d', 'Delta')])
-    const { pending } = await pendingWith({ a: 1, b: 1, c: 1, d: 1 })
-
-    renderHome(vi.fn(), pending)
-
-    await waitFor(() => expect(bands()).toHaveLength(3))
-    expect(bands().map((b) => b.querySelector('b')!.textContent)).toEqual(['Alpha', 'Bravo', 'Charlie'])
-
-    act(() => within(bandFor('Bravo')!).getByRole('button', { name: 'Dismiss' }).click())
-
-    await waitFor(() => expect(bands().map((b) => b.querySelector('b')!.textContent)).toEqual(['Alpha', 'Charlie', 'Delta']))
-  })
-
-  it('picks the first three by how the lists are shown on screen, shelf by shelf, not by how they were stored', async () => {
-    vi.mocked(api.mediaTypes).mockResolvedValue([
-      { key: 'tv', label: 'TV Shows', sortOrder: 20, defaultDurationMinutes: 30, searchAvailable: true, previewable: true },
-      { key: 'movie', label: 'Movies', sortOrder: 10, defaultDurationMinutes: 90, searchAvailable: true, previewable: true },
-    ])
-    vi.mocked(api.lists).mockResolvedValue([
-      two('a', 'Alpha'),
-      two('b', 'Bravo'),
-      two('c', 'Charlie'),
-      two('m', 'Movie One', { mediaType: 'movie' }),
-    ])
-    const { pending } = await pendingWith({ a: 1, b: 1, c: 1, m: 1 })
-
-    renderHome(vi.fn(), pending)
-
-    await waitFor(() => expect(bands()).toHaveLength(3))
-    expect(bands().map((b) => b.querySelector('b')!.textContent)).toEqual(['Movie One', 'Alpha', 'Bravo'])
-  })
-
-  it('dismissing remembers the items the band covered, across a restart, so an automatic check leaves them out (58.5)', async () => {
-    setupLists([two('a', 'Alpha')])
-    const { pending, store } = await pendingWith({})
-    await pending.set('a', 2, ['x:1', 'x:2'])
-    renderHome(vi.fn(), pending)
-    await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-
-    act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Dismiss' }).click())
-    await waitFor(() => expect(bands()).toHaveLength(0))
-
-    expect(pending.dismissedKeys('a')).toEqual(['x:1', 'x:2'])
-    const restarted = createPendingUpdates(store)
-    await restarted.load()
-    expect(restarted.dismissedKeys('a')).toEqual(['x:1', 'x:2'])
-  })
-
-  it('dismissing forgets the update, and it stays gone after a restart', async () => {
-    setupLists([two('a', 'Alpha')])
-    const { pending, store } = await pendingWith({ a: 2 })
-    renderHome(vi.fn(), pending)
-    await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-
-    act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Dismiss' }).click())
-    await waitFor(() => expect(bands()).toHaveLength(0))
-
-    cleanup()
-    const restarted = createPendingUpdates(store)
-    await restarted.load()
-    renderHome(vi.fn(), restarted)
+    const { updates } = await loadedUpdates()
+    renderHome(vi.fn(), updates)
     await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
-    expect(bands()).toHaveLength(0)
+    vi.mocked(api.lists).mockClear()
+
+    await act(async () => void (await updates.once('a', async () => 2)))
+
+    await waitFor(() => expect(api.lists).toHaveBeenCalled())
   })
 
-  it('remembers what a check found across a restart', async () => {
+  it('forgets what was dismissed for a list that is gone', async () => {
     setupLists([two('a', 'Alpha')])
-    const store = memoryStore()
-    const first = createPendingUpdates(store)
-    await first.load()
-    await first.set('a', 3)
+    const { updates } = await loadedUpdates(memoryStore({ 'updates:dismissed': JSON.stringify({ a: ['1'], gone: ['2'] }) }))
 
-    const restarted = createPendingUpdates(store)
-    await restarted.load()
-    renderHome(vi.fn(), restarted)
+    renderHome(vi.fn(), updates)
 
-    await waitFor(() => expect(bandFor('Alpha')!.textContent).toMatch(/has 3 new items/))
-  })
-
-  it('forgets a pending update for a list that is gone', async () => {
-    setupLists([two('a', 'Alpha')])
-    const { pending } = await pendingWith({ a: 1, gone: 4 })
-
-    renderHome(vi.fn(), pending)
-
-    await waitFor(() => expect(Object.keys(pending.get())).toEqual(['a']))
-  })
-
-  describe('Update List', () => {
-    it('adds what is new as arrivals, right from Home, and says so', async () => {
-      setupLists([two('a', 'Alpha')])
-      const items = found(2).newItems
-      vi.mocked(api.checkForUpdates).mockResolvedValue({ ...found(2), newItems: items })
-      vi.mocked(api.importItems).mockResolvedValue([])
-      const { pending } = await pendingWith({ a: 2 })
-      renderHome(vi.fn(), pending)
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-      vi.mocked(api.lists).mockClear()
-
-      act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Update List' }).click())
-
-      await waitFor(() => expect(bands()).toHaveLength(0))
-      expect(api.importItems).toHaveBeenCalledWith('a', items, 'import', true)
-      expect(await screen.findAllByText('Added 2 new items to “Alpha”')).not.toHaveLength(0)
-      // The row gets its N NEW badge from a fresh read.
-      await waitFor(() => expect(api.lists).toHaveBeenCalled())
-    })
-
-    it('says so, and adds nothing, when the source has nothing new any more', async () => {
-      setupLists([two('a', 'Alpha')])
-      vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
-      const { pending } = await pendingWith({ a: 2 })
-      renderHome(vi.fn(), pending)
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-
-      act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Update List' }).click())
-
-      expect(await screen.findAllByText('Nothing new up there')).not.toHaveLength(0)
-      expect(api.importItems).not.toHaveBeenCalled()
-      expect(bands()).toHaveLength(0)
-    })
-
-    it('keeps the band and says why when the update fails', async () => {
-      setupLists([two('a', 'Alpha')])
-      vi.mocked(api.checkForUpdates).mockRejectedValue(new Error('Source is down'))
-      const { pending } = await pendingWith({ a: 2 })
-      renderHome(vi.fn(), pending)
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-
-      act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Update List' }).click())
-
-      expect(await screen.findAllByText('Source is down')).not.toHaveLength(0)
-      expect(bandFor('Alpha')).toBeDefined()
-    })
-
-    it('cannot be pressed twice while it works', async () => {
-      setupLists([two('a', 'Alpha')])
-      let release!: () => void
-      vi.mocked(api.checkForUpdates).mockReturnValue(new Promise((resolve) => (release = () => resolve(found(0)))))
-      const { pending } = await pendingWith({ a: 2 })
-      renderHome(vi.fn(), pending)
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-
-      act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Update List' }).click())
-      const again = within(bandFor('Alpha')!).getByRole('button', { name: /Update List|Updating/ }) as HTMLButtonElement
-
-      expect(again.disabled).toBe(true)
-      await act(async () => release())
-    })
+    await waitFor(() => expect(updates.dismissedKeys('gone')).toEqual([]))
+    expect(updates.dismissedKeys('a')).toEqual(['1'])
   })
 
   describe('the Check for updates button', () => {
@@ -830,7 +671,7 @@ describe('Home updates (task 10.22c)', () => {
     it('checks every list that has a source, and no other', async () => {
       setupLists([two('a', 'Alpha'), list({ id: 'b', title: 'Bravo', externalRef: null }), two('c', 'Charlie')])
       vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
-      const { pending } = await pendingWith()
+      const { updates: pending } = await loadedUpdates()
       renderHome(vi.fn(), pending)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
 
@@ -843,7 +684,7 @@ describe('Home updates (task 10.22c)', () => {
     it('leaves out a Complete list, whose source can add nothing (BL-130)', async () => {
       setupLists([two('a', 'Alpha'), two('b', 'Bravo', { status: 'complete' }), two('c', 'Charlie', { status: null })])
       vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
-      const { pending } = await pendingWith()
+      const { updates: pending } = await loadedUpdates()
       renderHome(vi.fn(), pending)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
 
@@ -853,30 +694,34 @@ describe('Home updates (task 10.22c)', () => {
       expect(vi.mocked(api.checkForUpdates).mock.calls).toEqual([['a', false], ['c', false]])
     })
 
-    it('shows each band as its list is answered, while the others are still being looked at', async () => {
-      setupLists([two('a', 'Alpha'), two('b', 'Bravo')])
-      let releaseSecond!: () => void
-      vi.mocked(api.checkForUpdates)
-        .mockResolvedValueOnce(found(2))
-        .mockReturnValueOnce(new Promise((resolve) => (releaseSecond = () => resolve(found(1)))))
-      const { pending } = await pendingWith()
-      renderHome(vi.fn(), pending)
+    it('spins and locks itself while it looks', async () => {
+      setupLists([two('a', 'Alpha')])
+      let release!: () => void
+      vi.mocked(api.checkForUpdates).mockReturnValue(new Promise((resolve) => (release = () => resolve(found(0)))))
+      const { updates } = await loadedUpdates()
+      renderHome(vi.fn(), updates)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
 
       press()
 
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-      expect(bandFor('Bravo')).toBeUndefined()
-      const checking = screen.getByRole('button', { name: 'Checking for updates…' }) as HTMLButtonElement
+      const checking = (await screen.findByRole('button', { name: 'Checking for updates…' })) as HTMLButtonElement
       expect(checking.disabled).toBe(true)
-      expect(checking.getAttribute('aria-label')).toBe('Checking for updates…')
       expect(document.querySelector('.q-home-actions .q-spin')).not.toBeNull()
+      await act(async () => release())
+      await waitFor(() => expect((screen.getByRole('button', { name: 'Check for updates' }) as HTMLButtonElement).disabled).toBe(false))
+    })
 
-      await act(async () => releaseSecond())
-      await waitFor(() => expect(bandFor('Bravo')).toBeDefined())
-      const idle = screen.getByRole('button', { name: 'Check for updates' }) as HTMLButtonElement
-      expect(idle.disabled).toBe(false)
-      expect(idle.getAttribute('aria-label')).toBe('Check for updates')
+    it('says how many it added, and to how many lists', async () => {
+      setupLists([two('a', 'Alpha'), two('b', 'Bravo')])
+      vi.mocked(api.checkForUpdates).mockImplementation(async (id) => found(id === 'a' ? 2 : 3))
+      vi.mocked(api.importItems).mockResolvedValue([])
+      const { updates } = await loadedUpdates()
+      renderHome(vi.fn(), updates)
+      await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
+
+      press()
+
+      expect(await screen.findAllByText('Added 5 new items to 2 lists')).not.toHaveLength(0)
     })
 
     it('looks at lists of different sources together and never two of one source (BL-054)', async () => {
@@ -900,7 +745,7 @@ describe('Home updates (task 10.22c)', () => {
             open.set(id, () => resolve(found(0)))
           }),
       )
-      const { pending } = await pendingWith()
+      const { updates: pending } = await loadedUpdates()
       renderHome(vi.fn(), pending)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
 
@@ -918,7 +763,7 @@ describe('Home updates (task 10.22c)', () => {
     it('answers "No updates found" when there is nothing anywhere', async () => {
       setupLists([two('a', 'Alpha')])
       vi.mocked(api.checkForUpdates).mockResolvedValue(found(0))
-      const { pending } = await pendingWith()
+      const { updates: pending } = await loadedUpdates()
       renderHome(vi.fn(), pending)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
 
@@ -927,37 +772,22 @@ describe('Home updates (task 10.22c)', () => {
       expect(await screen.findAllByText('Nothing new up there')).not.toHaveLength(0)
     })
 
-    it('brings back an update that was dismissed: an explicit check shows everything available', async () => {
-      setupLists([two('a', 'Alpha')])
-      vi.mocked(api.checkForUpdates).mockResolvedValue(found(2))
-      const { pending } = await pendingWith()
-      renderHome(vi.fn(), pending)
-      await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
-      press()
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-      act(() => within(bandFor('Alpha')!).getByRole('button', { name: 'Dismiss' }).click())
-      await waitFor(() => expect(bands()).toHaveLength(0))
-
-      press()
-
-      await waitFor(() => expect(bandFor('Alpha')).toBeDefined())
-    })
-
-    it('reports the lists it could not reach, once, and still shows what it found', async () => {
+    it('reports the lists it could not reach, over what it added', async () => {
       setupLists([two('a', 'Alpha'), two('b', 'Bravo'), two('c', 'Charlie')])
       vi.mocked(api.checkForUpdates)
         .mockResolvedValueOnce(found(1))
         .mockRejectedValueOnce(new Error('Source is down'))
         .mockResolvedValueOnce(found(3))
-      const { pending } = await pendingWith()
-      renderHome(vi.fn(), pending)
+      vi.mocked(api.importItems).mockResolvedValue([])
+      const { updates } = await loadedUpdates()
+      renderHome(vi.fn(), updates)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
 
       press()
 
       expect(await screen.findAllByText("Couldn't check 1 list: Bravo")).not.toHaveLength(0)
-      expect(bandFor('Alpha')).toBeDefined()
-      expect(bandFor('Charlie')).toBeDefined()
+      expect(said().join('')).not.toMatch(/Added/)
+      expect(api.importItems).toHaveBeenCalledTimes(2)
     })
   })
 

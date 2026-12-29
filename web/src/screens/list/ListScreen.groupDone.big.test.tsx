@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { api, type ListGroup, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
-import { createPendingUpdates } from '../../lib/pendingUpdates.js'
+import { createUpdateState } from '../../lib/updateState.js'
 import { en } from '../../locale/en.js'
 import { LiveRegionProvider } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
@@ -77,7 +77,7 @@ describe('a group of 5,000 items', () => {
       <LiveRegionProvider>
         <ToastProvider>
           <OverlayManagerProvider>
-            <ListScreen listId="L1" mediaTypes={TYPES} pendingUpdates={createPendingUpdates({ get: async () => undefined, set: async () => {} })} />
+            <ListScreen listId="L1" mediaTypes={TYPES} updateState={createUpdateState({ get: async () => undefined, set: async () => {} })} />
           </OverlayManagerProvider>
         </ToastProvider>
       </LiveRegionProvider>,

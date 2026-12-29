@@ -356,8 +356,8 @@ export const de: Locale = {
       peekBackgroundTip: 'Hältst du die rechte Maustaste auf dem Hintergrund gedrückt, wird alles davor ausgeblendet',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
-      autoCheck: 'Meine Listen beim Start auf neue Einträge prüfen',
-      autoCheckTip: 'Beim Start prüft Listulator einmal am Tag, ob es für Listen aus einer Quelle ein Update gibt',
+      autoCheck: 'Neue Einträge beim Start hinzufügen',
+      autoCheckTip: 'Beim Start prüft Listulator einmal am Tag die Listen aus einer Quelle und fügt neue Einträge hinzu',
       /** A draft after the owner's English and design's tooltip (X-006); de has no native review. */
       spectrumBorder: 'Spectrum-Rand anzeigen',
       spectrumBorderTip: 'Über 2560 Pixel wächst die App nicht weiter; um sie herum erscheinen gedimmte Ladestreifen wie beim Laden vom Band. Ausgeschaltet: einfach schwarz',
@@ -1025,10 +1025,6 @@ export const de: Locale = {
         checkFailed: 'Die Suche nach Updates ist fehlgeschlagen',
         checking: 'Suche nach Updates…',
         nothingNew: 'Keine Updates gefunden',
-        addFailed: 'Sie konnten nicht hinzugefügt werden',
-        foundBand: (n: number): string => `${newEntries(n)} gefunden.`,
-        updateList: 'Liste aktualisieren',
-        dismissFound: 'Schließen',
         appliedToast: (n: number): string => `${newEntries(n)} hinzugefügt.`,
         newBand: (n: number): string =>
           selectPlural(n, 'de', { one: `${n} neuer Eintrag wurde hinzugefügt`, other: `${n} neue Einträge wurden hinzugefügt` }),
@@ -1118,13 +1114,10 @@ export const de: Locale = {
       },
       orphanedTitle: 'Ohne Kategorie',
       orphanedNote: 'diese Kategorie gibt es nicht mehr',
-      pendingBand: (n: number): string => ` hat ${newEntries(n)}.`,
-      updateList: 'Liste aktualisieren',
-      dismissUpdate: 'Schließen',
       noNewUpstream: 'Da oben gibt es nichts Neues.',
+      addedAcross: (items: number, lists: number): string => `${newEntries(items)} zu ${lists} ${lists === 1 ? 'Liste' : 'Listen'} hinzugefügt`,
       updateApplied: (n: number, title: string): string =>
         `${newEntries(n)} zu „${title}“ hinzugefügt.`,
-      updateFailed: 'Diese Liste konnte nicht aktualisiert werden',
       checkPartial: (titles: readonly string[]): string =>
         `${lists(titles.length)} ${titles.length === 1 ? 'konnte' : 'konnten'} nicht geprüft werden: ${titles.join(', ')}`,
       checkUpdatesFailed: 'Die Suche nach Updates ist fehlgeschlagen',

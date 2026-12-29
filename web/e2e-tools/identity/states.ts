@@ -661,24 +661,6 @@ export const STATES: readonly IdentityState[] = [
     },
   },
   {
-    // 57.9b: Home's update banner (a list with news waiting), read from the pending store the page keeps; the key is put back as it was.
-    id: 'home-update-banner',
-    setup: async (page) => {
-      await home(page)
-      const id = (await (await page.request.get('/api/lists')).json()).find((list: { id: string; title: string }) => list.title === SEED.saga).id as string
-      await page.evaluate((listId) => localStorage.setItem('updates:pending', JSON.stringify({ [listId]: { count: 2, checkedAt: '2026-01-01T00:00:00.000Z' } })), id)
-      await page.reload()
-      await page.locator('.q-banner').first().waitFor()
-      // The banner lands after the window is drawn and moves what is in it, and about one shot in five then differed at Moebius's two
-      // bottom pieces of tape, with the same dump (72.3; Chromium's rasterising is the likely cause). A resize and back stops that.
-      const size = page.viewportSize()!
-      await page.setViewportSize({ width: size.width, height: size.height - 1 })
-      await page.setViewportSize(size)
-
-      return async () => void (await page.evaluate(() => localStorage.removeItem('updates:pending')))
-    },
-  },
-  {
     // 57.12o: the Preview while its items are still being fetched: the loading line (a 24px spinner, its words in ctl) under the head.
     id: 'preview-loading',
     pending: true,

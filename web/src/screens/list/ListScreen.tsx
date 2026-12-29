@@ -1,7 +1,7 @@
 import './ListScreen.css'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { api, type ListGroup, type ListItem, type MediaListDetail, type MediaType } from '../../lib/api.js'
-import { getPendingUpdates, usePendingMap, type PendingUpdates } from '../../lib/pendingUpdates.js'
+import { getUpdateState, type UpdateState } from '../../lib/updateState.js'
 import { saveLastOpened } from '../../lib/lastOpened.js'
 import { usePolling } from '../../lib/usePolling.js'
 import { countRuntimesPending, mergeArrivedRuntimes } from './runtimePending.js'
@@ -84,7 +84,7 @@ export interface ListScreenProps {
   /** The live registry, for the category's label. */
   mediaTypes: readonly MediaType[]
   /** For a test; the app's own store otherwise. */
-  pendingUpdates?: PendingUpdates
+  updateState?: UpdateState
   /** Called after the list is deleted: the screen has nothing left to show, so the shell takes us Home. */
   onLeave?: () => void
   /** The ✕: closes this layer, back to what is under it. */
@@ -120,7 +120,7 @@ type Load =
  * last focused are remembered per list (D5); a Mega list's groups arrive
  * collapsed (C3).
  */
-export function ListScreen({ listId, mediaTypes, pendingUpdates, onLeave, onClose, active = true }: ListScreenProps) {
+export function ListScreen({ listId, mediaTypes, updateState, onLeave, onClose, active = true }: ListScreenProps) {
   const text = copy.quantum.list
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [error, setError] = useState<string | null>(null)
@@ -201,7 +201,7 @@ export function ListScreen({ listId, mediaTypes, pendingUpdates, onLeave, onClos
       initialHideDone={load.hideDone}
       initialVirtualization={load.virtualization}
       mediaTypes={mediaTypes}
-      pending={pendingUpdates ?? getPendingUpdates()}
+      updates={updateState ?? getUpdateState()}
       onLeave={onLeave}
       onClose={onClose}
       active={active}
@@ -226,7 +226,7 @@ interface ListViewProps {
   /** Whether a long list draws only the rows in view, as read before the first frame (25.7). */
   initialVirtualization: VirtualizationMode
   mediaTypes: readonly MediaType[]
-  pending: PendingUpdates
+  updates: UpdateState
   onLeave: (() => void) | undefined
   onClose: (() => void) | undefined
   active: boolean
@@ -271,7 +271,7 @@ function ListView({
   initialHideDone,
   initialVirtualization,
   mediaTypes,
-  pending,
+  updates,
   onLeave,
   onClose,
   active,
@@ -303,9 +303,7 @@ function ListView({
   const [flashStep, setFlashStep] = useState<FlashStep | null>(null)
   const theme = useTheme()
   const reducedMotion = useReducedMotion()
-  // What an explicit check found for this list and nobody has applied or dismissed (persisted).
-  const pendingCount = usePendingMap(pending)[listId]?.count ?? 0
-  const { checking, applying, checkForUpdates, applyFound, markAllSeen } = useUpdatesCheck({ listId, pending, setError, setItems, refresh })
+  const { checking, checkForUpdates, markAllSeen } = useUpdatesCheck({ listId, updates, setError, setItems, refresh })
   // The list's own name, description and status: edited here, so held here.
   const [meta, setMeta] = useState<ListFields>({
     title: loaded.title,
@@ -1024,7 +1022,7 @@ function ListView({
         onMore={(anchor) => setMore({ anchor, mode: 'menu' })}
         onClose={onClose}
       />
-      {/* The toolbar and the update banners are held while a whole-list rewrite runs (H-012): Update List would race it. */}
+      {/* The toolbar and the banners are held while a whole-list rewrite runs (H-012). */}
       <div className={busy ? 'q-hold is-busy' : 'q-hold'} inert={busy} aria-busy={busy || undefined}>
         <FilterBar
           text={filter.text}
@@ -1047,16 +1045,6 @@ function ListView({
               {sampleText.text}
             </Banner>
           </div>
-        )}
-
-        {pendingCount > 0 && (
-          <Banner
-            onDismiss={() => void pending.dismiss(listId)}
-            dismissLabel={updatesText.dismissFound}
-            action={{ label: updatesText.updateList, onClick: () => void applyFound(), busy: applying }}
-          >
-            {updatesText.foundBand(pendingCount)}
-          </Banner>
         )}
 
         {newCount > 0 && (

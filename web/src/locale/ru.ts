@@ -364,8 +364,8 @@ export const ru: Locale = {
       peekBackgroundTip: 'Если зажать правую кнопку мыши на фоне, всё перед ним скрывается',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Обновления',
-      autoCheck: 'Проверять мои списки на новые элементы при запуске',
-      autoCheckTip: 'При запуске Listulator раз в день проверяет, есть ли обновления у списков, взятых из источника',
+      autoCheck: 'Добавлять новые элементы при запуске',
+      autoCheckTip: 'При запуске Listulator раз в день проверяет списки из источников и добавляет новые элементы',
       /** Claude's draft after the owner's English and design's tooltip (X-006), for him to read; no « ». */
       spectrumBorder: 'Показывать рамку Spectrum',
       spectrumBorderTip: 'Шире 2560 пикселей приложение перестаёт расти; вокруг него остаются тусклые полосы, как при загрузке с ленты. Выключено: просто чёрный фон',
@@ -1034,10 +1034,6 @@ export const ru: Locale = {
         checkFailed: 'Не удалось проверить обновления',
         checking: 'Проверяем обновления…',
         nothingNew: 'Обновлений не найдено',
-        addFailed: 'Не шмог поставить обновления',
-        foundBand: (n: number): string => `Найдено: ${newItems(n)}.`,
-        updateList: 'Обновить список',
-        dismissFound: 'Закрыть',
         appliedToast: (n: number): string => `Добавлено: ${newItems(n)}.`,
         newBand: (n: number): string =>
           selectPlural(n, 'ru', { one: `Добавлен ${n} новый элемент`, few: `Добавлены ${n} новых элемента`, many: `Добавлено ${n} новых элементов`, other: `Добавлено ${n} новых элемента` }),
@@ -1127,13 +1123,11 @@ export const ru: Locale = {
       },
       orphanedTitle: 'Без категории',
       orphanedNote: 'такой категории больше нет',
-      pendingBand: (n: number): string => ` -- новых элементов: ${n}.`,
-      updateList: 'Обновить Список',
-      dismissUpdate: 'Закрыть',
       noNewUpstream: 'Там наверху ничего нового',
+      addedAcross: (items: number, lists: number): string =>
+        `${selectPlural(items, 'ru', { one: 'Добавлен', other: 'Добавлено' })} ${newItems(items)} в ${lists} ${selectPlural(lists, 'ru', { one: 'список', few: 'списка', many: 'списков', other: 'списка' })}`,
       updateApplied: (n: number, title: string): string =>
         `Добавлено: ${newItems(n)} -- в ${title}.`,
-      updateFailed: 'Не удалось обновить этот список',
       checkPartial: (titles: readonly string[]): string =>
         `Не удалось проверить: ${lists(titles.length)}: ${titles.join(', ')}`,
       checkUpdatesFailed: 'Не удалось проверить обновления',
