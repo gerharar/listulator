@@ -1,12 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 /** H-060 (Quantum): a box lights on its own only where it does something of its own. The other themes draw their own; theirs are in their specs. */
-async function open(page: Page, theme: string, skin: string) {
+async function open(page: Page, theme: string, skin: string, exzedSkin = 'exzed-1d') {
   await page.addInitScript(
     (entries) => {
       for (const [key, value] of entries) localStorage.setItem(key, value)
     },
-    Object.entries({ theme, skin, exzedSkin: 'exzed-1d', moebiusSkin: 'moebius-01', reducedMotion: 'true', language: 'en' }),
+    Object.entries({ theme, skin, exzedSkin, moebiusSkin: 'moebius-01', reducedMotion: 'true', language: 'en' }),
   )
   const title = `Box hover ${theme} ${skin} ${test.info().project.name} ${Date.now()} ${Math.random().toString(36).slice(2, 8)}`
   const list = await (await page.request.post('/api/lists', { data: { title, mediaType: 'movie' } })).json()
@@ -116,6 +116,48 @@ for (const theme of ['exzed', 'moebius'] as const) {
       await row.locator('input').waitFor()
       await row.hover()
       expect((await paint(row.locator('input'))).rim).not.toContain('6px')
+    } finally {
+      await page.request.delete(`/api/lists/${id}`)
+    }
+  })
+}
+
+// X-060: eX-Zed's group head box under the pointer is its row icons' block; the frame takes the accent and the mark keeps `ink`.
+for (const exzed of ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']) {
+  test(`${exzed}: a group head's box lights on its own, an item row's does not`, async ({ page }) => {
+    const id = await open(page, 'exzed', 'dark-orange', exzed)
+    try {
+      const [hlInk, hlBg] = [await token(page, '--zx-hl-ink'), await token(page, '--zx-hl-bg')]
+      const head = page.locator('.q-group').first()
+      const box = head.locator('.q-done')
+      const span = box.locator('> span')
+      const look = () =>
+        box.evaluate((button) => {
+          const inner = getComputedStyle(button.querySelector('span')!)
+          const mark = getComputedStyle(button.querySelector('span')!, '::after')
+
+          return { block: getComputedStyle(button).backgroundColor, image: getComputedStyle(button).backgroundImage, frame: inner.borderTopColor, inside: inner.backgroundColor, cell: inner.outlineColor, mark: mark.backgroundColor }
+        })
+      // Empty, then ticked, then partly ticked: one item unticked again.
+      for (const state of ['false', 'true', 'mixed']) {
+        if (state === 'true') await box.click()
+        if (state === 'mixed') await page.locator('.q-item .q-done').first().click()
+        await expect(box).toHaveAttribute('aria-checked', state)
+        await page.mouse.move(0, 0)
+        await head.locator('.name').hover()
+        const rest = await look()
+        expect(rest.block, `${state}: no block with the pointer on the name`).toBe('rgba(0, 0, 0, 0)')
+        await box.hover()
+        const lit = await look()
+        expect(lit, state).toEqual({ block: hlInk, image: 'none', frame: hlBg, inside: hlInk, cell: hlInk, mark: rest.mark })
+        expect(await box.evaluate((button) => [button.clientWidth, button.clientHeight]), 'the box’s own button').toEqual([32, 32])
+      }
+      await expect(span).toBeVisible()
+      const item = page.locator('.q-item .q-done').first()
+      await item.locator('..').hover()
+      const beside = await item.screenshot()
+      await item.hover()
+      expect((await item.screenshot()).equals(beside), 'an item row’s box').toBe(true)
     } finally {
       await page.request.delete(`/api/lists/${id}`)
     }

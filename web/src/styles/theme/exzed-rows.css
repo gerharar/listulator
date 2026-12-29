@@ -342,3 +342,16 @@ html.theme-exzed .q-group.is-target .q-pct,
 html.theme-exzed .q-group.is-target .q-sep {
   color: var(--zx-dim-ink);
 }
+
+/*
+ * A group head's box under the pointer (X-060): a click on it marks the group, which the rest of the head does not do, so it lights as the head's icons do, its 32px button the `hl-ink` block. The frame takes the
+ * accent; the tick and the dash keep `ink`, as they touch the frame and in one colour the two run together. An item row's box does what its row does and draws nothing of its own.
+ */
+html.theme-exzed .q-group[data-pointer] .q-group-done:where(:not(:disabled)):hover {
+  background: var(--zx-hl-ink);
+}
+html.theme-exzed .q-group[data-pointer] .q-group-done:where(:not(:disabled)):hover > span {
+  border-color: var(--zx-hl-bg);
+  background: var(--zx-hl-ink);
+  outline-color: var(--zx-hl-ink);
+}
