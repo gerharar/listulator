@@ -7,7 +7,7 @@ import { closeAbout, openAbout, t, visibleStatus, visibleVersion } from './steps
  * The Windows update test, positive path (Phase 31, task 31.7; docs/DECISIONS.md "Phase 31"): the installed test app is offered the next
  * version by `updater:serve`, takes it the way a person does (About, Download Update), comes back by itself as the new version, and has
  * lost nothing. It is started by `npm run test:desktop-update`, which has installed the older app, started it with the debugging port
- * (the test build's window config opens it), and is serving the newer one. It reads the two traces and uninstalls afterwards.
+ * (the test build's window config opens it), and is serving the newer one. It uninstalls afterwards.
  *
  * Not asserted: how long the window is gone, and whether the installer comes to the front. A runner has no user; those stay the owner's
  * rounds on a real desktop.

@@ -3,8 +3,8 @@ import { compareVersions, keyIdOfPublicKey } from './updateManifest.js'
 
 /**
  * The rules of the Windows update test (Phase 31, task 31.7; docs/DECISIONS.md "Phase 31"), apart from the driver that installs the
- * app and clicks in it. Nothing here touches the machine: the driver hands in file names, environment and the text of two traces, so
- * the rules can be tested on any system and applied on a Windows one.
+ * app and clicks in it. Nothing here touches the machine: the driver hands in file names, environment and listings, so the rules can
+ * be tested on any system and applied on a Windows one.
  */
 
 /** The test product of `tauri.updater-test.conf.json`: its own name and identifier, so it never meets a real Listulator install. */
@@ -41,105 +41,6 @@ export function testAppPaths(env: Record<string, string | undefined>): { install
   if (!roaming) throw new Error('APPDATA is not set: this test runs on Windows')
 
   return { installDir: win32.join(local, PRODUCT_NAME), dataDir: win32.join(roaming, IDENTIFIER), webviewDir: win32.join(local, IDENTIFIER) }
-}
-
-/** What is wrong with the two files the installer's hooks write; empty when the installer ran as the updater runs it and finished. */
-export function checkInstallerTrace(start: string | undefined, end: string | undefined): string[] {
-  const problems: string[] = []
-  if (start === undefined) problems.push('update-installer-trace.txt is missing: the installer hook did not run, or the data folder was not there')
-  else if (!start.includes('hook=preinstall passive=1 update=1')) problems.push('update-installer-trace.txt does not say hook=preinstall passive=1 update=1: the installer was not run as an update')
-  if (end === undefined) problems.push('update-installer-trace-end.txt is missing: the installer never put the files in place')
-
-  return problems
-}
-
-/**
- * What is wrong with the app's `updateTrace` (the JSON the update trace keeps in preferences.json) after the update from `update.from` to
- * `update.to`; empty when it is right. The new version marks its first start as `new-app-start` coming `from <the old version>`: a fresh
- * install marks its first start too (from "unknown"), so only that exact mark says the update happened.
- */
-export function checkUpdateTrace(raw: string | undefined, update: { from: string; to: string }): string[] {
-  let entries: { step?: unknown; version?: unknown; detail?: unknown }[]
-  try {
-    const parsed = JSON.parse(raw ?? '') as { entries?: typeof entries }
-    if (!Array.isArray(parsed.entries)) throw new Error('no entries')
-    entries = parsed.entries
-  } catch {
-    return ['updateTrace is missing or not readable in preferences.json']
-  }
-
-  const problems: string[] = []
-  if (entries.some((entry) => entry.step === 'install-timed-out')) problems.push('updateTrace has install-timed-out: the app gave up waiting for the installer')
-  const startAt = entries.findIndex((entry) => entry.step === 'new-app-start' && entry.version === update.to && entry.detail === `from ${update.from}`)
-  if (startAt < 0) {
-    problems.push(`updateTrace has no new-app-start from ${update.from} to ${update.to}: the new version never marked its first start after the update`)
-
-    return problems
-  }
-
-  // The old app's own mark (BL-154): `pressed` is written when the button is pressed, seconds before the app is ended, so a missing one is a
-  // loss the real updates show too. Nothing after it is asked for: the old app is ended right after the download, the marks go through the
-  // store plugin and its flush, and the last ones lose that race now and then (run 40905902133: a passing update with `pressed` and nothing
-  // after it; `download-finished` was missing in 1 of 3 runs before that). Asking for them would fail good updates.
-  const pressed = entries.slice(0, startAt).some((entry) => entry.step === 'pressed' && entry.version === update.from)
-  if (!pressed) problems.push(`updateTrace has no pressed from ${update.from} before the new version's first start: the old app's mark of the update was lost`)
-
-  return problems
-}
-
-const MAX_TRACE_MARKS = 40
-const MAX_INSTALLER_LINES = 20
-const STEP = /^[A-Za-z0-9%-]{1,40}$/
-const VERSION = /^[0-9A-Za-z.+-]{1,32}$/
-const FROM_DETAIL = /^from [0-9A-Za-z.+-]{1,32}$/
-const HOOK_LINE = /^[A-Za-z0-9 =._-]{1,200}$/
-
-/**
- * The app's `updateTrace` as lines for the CI log (BL-154): each mark in order with its version, the milliseconds since the first mark and
- * since the one before, and, for `new-app-start` only, which version it came from. Logs of this public repository are public, so nothing
- * else of the entry is printed (the marks of the download carry a size or a version, a future one could carry a path) and a mark whose step,
- * version or time is not what the app writes is dropped. Never throws: an unreadable trace is one line saying so.
- */
-export function describeUpdateTrace(raw: string | undefined): string[] {
-  let entries: unknown[]
-  try {
-    const parsed = JSON.parse(raw ?? '') as { entries?: unknown } | null
-    if (!Array.isArray(parsed?.entries)) throw new Error('no entries')
-    entries = parsed.entries
-  } catch {
-    return ['updateTrace is missing or not readable']
-  }
-  if (entries.length === 0) return ['updateTrace has no marks']
-
-  const lines: string[] = []
-  let first: number | undefined
-  let before: number | undefined
-  for (const candidate of entries) {
-    if (lines.length >= MAX_TRACE_MARKS) break
-    if (typeof candidate !== 'object' || candidate === null) continue
-    const { t, step, version, detail } = candidate as { t?: unknown; step?: unknown; version?: unknown; detail?: unknown }
-    if (typeof t !== 'number' || !Number.isFinite(t) || typeof step !== 'string' || !STEP.test(step)) continue
-
-    first ??= t
-    const text = [`+${Math.round(t - first)} ms (+${Math.round(t - (before ?? t))})`, step]
-    if (typeof version === 'string' && VERSION.test(version)) text.push(version)
-    if (step === 'new-app-start' && typeof detail === 'string' && FROM_DETAIL.test(detail)) text.push(detail)
-    lines.push(text.join(' '))
-    before = t
-  }
-
-  return lines.length > 0 ? lines : ['updateTrace has no readable marks']
-}
-
-/** One of the installer hooks' trace files as lines for the CI log: the plain lines the hooks write (words, numbers and = . _ -), at most 20. */
-export function describeInstallerTrace(text: string | undefined): string[] {
-  if (text === undefined) return ['(missing)']
-
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => HOOK_LINE.test(line))
-    .slice(0, MAX_INSTALLER_LINES)
 }
 
 /** The app's program among the files of its install folder: the one `.exe` that is not the uninstaller. */

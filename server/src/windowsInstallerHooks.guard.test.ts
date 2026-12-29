@@ -23,9 +23,8 @@ describe('the installer hooks', () => {
 
   const text = hooksPath === undefined ? '' : readFileSync(`${TAURI_DIR}${hooksPath}`, 'utf8')
 
-  it('define the two macros the template calls', () => {
+  it('define the macro the template calls before it installs', () => {
     expect(text).toMatch(/^!macro NSIS_HOOK_PREINSTALL$/m)
-    expect(text).toMatch(/^!macro NSIS_HOOK_POSTINSTALL$/m)
   })
 
   it('are ASCII, so the compiler reads them the same in any code page', () => {
@@ -38,13 +37,18 @@ describe('the installer hooks', () => {
     expect((text.match(/\$\{If(?:Not)?\}\s/g) ?? []).length).toBe((text.match(/\$\{EndIf\}/g) ?? []).length)
   })
 
-  it('write only the two trace files, and only where the app data folder already is', () => {
-    const opens = text.split('\n').filter((line) => line.includes('FileOpen'))
-    expect(opens).toHaveLength(2)
-    expect(opens[0]).toContain('$APPDATA\\${BUNDLEID}\\update-installer-trace.txt')
-    expect(opens[1]).toContain('$APPDATA\\${BUNDLEID}\\update-installer-trace-end.txt')
-    // Each write sits inside the test for the folder, so a fresh install creates nothing.
-    expect((text.match(/\$\{If\} \$\{FileExists\} "\$APPDATA\\\$\{BUNDLEID\}\\\*\.\*"/g) ?? []).length).toBe(2)
+  it('raise the installer window in passive mode, and drop it back to the normal level (BL-092)', () => {
+    const calls = text.split('\n').map((line) => line.trim()).filter((line) => /^(BringToFront|System::Call)/.test(line))
+    expect(calls).toHaveLength(4)
+    expect(calls[0]).toBe('BringToFront')
+    expect(calls[1]).toContain('SetWindowPos(p $HWNDPARENT, i -1,')
+    expect(calls[2]).toContain('SetWindowPos(p $HWNDPARENT, i -2,')
+    expect(calls[3]).toContain('SetForegroundWindow(p $HWNDPARENT)')
+    expect(text).toMatch(/\$\{If\} \$PassiveMode = 1/)
+  })
+
+  it('write no file', () => {
+    expect(text).not.toMatch(/File(Open|Write)/)
   })
 
   it('delete and remove nothing', () => {
@@ -52,6 +56,6 @@ describe('the installer hooks', () => {
   })
 
   it('leave the stack as it found it: as many Pop as Push', () => {
-    expect((text.match(/^\s*Push /gm) ?? []).length).toBe((text.match(/^\s*Pop /gm) ?? []).length - (text.match(/^\s*Pop \$\{reg\}$/gm) ?? []).length)
+    expect((text.match(/^\s*Push /gm) ?? []).length).toBe((text.match(/^\s*Pop /gm) ?? []).length)
   })
 })

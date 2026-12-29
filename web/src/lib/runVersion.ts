@@ -2,9 +2,9 @@ import { APP_VERSION } from './appVersion.js'
 import { getPreferencesStore, type PreferencesStore } from './preferences/store.js'
 
 /**
- * Which version the app ran at its last start, read once per start and then replaced by this one (canvas H-017's "Updated to" toast, and
- * the update trace, BL-092). One function does the reading and the writing so the two readers cannot disagree: whoever wrote the key first
- * would hide the change from the other. It stays when the trace goes (BL-093); the key is `lastRunVersion` in `preferences.json`.
+ * Which version the app ran at its last start, read once per start and then replaced by this one (canvas H-017's "Updated to" toast). One
+ * function does the reading and the writing, so a second reader cannot hide the change from the first by writing the key before it reads.
+ * The key is `lastRunVersion` in `preferences.json`.
  */
 const LAST_RUN_KEY = 'lastRunVersion'
 

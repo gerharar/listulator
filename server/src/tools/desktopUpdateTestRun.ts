@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkInstallerTrace, checkUpdateTrace, compareInstall, describeInstallerTrace, describeUpdateTrace, embeddedPubkeys, findAppExe, leftoverKeyFiles, NEGATIVE_CASES, parseRepeats, parseRunArguments, pickInstallers, runRepeated, servedFiles, testAppPaths, type FileState, type UpdateOutcome } from './desktopUpdateTest.js'
+import { compareInstall, embeddedPubkeys, findAppExe, leftoverKeyFiles, NEGATIVE_CASES, parseRepeats, parseRunArguments, pickInstallers, runRepeated, servedFiles, testAppPaths, type FileState, type UpdateOutcome } from './desktopUpdateTest.js'
 import { isRunDirectly } from './runDirectly.js'
 import { DEFAULT_PORT, startUpdaterServer } from './updaterServe.js'
 import { buildWindowsKitScenarios } from './updaterTestKit.js'
@@ -16,8 +16,7 @@ import { buildWindowsKitScenarios } from './updaterTestKit.js'
  * "Updater test (Windows)": the two test installers, the newer one's `.sig`, and `latest.json`.
  *
  * It installs the older test app silently, starts it (the test build opens WebView2's debugging port), serves the folder on
- * 127.0.0.1:8099, runs `web/e2e-desktop/update.spec.ts` against the app, then reads the two traces the update leaves, and always stops
- * the app, uninstalls it and removes its data. It only ever touches the TEST product (its own folder and identifier, `testAppPaths`),
+ * 127.0.0.1:8099, runs `web/e2e-desktop/update.spec.ts` against the app, and always stops the app, uninstalls it and removes its data. It only ever touches the TEST product (its own folder and identifier, `testAppPaths`),
  * and refuses to start if any of that is already on the machine: a leftover is never reused and a real Listulator is never in its way.
  */
 
@@ -56,17 +55,6 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 function read(path: string): string | undefined {
   try {
     return readFileSync(path, 'utf8')
-  } catch {
-    return undefined
-  }
-}
-
-/** The app's `updateTrace`, which the update trace keeps as a JSON string in preferences.json (a plain `{ key: value }` file). */
-function updateTraceOf(preferencesText: string | undefined): string | undefined {
-  try {
-    const value = (JSON.parse(preferencesText ?? '') as Record<string, unknown>)['updateTrace']
-
-    return typeof value === 'string' ? value : undefined
   } catch {
     return undefined
   }
@@ -128,7 +116,7 @@ export async function run(args: readonly string[], deps: RunDeps): Promise<numbe
   )
 }
 
-/** One run of the update test on a clean machine: install the older app, (the negative cases,) the real update, the traces, clean up. */
+/** One run of the update test on a clean machine: install the older app, (the negative cases,) the real update, clean up. */
 async function runOnce(folder: string, deps: RunDeps, updateOnly: boolean): Promise<UpdateOutcome> {
   const { log } = deps
   // The test runs after the workflow has deleted its key. If the key is still there, something is wrong with the order: do not run.
@@ -197,6 +185,8 @@ async function runOnce(folder: string, deps: RunDeps, updateOnly: boolean): Prom
     await new Promise((done) => stopping.close(done))
   }
   const failures: string[] = []
+  // The hang of BL-116: the update failed and the installed files are as they were, so the installer never replaced them.
+  let hung = false
   let cleaned = false
   // Stops the app first (the debugging port goes with it), then the server, then the install. Runs once, whether the test ended or was interrupted.
   const stopEverything = async (): Promise<void> => {
@@ -283,7 +273,11 @@ async function runOnce(folder: string, deps: RunDeps, updateOnly: boolean): Prom
 
       // The real update, last: it changes the installed version.
       await serve(served)
-      if ((await runSpec('update.spec.ts')) !== 0) failures.push('update: the app did not take the offered update')
+      const beforeUpdate = snapshotInstall(paths.installDir)
+      if ((await runSpec('update.spec.ts')) !== 0) {
+        failures.push('update: the app did not take the offered update')
+        hung = compareInstall(beforeUpdate, snapshotInstall(paths.installDir)).length === 0
+      }
     }
   } catch (error) {
     failures.push(error instanceof Error ? error.message : String(error))
@@ -296,27 +290,12 @@ async function runOnce(folder: string, deps: RunDeps, updateOnly: boolean): Prom
   }
   for (const failure of failures) log(`FAILED: ${failure}`)
 
-  // The traces are read before the data is removed, and judged even when the spec failed: they say why.
-  const installerStart = read(join(paths.dataDir, 'update-installer-trace.txt'))
-  const installerEnd = read(join(paths.dataDir, 'update-installer-trace-end.txt'))
-  const updateTrace = updateTraceOf(read(join(paths.dataDir, 'preferences.json')))
-  const problems = [...checkInstallerTrace(installerStart, installerEnd), ...checkUpdateTrace(updateTrace, { from: installers.from.version, to: installers.to.version })]
-  for (const problem of problems) log(`TRACE: ${problem}`)
-
-  // What the update left, for whoever reads the log (BL-154): the old app's marks, the new app's, and the installer's two files. Only the
-  // fields `describeUpdateTrace` and `describeInstallerTrace` allow: the log of a public repository is public. It judges nothing.
-  for (const line of describeUpdateTrace(updateTrace)) log(`TRACE-DUMP: ${line}`)
-  for (const line of describeInstallerTrace(installerStart)) log(`INSTALLER-TRACE: ${line}`)
-  for (const line of describeInstallerTrace(installerEnd)) log(`INSTALLER-TRACE-END: ${line}`)
-
   // The uninstaller copies itself and returns at once: give it a moment, then take away what is left of the TEST product.
   for (let tries = 0; tries < 30 && existsSync(join(paths.installDir, 'uninstall.exe')); tries++) await wait(1_000)
   for (const path of [paths.installDir, paths.dataDir, paths.webviewDir]) rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
 
-  const ok = failures.length === 0 && problems.length === 0
+  const ok = failures.length === 0
   log(ok ? 'The update test passed.' : 'The update test FAILED.')
-  // The hang of BL-116: the update itself failed and the installer never ran (its first trace file was never written).
-  const hung = failures.some((failure) => failure.startsWith('update: ')) && installerStart === undefined
 
   return ok ? 'passed' : hung ? 'hung' : 'failed'
 }
