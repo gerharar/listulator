@@ -54,10 +54,11 @@ html.theme-moebius .q-desc-toggle svg path {
 
 /*
  * Selected text is ink on plate A, with the ground round the letters off: that ground is painted over the selection, and on a light skin left white words on
- * cream (BL-285). The colours are set here, as WebKit may draw no ground of its own once `::selection` is styled.
+ * cream (BL-285). The colours are set here, as WebKit may draw no ground of its own once `::selection` is styled. 99% because WebKit turns a fully opaque
+ * selection colour into a see-through one, which darkens it on a dark ground (BL-287: 2.6:1 on Stasis).
  */
 html.theme-moebius ::selection {
-  background: var(--mb-plateA);
+  background: color-mix(in srgb, var(--mb-plateA) 99%, transparent);
   color: var(--mb-ink);
   text-shadow: none;
   -webkit-text-stroke-color: transparent;

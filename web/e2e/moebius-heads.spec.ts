@@ -150,3 +150,9 @@ test('the selection rule takes the outline off by both names, the second for Web
   expect(rule).toContain('-webkit-text-stroke-color: transparent;')
   expect(rule).toMatch(/\n {2}stroke-color: transparent;/)
 })
+
+// WebKit darkens a fully opaque selection colour on a dark ground, and leaves alone one with some transparency (BL-287, design's M-007).
+test('the selection colour is plate A at 99%, so WebKit does not darken it (BL-287)', () => {
+  const css = readFileSync(new URL('../src/styles/theme/moebius-heads.css', import.meta.url), 'utf8')
+  expect(/html\.theme-moebius ::selection \{[^}]*\}/.exec(css)![0]).toContain('background: color-mix(in srgb, var(--mb-plateA) 99%, transparent);')
+})
