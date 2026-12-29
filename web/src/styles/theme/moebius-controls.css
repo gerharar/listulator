@@ -60,8 +60,11 @@ html.theme-moebius .q-done[aria-checked='mixed'] > span::after {
   background: var(--c-check-mark);
 }
 
-/* A box under the pointer takes the wash (M-008: everything that reacts does), the 26px square a row's icons have (Button.css): a 3px rim round the 20px box. */
-html.theme-moebius .q-done:where(:not(:disabled)):hover {
+/*
+ * A group head's box under the pointer takes the wash, the 26px square a row's icons have (Button.css): a 3px rim round the 20px box. An item row's box does not (M-008): a click there does what the row does,
+ * so only the row lights.
+ */
+html.theme-moebius .q-group .q-done:where(:not(:disabled)):hover {
   color: var(--c-icon-hover);
   background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)) center / 26px 26px no-repeat;
 }

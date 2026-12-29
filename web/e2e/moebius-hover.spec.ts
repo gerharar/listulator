@@ -20,7 +20,7 @@ async function open(page: Page, skin: string) {
 }
 
 for (const skin of ['moebius-01', 'moebius-12']) {
-  test(`${skin}: the skin button and every checkbox answer the pointer`, async ({ page }) => {
+  test(`${skin}: the skin button, a group’s box and a setting’s box answer the pointer`, async ({ page }) => {
     const id = await open(page, skin)
     try {
       // The skin button washes as the icon button beside it does: a wash in the window's light ink does not show on the header's paper.
@@ -30,13 +30,13 @@ for (const skin of ['moebius-01', 'moebius-12']) {
         return button.evaluate((element) => getComputedStyle(element).backgroundColor)
       }
       expect(await wash(page.locator('.q-skin-btn')), 'the skin button').toBe(await wash(page.locator('.q-appheader .q-icon-btn').first()))
-      // The box's own cell, so that the row's wash does not count for the box's.
-      for (const [name, box] of [['an item’s box', page.locator('.q-item .q-done')], ['a group’s box', page.locator('.q-group .q-done')]] as const) {
-        const cell = box.first()
+      // M-008: a box lights on its own only where it does something of its own. A group head's marks the group; an item row's does what the row does.
+      // The box's own cell, against the pointer elsewhere on its row, so that the row's own wash does not count for the box's.
+      for (const [name, cell, lights] of [['a group’s box', page.locator('.q-group .q-done').first(), true], ['an item’s box', page.locator('.q-item .q-done').first(), false]] as const) {
         await cell.locator('..').hover()
         const beside = await cell.screenshot()
         await cell.hover()
-        expect(!(await cell.screenshot()).equals(beside), name).toBe(true)
+        expect((await cell.screenshot()).equals(beside), name).toBe(!lights)
       }
       await page.getByRole('button', { name: 'Settings' }).click()
       const row = page.locator('.q-settings-check').first()
