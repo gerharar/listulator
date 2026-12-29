@@ -9,6 +9,7 @@ import {
   deleteList,
   deleteListItem,
   findList,
+  findDismissals,
   findListItem,
   findListItems,
   findListSnapshot,
@@ -357,6 +358,21 @@ describe('catalog repository', () => {
     await updateList(harness.db, ownerId, list.id, { title: 'Renamed' })
 
     expect((await findListItem(harness.db, ownerId, list.id, item!.id))?.group).toBe('Season 1')
+  })
+
+  it('remembers the old title of a renamed item that has no source id, so a check does not add it again (72.4i)', async () => {
+    const list = await createList(harness.db, ownerId, { title: 'A', mediaType: 'movie' })
+    const plain = (await createListItem(harness.db, ownerId, list.id, { title: 'Old', source: 'import', timeToConsumeMinutes: 1, timeToConsumeIsEstimated: false }))!
+    const known = (await createListItem(harness.db, ownerId, list.id, { title: 'Film', externalRef: 'movie:1', source: 'import', timeToConsumeMinutes: 1, timeToConsumeIsEstimated: false }))!
+    const titles = async () => (await findDismissals(harness.db, ownerId, list.id)).map((row) => row.titleKey)
+
+    await updateListItem(harness.db, ownerId, list.id, known.id, { title: 'Film, renamed' })
+    await updateListItem(harness.db, ownerId, list.id, plain.id, { year: 1990 })
+    await updateListItem(harness.db, ownerId, list.id, plain.id, { title: ' OLD ' })
+    expect(await titles()).toEqual([])
+
+    await updateListItem(harness.db, ownerId, list.id, plain.id, { title: 'New' })
+    expect(await titles()).toEqual(['old'])
   })
 })
 

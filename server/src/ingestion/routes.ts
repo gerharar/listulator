@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify'
-import { dismissalTitleKey, type ItemSource } from '../db/schema.js'
+import type { ItemSource } from '../db/schema.js'
+import { newFromSource } from '../catalog/newFromSource.js'
 import { getCurrentUser } from '../auth/currentUser.js'
 import { MAX_ITEM_TAGS } from '../catalog/facets.js'
 import {
@@ -597,29 +598,11 @@ export const ingestionRoutes: FastifyPluginAsync<IngestionRoutesOptions> = async
       const upstreamItems = upstream.items
       const existing = (await findListItems(db, user.id, listId)) ?? []
 
-      // Matched on the upstream id where there is one, and on title otherwise:
-      // Wikipedia events and Open Library works carry no stable id.
-      const knownRefs = new Set(existing.map((item) => item.externalRef).filter(Boolean))
-      const knownTitles = new Set(existing.map((item) => dismissalTitleKey(item.title)))
-
-      // Things deleted by hand, which a refresh must not keep offering back —
-      // otherwise pruning an import never sticks. Ticking the box ignores
-      // them, which is both the undo for an accidental delete and the way out
-      // if a shared title over-suppressed something.
+      // Things deleted by hand (or renamed away) a refresh must not keep offering back — otherwise pruning an import
+      // never sticks. Ticking the box ignores them, which is both the undo for an accidental delete and the way out
+      // if a shared title over-suppressed something. The rule itself is `newFromSource`.
       const stored = await findDismissals(db, user.id, listId)
-      const dismissed = request.body?.includeDismissed ? [] : stored
-      const dismissedRefs = new Set(dismissed.map((item) => item.externalRef).filter(Boolean))
-      const dismissedTitles = new Set(dismissed.map((item) => item.titleKey))
-
-      const newItems = upstreamItems.filter((candidate) => {
-        const titleKey = dismissalTitleKey(candidate.title)
-
-        if (candidate.externalRef && knownRefs.has(candidate.externalRef)) return false
-        if (knownTitles.has(titleKey)) return false
-        if (candidate.externalRef && dismissedRefs.has(candidate.externalRef)) return false
-
-        return !dismissedTitles.has(titleKey)
-      })
+      const newItems = newFromSource(upstreamItems, existing, request.body?.includeDismissed ? [] : stored, list.externalRef)
 
       return {
         newItems,

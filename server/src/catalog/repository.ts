@@ -599,6 +599,15 @@ export async function updateListItem(
   // Tags as stored (U5): trimmed, one spelling each, none as null; absent leaves them alone.
   const tags = patch.tags === undefined ? {} : { tags: normalizeItemTags(patch.tags) }
 
+  // A source that gives no id is matched by title, so a check would call the old title new and add it again: a rename
+  // records it as deleted (H-062, 72.4i). Before the write: a record for a title still there hides nothing.
+  if (patch.title !== undefined) {
+    const before = await findListItem(db, userId, listId, itemId)
+    if (before && !before.externalRef && dismissalTitleKey(before.title) !== dismissalTitleKey(patch.title)) {
+      await db.insert(dismissedItems).values({ listId, titleKey: dismissalTitleKey(before.title) }).run()
+    }
+  }
+
   return await db
     .update(listItems)
     .set({ ...rest, ...yearFields, ...noteFields, ...group, ...tags, updatedAt: new Date() })
