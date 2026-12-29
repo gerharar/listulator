@@ -133,9 +133,39 @@ describe('the committed moebius-tokens.css (70.1)', () => {
     expect(readFileSync(MOEBIUS_OUTPUT_PATH, 'utf8')).toBe(`${generateMoebiusTokenCss(tokens)}\n`)
   })
 
+  it('draws what is chosen in its own colour, stronger than the tile under the pointer, with words that still read (BL-286, M-008)', () => {
+    const roles = customProperties(css)
+    expect(roles.get('--c-selected-ground')).toEqual(['var(--mb-selected)'])
+    expect(roles.get('--selected')).toEqual(['var(--mb-selected)'])
+    expect(roles.get('--c-pick-ground')).toEqual(['var(--mb-hover)'])
+
+    const channels = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16))
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    }
+    const contrast = (a: number[], b: number[]) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+      return (hi! + 0.05) / (lo! + 0.05)
+    }
+    for (const skin of SKINS) {
+      const block = customProperties(skinBlock(skin))
+      const colour = (name: string): string => {
+        const value = block.get(`--mb-${name}`)![0]!
+        const alias = /^var\(--mb-(\w+)\)$/.exec(value)?.[1]
+        return alias ? colour(alias) : value
+      }
+      const [chosen, words] = [channels(colour('selected')), channels(colour('text'))]
+      const washed = chosen.map((c, i) => c * 0.82 + words[i]! * 0.18)
+      expect(colour('selected'), skin).not.toBe(colour('hover'))
+      expect(contrast(words, chosen), `${skin} at rest`).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(words, washed), `${skin} under the pointer`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it('has thirteen skins with the same colours, each a solid #rrggbb or another of the skin’s', () => {
     const names = [...customProperties(skinBlock(SKINS[0]!)).keys()]
-    expect(names).toHaveLength(17)
+    expect(names).toHaveLength(18)
     for (const skin of SKINS) {
       const block = customProperties(skinBlock(skin))
       expect([...block.keys()], skin).toEqual(names)

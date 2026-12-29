@@ -58,6 +58,29 @@ test('a list: rows of 46px with 2px dividers, 2px edges on every control, a keye
   await page.request.delete(`/api/lists/${id}`)
 })
 
+test('what is chosen, Hide Done when on and the current skin, stands on the skin’s own tint (BL-286)', async ({ page }, info) => {
+  const id = await seed(page, `Chosen ${info.testId}`)
+  try {
+    for (const skin of ['moebius-01', 'moebius-04']) {
+      await open(page, skin)
+      await page.locator('.q-home-row', { hasText: info.testId }).click()
+      const hide = page.locator('.q-hide-done')
+      if ((await hide.getAttribute('aria-pressed')) !== 'true') await hide.click()
+      await page.mouse.move(0, 0)
+      const chosen = await colour(page, 'var(--mb-selected)')
+      expect(chosen).not.toBe(await colour(page, 'var(--mb-hover)'))
+      await expect.poll(() => style(hide, 'background-color')).toEqual([chosen])
+      await page.locator('.q-skin-btn').click()
+      const current = page.locator('.q-pop-menu button[aria-current="true"]')
+      await page.mouse.move(0, 0)
+      await expect.poll(() => style(current, 'background-color')).toEqual([chosen])
+      await page.keyboard.press('Escape')
+    }
+  } finally {
+    await page.request.delete(`/api/lists/${id}`)
+  }
+})
+
 test('the primary button is plate A with an ink keyline and an off-register offset, and turns to paper under the pointer', async ({ page }) => {
   await open(page)
   const primary = page.locator('.q-home-head .q-btn.primary')

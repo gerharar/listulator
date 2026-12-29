@@ -51,8 +51,8 @@ const WORDS: Record<string, Record<string, string>> = {
   'c-hover-quiet.ground': { '': WASH },
   'c-hover-quiet.line': { '': role('plateB') },
   'c-pick.ink': { '': 'initial' },
-  // "ground 88% + plate A 12% (the c-pick tint)": each skin has that solid colour as `hover`.
-  'c-selected.ground': { '': role('hover') },
+  // What is chosen is 29% plate A, each skin's `selected` (BL-286); `hover`, 12%, is a category tile under the pointer and nothing else.
+  'c-selected.ground': { '': role('selected') },
   'c-selected.hover': { '': 'initial' },
   'c-current.ink': { '': 'initial' },
   'c-pulse.ink': { '': 'initial' },
@@ -83,7 +83,7 @@ const PALETTE: Record<string, string> = {
   rule: 'plateB',
   ruleSolid: 'plateB',
   fill: 'ground2',
-  selected: 'hover',
+  selected: 'selected',
   barEmpty: 'ground2',
   accent: 'plateA',
   accentDeep: 'plateA',

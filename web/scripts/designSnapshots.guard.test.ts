@@ -21,11 +21,12 @@ import { TOKENS_JSON_PATH } from './generateTokens.js'
  * version `1798133922-00ec` (wording only: the progress meter's meaning, two usage lines).
  * The Moebius file, first taken on 2026-12-27 (70.1, M-003): design system `Vd5JrATgfiwdFHKQaREAhd` at version `1798285540-e91f`.
  * The Quantum file on 2026-12-27 (69.1, H-057), at version `1798308579-85b1`: the sixth skin, `light-grey`; otherwise usage lines only. The eX-Zed file has not changed.
+ * The Moebius file on 2026-12-29 (BL-286), at version `1798539231-131f`: `sNN-selected` and `c-selected` on it; `hover` is the category tile's alone.
  */
 const SNAPSHOTS = [
   { name: 'Quantum', path: TOKENS_JSON_PATH, bytes: 52_523, sha256: 'd54cd3872a047ecc34c5041cd83fe971aedc676379cf76ef4ce95b60694d2690' },
   { name: 'eX-Zed', path: EXZED_TOKENS_JSON_PATH, bytes: 39_313, sha256: '66a13cefb037db12d336151159c6437a2da2005f77c50c5ab3f31eb7f6d7002c' },
-  { name: 'Moebius', path: MOEBIUS_TOKENS_JSON_PATH, bytes: 85_604, sha256: '0eca02a982585486dd7e12b26ad50e7bd783c1437c2c13e7f9109fb41dd2e2ba' },
+  { name: 'Moebius', path: MOEBIUS_TOKENS_JSON_PATH, bytes: 88_587, sha256: '71fcfef2b500d45d4d9ee78e574ceaa69c1d395d9651a66fe1c1f3bde13191f9' },
 ] as const
 
 describe('the token snapshots are design’s files, byte for byte (62.0)', () => {

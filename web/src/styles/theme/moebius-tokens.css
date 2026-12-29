@@ -52,7 +52,7 @@ html.theme-moebius {
   --c-pick-line: var(--mb-plateA);
   --c-pick-ground: var(--mb-hover);
   --c-pick-ink: initial;
-  --c-selected-ground: var(--mb-hover);
+  --c-selected-ground: var(--mb-selected);
   --c-selected-ink: var(--mb-text);
   --c-selected-line: var(--mb-titleInk);
   --c-selected-hover: initial;
@@ -113,7 +113,7 @@ html.theme-moebius {
   --rule: var(--mb-plateB);
   --ruleSolid: var(--mb-plateB);
   --fill: var(--mb-ground2);
-  --selected: var(--mb-hover);
+  --selected: var(--mb-selected);
   --barEmpty: var(--mb-ground2);
   --accent: var(--mb-plateA);
   --accentDeep: var(--mb-plateA);
@@ -143,6 +143,7 @@ html.theme-moebius, html[data-theme="moebius-01"], html [data-theme="moebius-01"
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #3c2b11;
+  --mb-selected: #5f4319;
   --mb-overprint: #7b664b;
   --mb-tape: #f4d9a2;
   --mb-pulse: #614519;
@@ -162,6 +163,7 @@ html[data-theme="moebius-02"], html [data-theme="moebius-02"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #3c2129;
+  --mb-selected: #543c4a;
   --mb-overprint: #947152;
   --mb-tape: #e4d4be;
   --mb-pulse: #533b48;
@@ -181,6 +183,7 @@ html[data-theme="moebius-03"], html [data-theme="moebius-03"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #23320c;
+  --mb-selected: #46540f;
   --mb-overprint: #567045;
   --mb-tape: #e9eaa2;
   --mb-pulse: #44520e;
@@ -200,6 +203,7 @@ html[data-theme="moebius-04"], html [data-theme="moebius-04"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #361a0c;
+  --mb-selected: #5a3817;
   --mb-overprint: #7f7060;
   --mb-tape: #edcfa1;
   --mb-pulse: #5c3a17;
@@ -219,6 +223,7 @@ html[data-theme="moebius-05"], html [data-theme="moebius-05"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #1f2a2b;
+  --mb-selected: #45482b;
   --mb-overprint: #4f677b;
   --mb-tape: #e6d9a3;
   --mb-pulse: #474a2b;
@@ -238,6 +243,7 @@ html[data-theme="moebius-06"], html [data-theme="moebius-06"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #2b261e;
+  --mb-selected: #514b3f;
   --mb-overprint: #74674f;
   --mb-tape: #efddaf;
   --mb-pulse: #4a4539;
@@ -257,6 +263,7 @@ html[data-theme="moebius-07"], html [data-theme="moebius-07"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #0c3d3e;
+  --mb-selected: #1c5959;
   --mb-overprint: #8e754f;
   --mb-tape: #d3e6da;
   --mb-pulse: #195454;
@@ -276,6 +283,7 @@ html[data-theme="moebius-08"], html [data-theme="moebius-08"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #26191d;
+  --mb-selected: #4c1e2d;
   --mb-overprint: #5c6d60;
   --mb-tape: #e3d2c6;
   --mb-pulse: #682239;
@@ -295,6 +303,7 @@ html[data-theme="moebius-09"], html [data-theme="moebius-09"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #1d3235;
+  --mb-selected: #365052;
   --mb-overprint: #80534f;
   --mb-tape: #dae2d7;
   --mb-pulse: #2f4749;
@@ -314,6 +323,7 @@ html[data-theme="moebius-10"], html [data-theme="moebius-10"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #281f07;
+  --mb-selected: #4f3c0b;
   --mb-overprint: #545b63;
   --mb-tape: #f3d790;
   --mb-pulse: #5a440c;
@@ -333,6 +343,7 @@ html[data-theme="moebius-11"], html [data-theme="moebius-11"] {
   --mb-onB: var(--mb-ink);
   --mb-titleInk: var(--mb-plateA);
   --mb-hover: #2a1e37;
+  --mb-selected: #483b58;
   --mb-overprint: #8c6075;
   --mb-tape: #e8dbec;
   --mb-pulse: #473a56;
@@ -353,6 +364,7 @@ html[data-theme="moebius-12"], html [data-theme="moebius-12"] {
   --mb-onB: #f3e9cc;
   --mb-titleInk: #7a5a1c;
   --mb-hover: #eedfba;
+  --mb-selected: #e7d1a2;
   --mb-overprint: #4c5f56;
   --mb-tape: #e8d4a0;
   --mb-pulse: #ebd8af;
@@ -373,6 +385,7 @@ html[data-theme="moebius-13"], html [data-theme="moebius-13"] {
   --mb-onB: #f4ead2;
   --mb-titleInk: #a8461f;
   --mb-hover: #f2ddc1;
+  --mb-selected: #eecaa9;
   --mb-overprint: #566054;
   --mb-tape: #eacfa4;
   --mb-pulse: #f0d4b6;
