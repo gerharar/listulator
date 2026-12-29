@@ -552,7 +552,7 @@ describe('Home updates (task 10.22c)', () => {
     it('with the prop on, checks every eligible list once, adds what is new, says so and reads the rows again', async () => {
       setupLists([two('a', 'Alpha'), list({ id: 'b', title: 'Bravo', externalRef: null }), two('c', 'Charlie', { status: 'complete' }), two('d', 'Delta')])
       vi.mocked(api.checkForUpdates).mockImplementation(async (id) => found(id === 'a' ? 2 : 0))
-      vi.mocked(api.importItems).mockResolvedValue([])
+      vi.mocked(api.importItems).mockImplementation(async (_id, items) => items as never)
       const { updates } = await loadedUpdates()
 
       renderHome(vi.fn(), updates, undefined, true)
@@ -714,7 +714,7 @@ describe('Home updates (task 10.22c)', () => {
     it('says how many it added, and to how many lists', async () => {
       setupLists([two('a', 'Alpha'), two('b', 'Bravo')])
       vi.mocked(api.checkForUpdates).mockImplementation(async (id) => found(id === 'a' ? 2 : 3))
-      vi.mocked(api.importItems).mockResolvedValue([])
+      vi.mocked(api.importItems).mockImplementation(async (_id, items) => items as never)
       const { updates } = await loadedUpdates()
       renderHome(vi.fn(), updates)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())
@@ -778,7 +778,7 @@ describe('Home updates (task 10.22c)', () => {
         .mockResolvedValueOnce(found(1))
         .mockRejectedValueOnce(new Error('Source is down'))
         .mockResolvedValueOnce(found(3))
-      vi.mocked(api.importItems).mockResolvedValue([])
+      vi.mocked(api.importItems).mockImplementation(async (_id, items) => items as never)
       const { updates } = await loadedUpdates()
       renderHome(vi.fn(), updates)
       await waitFor(() => expect(screen.getByText('Alpha')).not.toBeNull())

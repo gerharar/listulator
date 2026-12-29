@@ -441,12 +441,24 @@ describe('the desktop builds a list at once and fills its lengths afterwards (15
       // Since 53.5b the import is ONE call of the native command: the item insert, then the forgetting of the dismissal. The process dies
       // after the first of them, so the item was inserted when it died: the dismissal must still be there, because both are undone.
       batchSpy.options = { dieAfterStatements: 1 }
-      await expect(api.importItems(list.id, [{ title: 'Film 2', externalRef: 'film:2' }], 'import', true)).rejects.toBeDefined()
+      await expect(api.importItems(list.id, [{ title: 'Film 2', externalRef: 'film:2' }], 'import')).rejects.toBeDefined()
       batchSpy.options = {}
       const found = await api.checkForUpdates(list.id)
 
       expect(found.dismissedCount).toBe(1)
       expect(found.newItems).toEqual([])
+    })
+
+    it('adds an arrival only if the list still lacks it at the moment of adding: not twice (H-062, 72.4k)', async () => {
+      const source = filmSource()
+      const { api, list } = await builtList(source)
+      source.grow('first', [1, 2, 3, 4])
+      const { newItems } = await api.checkForUpdates(list.id)
+
+      const both = await Promise.all([api.importItems(list.id, newItems, 'import', true), api.importItems(list.id, newItems, 'import', true)])
+
+      expect(both.map((created) => created.length).sort()).toEqual([0, newItems.length])
+      expect((await api.list(list.id)).items.filter((item) => item.title === 'Film 4')).toHaveLength(1)
     })
 
     it('counts the dismissed films the same when the check is told to ignore them', async () => {

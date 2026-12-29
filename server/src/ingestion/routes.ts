@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify'
 import type { ItemSource } from '../db/schema.js'
+import { addArrivals } from '../catalog/arrivals.js'
 import { newFromSource } from '../catalog/newFromSource.js'
 import { getCurrentUser } from '../auth/currentUser.js'
 import { MAX_ITEM_TAGS } from '../catalog/facets.js'
@@ -746,14 +747,17 @@ export const ingestionRoutes: FastifyPluginAsync<IngestionRoutesOptions> = async
       // their mind, so the record that they once deleted it goes with it, in the same transaction as the items: a failed import keeps
       // the record and adds nothing, and the next check does not offer them again (BL-084). Hand-typed items rarely carry years, so the
       // group order mostly keeps the order they were typed in; it is done here so every import path seeds the same way.
-      const created =
+      const arrived = request.body.arrived === true
+      const add = async (items: typeof withKnownLengths) =>
         (await createListItems(
           db,
           user.id,
           listId,
-          withKnownLengths.map((item) => ({ ...itemFromSource(item, item.timeToConsumeMinutes, fallbackMinutes), source, isNew: request.body.arrived === true })),
-          { seedGroupOrder: true, clearDismissalsFor: request.body.items },
+          items.map((item) => ({ ...itemFromSource(item, item.timeToConsumeMinutes, fallbackMinutes), source, isNew: arrived })),
+          { seedGroupOrder: true, clearDismissalsFor: items },
         )) ?? []
+      // What a check found is added only if the list still lacks it now (H-062).
+      const created = arrived ? await addArrivals(db, user.id, listId, list.externalRef ?? '', withKnownLengths, add) : await add(withKnownLengths)
 
       // Whatever is still without a length is looked up in the background, after the reply.
       if (enrichPrefixesByMediaType(mediaTypes.list()).has(list.mediaType)) startRuntimeFill(listId)

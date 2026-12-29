@@ -39,9 +39,8 @@ export function checkList(listId: string, { api, updates }: Deps): Promise<numbe
   return updates.once(listId, async () => {
     const dismissed = new Set(updates.dismissedKeys(listId))
     const items = (await api.checkForUpdates(listId, false)).newItems.filter((item) => !dismissed.has(item.externalRef ?? item.title))
-    if (items.length > 0) await api.importItems(listId, items, 'import', true)
-
-    return items.length
+    // The add asks once more what the list lacks (72.4k), so what it hands back is what really arrived.
+    return items.length > 0 ? (await api.importItems(listId, items, 'import', true)).length : 0
   })
 }
 

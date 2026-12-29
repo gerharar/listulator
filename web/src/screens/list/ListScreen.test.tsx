@@ -1249,7 +1249,7 @@ describe('ListScreen updates (task 10.25)', () => {
     it('the check icon adds what is new as arrivals, shows them as NEW, and says how many (H-062)', async () => {
       const fresh = findings(2)
       vi.mocked(api.checkForUpdates).mockResolvedValue(fresh)
-      vi.mocked(api.importItems).mockResolvedValue([])
+      vi.mocked(api.importItems).mockImplementation(async (_id, items) => items as never)
       await open(sourced())
       vi.mocked(api.list).mockResolvedValue(
         sourced({ items: [item({ id: 'a', title: 'Alpha' }), item({ id: 'd', title: 'Fresh 0', isNew: true }), item({ id: 'e', title: 'Fresh 1', isNew: true })] }),
@@ -2032,7 +2032,7 @@ describe('ListScreen order menu (task 10.22)', () => {
     it('an API list then checks for updates by itself and adds what it finds, without a word: the Reset message stays (H-062)', async () => {
       vi.mocked(api.resetPreview).mockResolvedValue(preview)
       vi.mocked(api.resetList).mockResolvedValue(result(true))
-      vi.mocked(api.importItems).mockResolvedValue([])
+      vi.mocked(api.importItems).mockImplementation(async (_id, items) => items as never)
       vi.mocked(api.checkForUpdates).mockResolvedValue({
         newItems: [{ title: 'Fresh', externalRef: 'r' }],
         upstreamCount: 3,

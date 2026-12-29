@@ -19,7 +19,15 @@ vi.mock('../../components/quantum/Toast/Toast.js', () => ({ useToast: () => ({ s
 vi.mock('../../components/quantum/LiveRegion/LiveRegion.js', () => ({ useLiveRegion: () => ({ announce }) }))
 
 const text = copy.quantum.list.updates
-const updates = { tag: 'updates' } as unknown as UpdateState
+const listeners = new Set<(listId: string, count: number) => void>()
+const updates = {
+  onAdded(listener: (listId: string, count: number) => void) {
+    listeners.add(listener)
+
+    return () => void listeners.delete(listener)
+  },
+} as unknown as UpdateState
+const arrives = (listId: string) => act(async () => listeners.forEach((listener) => listener(listId, 1)))
 
 /** The hook as ListView uses it (BL-070 slice 1): the list's own update check, the Mark all seen. */
 function setup() {
@@ -36,6 +44,7 @@ beforeEach(() => {
   announce.mockReset()
   markSeen.mockReset()
   checkList.mockReset()
+  listeners.clear()
 })
 
 afterEach(() => {
@@ -73,24 +82,22 @@ describe('checkForUpdates', () => {
     expect(refresh).not.toHaveBeenCalled()
   })
 
-  it('reads the list again after adding, then says how many arrived', async () => {
-    const { result, refresh } = setup()
+  it('says how many arrived', async () => {
+    const { result } = setup()
     checkList.mockResolvedValueOnce(3)
     await act(() => result.current.checkForUpdates())
 
-    expect(refresh).toHaveBeenCalledTimes(1)
     expect(showToast).toHaveBeenCalledWith({ text: text.appliedToast(3) })
   })
 
   it('quiet: the check after a Reset says nothing, whether it adds or not, so the Reset message and its Undo stay', async () => {
-    const { result, refresh } = setup()
+    const { result } = setup()
     checkList.mockResolvedValueOnce(0)
     await act(() => result.current.checkForUpdates({ quiet: true }))
     checkList.mockResolvedValueOnce(2)
     await act(() => result.current.checkForUpdates({ quiet: true }))
 
     expect(showToast).not.toHaveBeenCalled()
-    expect(refresh).toHaveBeenCalledTimes(1)
   })
 
   it('a failure shows the error’s own message, or the plain sentence when it is not an Error, and stops checking', async () => {
@@ -102,6 +109,29 @@ describe('checkForUpdates', () => {
 
     checkList.mockRejectedValueOnce('nope')
     await act(() => result.current.checkForUpdates())
+    expect(setError).toHaveBeenLastCalledWith(text.checkFailed)
+  })
+})
+
+describe('items added by any check (72.4k)', () => {
+  it('reads the list again when its own list got items, and not for another list', async () => {
+    const { refresh, unmount } = setup()
+
+    await arrives('L2')
+    expect(refresh).not.toHaveBeenCalled()
+    await arrives('L1')
+    expect(refresh).toHaveBeenCalledTimes(1)
+
+    unmount()
+    expect(listeners.size).toBe(0)
+  })
+
+  it('says so when the list cannot be read again', async () => {
+    const { refresh, setError } = setup()
+    refresh.mockRejectedValueOnce(new Error('offline'))
+
+    await arrives('L1')
+
     expect(setError).toHaveBeenLastCalledWith(text.checkFailed)
   })
 })

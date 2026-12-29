@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { api, type ListItem } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
 import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
@@ -25,6 +25,18 @@ export function useUpdatesCheck({ listId, updates, setError, setItems, refresh }
   const { announce } = useLiveRegion()
   const [checking, setChecking] = useState(false)
 
+  // Items can arrive from this screen's check or from the start-up one, so the list is read again from what checks share
+  // (72.4k), never from the press. The reader keeps their place: the rows are keyed, and the view holds its top row.
+  const latest = useRef(refresh)
+  latest.current = refresh
+  useEffect(
+    () =>
+      updates.onAdded((id) => {
+        if (id === listId) latest.current().catch(() => setError(text.checkFailed))
+      }),
+    [updates, listId, setError, text.checkFailed],
+  )
+
   /**
    * Asks the source what it has that the list does not and adds it, flagged NEW.
    *
@@ -37,7 +49,6 @@ export function useUpdatesCheck({ listId, updates, setError, setItems, refresh }
 
     try {
       const added = await checkList(listId, { api, updates })
-      if (added > 0) await refresh()
       if (!quiet) showToast({ text: added === 0 ? text.nothingNew : text.appliedToast(added) })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : text.checkFailed)

@@ -1788,6 +1788,32 @@ describe('checking a list for updates', () => {
     expect(byTitle.get('Two')).toEqual(['PS3', 'PC'])
   })
 
+  it('adds an arrival only if the list still lacks it at the moment of adding: not twice, and not one deleted meanwhile (H-062, 72.4k)', async () => {
+    const adapter: SearchAdapter = { isAvailable: () => true, search: async () => [], expand: async () => ({ items: [{ title: 'One', externalRef: 'game:1' }] }) }
+    harness = appWith(adapter)
+    const list = await buildList(harness)
+    const arrive = async (items: object[]) =>
+      (await harness.app.inject({ method: 'POST', url: `/api/lists/${list.id}/items/import`, payload: { items, source: 'import', arrived: true } })).json()
+    const titles = async () =>
+      (await harness.app.inject({ method: 'GET', url: `/api/lists/${list.id}` })).json().items.map((entry: { title: string }) => entry.title)
+    const two = [{ title: 'Two', externalRef: 'game:2' }]
+
+    // Two checks that both found it: it goes in once.
+    const both = await Promise.all([arrive(two), arrive(two)])
+    expect(both.map((created) => created.length).sort()).toEqual([0, 1])
+    expect(await titles()).toEqual(['One', 'Two'])
+
+    // Deleted between the finding and the adding: it stays deleted.
+    const [, second] = (await harness.app.inject({ method: 'GET', url: `/api/lists/${list.id}` })).json().items
+    await harness.app.inject({ method: 'DELETE', url: `/api/lists/${list.id}/items/${second.id}` })
+    expect(await arrive(two)).toEqual([])
+    expect(await titles()).toEqual(['One'])
+
+    // Adding it by hand is the reader changing their mind, and still works.
+    await harness.app.inject({ method: 'POST', url: `/api/lists/${list.id}/items/import`, payload: { items: two, source: 'import' } })
+    expect(await titles()).toEqual(['One', 'Two'])
+  })
+
   it('matches on upstream id, so a rename is not mistaken for a new item', async () => {
     let upstream = [{ title: 'Working Title', externalRef: 'game:1' }]
     const adapter: SearchAdapter = {

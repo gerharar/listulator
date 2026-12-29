@@ -47,6 +47,7 @@ import {
   type ListGroup as SchemaListGroup,
   type ListItem as SchemaListItem,
 } from '../../../server/src/db/schema.js'
+import { addArrivals } from '../../../server/src/catalog/arrivals.js'
 import { newFromSource } from '../../../server/src/catalog/newFromSource.js'
 import {
   canonicalPathFromExternalRef,
@@ -562,14 +563,16 @@ export function createLocalApi(): ApiClient {
       // One bulk insert (task 15.9b), in ONE call of the native command with what goes with it (53.5b; matches ingestion/routes.ts).
       // Changing your mind about a deletion: the record that you once deleted it goes in the same transaction, so a failed import
       // leaves it (BL-084).
-      const created: SchemaListItem[] =
+      const add = async (batch: typeof withKnownLengths): Promise<SchemaListItem[]> =>
         (await createListItems(
           database,
           userId,
           listId,
-          withKnownLengths.map((item) => ({ ...itemFromSource(item, item.timeToConsumeMinutes, fallbackMinutes), source, isNew: arrived })),
-          { seedGroupOrder: true, clearDismissalsFor: items },
+          batch.map((item) => ({ ...itemFromSource(item, item.timeToConsumeMinutes, fallbackMinutes), source, isNew: arrived })),
+          { seedGroupOrder: true, clearDismissalsFor: batch },
         )) ?? []
+      // What a check found is added only if the list still lacks it now (H-062).
+      const created = arrived ? await addArrivals(database, userId, listId, list.externalRef ?? '', withKnownLengths, add) : await add(withKnownLengths)
 
       // Whatever is still without a length is looked up in the background.
       if (enrichPrefixesByMediaType(await getLocalMediaTypes()).has(list.mediaType)) startRuntimeFill(listId)

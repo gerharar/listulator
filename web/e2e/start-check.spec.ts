@@ -25,7 +25,8 @@ async function open(page: Page, theme: 'quantum' | 'exzed', answers: { a: 'new' 
   await page.route('**/api/lists/*/items/import', (route) => {
     added.push(new URL(route.request().url()).pathname.split('/')[3]!)
 
-    return route.fulfill({ status: 201, json: [] })
+    // As the real one does when the list lacks all of it: what was sent is what arrived.
+    return route.fulfill({ status: 201, json: route.request().postDataJSON().items })
   })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/api/library/untracked', (route) => route.fulfill({ json: { entries: [], reachable: true } }))

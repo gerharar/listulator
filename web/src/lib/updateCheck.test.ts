@@ -34,9 +34,16 @@ async function setup() {
 }
 
 describe('checkLists', () => {
+  it('counts what was really added: the add leaves out what the list got in the meantime (72.4k)', async () => {
+    const updates = await setup()
+    const api = { checkForUpdates: vi.fn(async () => found(3)), importItems: vi.fn(async () => [{ id: 'x' }] as never) }
+
+    expect(await checkList('a', { api, updates })).toBe(1)
+  })
+
   it('looks only at lists that have a source', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     await checkLists([list('a'), list('b', null), list('c')], { api, updates })
 
@@ -45,7 +52,7 @@ describe('checkLists', () => {
 
   it('leaves out a Complete list, and checks an Ongoing one and one with no status (BL-130)', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     const summary = await checkLists(
       [list('done', 'ref:done', 'Done', 'complete'), list('going', 'ref:going', 'Going', 'ongoing'), list('unknown', 'ref:unknown', 'Unknown', null)],
@@ -58,7 +65,7 @@ describe('checkLists', () => {
 
   it('checks nothing when every list with a source is Complete (BL-130)', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     const summary = await checkLists([list('a', 'ref:a', 'A', 'complete')], { api, updates })
 
@@ -68,7 +75,7 @@ describe('checkLists', () => {
 
   it("still checks a Complete list on its own: checkList does not look at the status (BL-130)", async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     expect(await checkList('done', { api, updates })).toBe(1)
     expect(api.checkForUpdates).toHaveBeenCalledWith('done', false)
@@ -87,7 +94,7 @@ describe('checkLists', () => {
         running -= 1
         return found(0)
       }),
-      importItems: vi.fn(),
+      importItems: vi.fn(async (_id: string, items: unknown[]) => items as never),
     }
 
     await checkLists([list('a'), list('b'), list('c')], { api, updates, sourceOf: () => 'TMDB' })
@@ -113,7 +120,7 @@ describe('checkLists', () => {
 
           return found(id === 'b' ? 2 : 0)
         }),
-        importItems: vi.fn(),
+        importItems: vi.fn(async (_id: string, items: unknown[]) => items as never),
       }
 
       return { api, open, started, most: () => most }
@@ -175,7 +182,7 @@ describe('checkLists', () => {
               finish[id] = () => reject(new Error(`${id} is down`))
             }),
         ),
-        importItems: vi.fn(),
+        importItems: vi.fn(async (_id: string, items: unknown[]) => items as never),
       }
 
       const done = checkLists([list('a', 'ref:a', 'Ay'), list('b', 'ref:b', 'Bee'), list('c', 'ref:c', 'Sea')], { api, updates, sourceOf })
@@ -201,7 +208,7 @@ describe('checkLists', () => {
 
   it('adds what each list’s source has, as arrivals', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn(async () => []) }
+    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     const summary = await checkLists([list('a', 'ref:a', 'Ay')], { api, updates })
 
@@ -216,9 +223,9 @@ describe('checkLists', () => {
         if (id === 'b') throw new Error('Source is down')
         return found(1)
       }),
-      importItems: vi.fn(async (id: string) => {
+      importItems: vi.fn(async (id: string, items: unknown[]) => {
         if (id === 'c') throw new Error('disk full')
-        return []
+        return items as never
       }),
     }
 
@@ -236,7 +243,7 @@ describe('checkLists', () => {
     let release!: () => void
     const api = {
       checkForUpdates: vi.fn(() => new Promise<ReturnType<typeof found>>((resolve) => (release = () => resolve(found(0))))),
-      importItems: vi.fn(),
+      importItems: vi.fn(async (_id: string, items: unknown[]) => items as never),
     }
 
     const first = checkLists([list('a')], { api, updates })
@@ -252,7 +259,7 @@ describe('checkLists', () => {
 describe('checkList', () => {
   it('adds what is new and says how many; a second check adds nothing', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(3)), importItems: vi.fn(async () => []) }
+    const api = { checkForUpdates: vi.fn(async () => found(3)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     expect(await checkList('a', { api, updates })).toBe(3)
     api.checkForUpdates.mockResolvedValue(found(0))
@@ -262,7 +269,7 @@ describe('checkList', () => {
 
   it('two checks of one list at once add once (the list’s own and the start-up one)', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn(async () => []) }
+    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     expect(await Promise.all([checkList('a', { api, updates }), checkList('a', { api, updates })])).toEqual([2, 2])
     expect(api.importItems).toHaveBeenCalledTimes(1)
@@ -271,7 +278,7 @@ describe('checkList', () => {
   it('leaves out what was dismissed before 3.0, by the item’s reference or else its title (H-062, point 9)', async () => {
     const updates = await dismissing({ a: ['x:1', 'No ref'] })
     const items = [{ title: 'With ref', externalRef: 'x:1' }, { title: 'No ref' }, { title: 'Fresh' }]
-    const api = { checkForUpdates: vi.fn(async () => ({ ...found(0), newItems: items })), importItems: vi.fn(async () => []) }
+    const api = { checkForUpdates: vi.fn(async () => ({ ...found(0), newItems: items })), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     expect(await checkList('a', { api, updates })).toBe(1)
     expect(api.importItems).toHaveBeenCalledWith('a', [{ title: 'Fresh' }], 'import', true)
@@ -279,7 +286,7 @@ describe('checkList', () => {
 
   it('lets a failure through', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => { throw new Error('down') }), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => { throw new Error('down') }), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     await expect(checkList('a', { api, updates })).rejects.toThrow('down')
   })
@@ -288,7 +295,7 @@ describe('checkList', () => {
 describe('runStartCheck (58.6)', () => {
   it('checks the lists that have a source and are not Complete, and no other', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     await runStartCheck([list('a'), list('b', null), list('c', 'ref:c', 'C', 'complete'), list('d', 'ref:d', 'D', 'ongoing')], { api, updates })
 
@@ -297,7 +304,7 @@ describe('runStartCheck (58.6)', () => {
 
   it('adds what it finds and says what it added, to be told', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn(async () => []) }
+    const api = { checkForUpdates: vi.fn(async () => found(2)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     const summary = await runStartCheck([list('a', 'ref:a', 'Ay')], { api, updates })
 
@@ -313,7 +320,7 @@ describe('runStartCheck (58.6)', () => {
 
         return found(1)
       }),
-      importItems: vi.fn(async () => []),
+      importItems: vi.fn(async (_id: string, items: unknown[]) => items as never),
     }
 
     const summary = await runStartCheck([list('a'), list('b')], { api, updates })
@@ -322,19 +329,19 @@ describe('runStartCheck (58.6)', () => {
   })
 
   it('has nothing to say when every source fails, and does not throw when the stamp cannot be kept', async () => {
-    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn() }
+    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
     expect((await runStartCheck([list('a'), list('b')], { api: down, updates: await setup() }))?.added).toEqual([])
 
     const broken = createUpdateState({ get: async () => undefined, set: async () => Promise.reject(new Error('disk full')) })
     await broken.load()
-    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
     await expect(runStartCheck([list('a')], { api, updates: broken })).resolves.not.toBeNull()
   })
 
   it('does not start while a check is running: the explicit one wins', async () => {
     const updates = await setup()
     updates.setChecking(true)
-    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async () => found(1)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     await runStartCheck([list('a')], { api, updates })
 
@@ -355,7 +362,7 @@ describe('runStartCheck (58.6)', () => {
 
         return found(0)
       }),
-      importItems: vi.fn(),
+      importItems: vi.fn(async (_id: string, items: unknown[]) => items as never),
     }
 
     await runStartCheck([list('a'), list('b'), list('c')], { api, updates, sourceOf: () => 'TMDB' })
@@ -387,7 +394,7 @@ describe('startCheckDue (58.7)', () => {
 })
 
 describe('runStartCheck: at most once a day (58.7)', () => {
-  const ok = () => ({ checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn() })
+  const ok = () => ({ checkForUpdates: vi.fn(async () => found(0)), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) })
 
   it('two starts within 24 hours run one check', async () => {
     const updates = await setup()
@@ -421,7 +428,7 @@ describe('runStartCheck: at most once a day (58.7)', () => {
 
   it('a run in which every check failed leaves the day open', async () => {
     const updates = await setup()
-    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn() }
+    const down = { checkForUpdates: vi.fn(async () => Promise.reject(new Error('offline'))), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     await runStartCheck([list('a'), list('b')], { api: down, updates }, () => NOON)
     expect(updates.lastAuto()).toBeUndefined()
@@ -433,7 +440,7 @@ describe('runStartCheck: at most once a day (58.7)', () => {
 
   it('a run in which only some checks failed uses the day up', async () => {
     const updates = await setup()
-    const api = { checkForUpdates: vi.fn(async (id: string) => (id === 'a' ? Promise.reject(new Error('down')) : found(0))), importItems: vi.fn() }
+    const api = { checkForUpdates: vi.fn(async (id: string) => (id === 'a' ? Promise.reject(new Error('down')) : found(0))), importItems: vi.fn(async (_id: string, items: unknown[]) => items as never) }
 
     await runStartCheck([list('a'), list('b')], { api, updates }, () => NOON)
 
