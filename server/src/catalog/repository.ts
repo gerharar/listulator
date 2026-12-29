@@ -634,26 +634,30 @@ export async function deleteListItem(
 ): Promise<ItemRestore | undefined> {
   if (!(await findList(db, userId, listId))) return undefined
 
-  const deleted = await db
-    .delete(listItems)
+  // Read first, then both writes in one transaction (BL-177): an item gone but not remembered would be added back by the next check.
+  const item = await db
+    .select()
+    .from(listItems)
     .where(and(eq(listItems.id, itemId), eq(listItems.listId, listId)))
-    .returning()
-    .all()
-  const [item] = deleted
+    .get()
   if (!item) return undefined
 
-  const dismissal = await db
-    .insert(dismissedItems)
-    .values({
-      listId,
-      titleKey: dismissalTitleKey(item.title),
-      ...(item.externalRef ? { externalRef: item.externalRef } : {}),
-    })
-    .returning()
-    .get()
+  const [, [dismissal]] = await runAtomically(db, [
+    db
+      .delete(listItems)
+      .where(and(eq(listItems.id, itemId), eq(listItems.listId, listId))),
+    db
+      .insert(dismissedItems)
+      .values({
+        listId,
+        titleKey: dismissalTitleKey(item.title),
+        ...(item.externalRef ? { externalRef: item.externalRef } : {}),
+      })
+      .returning(),
+  ])
 
   // Everything needed to put it back — Undo posts this to the restore route.
-  return { item: toItemPayload(item), dismissalId: dismissal.id }
+  return { item: toItemPayload(item), dismissalId: dismissal!.id }
 }
 
 export async function findDismissals(

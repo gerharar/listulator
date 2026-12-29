@@ -9,7 +9,7 @@ import { restoreConsumed, setItemsConsumed } from './consumed.js'
 import { createMediaTypeRegistry } from '../ingestion/mediaTypes.js'
 import { dropSourceCopy, refreshSourceCopy } from './sourceCopy.js'
 import { resetToSource, sortChronologically } from './reset.js'
-import { createList as createStoredList, deleteList, findList, findListItems, reorderListItems } from './repository.js'
+import { createList as createStoredList, deleteList, deleteListItem, findList, findListItems, reorderListItems } from './repository.js'
 import { restoreItemSet, restoreList, restoreListGroup, restoreOrder } from './restore.js'
 import { deleteListGroup, findListGroups, renameListGroup, reorderListGroups } from './groups.js'
 
@@ -585,3 +585,18 @@ describe('The source copy meets the write lock (the background writers, Phase 53
     expect(snapshot(harness.db, listId)).toEqual(before)
   })
 })
+
+/** BL-177: an item gone and not remembered would be added back by the next check, which adds by itself (H-062). */
+describe('deleting one item', () => {
+  it('is all or nothing: a process that dies after the delete leaves the item and no dismissal', async () => {
+    const listId = await aList()
+    const [item] = (await findListItems(harness.db, USER, listId))!
+    const before = snapshot(harness.db, listId)
+    dieAfterWrites(harness.db, 1)
+
+    await expect(deleteListItem(harness.db, USER, listId, item!.id)).rejects.toThrow()
+
+    expect(snapshot(harness.db, listId)).toEqual(before)
+  })
+})
+
