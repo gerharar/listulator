@@ -54,7 +54,7 @@ const box = async (locator: Locator) => (await locator.boundingBox())!
 
 for (const skin of SKINS) {
   test.describe(`with the theme exzed, skin ${skin}`, () => {
-    test('the body is 24px in from the window on both sides and 24px above its bottom; a category’s words start 24px in and the pane is 16px 0 0 24px (VT1, X-055)', async ({ page }) => {
+    test('the body is 24px in from the window on both sides and 24px above its bottom; a category’s words start 24px in and the pane is 16px 4px 0 24px (VT1, X-055, X-059)', async ({ page }) => {
       await openVault(page, skin, 'ready')
       await page.locator('.q-vb-cat', { hasText: 'Books' }).click()
       await page.locator('.q-vb-row').first().waitFor()
@@ -71,10 +71,12 @@ for (const skin of SKINS) {
       expect((await box(page.locator('.q-vb-changelog'))).x - vb.x, 'the Changelog starts there too').toBe(24)
       expect(await style(page.locator('.q-vb-pane'), ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'])).toEqual({
         'padding-top': '16px',
-        'padding-right': '0px',
+        'padding-right': '4px',
         'padding-bottom': '0px',
         'padding-left': '24px',
       })
+      // X-059: the 4px is the rings' room, taken back by the margin, so nothing in the pane moves.
+      expect(await style(page.locator('.q-vb-pane'), ['margin-right'])).toEqual({ 'margin-right': '-4px' })
     })
 
     test('a count is ink2 and at least 24px from its name; on the picked row and under the pointer it takes the row’s ink (X-055)', async ({ page }) => {

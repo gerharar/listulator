@@ -126,7 +126,7 @@ test.describe('the focus ring', () => {
     'span.q-rail-grip': { outline: 'none', why: 'the rail’s own resize handle draws its focus (51.8, X-010)' },
   } as const
 
-  test('every element a keyboard reaches on Home and in a list has the 2px `acc` outline, 2px off (a group row 2px in); the exceptions are the fields (the filter input and the add row’s) and the rail grip', async ({ page }) => {
+  test('every element a keyboard reaches on Home and in a list has the 2px `acc` outline, 2px off (a group row and a jump rail entry 2px in); the exceptions are the fields (the filter input and the add row’s) and the rail grip', async ({ page }) => {
     test.setTimeout(240_000)
     const title = `Focus ring ${test.info().project.name} ${Date.now()}`
     const id = await makeList(page, title)
@@ -152,7 +152,7 @@ test.describe('the focus ring', () => {
               const css = getComputedStyle(element)
               const name = element.tagName.toLowerCase() + (element.classList.length ? `.${element.classList[0]}` : '')
 
-              return { name, width: css.outlineWidth, style: css.outlineStyle, colour: css.outlineColor, offset: css.outlineOffset, row: element.matches('.q-group, .q-item'), visible: element.matches(':focus-visible') }
+              return { name, width: css.outlineWidth, style: css.outlineStyle, colour: css.outlineColor, offset: css.outlineOffset, row: element.matches('.q-group, .q-item, .q-rail-entry'), visible: element.matches(':focus-visible') }
             })
             if (!focused || !focused.visible) continue
             const exception = EXCEPTIONS[focused.name as keyof typeof EXCEPTIONS] as { offset?: string; outline?: string } | undefined

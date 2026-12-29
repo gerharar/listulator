@@ -110,7 +110,7 @@ for (const skin of SKINS) {
     expect(await style(book, ['height', 'padding-left', 'padding-right', 'column-gap', 'font-size', 'font-weight', 'color'])).toEqual({
       height: '32px',
       'padding-left': '8px',
-      'padding-right': '16px',
+      'padding-right': '8px',
       'column-gap': '24px',
       'font-size': '16px',
       'font-weight': '400',

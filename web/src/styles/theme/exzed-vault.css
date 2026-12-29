@@ -14,10 +14,15 @@ html.theme-exzed .q-vb-body {
 html.theme-exzed .q-vb-column {
   border-right: 2px solid var(--zx-frame);
 }
-/* The words start where the lines start, 24px from the window's edge, level with the title (X-055): a row hangs 8px out to the left, so its block and its outline start at 16px. */
+/*
+ * The words start where the lines start, 24px from the window's edge, level with the title (X-055): a row hangs 8px out to the left, so its block and its outline start at 16px.
+ * The column scrolls, so it cuts what is drawn outside it, and the keyboard's ring reaches 4px out of its row (X-059): the box takes 4px more on the left and keeps 8px on the right, so the row ends before the
+ * column's rule and the ring stands 4px off it; a row scrolled to keeps the ring's room above and below.
+ */
 html.theme-exzed .q-vb-cats {
-  margin-left: -8px;
-  padding: 8px 0;
+  margin-left: -12px;
+  padding: 8px 8px 8px 4px;
+  scroll-padding-block: 8px;
 }
 /* The foot (X-016): a 2px `frame` rule across the column (its own right rule meets it), 14px 16px 16px 0 so "Changelog" starts on the categories' text edge (X-055), in `ink2` as About's version line is; the link is the family's (exzed-checkbox-links.css). */
 html.theme-exzed .q-vb-foot {
@@ -31,12 +36,12 @@ html.theme-exzed .q-vb-foot {
 html.theme-exzed .q-vb-cat {
   height: 32px;
   gap: 24px;
-  padding: 0 16px 0 8px;
+  padding: 0 8px;
   line-height: 16px;
   letter-spacing: 0;
   color: var(--zx-ink);
 }
-/* The ring stays outside the row here (BL-263): the picked row is a block in the ring's own colour, so a ring inside it would not show. How to draw it whole is still to be chosen. */
+/* The ring stays outside the row here, as round every block in the ring's own colour (X-059): the room for it is the column's, above. */
 html.theme-exzed .q-vb-cat:focus-visible {
   outline-offset: 2px;
 }
@@ -84,8 +89,10 @@ html.theme-exzed .q-vb-cat:not(.on):not(:hover) .q-vb-count {
   color: var(--zx-ink2);
 }
 
+/* The pane scrolls too: 4px more on the right, into the margin beside it, keeps the rings of its rows and of "Time" whole (X-059). */
 html.theme-exzed .q-vb-pane {
-  padding: 16px 0 0 24px;
+  margin-right: -4px;
+  padding: 16px 4px 0 24px;
 }
 html.theme-exzed .q-vb-caption {
   margin: 0 8px 8px;
