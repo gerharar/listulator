@@ -41,6 +41,30 @@ html.theme-moebius .q-picker-sub {
   -webkit-text-stroke: 9px var(--c-surface-ground);
 }
 
+/* More / Less's arrow is lettering too: the same ground around it, or it drowns in the dots (BL-285). */
+html.theme-moebius .q-desc-toggle svg {
+  overflow: visible;
+}
+html.theme-moebius .q-desc-toggle svg path {
+  stroke: var(--c-surface-ground);
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+/*
+ * Selected text is ink on plate A, with the ground round the letters off: that ground is painted over the selection, and on a light skin left white words on
+ * cream (BL-285). The colours are set here, as WebKit may draw no ground of its own once `::selection` is styled.
+ */
+html.theme-moebius ::selection {
+  background: var(--mb-plateA);
+  color: var(--mb-ink);
+  text-shadow: none;
+  -webkit-text-stroke-color: transparent;
+  /* WebKit takes the outline off a selection by this name only: design's line above does nothing there. */
+  stroke-color: transparent;
+}
+
 /*
  * A title and the progress line: the ground around the whole of it, 9 and 5px sideways and 5 and 4px up and down, so no line's ground clips the tails of the line
  * above by more than it has to. Drawn as a grid of hard text shadows: design's `drop-shadow` chain looks the same and held Chromium (WebView2) for up to

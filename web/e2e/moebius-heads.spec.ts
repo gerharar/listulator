@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 /** Task 71.1 (M-007), in both engines: a window head's halftone ramp and the lettering knocked out of it. */
@@ -92,4 +93,60 @@ test('Quantum’s head has no ramp and no knocked-out words', async ({ page }) =
     expect(await read(page, '.q-list-title', 'text-shadow')).toBe('none')
     expect(await read(page, '.q-list-description', '-webkit-text-stroke-width')).toBe('0px')
   })
+})
+
+test('More / Less’s arrow has the words’ ground around it (BL-285)', async ({ page }) => {
+  // Narrow enough that the description folds.
+  await page.setViewportSize({ width: 800, height: 600 })
+  await preferences(page, { theme: 'moebius', moebiusSkin: 'moebius-01' })
+  await withList(page, async () => {
+    const arrow = page.locator('.q-desc-toggle svg')
+    const path = arrow.locator('path, polygon').first()
+    const surface = await token(page, 'var(--c-surface-ground)')
+    expect(await arrow.evaluate((node) => getComputedStyle(node).overflow)).toBe('visible')
+    expect(await path.evaluate((node) => ['stroke', 'stroke-width', 'paint-order'].map((name) => getComputedStyle(node).getPropertyValue(name)))).toEqual([surface, '9px', expect.stringMatching(/^stroke/)])
+  })
+})
+
+/** How much of a picture of the element is the given colour: the selection is drawn by the engine, and its style cannot be read back in both. */
+async function share(page: Page, selector: string, wanted: string) {
+  const picture = (await page.locator(selector).first().screenshot()).toString('base64')
+
+  return page.evaluate(
+    async ([data, colour]) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, image.width, image.height).data
+      const target = colour!.match(/\d+/g)!.map(Number)
+      let same = 0
+      for (let at = 0; at < pixels.length; at += 4) if (target.slice(0, 3).every((value, c) => Math.abs(pixels[at + c]! - value) <= 6)) same += 1
+
+      return same / (pixels.length / 4)
+    },
+    [picture, wanted] as const,
+  )
+}
+
+for (const skin of ['moebius-01', 'moebius-12']) {
+  test(`${skin}: selected words in a head are ink on plate A, with no ground painted over the selection (BL-285)`, async ({ page, browserName }) => {
+    // A hidden WebKit paints no selection at all; it was looked at in a visible window (DECISIONS, 2026-12-29).
+    test.skip(browserName === 'webkit', 'headless WebKit draws no selection')
+    await preferences(page, { theme: 'moebius', moebiusSkin: skin })
+    await withList(page, async () => {
+      for (const words of ['.q-list-title', '.q-list-description']) {
+        const plate = await token(page, 'var(--mb-plateA)')
+        await page.locator(words).first().evaluate((node) => window.getSelection()!.selectAllChildren(node))
+        expect(await share(page, words, plate), words).toBeGreaterThan(0.4)
+        await page.evaluate(() => window.getSelection()!.removeAllRanges())
+      }
+    })
+  })
+}
+
+test('the selection rule takes the outline off by both names, the second for WebKit (BL-285)', () => {
+  const css = readFileSync(new URL('../src/styles/theme/moebius-heads.css', import.meta.url), 'utf8')
+  const rule = /html\.theme-moebius ::selection \{[^}]*\}/.exec(css)![0]
+  expect(rule).toContain('-webkit-text-stroke-color: transparent;')
+  expect(rule).toMatch(/\n  stroke-color: transparent;/)
 })
