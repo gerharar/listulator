@@ -127,3 +127,32 @@ for (const theme of ['quantum', 'exzed', 'moebius'] as const) {
   })
 }
 
+
+// X-062, in every theme: a toolbar that wraps for "8 New" is a line shorter when the button goes, and the rows stay where they are on the screen.
+for (const theme of ['quantum', 'exzed', 'moebius'] as const) {
+  test(`${theme}: the rows do not move when the button goes and the wrapped toolbar is one line shorter`, async ({ page }) => {
+    const old = ['One', 'Two', 'Three'].flatMap((group) => Array.from({ length: 30 }, (_, i) => ({ title: `${group} ${i + 1}`, group })))
+    await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
+    await withList(page, old, [{ title: 'Two new', group: 'Two' }], async ({ id, title }) => {
+      // The width at which this theme's toolbar is two lines with the button and one without.
+      await page.setViewportSize({ width: theme === 'exzed' ? 700 : 800, height: 700 })
+      await page.goto('/')
+      await page.locator('.q-home-row', { hasText: title }).click()
+      const button = page.locator('.q-next-new')
+      const bar = page.locator('.q-filterbar')
+      await expect(button).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      const tall = (await bar.boundingBox())!.height
+
+      await button.click()
+      const row = page.locator('.q-item', { hasText: 'Two new' })
+      await expect(row).toBeInViewport({ ratio: 1 })
+      const at = (await row.boundingBox())!.y
+
+      await expect.poll(() => stillNew(page, id), { timeout: 5000 }).toBe(0)
+      await expect(button).toHaveCount(0)
+      expect((await bar.boundingBox())!.height, 'the toolbar did lose a line').toBeLessThan(tall - 20)
+      expect((await row.boundingBox())!.y, 'the row is where it was').toBeCloseTo(at, 0)
+    })
+  })
+}

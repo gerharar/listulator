@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { de } from '../../locale/de.js'
 import { en } from '../../locale/en.js'
 import { ru } from '../../locale/ru.js'
-import { noteRoomFor } from './noteRoom.js'
+import { noteRoomFor, shortNoteRoomFor } from './noteRoom.js'
 
 /** H-019 revision: the count note sits in a slot as many characters wide as the longest form it takes, so it moves nothing beside it. */
 describe('noteRoomFor', () => {
@@ -25,5 +25,18 @@ describe('noteRoomFor', () => {
 
     expect(noteRoomFor(7, forms)).toBe('7 items in all')
     expect(noteRoomFor(7, { shown: () => 'abc', total: () => 'xyz' })).toBe('abc')
+  })
+})
+
+/** X-062: eX-Zed's short count, taken before its toolbar wraps. */
+describe('shortNoteRoomFor', () => {
+  it.each([
+    ['en', en.quantum.list.filter, '12 of 120'],
+    ['de', de.quantum.list.filter, '12 von 120'],
+    ['ru', ru.quantum.list.filter, '12 из 120'],
+  ])('%s drops "shown", and its slot holds the longer of the resting count and "n of n"', (_language, filter, short) => {
+    expect(filter.shownShort(12, 120)).toBe(short)
+    expect(shortNoteRoomFor(120, filter).length).toBe(Math.max(filter.total(120).length, filter.shownShort(120, 120).length))
+    expect(shortNoteRoomFor(120, filter).length).toBeLessThan(noteRoomFor(120, filter).length)
   })
 })

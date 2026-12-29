@@ -30,7 +30,15 @@ describe('chooseToolbarFit (D71)', () => {
     expect(asked).toEqual(['words', 'field', 'icons'])
   })
 
-  it('stays on icons when nothing fits: the right-hand group wraps, as a block, in CSS', () => {
-    expect(chooseToolbarFit({ fits: () => false, slack: () => 0 })).toEqual({ fit: 'icons', field: FIELD_LEAST })
+  it('shortens the count only when the icons are still not enough (X-062)', () => {
+    const asked: string[] = []
+    const choice = chooseToolbarFit({ fits: (fit) => (asked.push(fit), fit === 'short'), slack: () => 0 })
+
+    expect(choice).toEqual({ fit: 'short', field: FIELD_LEAST })
+    expect(asked).toEqual(['words', 'field', 'icons', 'short'])
+  })
+
+  it('stays on the short count when nothing fits: the right-hand group wraps, as a block, in CSS', () => {
+    expect(chooseToolbarFit({ fits: () => false, slack: () => 0 })).toEqual({ fit: 'short', field: FIELD_LEAST })
   })
 })

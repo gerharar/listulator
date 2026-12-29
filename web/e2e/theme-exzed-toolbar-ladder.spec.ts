@@ -301,3 +301,60 @@ for (const skin of ['exzed-1d', 'exzed-1l'] as const) {
     }
   })
 }
+
+/** X-062: 120 items, so the count is at its usual width; `fresh` adds 8 new ones out of view, which brings "8 New" into the toolbar. */
+async function longList(page: Page, language: keyof typeof LANGUAGES, kind: keyof typeof KINDS, fresh: boolean) {
+  const title = `zz short count ${language} ${kind} ${fresh} ${test.info().project.name} ${Date.now()}`
+  const list = await (await page.request.post('/api/lists', { data: { title, mediaType: KINDS[kind].media } })).json()
+  const items = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ ...KINDS[kind].items[i % KINDS[kind].items.length]!, title: `T ${from + i}`, group: from + i < 60 ? 'One' : 'Two' }))
+  await page.request.post(`/api/lists/${list.id}/items/import`, { data: { source: 'manual', items: items(0, fresh ? 112 : 120) } })
+  if (fresh) await page.request.post(`/api/lists/${list.id}/items/import`, { data: { source: 'manual', items: items(112, 8), arrived: true } })
+  await page.setViewportSize({ width: 1184, height: 800 })
+  await page.addInitScript(
+    (entries) => {
+      for (const [key, value] of entries as [string, string][]) localStorage.setItem(key, value)
+    },
+    Object.entries({ skin: 'dark-orange', reducedMotion: 'true', theme: 'exzed', exzedSkin: 'exzed-1d', language }),
+  )
+  await page.goto('/')
+  await page.locator('.q-home-row', { hasText: title }).click()
+  await page.locator(fresh ? '.q-next-new' : '.q-filterbar .q-hide-done').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await settled(page, 1184)
+
+  return list.id as string
+}
+
+for (const [language, kind, fresh] of [['en', 'one', true], ['de', 'one', true], ['ru', 'one', true], ['de', 'two', false]] as const) {
+  test(`X-062: at 1184 in ${language} with ${kind === 'one' ? 'one facet and "8 New"' : 'two facets'}, the short count keeps the toolbar one line, and typing changes no height`, async ({ page }) => {
+    const id = await longList(page, language, kind, fresh)
+    try {
+      const words = LANGUAGES[language].quantum.list.filter
+      const bar = page.locator('.q-filterbar')
+      const oneLine = await look(page)
+      expect(oneLine.bar.height).toBeCloseTo(oneLine.oneRow, 0)
+      // English fits with the icons alone here; German and Russian need the step after them.
+      await expect(bar).toHaveAttribute('data-fit', language === 'en' ? /^(icons|short)$/ : 'short')
+      const shortened = (await bar.getAttribute('data-fit')) === 'short'
+
+      await page.locator('.q-filter-input').fill('T 1')
+      const count = (await page.locator('.q-note-short').textContent())!
+      const [, shown, total] = /^(\d+) \D+ (\d+)$/.exec(count)!.map(Number)
+      expect(count, 'without "shown"').toBe(words.shownShort(shown!, total!))
+      await expect(page.locator('.q-note-short')).toBeVisible({ visible: shortened })
+      // The full sentence is still there to be read out, and only it.
+      await expect(page.locator('.q-note-full')).toHaveText(words.shown(shown!, total!))
+      await expect(page.locator('.q-note-short')).toHaveAttribute('aria-hidden', 'true')
+      if (shortened) expect((await page.locator('.q-note-full').boundingBox())!.width).toBeLessThanOrEqual(1)
+      expect((await look(page)).bar.height, 'typing moves nothing').toBeCloseTo(oneLine.bar.height, 0)
+
+      // Back to the full form as soon as it fits.
+      await page.setViewportSize({ width: 1920, height: 800 })
+      await expect(bar).not.toHaveAttribute('data-fit', 'short')
+      expect((await page.locator('.q-note-full').boundingBox())!.width).toBeGreaterThan(60)
+      await expect(page.locator('.q-note-short')).toBeHidden()
+    } finally {
+      await page.request.delete(`/api/lists/${id}`)
+    }
+  })
+}

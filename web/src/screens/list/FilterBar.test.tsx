@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import type { FacetGroup } from '../../../../server/src/catalog/facets.js'
 import { en } from '../../locale/en.js'
 import { FilterBar, type FilterBarProps } from './FilterBar.js'
+import { ThemeContext } from '../../components/quantum/DocumentTheme/ThemeContext.js'
 import { hoverTooltip } from '../../components/quantum/Tooltip/hoverTooltip.js'
 import { OverlayManagerProvider } from '../../components/quantum/overlay/OverlayManagerContext.js'
 
@@ -389,3 +390,27 @@ describe('FilterBar with hostile tags', () => {
   })
 })
 
+
+describe('FilterBar: the short count (X-062)', () => {
+  const short = { note: '3 of 8', noteRoom: '8 of 8' }
+
+  it('eX-Zed carries both forms, the short one hidden from a screen reader: the full sentence is what is read', () => {
+    render(
+      <ThemeContext.Provider value="exzed">
+        <OverlayManagerProvider>
+          <FilterBar text="a" onText={vi.fn()} onClear={vi.fn()} facets={[]} selection={{}} onSelect={vi.fn()} fold={null} hideDone={null} ends={null} note="3 of 8 shown" noteRoom="8 of 8 shown" short={short} />
+        </OverlayManagerProvider>
+      </ThemeContext.Provider>,
+    )
+
+    expect(screen.getByText('3 of 8 shown').getAttribute('aria-hidden')).toBeNull()
+    expect(screen.getByText('3 of 8').getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('the other themes keep the count as it was, one text and no more', () => {
+    bar({ note: '3 of 8 shown', short })
+
+    expect(screen.queryByText('3 of 8')).toBeNull()
+    expect(document.querySelector('.q-filter-note')!.childElementCount).toBe(0)
+  })
+})

@@ -60,7 +60,7 @@ import { useReducedMotion } from '../../components/quantum/Motion/MotionContext.
 import { listMark } from '../../lib/buckets.js'
 import { JumpRail, JumpRailStub, type RailEntry } from './JumpRail.js'
 import { endForKey, endRow, endScrollTop, wholeListInView, type ListEnd } from './listEnds.js'
-import { noteRoomFor } from './noteRoom.js'
+import { noteRoomFor, shortNoteRoomFor } from './noteRoom.js'
 import { useScrollEnds } from './useScrollEnds.js'
 import { useRailLayout } from './useRailLayout.js'
 import { useNarrowList, useNarrowRail } from './useNarrowList.js'
@@ -494,6 +494,13 @@ function ListView({
   const offerNew = useNewOffer(spine, unseen)
   const lastNewShown = useRef<string | null>(null)
   /** The next one after where the last press went, round to the first: its group is opened, it is brought into view and pulsed. */
+  const newCount = offerNew ? unseenShown.length : 0
+  // X-062, every theme: "8 New" coming, going or getting shorter can give the toolbar a line more or less. The list's top moves with it, so the scroll position
+  // takes up the difference and the rows stay where they are. Where the list stood is read while rendering: nothing has been redrawn yet.
+  const drawnCount = useRef(newCount)
+  const listTop = useRef<number | null>(null)
+  if (drawnCount.current !== newCount) listTop.current = spine.current?.getBoundingClientRect().top ?? null
+
   function goToNextNew() {
     const from = listOrder.findIndex((entry) => entry.id === lastNewShown.current)
     const next = unseenShown.find((entry) => listOrder.indexOf(entry) > from) ?? unseenShown[0]
@@ -780,6 +787,18 @@ function ListView({
     setPinEdge(over && body ? dropPinEdge(rowModel, over, scrolledTo.current, body.clientHeight || DEFAULT_VIEWPORT.height) : null)
   })
   useLayoutEffect(measurePin, [measurePin, moves.over?.key, moves.over?.pos, rowModel])
+
+  // X-062 (see `listTop`). The toolbar has measured itself already, a child's effect running first. From where the scroller was (`scrolledTo`), not where it is: at
+  // the end of a list the browser has moved it itself. At the very top there is nothing to take the line from, and the rows move.
+  useLayoutEffect(() => {
+    drawnCount.current = newCount
+    const before = listTop.current
+    listTop.current = null
+    const body = spine.current
+    if (before === null || !body || scrolledTo.current <= 0) return
+    const moved = body.getBoundingClientRect().top - before
+    if (moved !== 0) scrollBodyTo(scrolledTo.current + moved)
+  }, [newCount])
   const pinnedGroup = pinEdge && moves.over ? groups.find((entry) => entry.id === moves.over!.key) : undefined
 
   useLayoutEffect(() => {
@@ -1074,11 +1093,12 @@ function ListView({
           selection={filter.facets}
           onSelect={selectFacet}
           fold={groupNames.length > 1 ? { collapse: anyOpen, onToggle: foldAll } : null}
-          newItems={offerNew && unseenShown.length > 0 ? { count: unseenShown.length, onGo: goToNextNew } : null}
+          newItems={newCount > 0 ? { count: newCount, onGo: goToNextNew } : null}
           hideDone={{ on: filter.hideDone === true, onToggle: toggleHideDone }}
           ends={{ atTop: scrollEnds.atTop, atBottom: scrollEnds.atBottom, inView: wholeListInView(rowModel.total, scrollEnds.viewportHeight), onGo: goToEnd }}
           note={filtering ? text.filter.shown(shownIds.size, items.length) : text.filter.total(items.length)}
           noteRoom={noteRoomFor(items.length, text.filter)}
+          short={{ note: filtering ? text.filter.shownShort(shownIds.size, items.length) : text.filter.total(items.length), noteRoom: shortNoteRoomFor(items.length, text.filter) }}
         />
 
         {isSample && (

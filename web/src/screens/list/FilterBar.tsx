@@ -33,6 +33,8 @@ export interface FilterBarProps {
   note: string
   /** The longest form the note takes for this list ("598 of 598 shown"): the note's slot is as many characters wide, so it moves nothing (H-019). */
   noteRoom: string
+  /** X-062: the count and its slot without "shown", drawn by eX-Zed alone, when its toolbar would otherwise wrap. */
+  short?: { note: string; noteRoom: string }
 }
 
 /**
@@ -63,13 +65,15 @@ function facetOptions(facet: FacetGroup): FacetOption[] {
  * (the note says how much of the list is showing). The facets are whatever the
  * category's convention derived; this bar knows no category.
  */
-export function FilterBar({ text, onText, onClear, facets, selection, onSelect, fold, newItems = null, hideDone, ends, note, noteRoom }: FilterBarProps) {
+export function FilterBar({ text, onText, onClear, facets, selection, onSelect, fold, newItems = null, hideDone, ends, note, noteRoom, short }: FilterBarProps) {
   const t = copy.quantum.list.filter
   const inputRef = useRef<HTMLInputElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
-  // D71: eX-Zed's toolbar climbs a ladder by measuring (a shorter field, then icons for Hide Done and Collapse); Quantum's face fits and keeps its words.
-  const { fit, field } = useToolbarFit(barRef, useTheme() === 'exzed')
-  const iconsOnly = fit === 'icons'
+  // D71: eX-Zed's toolbar climbs a ladder by measuring (a shorter field, then icons for Hide Done and Collapse, then a short count); Quantum's face fits and keeps its words.
+  const exzed = useTheme() === 'exzed'
+  const { fit, field } = useToolbarFit(barRef, exzed)
+  const iconsOnly = fit === 'icons' || fit === 'short'
+  const shortNote = exzed ? short : undefined
 
   const facetProps = (facet: FacetGroup) => ({
     label: t.facetLabels[facet.label] ?? facet.label,
@@ -84,7 +88,7 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
       ref={barRef}
       className="q-filterbar"
       {...(fit === 'words' ? {} : { 'data-fit': fit })}
-      {...(fit === 'field' || fit === 'icons' ? { style: { '--q-field-w': `${field}px` } as CSSProperties } : {})}
+      {...(fit === 'words' ? {} : { style: { '--q-field-w': `${field}px` } as CSSProperties })}
     >
       {/* The room for the ✕ is the input's own right padding, so the text never shifts when it appears (H-008). */}
       <span className="q-filter-field">
@@ -124,8 +128,21 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
       {/* The right-hand group: the count, Hide Done, Collapse and the arrows. One box (in Quantum it takes no box of its own), so that if eX-Zed's bar must wrap it goes to the next line whole, never split (D71). */}
       <div className="q-filter-right">
       {/* Before the buttons, which keep to the right edge: a count that changes length moves nothing (owner, 2026-10-05). */}
-      <span className="q-filter-note" style={{ minWidth: `${noteRoom.length}ch` }}>
-        {note}
+      <span
+        className="q-filter-note"
+        style={{ minWidth: `${noteRoom.length}ch`, ...(shortNote ? { '--q-note-short-w': `${shortNote.noteRoom.length}ch` } : {}) } as CSSProperties}
+      >
+        {shortNote ? (
+          // Both forms are always there, so the ladder can try the short one; the full sentence is what a screen reader gets.
+          <>
+            <span className="q-note-full">{note}</span>
+            <span className="q-note-short" aria-hidden="true">
+              {shortNote.note}
+            </span>
+          </>
+        ) : (
+          note
+        )}
       </span>
       {newItems && (
         // Drawn as Hide Done, without an icon, in every theme (H-062); eX-Zed's ladder leaves its words.

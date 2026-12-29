@@ -12,3 +12,8 @@ interface NoteForms {
 export function noteRoomFor(total: number, forms: NoteForms): string {
   return [forms.shown(total, total), forms.total(total)].reduce((longest, form) => (form.length > longest.length ? form : longest))
 }
+
+/** X-062: eX-Zed's short count, without "shown", for when its toolbar would wrap; the slot holds the resting count or "120 of 120". */
+export function shortNoteRoomFor(total: number, forms: { shownShort: (shown: number, total: number) => string; total: (total: number) => string }): string {
+  return noteRoomFor(total, { shown: forms.shownShort, total: forms.total })
+}

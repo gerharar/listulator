@@ -965,6 +965,7 @@ export const de: Locale = {
         cleared: 'Filter geleert',
         total: (n: number): string => entries(n),
         shown: (shown: number, total: number): string => `${shown} von ${total} angezeigt`,
+        shownShort: (shown: number, total: number): string => `${shown} von ${total}`,
         /** Hide Completed (task 18.1): the button, its hint while on, and the line when nothing is left. */
         nextNew: (n: number): string => `${n} ${selectPlural(n, 'de', { one: 'neuer', other: 'neue' })}`,
         nextNewTip: 'Zum nächsten neuen Eintrag',

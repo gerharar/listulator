@@ -3,10 +3,11 @@
  * Quantum's proportional face fits and never climbs. Each step is taken only when the one before is not enough:
  *  - `words`: as drawn, the filter field 250px;
  *  - `field`: the field shrinks, by what is missing and no further than 160px, the words stay;
- *  - `icons`: the field is at 160px and Hide Done and Collapse / Expand drop their words, both at once (the word is their tooltip and accessible name).
+ *  - `icons`: the field is at 160px and Hide Done and Collapse / Expand drop their words, both at once (the word is their tooltip and accessible name);
+ *  - `short`: the count drops "shown" ("12 of 120") and takes a slot no wider than that needs (X-062).
  * If even that does not fit, the right-hand group wraps to the next line as one block (CSS, not here).
  */
-export type ToolbarFit = 'words' | 'field' | 'icons'
+export type ToolbarFit = 'words' | 'field' | 'icons' | 'short'
 
 /** The filter field's width at rest, and the least it is ever drawn at (D71: never under 160). */
 export const FIELD_MOST = 250
@@ -25,7 +26,8 @@ export interface ToolbarFitChoice {
 export function chooseToolbarFit({ fits, slack }: { fits: (fit: ToolbarFit) => boolean; slack: () => number }): ToolbarFitChoice {
   if (fits('words')) return { fit: 'words', field: FIELD_MOST }
   if (fits('field')) return { fit: 'field', field: Math.min(FIELD_MOST, FIELD_LEAST + Math.max(0, Math.floor(slack()))) }
-  fits('icons')
+  if (fits('icons')) return { fit: 'icons', field: FIELD_LEAST }
+  fits('short')
 
-  return { fit: 'icons', field: FIELD_LEAST }
+  return { fit: 'short', field: FIELD_LEAST }
 }

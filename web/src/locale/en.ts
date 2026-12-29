@@ -1089,6 +1089,8 @@ export const en = {
         cleared: 'Filter cleared',
         total: (n: number): string => `${n} ${selectPlural(n, 'en', { one: 'item', other: 'items' })}`,
         shown: (shown: number, total: number): string => `${shown} of ${total} shown`,
+        /** eX-Zed's toolbar, before it wraps (X-062). */
+        shownShort: (shown: number, total: number): string => `${shown} of ${total}`,
         /** Hide Completed (task 18.1): the button, its hint while on, and the line when nothing is left. */
         /** H-062: goes to the next new item not yet on screen. */
         nextNew: (n: number): string => `${n} New`,
