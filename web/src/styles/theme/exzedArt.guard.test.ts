@@ -25,9 +25,9 @@ const CHECKSUMS: Record<string, string> = {
   'red-bricks-cornice.png': 'b1e453e0984bc24c5cc422c431da0b9aac87c85bdf9f3897ce592c52da536c44',
   // X-056: the middle pieces of Xen's and Ikigai's scenes, seen during the hold.
   'xen-planet.png': 'e520cf461ae0f50ff8a6cb28c106569655563aead7c57259ada220329eb11def',
-  'xen-dome.png': '293420236a2b891f49226616ccc47ea924d92e7be9d107d9521c2d2a2d2903bd',
-  'xen-dish.png': '86d8d4ce28604b0d62b9c6bcf65d0d4eb3d386d6ebd3ab703aebe5f1aeba2d59',
-  'xen-rocket.png': 'ee4ffb7c61f020526a4d7eaf939360e73103141ca4bb5b568e4a7882024a4e8e',
+  'xen-dome.png': 'b768d284fa2dad08dbf98a29e3f27a2ea8466f299fbfd91bf4c2c353392493ad',
+  'xen-dish.png': 'c553168ce9ed2ba61490c7e0c79b00bdeb07e04e9791cb2d3c7ccc3617ccaf15',
+  'xen-rocket.png': 'fef40e0c22dd5c490f00f3820833264c5c38f26947ee23f91565c5d3ce4c4d2e',
   'ikigai-sea-join.png': 'b9afbf92d8499a06f4a66a17c263c11b9ccd4de592e70de2a092fb15d4037915',
   'ikigai-serpent.png': 'ff90acab788cfc528160ffe8e8aa9c52246b952188c02ccfbd9689d47caa31e1',
   'ikigai-island.png': 'b133b1426cad567b0de6325ee4d97a453096fe7230124babdad2d8f30031f7fd',
@@ -47,8 +47,8 @@ const CHECKSUMS: Record<string, string> = {
   'space-right.png': '6d03c7820a7a6fd8ce1687929cf52ed7991343b5a309deaa4f631415de925d52',
   'space-parapet.png': '9db6134a9c433f7fe50d2f9cfdf74bed5938819fa3d31868a3259647c1e25d9b',
   // The bridge tiles (50.14, design's answer 11 of 2026-11-12, design system `1794480646-542f`): the ground and the sea out to the app's box edge.
-  'space-ground-left.png': '8a3a7f4f3023485707581ea9534d3bf52c02f88a6c5d0d7c5f7e29bfa3317dfc',
-  'space-ground-right.png': 'e6260dbd636d6fff80efa25ea660101c7d930d1c527e415a1f80beaa7f590713',
+  // X-061: one ground for both sides, at rest and in the hold (`design/peek/exzed/`).
+  'space-ground.png': '8d354068910ded218545b31e9938507f6980f96a41d75ee9bf3870bd130e1561',
   'island-sea-left.png': '32a931f4f21fafcd901741610afba4e5c96c2d1a30f19a08ff7c21b3f99f76bd',
   'island-sea-right.png': '7886b333b8558dc72e93999aeb5465e79898b08ddadbfe65a580469a1a5ad73a',
   'island-shore-left.png': '2fe3cc62b9fc759ea53866c80272e7c3111aa2abad79ca5a15e3db048b2d3cad',
@@ -83,7 +83,7 @@ const FILES: Record<string, readonly string[]> = {
   'exzed-1d': ['lode-heart-6.png', 'lode-heart-8.png', 'red-bricks-cornice.png', 'red-bricks-wall.png'],
   'exzed-1a': ['blue-stones-separator.png', 'blue-stones-wall.png', 'side-stripes.png'],
   'exzed-1b': ['grey-stones-separator.png', 'grey-stones-wall.png', 'side-stripes.png'],
-  'exzed-1c': ['space-ground-left.png', 'space-ground-right.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png', 'xen-dish.png', 'xen-dome.png', 'xen-planet.png', 'xen-rocket.png'],
+  'exzed-1c': ['space-ground.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png', 'xen-dish.png', 'xen-dome.png', 'xen-planet.png', 'xen-rocket.png'],
   'exzed-1e': ['ikigai-balloon.png', 'ikigai-island.png', 'ikigai-sea-join.png', 'ikigai-serpent.png', 'island-cornice.png', 'island-sea-left.png', 'island-sea-right.png', 'island-shore-left.png', 'island-shore-right.png', 'island-waves.png', 'star-tile.png'],
   // Lotus has no art: plain paper, and a status line that is text.
   'exzed-1l': [],
@@ -290,7 +290,7 @@ describe('the skin art', () => {
     const xen = rulesFor('exzed-1c').join('\n')
     const ikigai = rulesFor('exzed-1e').join('\n')
 
-    for (const [rules, side, w, h, art] of [[xen, 'left', 80, 30, 'space-ground-left'], [xen, 'right', 80, 30, 'space-ground-right'], [ikigai, 'left', 96, 132, 'island-sea-left'], [ikigai, 'right', 96, 132, 'island-sea-right']] as const) {
+    for (const [rules, side, w, h, art] of [[xen, 'left', 244, 30, 'space-ground'], [xen, 'right', 244, 30, 'space-ground'], [ikigai, 'left', 96, 132, 'island-sea-left'], [ikigai, 'right', 96, 132, 'island-sea-right']] as const) {
       const pattern = new RegExp(`url\\('\\./art/${art}\\.png'\\) ${side === 'left' ? 'right' : 'left'} bottom / ${w}px ${h}px repeat-x`)
       expect(rules, `${art}: ${w}x${h}, repeat-x, anchored against the side art`).toMatch(pattern)
     }

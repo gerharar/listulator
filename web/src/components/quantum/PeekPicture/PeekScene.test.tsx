@@ -40,7 +40,7 @@ describe('PeekScene', () => {
     [
       'exzed-1c',
       [
-        'space-ground-right.png',
+        'space-ground.png',
         'space-left.png',
         'space-parapet.png',
         'space-right.png',

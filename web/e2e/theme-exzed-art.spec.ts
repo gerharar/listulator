@@ -257,9 +257,9 @@ for (const [width, height] of SCREENS) {
     // 16px right of it. They are over the star field and under the window.
     const left: Layer = { image: columns, x: at.layerLeft - 16 - 320, y: height - 28 - 1400, repeatX: false, repeatY: false, clip: box }
     const right: Layer = { image: png('space-right'), x: at.layerRight + 16, y: height - 28 - 1400, repeatX: false, repeatY: false, clip: box }
-    // The bridge tiles (50.14): the rubble ground, 80x30, repeated from the outer edge of each outpost out to the app's box edge, 28px up, over the stars, under the outposts.
-    const bridgeLeft: Layer = { image: png('space-ground-left'), x: at.layerLeft - 16 - 320 - 80, y: height - 28 - 30, repeatX: true, repeatY: false, clip: { left: at.boxLeft, top: height - 28 - 30, right: at.layerLeft - 16 - 320, bottom: height - 28 } }
-    const bridgeRight: Layer = { image: png('space-ground-right'), x: at.layerRight + 16 + 320, y: height - 28 - 30, repeatX: true, repeatY: false, clip: { left: at.layerRight + 16 + 320, top: height - 28 - 30, right: at.boxLeft + at.boxWidth, bottom: height - 28 } }
+    // The bridge tiles (50.14): the rubble ground, 244x30 (X-061), repeated from the outer edge of each outpost out to the app's box edge, 28px up, over the stars, under the outposts.
+    const bridgeLeft: Layer = { image: png('space-ground'), x: at.layerLeft - 16 - 320 - 244, y: height - 28 - 30, repeatX: true, repeatY: false, clip: { left: at.boxLeft, top: height - 28 - 30, right: at.layerLeft - 16 - 320, bottom: height - 28 } }
+    const bridgeRight: Layer = { image: png('space-ground'), x: at.layerRight + 16 + 320, y: height - 28 - 30, repeatX: true, repeatY: false, clip: { left: at.layerRight + 16 + 320, top: height - 28 - 30, right: at.boxLeft + at.boxWidth, bottom: height - 28 } }
     const layers = [stars, strip, bridgeLeft, bridgeRight, left, right]
     const edge = at.boxLeft + at.boxWidth
 
@@ -798,7 +798,7 @@ test('only the active skin’s pictures are requested: each skin asks for its ow
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1a' })).toEqual(['blue-stones-separator.png', 'blue-stones-wall.png', 'side-stripes.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1b' })).toEqual(['grey-stones-separator.png', 'grey-stones-wall.png', 'side-stripes.png'])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1c' })).toEqual([
-    ...['space-ground-right.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'],
+    ...['space-ground.png', 'space-left.png', 'space-parapet.png', 'space-right.png', 'star-tile.png'],
     ...['xen-dish.png', 'xen-dome.png', 'xen-planet.png', 'xen-rocket.png'],
   ])
   expect(await requested({ theme: 'exzed', exzedSkin: 'exzed-1e' })).toEqual([
@@ -821,11 +821,11 @@ test('the bridge tiles are asked for only on a screen wide enough to have a gap 
     await fresh.waitForLoadState('networkidle')
     await fresh.close()
 
-    return urls.filter((url) => /(space-ground|island-sea)-/.test(url)).map((url) => /\/art\/([^/?]+?)(?:\?.*)?$/.exec(url)![1]!).sort()
+    return urls.filter((url) => /space-ground|island-sea-/.test(url)).map((url) => /\/art\/([^/?]+?)(?:\?.*)?$/.exec(url)![1]!).sort()
   }
 
   expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1c' }, 1440), 'Xen at 1440').toEqual([])
-  expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1c' }, 2560), 'Xen at 2560').toEqual(['space-ground-left.png', 'space-ground-right.png'])
+  expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1c' }, 2560), 'Xen at 2560').toEqual(['space-ground.png'])
   expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1e' }, 1440), 'Ikigai at 1440').toEqual([])
   expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1e' }, 2560), 'Ikigai at 2560').toEqual(['island-sea-left.png', 'island-sea-right.png'])
   expect(await requestedAt({ theme: 'exzed', exzedSkin: 'exzed-1d' }, 3440), 'Lode, wide').toEqual([])
@@ -933,8 +933,8 @@ for (const [ratio, real] of Object.entries(REAL).map(([key, value]) => [Number(k
       const ground = (name: string, x: number, from: number, to: number): Layer => ({ image: png(name), x, y: up - 30 * two, repeatX: true, repeatY: false, clip: { left: from, top: up - 30 * two, right: to, bottom: up }, scale: two })
       const left = art('space-left', inner.left)
       const right = art('space-right', WINDOW.right + 16)
-      const groundLeft = ground('space-ground-left', inner.left - 80 * two, 0, inner.left)
-      const groundRight = ground('space-ground-right', inner.right, inner.right, WIDE)
+      const groundLeft = ground('space-ground', inner.left - 244 * two, 0, inner.left)
+      const groundRight = ground('space-ground', inner.right, inner.right, WIDE)
       const layers = [stars, parapet, groundLeft, groundRight, left, right]
 
       for (const [name, clip, column, bridge] of [

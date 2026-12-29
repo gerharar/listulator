@@ -217,6 +217,17 @@ async function xenScene(page: Page, width: number, height: number) {
       rocket: [rocket, stand - 296],
     },
   })
+  // X-061: the ground runs in from both outposts; the halves meet at the middle, behind the launch base.
+  const halves = await page.locator('.q-peek-scene > [data-piece="ground"]').evaluate((node) =>
+    [null, '::after'].map((which) => {
+      const style = getComputedStyle(node, which)
+      return [parseFloat(style.width), /space-ground\.png/.test(style.backgroundImage), style.backgroundPositionX]
+    }),
+  )
+  expect(halves).toEqual([
+    [mid - 320, true, '0px'],
+    [W - 320 - mid, true, '100%'],
+  ])
   await up(page)
 }
 

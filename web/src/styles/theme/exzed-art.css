@@ -177,7 +177,7 @@ html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
 /*
  * The bridge tiles (50.14, design's answer 11 of 2026-11-12): the window is 1620px, not the boards' 1872px, so the side art, which hugs the window, stops short of the app's box
  * edge on a wide screen and left bare sky at ground level. Each tile (the outer columns of the art plus their mirror, so every join is seamless) repeats along the ground from
- * the side art's outer edge out to the box edge, 28px up like the art: the rubble ground for Xen, `space-ground-left` / `-right`, 80x30. They are the `bottom` slot's own
+ * the side art's outer edge out to the box edge, 28px up like the art: the rubble ground for Xen, `space-ground`, 244x30 (X-061), one file for both sides. They are the `bottom` slot's own
  * pseudo-elements (under the side art, which is a slot above it; over the star field; the slot holds no DOM). The left one is anchored on its right edge and the right one on
  * its left, so the tile next to the art is whole and its edge column is the art's own; the tile at the box edge is cut. Asked for only on a screen wide enough to have a gap
  * (the window's gutter is more than the art and its 16px clearance). The art is at its narrowest at a factor of 0.8 (X-057, any scale from 100% up):
@@ -191,7 +191,7 @@ html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
     bottom: calc(28px * var(--zx-f4));
     width: max(0px, calc(var(--header-gutter) - 16px - 320px * var(--zx-f2)));
     height: calc(30px * var(--zx-f2));
-    background: url('./art/space-ground-left.png') right bottom / calc(80px * var(--zx-f2)) calc(30px * var(--zx-f2)) repeat-x;
+    background: url('./art/space-ground.png') right bottom / calc(244px * var(--zx-f2)) calc(30px * var(--zx-f2)) repeat-x;
   }
   html[data-theme='exzed-1c'] .q-backdrop > [data-slot='bottom']::after {
     content: '';
@@ -200,7 +200,7 @@ html[data-theme='exzed-1c'] .q-backdrop > [data-slot='sides']::after {
     bottom: calc(28px * var(--zx-f4));
     width: max(0px, calc(var(--header-gutter) - 16px - 320px * var(--zx-f2)));
     height: calc(30px * var(--zx-f2));
-    background: url('./art/space-ground-right.png') left bottom / calc(80px * var(--zx-f2)) calc(30px * var(--zx-f2)) repeat-x;
+    background: url('./art/space-ground.png') left bottom / calc(244px * var(--zx-f2)) calc(30px * var(--zx-f2)) repeat-x;
   }
 }
 
@@ -404,12 +404,22 @@ html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='parapet'] {
   height: 28px;
   background: url('./art/space-parapet.png') 0 0 / 48px 28px repeat-x;
 }
+/* X-061: the ground runs in from both outposts, and the halves meet at the middle, behind the launch base. */
 html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='ground'] {
   left: 320px;
-  right: 320px;
+  width: calc(round(down, 50cqw, 2px) - 320px);
   bottom: 28px;
   height: 30px;
-  background: url('./art/space-ground-right.png') 0 0 / 80px 30px repeat-x;
+  background: url('./art/space-ground.png') 0 0 / 244px 30px repeat-x;
+}
+html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='ground']::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: calc(100cqw - 320px - round(down, 50cqw, 2px));
+  height: 100%;
+  background: url('./art/space-ground.png') right top / 244px 30px repeat-x;
 }
 html[data-theme='exzed-1c'] .q-peek-scene > [data-piece='left'] {
   left: 0;
