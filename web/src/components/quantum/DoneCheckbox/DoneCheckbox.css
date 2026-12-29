@@ -54,3 +54,10 @@
   height: 26px;
   margin-left: -10px;
 }
+/*
+ * A group head's box marks the group, which the rest of the head does not do, so it lights on its own: the 26px square a row's icons have, in the bar's empty part (`hover` is too light in Jouhou). An item row's
+ * box does what the row does and does not light (H-060).
+ */
+.q-group .q-done:where(:not(:disabled)):hover {
+  background: linear-gradient(var(--c-meter-empty), var(--c-meter-empty)) center / 26px 26px no-repeat;
+}

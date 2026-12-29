@@ -81,6 +81,13 @@
   font-variant-numeric: inherit;
   color: var(--c-text-2-ink);
 }
+/*
+ * The browser's own darkening is hardly seen, and each engine decides whether to do it: a wash 6px round the box, from anywhere on its label (H-060). An outline and not design's shadow: WebKit draws no shadow on
+ * its own checkbox. The keyboard's ring is an outline too and stays. eX-Zed and Moebius draw their own boxes, and their rules win.
+ */
+.q-settings-check:where(:not(:has(input:disabled))):hover input:where(:not(:focus-visible)) {
+  outline: 6px solid var(--c-meter-empty);
+}
 
 .q-chip.choice.skin {
   display: flex;

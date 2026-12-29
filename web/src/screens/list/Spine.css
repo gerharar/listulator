@@ -9,6 +9,8 @@
 .q-item.in-group { padding-left: 30px; }
 /* The tint under the mouse is `data-pointer`, set from the pointer's own events (useRowHover, BL-105), not `:hover`: the Mac webview left it on rows after a drag. */
 .q-item[data-pointer], .q-item.is-hover { background: var(--c-hover-ground); }
+/* A group head opens or closes its group, so it lights too (H-060), over its own ground: a stuck head stays opaque. */
+.q-group[data-pointer] { background: linear-gradient(var(--c-hover-ground), var(--c-hover-ground)) var(--c-surface-ground); }
 .q-item:focus-visible, .q-group:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
 .q-item.is-done .title { color: var(--c-muted-ink); text-decoration: line-through; }
 .q-item.dragging, .q-group.dragging { opacity: var(--c-drag-look); cursor: grabbing; }
