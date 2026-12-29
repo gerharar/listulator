@@ -12,7 +12,6 @@ import { KeyCard } from '../KeyCard/KeyCard.js'
 import { keyNeeded, keySourceOf } from '../CategoryPicker/keyNeeded.js'
 import {
   createFromSourceInput,
-  previewPath,
   type PreviewSource,
 } from '../../../lib/preview.js'
 import { categoryLabel, copy, sourceLabel } from '../../../locale/index.js'
@@ -28,6 +27,7 @@ import { SearchResultsStop } from '../SearchResultsStop/SearchResultsStop.js'
 import { Spinner } from '../Spinner/Spinner.js'
 import { ToggleChip } from '../ToggleChip/ToggleChip.js'
 import { useLayerStack } from '../layerStack/LayerStackContext.js'
+import { previewLayer } from '../layerStack/listLayer.js'
 import { newListPath } from '../layerStack/layerPath.js'
 import { useSourceExpansions, type KnownCounts } from './useSourceExpansions.js'
 
@@ -301,12 +301,7 @@ export function SearchTab({ mediaType, onBuilt, libraryCategory, initialQuery, i
 
   /** Pushes the Preview layer over this one; Esc or the backdrop comes back here untouched. */
   function preview(result: ListSourceResult) {
-    layerStack.push({
-      id: `preview-${result.externalRef}`,
-      kind: 'preview',
-      tabLabel: () => text.previewTab(result.title),
-      content: previewPath(sourceFor(result)),
-    })
+    layerStack.push(previewLayer(sourceFor(result)))
   }
 
   async function add(result: ListSourceResult) {

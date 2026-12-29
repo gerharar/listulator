@@ -14,7 +14,7 @@ import { useLayerStack } from '../layerStack/LayerStackContext.js'
 import { StatusChip, statusChipData } from '../StatusChip/StatusChip.js'
 import { Triangle } from '../Triangle/Triangle.js'
 import { useTheme } from '../DocumentTheme/ThemeContext.js'
-import { previewPath } from '../../../lib/preview.js'
+import { previewLayer } from '../layerStack/listLayer.js'
 import { LIST_VAULT_CHANGELOG_URL } from '../../../lib/dataSources.js'
 import { browserTime, DEFAULT_SORT, nextSort, sortRows, type BrowserSort, type SortKey } from './browserRows.js'
 import { ThemedIcon } from '../PixelIcon/PixelIcon.js'
@@ -132,18 +132,15 @@ export function VaultBrowser({ mediaTypes }: VaultBrowserProps) {
 
   /** A row opens the standard List Preview over the browser; Esc or ✕ comes back here with the category and the sort as they were. Nothing is added until Add This List. */
   function preview(entry: LibraryBrowserEntry) {
-    layerStack.push({
-      id: `preview-${entry.externalRef}`,
-      kind: 'preview',
-      tabLabel: () => copy.quantum.search.previewTab(entry.title),
-      content: previewPath({
+    layerStack.push(
+      previewLayer({
         mediaType: entry.category,
         externalRef: entry.externalRef,
         title: entry.title,
         options: {},
         ...(entry.trackedListId !== undefined ? { trackedListId: entry.trackedListId } : {}),
       }),
-    })
+    )
   }
 
   /** What a key can reach in this layer: the categories, or the rows (not a category that cannot be picked). */

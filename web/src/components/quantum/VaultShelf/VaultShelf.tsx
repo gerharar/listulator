@@ -2,10 +2,9 @@ import './VaultShelf.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { LibraryEntry } from '../../../../../server/src/ingestion/customLists.js'
 import { api, type MediaType } from '../../../lib/api.js'
-import { previewPath } from '../../../lib/preview.js'
 import { pickSample, sampleSetting } from '../../../lib/onboardingConfig.js'
 import { Button } from '../Button/Button.js'
-import { untitledListLayer } from '../layerStack/listLayer.js'
+import { previewLayer, untitledListLayer } from '../layerStack/listLayer.js'
 import { VAULT_PATH } from '../layerStack/layerPath.js'
 import { categoryLabel, copy } from '../../../locale/index.js'
 import { useLayerStack } from '../layerStack/LayerStackContext.js'
@@ -82,12 +81,7 @@ export function VaultShelf({ mediaTypes, sample, random = Math.random }: VaultSh
   }
 
   function open(entry: LibraryEntry) {
-    layerStack.push({
-      id: `preview-${entry.externalRef}`,
-      kind: 'preview',
-      tabLabel: () => copy.quantum.search.previewTab(entry.title),
-      content: previewPath({ mediaType: entry.category, externalRef: entry.externalRef, title: entry.title, options: {} }),
-    })
+    layerStack.push(previewLayer({ mediaType: entry.category, externalRef: entry.externalRef, title: entry.title, options: {} }))
   }
 
   function browse() {

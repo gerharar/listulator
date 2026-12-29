@@ -19,7 +19,7 @@ import { useLayerStack } from '../layerStack/LayerStackContext.js'
 import { loadLastOpened } from '../../../lib/lastOpened.js'
 import { subscribeListsChanged } from '../../../lib/listsChanged.js'
 import { usePolling } from '../../../lib/usePolling.js'
-import { previewPath } from '../../../lib/preview.js'
+import { previewLayer } from '../layerStack/listLayer.js'
 import { getPreferencesStore } from '../../../lib/preferences/store.js'
 import { forgetDeletedListsOnce } from '../../../lib/preferences/forgetLists.js'
 import { FinalizerSheet } from '../HelperSheet/FinalizerSheet.js'
@@ -218,12 +218,7 @@ export function Home({ onMediaTypesLoaded, updateState, startupCheck = false }: 
   /** Surprise Me's This One: the same preview a search result opens, from where you are; nothing is created until Add list. */
   const previewLibraryEntry = (entry: LibraryEntry) => {
     setHelper(null)
-    layerStack.push({
-      id: `preview-${entry.externalRef}`,
-      kind: 'preview',
-      tabLabel: () => copy.quantum.search.previewTab(entry.title),
-      content: previewPath({ mediaType: entry.category, externalRef: entry.externalRef, title: entry.title, options: {} }),
-    })
+    layerStack.push(previewLayer({ mediaType: entry.category, externalRef: entry.externalRef, title: entry.title, options: {} }))
   }
 
   const openHelperList = (listId: string) => {
