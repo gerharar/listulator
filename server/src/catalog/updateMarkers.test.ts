@@ -65,39 +65,50 @@ describe('update markers', () => {
     expect(overview.find((l) => l.id === b.id)?.stats.newItems).toBe(0)
   })
 
-  describe('Mark all seen', () => {
-    it('clears every marker on the list and says how many it cleared', async () => {
+  describe('seen on screen (H-062): only the items named', () => {
+    const seen = (listId: string, itemIds: string[]) => send('POST', `/lists/${listId}/seen`, { itemIds })
+    const newOnes = async (listId: string) =>
+      (await detail(listId)).items.filter((i: { isNew: boolean }) => i.isNew).map((i: { title: string }) => i.title)
+
+    it('clears the markers of the named items and says how many it cleared', async () => {
       const list = await makeList()
-      await importItems(list.id, ['x', 'y'], { arrived: true })
+      const created = (await importItems(list.id, ['x', 'y', 'z'], { arrived: true })).json()
 
-      const seen = await send('POST', `/lists/${list.id}/seen`)
+      const response = await seen(list.id, [created[0].id, created[2].id])
 
-      expect(seen.statusCode).toBe(200)
-      expect(seen.json()).toEqual({ cleared: 2 })
-      const after = await detail(list.id)
-      expect(after.stats.newItems).toBe(0)
-      expect(after.items.every((i: { isNew: boolean }) => i.isNew === false)).toBe(true)
+      expect(response.statusCode).toBe(200)
+      expect(response.json()).toEqual({ cleared: 2 })
+      expect(await newOnes(list.id)).toEqual(['y'])
+      expect((await seen(list.id, [created[0].id])).json()).toEqual({ cleared: 0 })
     })
 
-    it('leaves other lists alone', async () => {
+    it('leaves another list’s items alone, whatever ids are sent', async () => {
       const a = await makeList('A')
       const b = await makeList('B')
-      await importItems(a.id, ['x'], { arrived: true })
-      await importItems(b.id, ['y'], { arrived: true })
+      const [other] = (await importItems(b.id, ['y'], { arrived: true })).json()
 
-      await send('POST', `/lists/${a.id}/seen`)
-
-      expect((await detail(b.id)).stats.newItems).toBe(1)
+      expect((await seen(a.id, [other.id])).json()).toEqual({ cleared: 0 })
+      expect(await newOnes(b.id)).toEqual(['y'])
     })
 
-    it('clears nothing on a list with nothing new', async () => {
+    it('needs the ids, and is 404 for a list that does not exist', async () => {
       const list = await makeList()
 
-      expect((await send('POST', `/lists/${list.id}/seen`)).json()).toEqual({ cleared: 0 })
+      expect((await send('POST', `/lists/${list.id}/seen`)).statusCode).toBe(400)
+      expect((await seen('nope', ['x'])).statusCode).toBe(404)
     })
 
-    it('is 404 for a list that does not exist', async () => {
-      expect((await send('POST', '/lists/nope/seen')).statusCode).toBe(404)
+    it('a tick clears the marker at once, one item or many, and undoing the tick does not bring it back', async () => {
+      const list = await makeList()
+      const created = (await importItems(list.id, ['x', 'y', 'z'], { arrived: true })).json()
+
+      await send('PUT', `/lists/${list.id}/items/${created[0].id}/consumed`, { consumed: true })
+      await send('PUT', `/lists/${list.id}/consumed`, { itemIds: [created[1].id], consumed: true })
+      expect(await newOnes(list.id)).toEqual(['z'])
+
+      await send('PUT', `/lists/${list.id}/items/${created[0].id}/consumed`, { consumed: false })
+      await send('PUT', `/lists/${list.id}/consumed`, { itemIds: [created[1].id], consumed: false })
+      expect(await newOnes(list.id)).toEqual(['z'])
     })
   })
 

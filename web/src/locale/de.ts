@@ -1026,11 +1026,6 @@ export const de: Locale = {
         checking: 'Suche nach Updates…',
         nothingNew: 'Keine Updates gefunden',
         appliedToast: (n: number): string => `${newEntries(n)} hinzugefügt.`,
-        newBand: (n: number): string =>
-          selectPlural(n, 'de', { one: `${n} neuer Eintrag wurde hinzugefügt`, other: `${n} neue Einträge wurden hinzugefügt` }),
-        markAllSeen: 'Alle als gesehen markieren',
-        markedSeen: 'Alle als gesehen markiert',
-        markSeenFailed: 'Sie konnten nicht als gesehen markiert werden',
       },
     },
     preview: {

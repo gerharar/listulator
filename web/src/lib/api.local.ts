@@ -580,9 +580,9 @@ export function createLocalApi(): ApiClient {
       return created.map(toListItem)
     },
 
-    markSeen: async (listId) => {
+    markSeen: async (listId, itemIds) => {
       const [database, userId] = [await getDb(), await getUserId()]
-      const cleared = await markListSeen(database, userId, listId)
+      const cleared = await markListSeen(database, userId, listId, itemIds)
       if (cleared === undefined) throw notFound()
       return { cleared }
     },

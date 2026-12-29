@@ -2,21 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { copy } from '../../locale/index.js'
-import type { ListItem } from '../../lib/api.js'
 import type { UpdateState } from '../../lib/updateState.js'
 import { useUpdatesCheck } from './useUpdatesCheck.js'
 
-const { showToast, announce, markSeen, checkList } = vi.hoisted(() => ({
+const { showToast, checkList } = vi.hoisted(() => ({
   showToast: vi.fn(),
-  announce: vi.fn(),
-  markSeen: vi.fn(),
   checkList: vi.fn(),
 }))
 
-vi.mock('../../lib/api.js', () => ({ api: { markSeen } }))
+vi.mock('../../lib/api.js', () => ({ api: { tag: 'api' } }))
 vi.mock('../../lib/updateCheck.js', () => ({ checkList }))
 vi.mock('../../components/quantum/Toast/Toast.js', () => ({ useToast: () => ({ showToast, hideToast: vi.fn() }) }))
-vi.mock('../../components/quantum/LiveRegion/LiveRegion.js', () => ({ useLiveRegion: () => ({ announce }) }))
 
 const text = copy.quantum.list.updates
 const listeners = new Set<(listId: string, count: number) => void>()
@@ -29,20 +25,17 @@ const updates = {
 } as unknown as UpdateState
 const arrives = (listId: string) => act(async () => listeners.forEach((listener) => listener(listId, 1)))
 
-/** The hook as ListView uses it (BL-070 slice 1): the list's own update check, the Mark all seen. */
+/** The hook as ListView uses it (BL-070 slice 1): the list's own update check. */
 function setup() {
   const setError = vi.fn()
-  const setItems = vi.fn()
   const refresh = vi.fn(async () => undefined)
-  const view = renderHook(() => useUpdatesCheck({ listId: 'L1', updates, setError, setItems, refresh }))
+  const view = renderHook(() => useUpdatesCheck({ listId: 'L1', updates, setError, refresh }))
 
-  return { ...view, setError, setItems, refresh }
+  return { ...view, setError, refresh }
 }
 
 beforeEach(() => {
   showToast.mockReset()
-  announce.mockReset()
-  markSeen.mockReset()
   checkList.mockReset()
   listeners.clear()
 })
@@ -64,7 +57,7 @@ describe('checkForUpdates', () => {
     })
     await waitFor(() => expect(result.current.checking).toBe(true))
     expect(setError).toHaveBeenCalledWith(null)
-    expect(checkList).toHaveBeenCalledWith('L1', { api: expect.objectContaining({ markSeen }), updates })
+    expect(checkList).toHaveBeenCalledWith('L1', { api: expect.objectContaining({ tag: 'api' }), updates })
 
     await act(async () => {
       finish(2)
@@ -133,29 +126,5 @@ describe('items added by any check (72.4k)', () => {
     await arrives('L1')
 
     expect(setError).toHaveBeenLastCalledWith(text.checkFailed)
-  })
-})
-
-describe('markAllSeen', () => {
-  it('marks the list seen on the server, clears every item’s NEW flag, and announces it', async () => {
-    const { result, setItems } = setup()
-    markSeen.mockResolvedValueOnce(undefined)
-    await act(() => result.current.markAllSeen())
-
-    expect(markSeen).toHaveBeenCalledWith('L1')
-    const update = setItems.mock.calls[0]![0] as (current: ListItem[]) => ListItem[]
-    const next = update([{ id: 'a', isNew: true }, { id: 'b', isNew: false }] as unknown as ListItem[])
-    expect(next.map((entry) => entry.isNew)).toEqual([false, false])
-    expect(announce).toHaveBeenCalledWith(text.markedSeen)
-  })
-
-  it('a failure shows the plain sentence and leaves the items alone', async () => {
-    const { result, setError, setItems } = setup()
-    markSeen.mockRejectedValueOnce(new Error('offline'))
-    await act(() => result.current.markAllSeen())
-
-    expect(setError).toHaveBeenLastCalledWith(text.markSeenFailed)
-    expect(setItems).not.toHaveBeenCalled()
-    expect(announce).not.toHaveBeenCalled()
   })
 })

@@ -338,8 +338,8 @@ describe('undo calls (task 10.19a)', () => {
   it('markSeen posts to the list and returns how many markers it cleared', async () => {
     const fetchMock = stubFetch({ cleared: 3 })
 
-    expect(await api.markSeen('L1')).toEqual({ cleared: 3 })
-    expect(fetchMock).toHaveBeenCalledWith('/api/lists/L1/seen', expect.objectContaining({ method: 'POST' }))
+    expect(await api.markSeen('L1', ['a', 'b'])).toEqual({ cleared: 3 })
+    expect(fetchMock).toHaveBeenCalledWith('/api/lists/L1/seen', expect.objectContaining({ method: 'POST', body: '{"itemIds":["a","b"]}' }))
   })
 
   it('sortList posts to the list and hands back what Undo needs; restoreOrder posts it back', async () => {

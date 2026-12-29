@@ -320,7 +320,7 @@ export interface ApiClient {
     arrived?: boolean,
   ) => Promise<ListItem[]>
   /** Mark all seen (10.17): clears the list's NEW markers; says how many it cleared. */
-  markSeen: (listId: string) => Promise<{ cleared: number }>
+  markSeen: (listId: string, itemIds: readonly string[]) => Promise<{ cleared: number }>
   tiredBoss: (currentListId: string) => Promise<{ picks: SuggestionPick[] }>
   suggest: () => Promise<{ picks: SuggestionPick[] }>
   quickie: () => Promise<{ picks: SuggestionPick[] }>
@@ -539,8 +539,8 @@ export const fetchApi: ApiClient = {
       }),
     }),
 
-  markSeen: (listId: string) =>
-    request<{ cleared: number }>(`/lists/${listId}/seen`, { method: 'POST' }),
+  markSeen: (listId: string, itemIds: readonly string[]) =>
+    request<{ cleared: number }>(`/lists/${listId}/seen`, { method: 'POST', body: JSON.stringify({ itemIds }) }),
 
   tiredBoss: (currentListId: string) =>
     request<{ picks: SuggestionPick[] }>('/suggestions/tired-boss', {

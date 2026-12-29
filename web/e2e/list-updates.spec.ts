@@ -4,7 +4,7 @@ import { q } from './fixtures.js'
 /**
  * The update flow end to end (tasks 10.25, 10.22c, H-062): opening checks nothing here; Home's ⟳ looks at every list with
  * a source and adds what is new, saying so; the list shows NEW rows; and the list's own check adds the next one. The
- * source's answers are stubbed in the browser (no network to a real source); the import and Mark all seen are real writes
+ * source's answers are stubbed in the browser (no network to a real source); the import and the seen markers are real writes
  * against the dev server, removed in a `finally`.
  */
 test('a check from Home adds what is new; the list’s own check adds the next', async ({ page }) => {
@@ -47,14 +47,14 @@ test('a check from Home adds what is new; the list’s own check adds the next',
     const saved = await (await page.request.get(`/api/lists/${list.id}`)).json()
     expect(saved.stats.newItems).toBe(2)
 
-    // In the list: NEW rows and the usual band with Mark all seen.
+    // In the list: NEW rows, seen after a second on screen; the labels stay until the list is closed (H-062).
     await row.click()
     const actions = page.locator('.q-list-actions')
     await expect(page.locator('.q-item').filter({ hasText: 'Beta' }).getByText(q.marks.newItem)).toBeVisible()
     await expect(page.locator('.q-item').filter({ hasText: 'Alpha' }).getByText(q.marks.newItem)).toBeHidden()
-    await expect(page.getByText(q.list.updates.newBand(2))).toBeVisible()
-    await page.getByRole('button', { name: q.list.updates.markAllSeen }).click()
-    await expect(page.getByText(q.marks.newItem, { exact: true })).toHaveCount(0)
+    await expect(page.locator('.q-banner')).toHaveCount(0)
+    await expect.poll(async () => (await (await page.request.get(`/api/lists/${list.id}`)).json()).stats.newItems).toBe(0)
+    await expect(page.getByText(q.marks.newItem, { exact: true })).toHaveCount(2)
 
     // The list's own check adds at once.
     answer = [{ title: 'Delta', timeToConsumeMinutes: 30 }]

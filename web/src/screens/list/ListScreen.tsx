@@ -75,6 +75,7 @@ import { useGroupActions } from './useGroupActions.js'
 import { useItemActions } from './useItemActions.js'
 import { useListActions } from './useListActions.js'
 import { useRowMoves } from './useRowMoves.js'
+import { useNewLabels, useSeenNew } from './newItems.js'
 import { useUpdatesCheck } from './useUpdatesCheck.js'
 import { ListHeader } from './ListHeader.js'
 import { useRowHover } from './useRowHover.js'
@@ -281,7 +282,6 @@ function ListView({
 }: ListViewProps) {
   const text = copy.quantum.list
   const actions = text.itemActions
-  const updatesText = text.updates
   const moreText = text.moreMenu
   const orderText = text.orderMenu
   const endsText = text.ends
@@ -303,7 +303,11 @@ function ListView({
   const [flashStep, setFlashStep] = useState<FlashStep | null>(null)
   const theme = useTheme()
   const reducedMotion = useReducedMotion()
-  const { checking, checkForUpdates, markAllSeen } = useUpdatesCheck({ listId, updates, setError, setItems, refresh })
+  const { checking, checkForUpdates } = useUpdatesCheck({ listId, updates, setError, refresh })
+  // H-062: NEW stays on a row while the list is open; the server is told as soon as the row has been on screen.
+  const newLabels = useNewLabels(items)
+  const [seenIds, setSeenIds] = useState<ReadonlySet<string>>(new Set())
+  const unseen = useMemo(() => new Set([...newLabels].filter((id) => !seenIds.has(id))), [newLabels, seenIds])
   // The list's own name, description and status: edited here, so held here.
   const [meta, setMeta] = useState<ListFields>({
     title: loaded.title,
@@ -363,7 +367,6 @@ function ListView({
   // Only a list fetched from a source arrived from somewhere a reader can visit, and Reset returns to.
   const linkBack = loaded.source === 'api' ? linkBackSource(mediaType?.sourceName) : undefined
   const totals = listTotals(items)
-  const newCount = items.filter((entry) => entry.isNew).length
   const units = useMemo(() => buildSpine(items, groups), [items, groups])
   // The width every group head gives its count and time left, so their bars start in one column (BL-160): from the widest group at its
   // longest, over all groups, shown or not, so a filter, a fold or a tick never moves a bar.
@@ -612,24 +615,48 @@ function ListView({
   }
 
   function openGroup(name: string) {
+    openGroups([name])
+  }
+
+  /** Several at once, saved in ONE write: two writes read the same folds and the later would undo the earlier. */
+  function openGroups(names: readonly string[]) {
     // A group the reader shut while text is typed is opened too (the rail's jump, an item added to it): it is what they are being taken to.
     setTextFolds((current) => {
-      if (current.get(name) !== true) return current
+      const shutNow = names.filter((name) => current.get(name) === true)
+      if (shutNow.length === 0) return current
       const next = new Map(current)
-      next.delete(name)
+      for (const name of shutNow) next.delete(name)
 
       return next
     })
     // The delete toast's Undo calls this long after its render: both changes start from what is there now, not from that render (BL-260).
     setCollapsed((current) => {
-      if (!current.has(name)) return current
+      if (!names.some((name) => current.has(name))) return current
       const next = new Set(current)
-      next.delete(name)
+      for (const name of names) next.delete(name)
 
       return next
     })
-    void editCollapsed(getPreferencesStore(), listId, (folds) => folds.delete(name))
+    void editCollapsed(getPreferencesStore(), listId, (folds) => names.map((name) => folds.delete(name)).some(Boolean))
   }
+
+  // A folded group with a new item is opened, when the list is opened and when items arrive (H-062: a group head has no
+  // NEW mark). It stays open. Once per item: a group the reader shuts again stays shut.
+  const openedFor = useRef(new Set<string>())
+  useLayoutEffect(() => {
+    const fresh = items.filter((entry) => newLabels.has(entry.id) && !openedFor.current.has(entry.id))
+    if (fresh.length === 0) return
+    for (const entry of fresh) openedFor.current.add(entry.id)
+    const names = [...new Set(fresh.flatMap((entry) => (entry.group ? [entry.group] : [])))]
+    if (names.length > 0) openGroups(names)
+  }, [newLabels])
+
+  // What counts as on screen: the whole row, in front, for a second (`useSeenNew`). A row behind a popover counts.
+  useSeenNew(spine, unseen, active, (ids) => {
+    setSeenIds((current) => new Set([...current, ...ids]))
+    // If this fails the items are simply still new at the next visit.
+    void api.markSeen(listId, ids).catch(() => {})
+  })
 
   function toggleGroup(name: string) {
     // While text is typed the head flips what is SHOWN, in memory; the saved folds are not the reader's to change from a result (BL-156).
@@ -968,6 +995,7 @@ function ListView({
     <ItemRow
       key={entry.id}
       item={entry}
+      isNew={newLabels.has(entry.id)}
       grouped={grouped}
       focusable={tabStop === entry.id}
       showManual={mixedSources}
@@ -1045,17 +1073,6 @@ function ListView({
               {sampleText.text}
             </Banner>
           </div>
-        )}
-
-        {newCount > 0 && (
-          // The banner's one action is Mark all seen, a secondary button (design-system/components/Banner).
-          <Banner
-            onDismiss={() => void markAllSeen()}
-            dismissLabel={updatesText.markAllSeen}
-            actionVariant="secondary"
-          >
-            {updatesText.newBand(newCount)}
-          </Banner>
         )}
       </div>
 

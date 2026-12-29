@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { api, type ListItem } from '../../lib/api.js'
+import { useEffect, useRef, useState } from 'react'
+import { api } from '../../lib/api.js'
 import { copy } from '../../locale/index.js'
-import { useLiveRegion } from '../../components/quantum/LiveRegion/LiveRegion.js'
 import { useToast } from '../../components/quantum/Toast/Toast.js'
 import { checkList } from '../../lib/updateCheck.js'
 import type { UpdateState } from '../../lib/updateState.js'
@@ -11,18 +10,16 @@ interface Deps {
   /** What checks share across screens: one run per list. */
   updates: UpdateState
   setError: (message: string | null) => void
-  setItems: Dispatch<SetStateAction<ListItem[]>>
   /** Reads the list again from the server, after a check has added items. */
   refresh: () => Promise<unknown>
 }
 
 /**
- * A list's own update check (BL-070): asking the source what is new and adding it (H-062), and Mark all seen.
+ * A list's own update check (BL-070): asking the source what is new and adding it (H-062).
  */
-export function useUpdatesCheck({ listId, updates, setError, setItems, refresh }: Deps) {
+export function useUpdatesCheck({ listId, updates, setError, refresh }: Deps) {
   const text = copy.quantum.list.updates
   const { showToast } = useToast()
-  const { announce } = useLiveRegion()
   const [checking, setChecking] = useState(false)
 
   // Items can arrive from this screen's check or from the start-up one, so the list is read again from what checks share
@@ -57,17 +54,5 @@ export function useUpdatesCheck({ listId, updates, setError, setItems, refresh }
     }
   }
 
-  async function markAllSeen() {
-    setError(null)
-
-    try {
-      await api.markSeen(listId)
-      setItems((current) => current.map((entry) => ({ ...entry, isNew: false })))
-      announce(text.markedSeen)
-    } catch {
-      setError(text.markSeenFailed)
-    }
-  }
-
-  return { checking, checkForUpdates, markAllSeen }
+  return { checking, checkForUpdates }
 }

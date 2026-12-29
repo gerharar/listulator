@@ -72,7 +72,7 @@ async function setItemsConsumedNow(
     batches(changed).map((batch) =>
       db
         .update(listItems)
-        .set({ consumedAt: consumed ? now : null, updatedAt: now })
+        .set({ consumedAt: consumed ? now : null, updatedAt: now, ...(consumed ? { isNew: false } : {}) })
         .where(and(eq(listItems.listId, listId), inArray(listItems.id, batch.map((entry) => entry.id)), differs)),
     ),
   )

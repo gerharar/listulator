@@ -67,9 +67,7 @@ async function scrollTo(page: Page, name: string) {
   return row
 }
 
-/** Where the row is inside the scroller. (The "were added" band above it goes with 72.4l, and then this is the screen.) */
-const top = (row: ReturnType<Page['locator']>) =>
-  row.evaluate((el) => Math.round(el.getBoundingClientRect().top - el.closest('.q-list-body')!.getBoundingClientRect().top))
+const top = async (row: ReturnType<Page['locator']>) => Math.round((await row.boundingBox())!.y)
 
 for (const [size, perGroup] of [['a short list', 20], ['a long list, drawn as a window', 90]] as const) {
   test(`items arriving above the view leave the row the reader is at where it was, in ${size}`, async ({ page }) => {

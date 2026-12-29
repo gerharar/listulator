@@ -1163,7 +1163,7 @@ describe('ListScreen updates (task 10.25)', () => {
       ...extra,
     })
 
-  describe('the NEW marks and Mark all seen', () => {
+  describe('the NEW marks (H-062)', () => {
     const withNew = () =>
       sourced({
         items: [
@@ -1173,47 +1173,63 @@ describe('ListScreen updates (task 10.25)', () => {
         ],
       })
 
-    it('shows no banner and no marks when nothing is new', async () => {
-      await open(sourced())
+    /** jsdom lays nothing out: every row is given a place inside the list, and the window is in front. */
+    const onScreen = () => {
+      vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const height = this.hasAttribute('data-row-id') ? 20 : this.classList.contains('q-list-body') ? 500 : 0
 
-      expect(screen.queryByText(/new items? w/)).toBeNull()
-      expect(screen.queryByText('NEW')).toBeNull()
-      expect(screen.queryByRole('button', { name: 'Mark All As Seen' })).toBeNull()
-    })
+        return { top: 0, bottom: height, height, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+      })
+    }
+    afterEach(() => vi.restoreAllMocks())
 
-    it('marks the new rows, and says how many are new under the header', async () => {
+    it('marks the new rows and no others, with no banner over them', async () => {
       await open(withNew())
 
       expect(screen.getAllByText('NEW')).toHaveLength(2)
-      expect(screen.getByText(/2 new items were added/)).toBeTruthy()
+      expect(document.querySelector('.q-banner')).toBeNull()
     })
 
-    it('says "1 new item was added" for a single one', async () => {
-      await open(sourced({ items: [item({ id: 'a', title: 'Alpha', isNew: true })] }))
-
-      expect(screen.getByText(/1 new item was added/)).toBeTruthy()
-    })
-
-    it('clears the marks and the banner, and says so, when marked seen', async () => {
+    it('tells the server which new rows have been on screen, and keeps their labels while the list is open', async () => {
+      onScreen()
       vi.mocked(api.markSeen).mockResolvedValue({ cleared: 2 })
+
       await open(withNew())
 
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All As Seen' }))
-
-      await waitFor(() => expect(screen.queryByText('NEW')).toBeNull())
-      expect(api.markSeen).toHaveBeenCalledWith('L1')
-      expect(screen.queryByRole('button', { name: 'Mark All As Seen' })).toBeNull()
-      await waitFor(() => expect(document.querySelector('.q-live')!.textContent).toBe('All new items marked as seen'))
+      await waitFor(() => expect(api.markSeen).toHaveBeenCalledWith('L1', ['b', 'c']), { timeout: 3000 })
+      expect(screen.getAllByText('NEW')).toHaveLength(2)
+      await act(async () => await new Promise((resolve) => setTimeout(resolve, 1500)))
+      expect(api.markSeen).toHaveBeenCalledTimes(1)
     })
 
-    it('keeps the marks and says why when the server refuses', async () => {
-      vi.mocked(api.markSeen).mockRejectedValue(new Error('down'))
+    it('a tick takes the label at once', async () => {
+      vi.mocked(api.setConsumed).mockResolvedValue(item({ id: 'b', title: 'Beta', consumedAt: '2026-12-29T00:00:00.000Z' }))
       await open(withNew())
 
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All As Seen' }))
+      fireEvent.click(screen.getByText('Beta').closest('.q-item')!)
 
-      expect(await screen.findByText('Couldn\'t mark all new items as seen')).toBeTruthy()
-      expect(screen.getAllByText('NEW')).toHaveLength(2)
+      await waitFor(() => expect(screen.getAllByText('NEW')).toHaveLength(1))
+    })
+
+    it('opens a folded group that holds a new item, and it stays open for the next visit; one with none stays folded', async () => {
+      store.set('list:L1:collapsed', JSON.stringify(['One', 'Two', 'Three']))
+
+      await open(
+        sourced({
+          groups: ['One', 'Two', 'Three'].map((name, i) => ({ id: `g${i}`, listId: 'L1', name, orderIndex: i })),
+          items: [
+            item({ id: 'a', title: 'Alpha', group: 'One', isNew: true }),
+            item({ id: 'b', title: 'Beta', group: 'Two' }),
+            item({ id: 'c', title: 'Gamma', group: 'Three', isNew: true }),
+          ],
+        }),
+      )
+
+      expect(screen.getByText('Alpha')).toBeTruthy()
+      expect(screen.getByText('Gamma')).toBeTruthy()
+      expect(screen.queryByText('Beta')).toBeNull()
+      await waitFor(() => expect(JSON.parse(store.get('list:L1:collapsed')!)).toEqual(['Two']))
     })
   })
 
@@ -1816,11 +1832,11 @@ describe('ListScreen order menu (task 10.22)', () => {
       expect(columns().hasAttribute('aria-busy')).toBe(false)
     })
 
-    it('while a run goes on the toolbar, the update banners, the rail and the rows are held, and refresh, List Actions and Close are disabled: the list cannot be left while the run goes on (H-012, 28.3)', async () => {
+    it('while a run goes on the toolbar, the banner, the rail and the rows are held, and refresh, List Actions and Close are disabled: the list cannot be left while the run goes on (H-012, 28.3)', async () => {
       vi.mocked(api.resetPreview).mockResolvedValue(preview)
       let finish!: (value: ReturnType<typeof result>) => void
       vi.mocked(api.resetList).mockReturnValue(new Promise((resolve) => (finish = resolve)))
-      await openReset(sourced({ groups: [], items: [item({ isNew: true })] }))
+      await openReset(sourced({ groups: [], isSample: true }))
       await pop().findByText(/12 done marks/)
       const held = () => Array.from(document.querySelectorAll('[inert]')).filter((node) => node.querySelector('.q-filterbar, .q-item, .q-banner') !== null || node.classList.contains('q-list-cols'))
       expect(held()).toHaveLength(0)
@@ -1828,7 +1844,7 @@ describe('ListScreen order menu (task 10.22)', () => {
       fireEvent.click(pop().getByRole('button', { name: 'Reset' }))
       await waitFor(() => expect(document.querySelector('.q-pop')).toBeNull())
 
-      // The toolbar and both banners are in one held region, the rows in another; neither is the header.
+      // The toolbar and the banner are in one held region, the rows in another; neither is the header.
       const toolbar = document.querySelector('.q-filterbar')!.closest('[inert]')!
       expect(toolbar.getAttribute('aria-busy')).toBe('true')
       expect(toolbar.contains(document.querySelector('.q-banner'))).toBe(true)

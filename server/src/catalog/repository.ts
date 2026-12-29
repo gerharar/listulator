@@ -32,7 +32,7 @@ import {
   type ListStatus,
 } from '../db/schema.js'
 import { runAtomically } from '../db/atomic.js'
-import { itemPositionStatements } from './orderIndex.js'
+import { batches, itemPositionStatements } from './orderIndex.js'
 
 /**
  * Data access for lists and their items.
@@ -538,17 +538,23 @@ export async function markListSeen(
   db: PortableDatabase,
   userId: string,
   listId: string,
+  itemIds: readonly string[],
 ): Promise<number | undefined> {
   if (!(await findList(db, userId, listId))) return undefined
 
-  const cleared = await db
-    .update(listItems)
-    .set({ isNew: false })
-    .where(and(eq(listItems.listId, listId), eq(listItems.isNew, true)))
-    .returning({ id: listItems.id })
-    .all()
+  let cleared = 0
+  for (const batch of batches([...new Set(itemIds)])) {
+    cleared += (
+      await db
+        .update(listItems)
+        .set({ isNew: false })
+        .where(and(eq(listItems.listId, listId), inArray(listItems.id, batch), eq(listItems.isNew, true)))
+        .returning({ id: listItems.id })
+        .all()
+    ).length
+  }
 
-  return cleared.length
+  return cleared
 }
 
 export async function findListItem(
@@ -794,7 +800,8 @@ export async function setListItemConsumed(
 
   return await db
     .update(listItems)
-    .set({ consumedAt: consumed ? now : null, updatedAt: now })
+    // Done is seen (H-062): the NEW marker goes with the tick, and unticking does not bring it back.
+    .set({ consumedAt: consumed ? now : null, updatedAt: now, ...(consumed ? { isNew: false } : {}) })
     .where(and(eq(listItems.id, itemId), eq(listItems.listId, listId)))
     .returning()
     .get()

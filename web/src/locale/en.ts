@@ -1157,11 +1157,6 @@ export const en = {
         checking: 'Checking for updates…',
         nothingNew: 'No updates found',
         appliedToast: (n: number): string => `Added ${n} new ${selectPlural(n, 'en', { one: 'item', other: 'items' })}`,
-        /** The list's own banner (design prototype): the sentence, then Mark all seen. */
-        newBand: (n: number): string => `${n} new ${selectPlural(n, 'en', { one: 'item was', other: 'items were' })} added`,
-        markAllSeen: 'Mark All As Seen',
-        markedSeen: 'All new items marked as seen',
-        markSeenFailed: 'Couldn\'t mark all new items as seen',
       },
     },
     preview: {

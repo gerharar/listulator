@@ -34,6 +34,8 @@ export interface ItemRowProps {
   onInfo: (item: ListItem, anchor: HTMLElement) => void
   onEdit: (item: ListItem, anchor: HTMLElement) => void
   onRemove: (item: ListItem, anchor: HTMLElement) => void
+  /** Whether the row says NEW. An open list keeps the label after the item was marked seen (H-062); absent, the item's own flag. */
+  isNew?: boolean
   /** Just added, moved or restored: wash the row so the eye can find where it went. */
   pulse: boolean
   /** eX-Zed's pulse (a stepped fade, design's D36): which step the row is at: lit as under the pointer, the dimmer highlight, the checker; none once it is paper again. */
@@ -103,6 +105,7 @@ function SourceLink({ url, source, title }: { url: string; source: string; title
  */
 function ItemRowView({
   item,
+  isNew,
   grouped,
   focusable,
   minutesWidth,
@@ -240,7 +243,7 @@ function ItemRowView({
         </IconButton>
         {item.link && <SourceLink url={item.link.url} source={item.link.source} title={item.title} />}
       </span>
-      {item.isNew && <NewBadge />}
+      {(isNew ?? item.isNew) && <NewBadge />}
       <span className="spacer" />
       <Tip
         className={item.runtimePending ? 'q-mins pending' : 'q-mins'}

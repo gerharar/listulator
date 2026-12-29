@@ -1035,11 +1035,6 @@ export const ru: Locale = {
         checking: 'Проверяем обновления…',
         nothingNew: 'Обновлений не найдено',
         appliedToast: (n: number): string => `Добавлено: ${newItems(n)}.`,
-        newBand: (n: number): string =>
-          selectPlural(n, 'ru', { one: `Добавлен ${n} новый элемент`, few: `Добавлены ${n} новых элемента`, many: `Добавлено ${n} новых элементов`, other: `Добавлено ${n} новых элемента` }),
-        markAllSeen: 'Убрать Отменку Новое',
-        markedSeen: 'Отметка Новое убрана',
-        markSeenFailed: 'Не удалось убрать отметку Новое с элементов',
       },
     },
     preview: {

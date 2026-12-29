@@ -280,14 +280,27 @@ export const catalogRoutes: FastifyPluginAsync<CatalogRoutesOptions> = async (
     },
   )
 
-  /** Mark all seen (10.17): clears the list's NEW markers. */
-  app.post<{ Params: ListParams }>('/lists/:listId/seen', async (request, reply) => {
-    const user = getCurrentUser(request)
-    const cleared = await markListSeen(db, user.id, request.params.listId)
-    if (cleared === undefined) return reply.callNotFound()
+  /** Items the reader has had on screen (H-062): their NEW markers are cleared. */
+  app.post<{ Params: ListParams; Body: { itemIds: string[] } }>(
+    '/lists/:listId/seen',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['itemIds'],
+          additionalProperties: false,
+          properties: { itemIds: { type: 'array', maxItems: 10_000, items: { type: 'string', maxLength: 100 } } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const user = getCurrentUser(request)
+      const cleared = await markListSeen(db, user.id, request.params.listId, request.body.itemIds)
+      if (cleared === undefined) return reply.callNotFound()
 
-    return { cleared }
-  })
+      return { cleared }
+    },
+  )
 
   app.delete<{ Params: ListParams }>('/lists/:listId', async (request, reply) => {
     const user = getCurrentUser(request)
