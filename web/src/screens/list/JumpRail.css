@@ -56,6 +56,8 @@
   cursor: pointer;
 }
 .q-rail-entry:hover { background: var(--c-hover-ground); }
+/* The rail scrolls, and there is no room beside an entry: the ring goes inside it, as the list's rows have theirs (every theme; X-059, H-061, BL-281). */
+.q-rail-entry:focus-visible { outline-offset: -2px; }
 .q-rail-entry.complete { color: var(--c-muted-ink); }
 .q-rail-entry .tick { flex: none; width: 12px; text-align: center; font-size: 12px; color: var(--c-muted-ink); }
 .q-rail-entry .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

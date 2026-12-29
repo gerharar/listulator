@@ -90,8 +90,7 @@ for (const theme of ['quantum', 'exzed', 'moebius'] as const) {
     expect(await whole(time), 'the Time heading').toEqual(WHOLE)
   })
 
-  // X-059, item 3: eX-Zed's. Quantum's and Moebius's rail entries are cut too and wait for an answer.
-  if (theme === 'exzed') test(`${theme}: the focus ring of a jump rail entry is whole`, async ({ page }) => {
+  test(`${theme}: the focus ring of a jump rail entry is whole`, async ({ page }) => {
     await open(page, theme, 700)
     const title = `Rail ring ${theme} ${test.info().project.name} ${Date.now()}`
     const list = await (await page.request.post('/api/lists', { data: { title, mediaType: 'movie' } })).json()
