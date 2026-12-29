@@ -148,5 +148,5 @@ test('the selection rule takes the outline off by both names, the second for Web
   const css = readFileSync(new URL('../src/styles/theme/moebius-heads.css', import.meta.url), 'utf8')
   const rule = /html\.theme-moebius ::selection \{[^}]*\}/.exec(css)![0]
   expect(rule).toContain('-webkit-text-stroke-color: transparent;')
-  expect(rule).toMatch(/\n  stroke-color: transparent;/)
+  expect(rule).toMatch(/\n {2}stroke-color: transparent;/)
 })
