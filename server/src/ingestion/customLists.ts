@@ -475,6 +475,7 @@ export async function fetchCanonicalList(
   const text = await getText(canonicalRawUrl(path), {
     source: 'the canonical list repository',
     maxBytes: LIBRARY_FILE_MAX_BYTES,
+    fresh: true,
     ...(fetchImpl ? { fetchImpl } : {}),
   })
 

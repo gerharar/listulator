@@ -690,6 +690,21 @@ describe('fetchCanonicalList', () => {
   })
 })
 
+describe('a library list file is asked for afresh (BL-284)', () => {
+  it('passes the webview’s cache by, so a check sees the file as it is now', async () => {
+    const inits: RequestInit[] = []
+    const fetchImpl: FetchLike = async (_url, init) => {
+      inits.push(init ?? {})
+
+      return new Response('title: "MCU"\ncategory: mega\nitems:\n  - title: "Iron Man"\n', { status: 200 })
+    }
+
+    await fetchCanonicalList('lists/mega/mcu.yaml', new Set(['mega']), fetchImpl)
+
+    expect(inits.map((init) => init.cache)).toEqual(['no-store'])
+  })
+})
+
 describe('expandCanonicalList', () => {
   function respondWithText(body: string, status = 200): FetchLike {
     return vi.fn(async () => new Response(body, { status }))

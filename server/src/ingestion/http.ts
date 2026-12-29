@@ -70,6 +70,8 @@ export interface GetOptions {
   body?: string
   /** The most of the response that is read; more is refused (default `DEFAULT_MAX_BYTES`). */
   maxBytes?: number
+  /** Asked for past the webview's cache, which GitHub's `max-age` would answer from for five minutes (BL-284). */
+  fresh?: boolean
 }
 
 export type GetJsonOptions = GetOptions
@@ -185,7 +187,7 @@ function isAbort(cause: unknown): boolean {
  */
 async function request<T>(
   url: string,
-  { headers = {}, timeoutMs = 15_000, source, fetchImpl = fetch, method = 'GET', body }: GetOptions,
+  { headers = {}, timeoutMs = 15_000, source, fetchImpl = fetch, method = 'GET', body, fresh = false }: GetOptions,
   accept: string,
   read: (response: Response) => Promise<T>,
 ): Promise<T> {
@@ -210,8 +212,8 @@ async function request<T>(
       },
       ...(body === undefined ? {} : { body }),
       // The webview keys its cache by address, and a key in the address would be written into it, where "remove my keys" and an
-      // uninstall do not reach (SR-059). A request with no credential (the library's files) stays cacheable.
-      ...(credentials.length > 0 ? { cache: 'no-store' as const } : {}),
+      // uninstall do not reach (SR-059). A request with no credential stays cacheable unless it asks to be `fresh`.
+      ...(credentials.length > 0 || fresh ? { cache: 'no-store' as const } : {}),
       signal: controller.signal,
     })
   }
