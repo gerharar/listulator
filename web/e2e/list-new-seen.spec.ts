@@ -7,7 +7,7 @@ import { q } from './fixtures.js'
  * the dev server, the list removed in a `finally`.
  */
 async function withList(page: Page, items: { title: string; group?: string }[], fresh: { title: string; group?: string }[], run: (list: { id: string; title: string }) => Promise<void>) {
-  const title = `e2e seen ${Date.now()}`
+  const title = `e2e seen ${Date.now()} ${Math.random().toString(36).slice(2, 6)}`
   const list = await (await page.request.post('/api/lists', { data: { title, mediaType: 'movie' } })).json()
   try {
     await page.request.post(`/api/lists/${list.id}/items/import`, { data: { items } })
@@ -66,3 +66,64 @@ test('a folded group with something new is opened, and is still open at the next
     await expect(page.locator('.q-item', { hasText: 'Two 1' })).toBeVisible()
   })
 })
+
+test('“2 New” goes to each new item in turn, falls as each is seen, and goes at none', async ({ page }) => {
+  const old = ['One', 'Two', 'Three'].flatMap((group) => Array.from({ length: 30 }, (_, i) => ({ title: `${group} ${i + 1}`, group })))
+  await withList(page, old, [{ title: 'Two new', group: 'Two' }, { title: 'Three new', group: 'Three' }], async ({ id, title }) => {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    const button = page.locator('.q-next-new')
+    await expect(button).toHaveText(q.list.filter.nextNew(2))
+
+    await button.click()
+    await expect(page.locator('.q-item', { hasText: 'Two new' })).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => stillNew(page, id), { timeout: 5000 }).toBe(1)
+    await expect(button).toHaveText(q.list.filter.nextNew(1))
+
+    await button.click()
+    await expect(page.locator('.q-item', { hasText: 'Three new' })).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => stillNew(page, id), { timeout: 5000 }).toBe(0)
+    await expect(button).toHaveCount(0)
+  })
+})
+
+test('no button on a list whose new rows are all in view when it opens', async ({ page }) => {
+  await withList(page, [{ title: 'Old' }], [{ title: 'Fresh' }], async ({ id, title }) => {
+    await page.goto('/')
+    await page.locator('.q-home-row', { hasText: title }).click()
+    await page.locator('.q-item').first().waitFor()
+
+    await expect(page.locator('.q-next-new')).toHaveCount(0)
+    await expect.poll(() => stillNew(page, id), { timeout: 5000 }).toBe(0)
+    await expect(page.locator('.q-next-new')).toHaveCount(0)
+  })
+})
+
+for (const theme of ['quantum', 'exzed', 'moebius'] as const) {
+  test(`${theme}: the button is drawn as Hide Done, its words kept at 800px`, async ({ page }) => {
+    const old = Array.from({ length: 60 }, (_, i) => ({ title: `Old ${i + 1}` }))
+    await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
+    await withList(page, old, [{ title: 'Late' }], async ({ title }) => {
+      for (const width of [1440, 800]) {
+        await page.setViewportSize({ width, height: 700 })
+        await page.goto('/')
+        await page.locator('.q-home-row', { hasText: title }).click()
+        const button = page.locator('.q-next-new')
+        await expect(button).toBeVisible()
+        await page.mouse.move(0, 0)
+        const look = (selector: string) =>
+          page.locator(selector).evaluate((el) => {
+            const at = getComputedStyle(el)
+
+            return [at.height, at.color, at.backgroundColor, at.borderTopColor, at.borderTopWidth, at.font]
+          })
+
+        expect(await look('.q-next-new'), `${width}px`).toEqual(await look('.q-hide-done:not(.q-next-new)'))
+        expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `${width}px: the words fit`).toBe(true)
+        const box = (await button.boundingBox())!
+        expect(box.x + box.width, `${width}px: inside the window`).toBeLessThanOrEqual(width)
+      }
+    })
+  })
+}
+

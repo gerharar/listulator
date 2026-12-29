@@ -94,3 +94,32 @@ export function useSeenNew(body: RefObject<HTMLElement | null>, unseen: Readonly
     return () => clearInterval(timer)
   }, [watching, body])
 }
+
+/**
+ * Whether to offer the way to the next new item: not on a list whose new rows are all in view (no button that would
+ * come and go in a second), and from the first moment one is not, for as long as any is unseen. Looked at after each
+ * change of the screen, once it has settled (a folded group opens first), and on every scroll.
+ */
+export function useNewOffer(body: RefObject<HTMLElement | null>, unseen: ReadonlySet<string>): boolean {
+  const [offered, setOffered] = useState(false)
+  const none = unseen.size === 0
+
+  useEffect(() => {
+    if (none) return setOffered(false)
+    if (offered) return
+    const look = () => {
+      if (body.current && wholeRowsInView(body.current, unseen).length < unseen.size) setOffered(true)
+    }
+    const settled = setTimeout(look, 0)
+    const scroller = body.current
+    scroller?.addEventListener('scroll', look)
+
+    return () => {
+      clearTimeout(settled)
+      scroller?.removeEventListener('scroll', look)
+    }
+  })
+
+  return offered && !none
+}
+

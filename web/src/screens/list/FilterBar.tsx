@@ -23,6 +23,8 @@ export interface FilterBarProps {
   onSelect: (facet: FacetKey, selected: ReadonlySet<string>) => void
   /** Fold-all, offered when the list has more than one group. `collapse` says which way it will go. */
   fold: { collapse: boolean; onToggle: () => void } | null
+  /** H-062: how many new items have not been on screen yet, and the way to the next; absent when there are none to go to. */
+  newItems?: { count: number; onGo: () => void } | null
   /** Hide Completed (task 18.1): pressed while done items are hidden. */
   hideDone: { on: boolean; onToggle: () => void } | null
   /** The split Up / Down button after the last button, for a list taller than two screens (H-019). */
@@ -61,7 +63,7 @@ function facetOptions(facet: FacetGroup): FacetOption[] {
  * (the note says how much of the list is showing). The facets are whatever the
  * category's convention derived; this bar knows no category.
  */
-export function FilterBar({ text, onText, onClear, facets, selection, onSelect, fold, hideDone, ends, note, noteRoom }: FilterBarProps) {
+export function FilterBar({ text, onText, onClear, facets, selection, onSelect, fold, newItems = null, hideDone, ends, note, noteRoom }: FilterBarProps) {
   const t = copy.quantum.list.filter
   const inputRef = useRef<HTMLInputElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
@@ -125,6 +127,12 @@ export function FilterBar({ text, onText, onClear, facets, selection, onSelect, 
       <span className="q-filter-note" style={{ minWidth: `${noteRoom.length}ch` }}>
         {note}
       </span>
+      {newItems && (
+        // Drawn as Hide Done, without an icon, in every theme (H-062); eX-Zed's ladder leaves its words.
+        <Tip as="button" type="button" className="q-hide-done q-next-new" text={t.nextNewTip} onClick={newItems.onGo}>
+          {t.nextNew(newItems.count)}
+        </Tip>
+      )}
       {hideDone && (
         <Tip
           as="button"

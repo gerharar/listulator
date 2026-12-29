@@ -1090,6 +1090,9 @@ export const en = {
         total: (n: number): string => `${n} ${selectPlural(n, 'en', { one: 'item', other: 'items' })}`,
         shown: (shown: number, total: number): string => `${shown} of ${total} shown`,
         /** Hide Completed (task 18.1): the button, its hint while on, and the line when nothing is left. */
+        /** H-062: goes to the next new item not yet on screen. */
+        nextNew: (n: number): string => `${n} New`,
+        nextNewTip: 'Go to the next new item',
         hideDone: 'Hide Done',
         hideDoneTip: 'Show done items again',
         allDone: 'Everything in this list is done',

@@ -129,6 +129,12 @@ html.theme-exzed .q-filterbar[data-fit='icons'] .q-fold {
   padding: 0;
 }
 
+/* "8 New" wears Hide Done's face but has no icon, so it keeps its words and their room at every step of the ladder (H-062). */
+html.theme-exzed .q-filterbar[data-fit='icons'] .q-next-new {
+  width: auto;
+  padding: 0 8px;
+}
+
 html.theme-exzed .q-filterbar[data-fit='icons'] .q-btn-word,
 html.theme-exzed .q-filterbar[data-fit='icons'] .q-steady {
   display: none;

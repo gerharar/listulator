@@ -1233,6 +1233,62 @@ describe('ListScreen updates (task 10.25)', () => {
     })
   })
 
+  describe('the “N New” button (H-062)', () => {
+    const list = () =>
+      sourced({
+        groups: ['One', 'Two'].map((name, i) => ({ id: `g${i}`, listId: 'L1', name, orderIndex: i })),
+        items: [
+          item({ id: 'a', title: 'Alpha', group: 'One' }),
+          item({ id: 'b', title: 'Beta', group: 'One', isNew: true }),
+          item({ id: 'c', title: 'Gamma', group: 'Two', isNew: true }),
+          item({ id: 'd', title: 'Delta', group: 'Two', isNew: true, consumedAt: null }),
+        ],
+      })
+    const button = () => document.querySelector<HTMLButtonElement>('.q-next-new')
+    const pulsing = () => Array.from(document.querySelectorAll('.q-item.pulse'), (row) => row.getAttribute('data-row-id'))
+
+    it('is absent on a list with nothing new', async () => {
+      await open(sourced())
+      await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)))
+
+      expect(button()).toBeNull()
+    })
+
+    it('counts the new items not yet seen, between the item count and Hide Done', async () => {
+      await open(list())
+
+      await waitFor(() => expect(button()?.textContent).toBe('3 New'))
+      expect(button()!.previousElementSibling!.classList.contains('q-filter-note')).toBe(true)
+      expect(button()!.nextElementSibling!.textContent).toBe('Hide Done')
+    })
+
+    it('goes to the next new item in list order and round again, opening a group the reader folded', async () => {
+      await open(list())
+      await waitFor(() => expect(button()).not.toBeNull())
+      fireEvent.click(document.querySelector('[data-row-id="g1"]')!)
+      expect(screen.queryByText('Gamma')).toBeNull()
+
+      const went: string[] = []
+      for (let press = 0; press < 4; press += 1) {
+        fireEvent.click(button()!)
+        await act(async () => {})
+        went.push(pulsing().join())
+      }
+
+      expect(went).toEqual(['b', 'c', 'd', 'b'])
+      expect(screen.getByText('Gamma')).toBeTruthy()
+    })
+
+    it('counts only what the filter shows', async () => {
+      await open(list())
+      await waitFor(() => expect(button()?.textContent).toBe('3 New'))
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Filter items' }), { target: { value: 'Gamma' } })
+
+      await waitFor(() => expect(button()?.textContent).toBe('1 New'))
+    })
+  })
+
   describe('Check for updates', () => {
     const findings = (n: number, extra: object = {}) => ({
       newItems: Array.from({ length: n }, (_, i) => ({ title: `Fresh ${i}`, externalRef: `ref:${i}` })),

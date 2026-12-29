@@ -975,6 +975,8 @@ export const ru: Locale = {
         total: (n: number): string => items(n),
         shown: (shown: number, total: number): string => `показано ${shown} из ${total}`,
         /** Hide Completed (task 18.1): the button, its hint while on, and the line when nothing is left. */
+        nextNew: (n: number): string => `${n} ${selectPlural(n, 'ru', { one: 'новый', other: 'новых' })}`,
+        nextNewTip: 'К следующему новому элементу',
         hideDone: 'Скрыть завершённое',
         hideDoneTip: 'Снова показать завершённое',
         allDone: 'Всё в этом списке завершено',

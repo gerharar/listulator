@@ -75,7 +75,7 @@ import { useGroupActions } from './useGroupActions.js'
 import { useItemActions } from './useItemActions.js'
 import { useListActions } from './useListActions.js'
 import { useRowMoves } from './useRowMoves.js'
-import { useNewLabels, useSeenNew } from './newItems.js'
+import { useNewLabels, useNewOffer, useSeenNew } from './newItems.js'
 import { useUpdatesCheck } from './useUpdatesCheck.js'
 import { ListHeader } from './ListHeader.js'
 import { useRowHover } from './useRowHover.js'
@@ -488,6 +488,20 @@ function ListView({
     [filtering, shownUnits],
   )
   const moves = useRowMoves({ listId, items, groups, setItems, setGroups, setError, pulseRows, spine, shown: shownKeys })
+  // H-062: the new items not yet seen, among what the filter shows, in the order the list draws them.
+  const listOrder = useMemo(() => shownUnits.flatMap(({ unit, members }) => (unit.kind === 'item' ? [unit.item] : members)), [shownUnits])
+  const unseenShown = useMemo(() => listOrder.filter((entry) => unseen.has(entry.id)), [listOrder, unseen])
+  const offerNew = useNewOffer(spine, unseen)
+  const lastNewShown = useRef<string | null>(null)
+  /** The next one after where the last press went, round to the first: its group is opened, it is brought into view and pulsed. */
+  function goToNextNew() {
+    const from = listOrder.findIndex((entry) => entry.id === lastNewShown.current)
+    const next = unseenShown.find((entry) => listOrder.indexOf(entry) > from) ?? unseenShown[0]
+    if (!next) return
+    lastNewShown.current = next.id
+    if (next.group) openGroup(next.group)
+    reveal(next.id)
+  }
   // Typed text opens a collapsed group that has a match, so the match can be seen; nothing is remembered.
   const openByText = useMemo(
     () =>
@@ -1060,6 +1074,7 @@ function ListView({
           selection={filter.facets}
           onSelect={selectFacet}
           fold={groupNames.length > 1 ? { collapse: anyOpen, onToggle: foldAll } : null}
+          newItems={offerNew && unseenShown.length > 0 ? { count: unseenShown.length, onGo: goToNextNew } : null}
           hideDone={{ on: filter.hideDone === true, onToggle: toggleHideDone }}
           ends={{ atTop: scrollEnds.atTop, atBottom: scrollEnds.atBottom, inView: wholeListInView(rowModel.total, scrollEnds.viewportHeight), onGo: goToEnd }}
           note={filtering ? text.filter.shown(shownIds.size, items.length) : text.filter.total(items.length)}
