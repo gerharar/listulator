@@ -849,14 +849,14 @@ describe('Settings in Moebius (72.1, M-002)', () => {
 
     const tape = screen.getByRole('checkbox', { name: text.tape }) as HTMLInputElement
     const dashed = screen.getByRole('checkbox', { name: text.dashed }) as HTMLInputElement
-    expect([tape.checked, dashed.checked]).toEqual([true, false])
+    expect([tape.checked, dashed.checked]).toEqual([true, true])
     expect(screen.getByText(text.headerFill)).not.toBeNull()
     expect([text.fills.straight, text.fills.slant, text.fills.sun].map((name) => pressed(name))).toEqual(['true', 'false', 'false'])
 
     fireEvent.click(tape)
     fireEvent.click(dashed)
     fireEvent.click(screen.getByRole('button', { name: text.fills.sun }))
-    expect([tape.checked, dashed.checked, pressed(text.fills.sun)]).toEqual([false, true, 'true'])
+    expect([tape.checked, dashed.checked, pressed(text.fills.sun)]).toEqual([false, false, 'true'])
   })
 
   it.each(['quantum', 'exzed'] as const)('shows none of the three under %s', (theme) => {

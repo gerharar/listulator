@@ -13,10 +13,10 @@ function fakeStore(initial: Record<string, unknown> = {}): PreferencesStore {
 }
 
 describe('Moebius’s three options (72.1, M-002)', () => {
-  it('are tape on, faded controls and the straight ramp with nothing stored, and reading writes nothing', async () => {
+  it('are tape on, stylish disabled controls and the straight ramp with nothing stored, and reading writes nothing', async () => {
     const store = fakeStore()
 
-    expect(await resolveMoebiusOptions(store)).toEqual({ tape: true, dashed: false, fill: 'straight' })
+    expect(await resolveMoebiusOptions(store)).toEqual({ tape: true, dashed: true, fill: 'straight' })
     expect(store.set).not.toHaveBeenCalled()
   })
 

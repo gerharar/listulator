@@ -12,7 +12,7 @@ export interface MoebiusOptions {
   fill: MoebiusFill
 }
 
-export const DEFAULT_MOEBIUS_OPTIONS: MoebiusOptions = { tape: true, dashed: false, fill: 'straight' }
+export const DEFAULT_MOEBIUS_OPTIONS: MoebiusOptions = { tape: true, dashed: true, fill: 'straight' }
 
 const keyOf = (name: keyof MoebiusOptions): string => `moebius.${name}`
 
