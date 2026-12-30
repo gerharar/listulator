@@ -66,6 +66,7 @@ export function useListActions({
   const { announce } = useLiveRegion()
   const [preview, setPreview] = useState<PreviewState>({ state: 'loading' })
   const previewRequest = useRef(0)
+  const keeping = useRef(false)
   // A whole-list rewrite (Reset, Restore source order, and their Undo) takes seconds at 50,000 items, and an edit made meanwhile lands on rows
   // about to go (BL-103, BL-106): one busy state holds the list and says what is happening in a toast that stays until the run ends (H-012).
   const [busy, setBusy] = useState(false)
@@ -290,12 +291,17 @@ export function useListActions({
 
   /** Keep It: the list stays as the reader's own; only the mark and the band go, and nothing is navigated. */
   async function keepSample() {
+    // A double click is one Keep It.
+    if (keeping.current) return
+    keeping.current = true
     try {
       await api.updateList(listId, { isSample: false })
       setIsSample(false)
       showToast({ text: sampleText.kept(meta.title) })
     } catch {
       showToast({ text: sampleText.keepFailed })
+    } finally {
+      keeping.current = false
     }
   }
 

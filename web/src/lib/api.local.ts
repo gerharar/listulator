@@ -57,11 +57,10 @@ import {
   isSafeCanonicalPath,
   parseCustomList,
   requireItems,
-  fetchCanonicalManifest,
   libraryEntries,
   untrackedLibraryEntries,
+  manifestIfReachable,
 } from '../../../server/src/ingestion/customLists.js'
-import { IngestionError } from '../../../server/src/ingestion/http.js'
 import {
   maintainSourceCopies,
   startSourceCopySchedule,
@@ -1103,13 +1102,8 @@ export function createLocalApi(): ApiClient {
 
     libraryUntracked: async () => {
       // Mirrors server/src/ingestion/routes.ts's GET /library/untracked.
-      let manifest
-      try {
-        manifest = await fetchCanonicalManifest()
-      } catch (error) {
-        if (error instanceof IngestionError) return { entries: [], reachable: false }
-        throw error
-      }
+      const manifest = await manifestIfReachable()
+      if (manifest === null) return { entries: [], reachable: false }
 
       const [database, userId] = [await getDb(), await getUserId()]
       const tracked = new Set(
@@ -1122,13 +1116,8 @@ export function createLocalApi(): ApiClient {
 
     library: async () => {
       // Mirrors server/src/ingestion/routes.ts's GET /library.
-      let manifest
-      try {
-        manifest = await fetchCanonicalManifest()
-      } catch (error) {
-        if (error instanceof IngestionError) return { entries: [], reachable: false }
-        throw error
-      }
+      const manifest = await manifestIfReachable()
+      if (manifest === null) return { entries: [], reachable: false }
 
       const [database, userId] = [await getDb(), await getUserId()]
       const tracked = await findListIdsByExternalRef(database, userId)

@@ -19,12 +19,12 @@ import {
   CustomListParseError,
   expandCanonicalList,
   fetchCanonicalList,
-  fetchCanonicalManifest,
   isSafeCanonicalPath,
   parseCustomList,
   requireItems,
   libraryEntries,
   untrackedLibraryEntries,
+  manifestIfReachable,
   type ParsedCustomList,
 } from './customLists.js'
 import { createListItems, createListWithItems, itemFromFile, itemFromSource } from '../catalog/bulkItems.js'
@@ -627,13 +627,8 @@ export const ingestionRoutes: FastifyPluginAsync<IngestionRoutesOptions> = async
   app.get('/library', async (request) => {
     const user = getCurrentUser(request)
 
-    let manifest
-    try {
-      manifest = await fetchCanonicalManifest()
-    } catch (error) {
-      if (error instanceof IngestionError) return { entries: [], reachable: false }
-      throw error
-    }
+    const manifest = await manifestIfReachable()
+    if (manifest === null) return { entries: [], reachable: false }
 
     const tracked = await findListIdsByExternalRef(db, user.id)
 
@@ -648,13 +643,8 @@ export const ingestionRoutes: FastifyPluginAsync<IngestionRoutesOptions> = async
   app.get('/library/untracked', async (request) => {
     const user = getCurrentUser(request)
 
-    let manifest
-    try {
-      manifest = await fetchCanonicalManifest()
-    } catch (error) {
-      if (error instanceof IngestionError) return { entries: [], reachable: false }
-      throw error
-    }
+    const manifest = await manifestIfReachable()
+    if (manifest === null) return { entries: [], reachable: false }
 
     const tracked = new Set(await findListExternalRefs(db, user.id))
 

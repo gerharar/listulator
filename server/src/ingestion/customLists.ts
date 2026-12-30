@@ -447,6 +447,16 @@ export async function fetchCanonicalManifest(fetchImpl?: FetchLike): Promise<Can
   return manifest
 }
 
+/** The manifest, or null when the library cannot be read, which the library routes report as such and never as an empty library. */
+export async function manifestIfReachable(fetchImpl?: FetchLike): Promise<CanonicalListEntry[] | null> {
+  try {
+    return await fetchCanonicalManifest(fetchImpl)
+  } catch (error) {
+    if (error instanceof IngestionError) return null
+    throw error
+  }
+}
+
 /** `externalRef` prefix marking a list synced from the canonical repo (tasks 7.4/7.5). */
 const CANONICAL_REF_PREFIX = 'canonical:'
 
@@ -602,13 +612,20 @@ export function untrackedLibraryEntries(
   return manifest
     .filter((entry) => validCategories.has(entry.category) && !trackedRefs.has(canonicalExternalRef(entry.path)))
     .map((entry) => ({
-      externalRef: canonicalExternalRef(entry.path),
-      title: entry.title,
-      category: entry.category,
+      ...commonFields(entry),
       ...(entry.description !== undefined ? { description: entry.description } : {}),
-      ...(entry.status !== undefined ? { status: entry.status } : {}),
-      ...(entry.itemCount !== undefined ? { itemCount: entry.itemCount } : {}),
     }))
+}
+
+/** What both library views say of an entry. */
+function commonFields(entry: CanonicalListEntry) {
+  return {
+    externalRef: canonicalExternalRef(entry.path),
+    title: entry.title,
+    category: entry.category,
+    ...(entry.status !== undefined ? { status: entry.status } : {}),
+    ...(entry.itemCount !== undefined ? { itemCount: entry.itemCount } : {}),
+  }
 }
 
 /** A library list as the List Vault browser shows it (H-020): what the index says about it, and whether the person has it. */
@@ -640,15 +657,11 @@ export function libraryEntries(
   return manifest
     .filter((entry) => validCategories.has(entry.category))
     .map((entry) => {
-      const externalRef = canonicalExternalRef(entry.path)
-      const trackedListId = trackedLists.get(externalRef)
+      const common = commonFields(entry)
+      const trackedListId = trackedLists.get(common.externalRef)
 
       return {
-        externalRef,
-        title: entry.title,
-        category: entry.category,
-        ...(entry.status !== undefined ? { status: entry.status } : {}),
-        ...(entry.itemCount !== undefined ? { itemCount: entry.itemCount } : {}),
+        ...common,
         ...(entry.totalMinutes !== undefined ? { totalMinutes: entry.totalMinutes } : {}),
         ...(entry.minutesEstimated !== undefined ? { minutesEstimated: entry.minutesEstimated } : {}),
         tracked: trackedListId !== undefined,

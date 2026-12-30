@@ -119,6 +119,19 @@ describe('the sample band', () => {
     expect(api.deleteList).not.toHaveBeenCalled()
   })
 
+  // BL-146: a double click was two updates and two toasts.
+  it('Keep It pressed again while the first is being saved does nothing more', async () => {
+    let saved = () => {}
+    vi.mocked(api.updateList).mockReturnValue(new Promise<never>((resolve) => void (saved = () => resolve({} as never))))
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep It' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Keep It' }))
+    await act(async () => saved())
+
+    expect(api.updateList).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the band and says why when Keep It fails', async () => {
     vi.mocked(api.updateList).mockRejectedValue(new Error('offline'))
     await open()

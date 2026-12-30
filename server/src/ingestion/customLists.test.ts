@@ -10,6 +10,7 @@ import {
   fetchCanonicalManifest,
   isSafeCanonicalPath,
   libraryEntries,
+  manifestIfReachable,
   LIBRARY_FILE_MAX_BYTES,
   LIBRARY_MANIFEST_MAX_BYTES,
   LIBRARY_MANIFEST_MAX_ENTRIES,
@@ -442,6 +443,13 @@ describe('fetchCanonicalManifest', () => {
     ]
 
     expect(await fetchCanonicalManifest(respondWith(manifest))).toEqual(manifest)
+  })
+
+  it('gives a route the manifest, or null when the library cannot be read (BL-146)', async () => {
+    const manifest = [{ path: 'lists/mega/mcu.yaml', title: 'MCU', category: 'mega' }]
+
+    expect(await manifestIfReachable(respondWith(manifest))).toEqual(manifest)
+    expect(await manifestIfReachable(respondWith('404: Not Found', 404))).toBeNull()
   })
 
   it('rejects a manifest that is not an array', async () => {

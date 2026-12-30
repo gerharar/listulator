@@ -10,7 +10,11 @@ export const SHELF_SIZE = 3
  */
 export function shelfPicks(entries: readonly LibraryEntry[], random: () => number): LibraryEntry[] {
   const byCategory = new Map<string, LibraryEntry[]>()
-  for (const entry of entries) byCategory.set(entry.category, [...(byCategory.get(entry.category) ?? []), entry])
+  for (const entry of entries) {
+    const lists = byCategory.get(entry.category)
+    if (lists) lists.push(entry)
+    else byCategory.set(entry.category, [entry])
+  }
 
   // Fisher–Yates over the categories, then the first three.
   const categories = [...byCategory.keys()]
