@@ -64,9 +64,9 @@
     return db === DATABASE ? null : 'database'
   }
 
-  var ALLOWED_FIRST_WORDS = ['select', 'insert', 'update', 'delete', 'create', 'drop', 'alter', 'with', 'pragma']
+  var ALLOWED_FIRST_WORDS = ['select', 'insert', 'update', 'delete', 'create', 'drop', 'alter', 'with']
   // Words that reach outside the app's own database (ATTACH a file, VACUUM INTO a path, an extension, a tokenizer
-  // function that takes a pointer) or change how SQLite treats it (PRAGMA, but for the one `foreign_keys = ON` below).
+  // function that takes a pointer) or change how SQLite treats it (PRAGMA).
   var FORBIDDEN_WORDS = ['attach', 'detach', 'vacuum', 'load_extension', 'fts3_tokenizer']
   var WORD = /[A-Za-z_\u0080-\uffff][A-Za-z0-9_$\u0080-\uffff]*/y
   var NUMBER = /[0-9][0-9.]*/y
@@ -74,20 +74,12 @@
   var PUNCTUATION = '(),.*=<>!+-/%|&~?'
   var UNSAFE_TEXT = /[^\t\n\f\r\u0020-\u007e\u0080-\uffff]/
 
-  // The one pragma the app sends is `PRAGMA foreign_keys = ON` (`localDb.ts`, at open; sqlx turns it on in every pooled connection
-  // already). Switching it OFF from the page would stay on one pooled connection and nothing would say so (measured, 53.0: one `OFF`
-  // reached 1 of 10 connections), so no other form is allowed: not OFF, not 0, not a read, not another pragma. The native `sql_batch`
-  // changes enforcement itself, on a connection of its own, when a migration rebuilds a table (53.1).
-  function isForeignKeysOn(tokens) {
-    return tokens.length === 3 && tokens[0] === 'pragma' && tokens[1] === 'foreign_keys' && tokens[2] === 'on'
-  }
-
   /**
    * One statement, of a kind the app sends, with no forbidden word outside a string, a quoted name or a comment. The text is
    * read the way SQLite reads it, and anything this reader is unsure of is refused: an unterminated quote could hide the
    * rest of the text from this check but not from SQLite, and a control character (a NUL ends the text for SQLite) the same.
    */
-  function sqlProblem(query, inBatch) {
+  function sqlProblem(query) {
     if (typeof query !== 'string') return 'query is not text'
     if (UNSAFE_TEXT.test(query)) return 'control character in query'
 
@@ -174,8 +166,9 @@
     if (ALLOWED_FIRST_WORDS.indexOf(tokens[0]) < 0) return 'kind of statement'
     for (var i = 0; i < tokens.length; i++) {
       if (FORBIDDEN_WORDS.indexOf(tokens[i]) >= 0) return 'forbidden word'
-      // In a batch no pragma at all: `sql_batch` decides about foreign keys itself, and the native side refuses a pragma there too.
-      if (tokens[i] === 'pragma' && (inBatch || !isForeignKeysOn(tokens))) return 'forbidden word'
+      // No pragma at all (BL-176): the app sends none. sqlx turns foreign keys on in every pooled connection, `sql_batch` decides about
+      // them for a rebuild on a connection of its own, and a pragma from the page would stay on one connection of the pool (53.0).
+      if (tokens[i] === 'pragma') return 'forbidden word'
     }
     return null
   }
@@ -208,9 +201,8 @@
 
   /**
    * `{ db, statements: [{ query, values? }], foreignKeysOff? }`: the app's database, one to 2,000 statements, each with the SQL
-   * text `sqlProblem` allows for one statement (so no `BEGIN`, `COMMIT`, `ATTACH`, `VACUUM`, no second statement, no pragma but the
-   * exact ON) and values of the kinds above, the whole call within 64 MiB. Every statement is read, the last of 2,000 included, and
-   * nothing is walked past the point where the call is already too large or a value is not one the app sends (a list that says it
+   * text `sqlProblem` allows for one statement (so no `BEGIN`, `COMMIT`, `ATTACH`, `VACUUM`, no second statement, no pragma) and values of
+   * the kinds above, the whole call within 64 MiB. Every statement is read, the last of 2,000 included, and nothing is walked past the point where the call is already too large or a value is not one the app sends (a list that says it
    * is a billion long stops at its first hole). The reason names the place of the statement, never what it held.
    */
   function batchProblem(payload) {
@@ -225,7 +217,7 @@
     for (var i = 0; i < statements.length; i++) {
       var statement = statements[i]
       if (!isObject(statement)) return 'statement ' + i + ': not an object'
-      problem = keysProblem(statement, ['query', 'values'], ['query']) || sqlProblem(statement.query, true)
+      problem = keysProblem(statement, ['query', 'values'], ['query']) || sqlProblem(statement.query)
       if (problem) return 'statement ' + i + ': ' + problem
       bytes += statement.query.length
 

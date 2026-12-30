@@ -145,12 +145,9 @@ let connection: Database | undefined
 
 async function getConnection(): Promise<Database> {
   if (!connection) {
-    const opened = await Database.load(DATABASE)
-    // Off by default in SQLite, same as the server's own connection
-    // (db/client.ts) — deleteList's cascade to list_items depends on it.
-    await opened.execute('PRAGMA foreign_keys = ON')
-    // Kept only once it is fully set up, so a retry after a failure here starts over.
-    connection = opened
+    // No pragma here (the hook refuses every one, BL-176): deleteList's cascade to list_items needs foreign keys, and sqlx, which the
+    // plugin is built on, turns them on in every connection of its pool.
+    connection = await Database.load(DATABASE)
   }
 
   return connection

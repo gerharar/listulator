@@ -48,7 +48,6 @@ describe('what the app sends passes untouched', () => {
     ['sql load', message('plugin:sql|load', { db: DATABASE })],
     ['sql select', sql('select', 'SELECT id, title FROM lists WHERE user_id = $1', ['u'])],
     ['sql execute', sql('execute', 'INSERT INTO __local_migrations (tag, applied_at) VALUES ($1, $2)', ['0001', 1])],
-    ['pragma foreign_keys', sql('execute', 'PRAGMA foreign_keys = ON')],
     ['sql_batch (the app\u2019s own command: a whole rewrite in one transaction)', batch([stmt('DELETE FROM list_items WHERE list_id = $1', ['l1']), stmt('INSERT INTO list_items (id, list_id, title) VALUES ($1, $2, $3)', ['i', 'l1', 'T'])])],
     ['store load, settings', message('plugin:store|load', { path: 'settings.json', options: { autoSave: true } })],
     ['store load, preferences', message('plugin:store|load', { path: 'preferences.json', options: { autoSave: true } })],
@@ -548,6 +547,8 @@ describe('the SQL text (SR-002; probe P3b: ATTACH reaches any database file)', (
     ['pragma data_version', 'PRAGMA data_version'],
     ['pragma foreign_keys with a second pragma', 'PRAGMA foreign_keys = ON; PRAGMA writable_schema = ON'],
     // Enforcement can be switched off on a pooled connection and stays off there (measured, 53.0): the app sends only the exact ON.
+    ['pragma foreign_keys on (the app sends no pragma at all, BL-176)', 'PRAGMA foreign_keys = ON'],
+    ['pragma foreign_keys on, lower case, no spaces', 'pragma foreign_keys=on'],
     ['pragma foreign_keys off', 'PRAGMA foreign_keys = OFF'],
     ['pragma foreign_keys off, lower case, no spaces', 'pragma foreign_keys=off'],
     ['pragma foreign_keys zero', 'PRAGMA foreign_keys = 0'],
@@ -729,8 +730,6 @@ describe('the SQL text (SR-002; probe P3b: ATTACH reaches any database file)', (
       'with "t" as (select 1) select * from "t"',
       'CREATE TABLE IF NOT EXISTS __local_migrations (tag text PRIMARY KEY NOT NULL, applied_at integer NOT NULL)',
       'SELECT tag FROM __local_migrations',
-      'PRAGMA foreign_keys = ON',
-      'pragma foreign_keys=on',
     ]) {
       expect(passes(sql('execute', query)), query).toBe(true)
     }
@@ -865,7 +864,7 @@ describe('sql_batch (53.2: the app’s own command, the whole list in one transa
       ['a pragma that switches it off, lower case', 'pragma foreign_keys=0'],
       ['a pragma that writes the schema', 'PRAGMA writable_schema = ON'],
       ['a pragma that checks (the native side does that itself)', 'PRAGMA foreign_key_check'],
-      ['the one pragma the one-statement commands allow (the batch decides about foreign keys itself, and the native side refuses it too)', 'PRAGMA foreign_keys = ON'],
+      ['a pragma that switches enforcement on (the batch decides about foreign keys itself)', 'PRAGMA foreign_keys = ON'],
       ['an empty statement', ''],
       ['a NUL', 'SELECT 1\u0000'],
       ['an unterminated string that might hide the rest', "SELECT 'abc; ATTACH '/tmp/x' AS x"],
