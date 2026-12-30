@@ -17,8 +17,8 @@ import { reason } from './toolText.js'
  *
  * It installs the file in place, not a copy: the bytes it tries are the bytes that are uploaded, attested and signed. Its SHA-256 is in the log
  * to match against the build's listing. Nothing here is downloaded, so there is no checksum or signature to check: the build job's own
- * signature on it is a throw-away one that is never uploaded. It holds no token and no key, and the installer, the app and PowerShell are
- * given only the system's own variables (see `createProgramHost`).
+ * signature on it is a throw-away one that is never uploaded. The job has no secret; this tool runs with the job's environment, and the
+ * installer, the app and PowerShell are given only the system's own variables (see `createProgramHost`).
  *
  * It installs a program, so it runs only on a GitHub runner on Windows, and refuses when the program is already installed: it never touches an
  * install it did not make.

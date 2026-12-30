@@ -182,7 +182,7 @@ jobs:
       - uses: actions/upload-artifact@${sha('b')} # v1
         with:
           name: installer
-          path: x
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
           retention-days: 3
   build-macos:
     runs-on: macos-15
@@ -322,7 +322,7 @@ describe('the rules for the release workflow, proven on hostile workflows', () =
     ['the overlay on another line than the build', (t) => t.replace('--bundles nsis --config src-tauri/tauri.updater-artifacts.conf.json -- --locked', '--bundles nsis -- --locked # --config src-tauri/tauri.updater-artifacts.conf.json').replace('# --config src-tauri/tauri.updater-artifacts.conf.json', '#'), /job build: the build does not pass --config/],
     ['a Windows job that does not check the installer carries the tag’s version', (t) => t.replace('_x64-setup.exe', '_x64.exe'), /does not check that the installer's name/],
     ['a macOS job that does not check the app identifier', (t) => t.replace('= com.listulator.desktop ]', '= com.listulator.desktop.dev ]'), /does not check that the app identifier is com\.listulator\.desktop/],
-    ['a signature file uploaded', (t) => t.replace('          name: installer\n          path: x', '          name: installer\n          path: x/*.exe.sig'), /takes a \.sig file/],
+    ['a signature file uploaded', (t) => t.replace('          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe', '          path: x/*.exe.sig'), /takes a \.sig file/],
     ['a publish job that never mentions the update archive', (t) => t.replace('for file in *.exe *.dmg *.tar.gz; do', 'for file in *.exe *.dmg; do').replace('sha256sum -- *.exe *.dmg *.tar.gz > SHA256SUMS', 'sha256sum -- *.exe *.dmg > SHA256SUMS').replace('-- *.exe *.dmg *.tar.gz SHA256SUMS', '-- *.exe *.dmg SHA256SUMS'), /does not handle the update archive/],
     ['a macOS job that does not unpack the update archive', (t) => t.replace('tar -xzf Listulator.app.tar.gz -C unpacked', 'true'), /does not unpack and audit the update archive/],
     ['a publish job that does not verify the archive’s attestation', (t) => t.replace('for file in *.exe *.dmg *.tar.gz; do', 'for file in *.exe *.dmg; do'), /does not verify the attestation of every file/],
@@ -338,6 +338,18 @@ describe('the rules for the release workflow, proven on hostile workflows', () =
     ['an install check that runs only sometimes', (t) => t.replace('run: npm run release:install-check', 'if: false\n        run: npm run release:install-check'), /says more than a name and a run/],
     ['a throw-away key that is still there when the installer runs', (t) => t.replace('run: Remove-Item -LiteralPath "$env:RUNNER_TEMP/updater-throwaway.key"', 'run: echo kept'), /does not remove the throw-away key/],
     ['a throw-away key removed only sometimes', (t) => t.replace('run: Remove-Item', 'if: false\n        run: Remove-Item'), /does not remove the throw-away key/],
+    // BL-148: what feeds the steps, not only the steps' own keys.
+    ['an environment for the whole workflow', (t) => t.replace('jobs:\n', 'env:\n  NODE_OPTIONS: --require x.js\njobs:\n'), /sets env or defaults for the whole workflow/],
+    ['defaults for the whole workflow', (t) => t.replace('jobs:\n', 'defaults:\n  run:\n    working-directory: apps\njobs:\n'), /sets env or defaults for the whole workflow/],
+    ['an environment for a whole job', (t) => t.replace('  build-macos:\n', '  build-macos:\n    env:\n      npm_config_script_shell: x\n'), /job build-macos sets env or defaults/],
+    ['defaults for a whole job', (t) => t.replace('  build-macos:\n', '  build-macos:\n    defaults:\n      run:\n        shell: sh\n'), /job build-macos sets env or defaults/],
+    ...['GITHUB_ENV', 'GITHUB_PATH', 'GITHUB_OUTPUT', 'GITHUB_STATE'].map((file): [string, (t: string) => string, RegExp] => [
+      `a step that writes ${file}`,
+      (t) => t.replace('      - name: The installer installs and starts\n', `      - run: echo x >> "$env:${file}"\n      - name: The installer installs and starts\n`),
+      /writes to a file that outlives a step/,
+    ]),
+    ['a second upload in the Windows job', (t) => t.replace('  build-macos:\n', `      - uses: actions/upload-artifact@${sha('b')} # v1\n        with:\n          name: other\n          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe\n          retention-days: 3\n  build-macos:\n`), /exactly one upload of the installer/],
+    ['an upload that takes more than the installer', (t) => t.replace('          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe', '          path: apps/desktop/src-tauri/target/release/bundle/**'), /exactly one upload of the installer/],
     ['an install check in another folder', (t) => t.replace('run: npm run release:install-check', 'working-directory: apps\n        run: npm run release:install-check'), /says more than a name and a run/],
     ['an install check with an environment', (t) => t.replace('run: npm run release:install-check', 'env:\n          NODE_OPTIONS: --require x.js\n        run: npm run release:install-check'), /says more than a name and a run/],
     ['an install check in the macOS job', (t) => t.replace('      - name: Throw-away key\n        run: npm run tauri -w @listulator/desktop -- signer generate --ci -w "$RUNNER_TEMP/updater-throwaway.key"\n      - name: Installer\n        env:', '      - name: Throw-away key\n        run: npm run tauri -w @listulator/desktop -- signer generate --ci -w "$RUNNER_TEMP/updater-throwaway.key"\n      - run: npm run release:install-check\n      - name: Installer\n        env:'), /outside the Windows build job/],

@@ -347,7 +347,7 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
     exists: (path) => deps.exists(path),
 
     async runInstaller(path) {
-      // In the folder the installer is in, not in the checkout: nothing of the workspace is on its search path.
+      // In the folder the installer is in, not in the checkout. PATH is passed on, and `npm run` puts the workspace's `node_modules/.bin` on it.
       return (await run(path, ['/S'], { env: programEnvironment, cwd: win32.dirname(path) })).code
     },
 

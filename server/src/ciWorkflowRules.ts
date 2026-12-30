@@ -41,6 +41,8 @@ const CANARY_CRON = /^\d{1,2} \d{1,2} \* \* \*$/
 /** The Release run's Windows job tries the installer it built, as the last thing before it is uploaded (BL-120). */
 const INSTALL_CHECK = 'npm run release:install-check'
 /** The build's throw-away signing key is gone before the installer and the app run (BL-147). */
+/** The one thing the Windows job uploads (BL-148). */
+const NSIS_UPLOAD = 'apps/desktop/src-tauri/target/release/bundle/nsis/*.exe'
 const REMOVE_THROWAWAY_KEY = 'Remove-Item -LiteralPath "$env:RUNNER_TEMP/updater-throwaway.key"'
 /** The only commands a canary job runs; the first has no token, the other two are the ones that hold the workflow's read-only token. */
 const CANARY_INSTALL = 'npm ci --ignore-scripts'
@@ -306,7 +308,7 @@ export function workflowProblems(workflow: Workflow, profile: Profile = 'manual'
   for (const { job, step } of steps) if (step['continue-on-error'] !== undefined) problems.push(`job ${job}: a step sets continue-on-error`)
 
   if (profile === 'canary') problems.push(...canaryProblems(workflow, jobs, steps))
-  if (profile === 'release') problems.push(...releaseProblems(jobs, steps))
+  if (profile === 'release') problems.push(...releaseProblems(workflow, jobs, steps))
   if (profile === 'updaterTest') problems.push(...updaterTestProblems(workflow))
 
   return problems
@@ -563,8 +565,15 @@ function updaterTestProblems(workflow: Workflow): string[] {
  * What only the release workflow must do (Phase 20, task 20.4). A Release is created as a DRAFT and never published or edited by the
  * workflow, so going public is a human click on GitHub; the commit being released must be on `main`, and its version must be the tag's.
  */
-function releaseProblems(jobs: [string, Job][], steps: { job: string; step: Step }[]): string[] {
+function releaseProblems(workflow: Workflow, jobs: [string, Job][], steps: { job: string; step: Step }[]): string[] {
   const problems: string[] = []
+  // BL-148: a step's own keys say nothing if something around it feeds it. This does not look at what an earlier step does to files of the
+  // checkout or the runner: only a list of every allowed step could.
+  if ('env' in workflow || 'defaults' in workflow) problems.push('sets env or defaults for the whole workflow (a release step says what it needs itself)')
+  for (const [name, job] of jobs) if ('env' in job || 'defaults' in job) problems.push(`job ${name} sets env or defaults for all its steps (a release step says what it needs itself)`)
+  for (const { job, step } of steps) {
+    if (/GITHUB_ENV|GITHUB_OUTPUT|GITHUB_STATE|GITHUB_PATH/.test(step.run ?? '')) problems.push(`job ${job}: writes to a file that outlives a step (GITHUB_ENV, GITHUB_OUTPUT, GITHUB_STATE or GITHUB_PATH)`)
+  }
   const publish = jobs.find(([name]) => name === 'publish')?.[1]
 
   if (publish === undefined) problems.push('has no job named publish (the only job that may write)')
@@ -632,12 +641,14 @@ function releaseProblems(jobs: [string, Job][], steps: { job: string; step: Step
   }
   // BL-120: the installer is installed and started before it is uploaded, so a release whose installer does not install, or whose app does not
   // start, stops the run before any draft exists. The step is the last one before the upload, so nothing can change the file after it was tried
-  // (the bytes tried are the bytes uploaded, attested and signed). It says a name and the command and nothing else: no `if`, no folder, no env.
+  // (the bytes tried are the bytes uploaded, attested and signed). It says a name and the command and nothing else: no `if`, no folder, no env (nor any for its job or the workflow, above).
   if (windows !== undefined) {
     const own = windows.steps ?? []
     const windowsName = jobs.find(([, job]) => job === windows)![0]
     const at = own.findIndex((step) => step.run?.trim() === INSTALL_CHECK)
     const upload = own.findIndex((step) => step.uses?.startsWith('actions/upload-artifact@'))
+    const uploads = own.filter((step) => step.uses?.startsWith('actions/upload-artifact@'))
+    if (uploads.length !== 1 || uploads[0]!.with?.['path'] !== NSIS_UPLOAD) problems.push(`job ${windowsName} does not have exactly one upload of the installer (path: ${NSIS_UPLOAD})`)
     const building = own.findIndex((step) => /\btauri:build\b/.test(step.run ?? ''))
     if (at === -1) problems.push(`job ${windowsName} never installs the installer it built (a step that runs exactly ${INSTALL_CHECK})`)
     else {
