@@ -30,10 +30,13 @@ async function openPicker(page: Page, { language = 'en', skin = 'dark-orange' } 
   await page.evaluate(() => document.fonts.ready)
 }
 
-/** Every tile as one that holds lists or not, with a count and the key label on it. */
+/**
+ * Every tile as one that holds lists or not, with a count and the key label on it. Returns once the chips' fonts are in: a label can bring in a
+ * face not loaded yet (Cyrillic), and WebKit takes a picture without waiting for it, in the fallback face (BL-280).
+ */
 const putChips = (page: Page, { used, label }: { used: boolean; label: string }) =>
   page.evaluate(
-    ({ used, label }) => {
+    async ({ used, label }) => {
       for (const tile of document.querySelectorAll('.q-tile')) {
         tile.classList.toggle('used', used)
         for (const [at, name, text] of [['.q-tile-name', 'q-count-chip', '88'], ['.q-tile-foot', 'q-key-chip', label]] as const) {
@@ -44,6 +47,15 @@ const putChips = (page: Page, { used, label }: { used: boolean; label: string })
           tile.querySelector(at)!.appendChild(chip)
         }
       }
+      // Each chip's face is asked for by its own text: `document.fonts.ready` can be resolved before WebKit has begun the load.
+      await Promise.all(
+        [...document.querySelectorAll('.q-tile .q-count-chip, .q-tile .q-key-chip')].map((chip) => {
+          // Not the `font` shorthand: what WebKit computes for it, `load` refuses.
+          const { fontWeight, fontSize, fontFamily } = getComputedStyle(chip)
+
+          return document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, chip.textContent!)
+        }),
+      )
     },
     { used, label },
   )
@@ -89,7 +101,6 @@ for (const language of ['en', 'de', 'ru'] as const) {
     for (const used of [false, true]) {
       await putChips(page, { used, label: WORDS[language].categoryPicker.keyNeeded! })
       const over = decodePng(await page.screenshot())
-      // Measured after the picture, which waits for fonts: a label brings in its script's face, and until then its chip is the fallback face's width.
       const boxes = await chipBoxes(page)
       await showArt(page, false)
       const clear = decodePng(await page.screenshot())
