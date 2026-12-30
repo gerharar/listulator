@@ -3,6 +3,42 @@
 Version numbers follow [Semantic Versioning](https://semver.org/).
 
 
+## [3.0.0] - 30 December 2026
+
+### New Stuff
+
+- Listulator now has a third theme: **Moebius**, inspired by European visual novels. It can be selected in **Settings** under **Theme**
+	- **Moebius** has 13 skins: 11 dark and 2 light
+	- Several new **Moebius**-specific options were added: **Tape the corners** and **Make disabled controls dashed** (both on by default), plus a header background choice (straight, slant or sun)
+- **Quantum** now has a second light skin called **Breach**
+- **Quantum** skins now have background pictures
+- A new **Enable background peek** setting (on by default) allows you to look at the background art by holding the right mouse button
+- List updates are now added to lists automatically once discovered
+	- *NEW* label is cleared once you've seen the item
+	- A separate button in the list toolbar takes you to the next unseen item
+	- Folded groups holding new items now open automatically
+- **Quantum**: category drawings and the *List Vault* door were updated for greater visual fidelity
+
+### Improvements
+
+- **eX-Zed**: **Focal** and **Glemt** stripes now run right across the window
+- Group heads and their checkboxes are now properly highlighted on mousehover
+
+### Fixes
+
+- **eX-Zed**: art pixels now stay sharp and even at any display scaling
+- **eX-Zed**: stars no longer show through the **Xen** and **Ikigai** art, and **Xen**'s ground is no longer cut off
+- Keyboard focus outlines in the *List Vault* categories and the *Jump To* list are no longer cut off
+- The **(i)** note card can now be reached with the keyboard
+- Tooltips no longer suddenly appear while you're dragging an item
+- Checking a library list no longer misses a change that was just published
+- Deleting, restoring, or adding an item can no longer be left half-done if the app closes mid-way
+- Several cosmetic UI fixes
+- Several UX fixes, including accessibility fixes
+- Multiple localization fixes
+- Security updates
+
+
 ## [2.1.0] - 25 December 2026
 
 ### Improvements
