@@ -536,7 +536,8 @@ describe('VaultBrowser', () => {
       fireEvent.click(retry)
 
       await waitFor(() => expect(countOf('Movies')).toBe('2'))
-      expect(document.activeElement).toBe(categoryButton('Books'))
+      // The focus is moved by an effect after the commit that shows the counts, so it is waited for too (BL-222).
+      await waitFor(() => expect(document.activeElement).toBe(categoryButton('Books')))
     })
 
     it('leaves the focus where it is when Try Again fails', async () => {
