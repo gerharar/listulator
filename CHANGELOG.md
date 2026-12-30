@@ -7,7 +7,7 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 ### New Stuff
 
-- Listulator now has a third theme: **Moebius**, inspired by European visual novels. It can be selected in **Settings** under **Theme**
+- Listulator now has a third theme: **Moebius**, inspired by European graphic novels. It can be selected in **Settings** under **Theme**
 	- **Moebius** has 13 skins: 11 dark and 2 light
 	- Several new **Moebius**-specific options were added: **Tape the corners** and **Make disabled controls dashed** (both on by default), plus a header background choice (straight, slant or sun)
 - **Quantum** now has a second light skin called **Breach**
