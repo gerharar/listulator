@@ -174,6 +174,8 @@ test('an item moved a few rows inside a long list lands at the drop line, and th
     const at = await pointOn(target, 'lower')
     await page.mouse.move(pointer.x, pointer.y + 10)
     await page.mouse.move(at.x, at.y, { steps: 6 })
+    // The line follows the pointer a render behind: read before it has reached the target, it is one row short (BL-277).
+    await expect(target.locator('.q-dropline.after')).toBeVisible()
     // On the line, exactly: the view shifts by the one row that moved (the prototype's rule), no more.
     expectOnTheLine(await releaseAndMeasure(page, `[data-row-id="${movedId}"]`))
 
@@ -580,6 +582,7 @@ test('an item moved down a few rows inside a group lands on the line, as a loose
     const at = await pointOn(target, 'lower')
     await page.mouse.move(pointer.x, pointer.y + 10)
     await page.mouse.move(at.x, at.y, { steps: 6 })
+    await expect(target.locator('.q-dropline.after')).toBeVisible()
     expectOnTheLine(await releaseAndMeasure(page, `[data-row-id="${movedId}"]`))
 
     await expect.poll(async () => (await titles(page.request, id)).indexOf('Vol 125')).toBe(128)
