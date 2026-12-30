@@ -255,6 +255,8 @@ export interface RunOptions {
   cwd?: string
   /** Written to the program's standard input, which is then closed: how a secret reaches a program without an argument or an environment variable. */
   input?: string
+  /** Stop waiting after `ms`, kill the program and fail, naming `what`. Only for a program nobody types to (BL-149). */
+  timeLimit?: { ms: number; what: string }
 }
 
 export type Runner = (command: string, args: string[], options?: RunOptions) => Promise<{ code: number; stdout: string; stderr: string }>
@@ -281,8 +283,25 @@ export const nodeRunner: Runner = (command, args, options = {}) =>
     let stderr = ''
     child.stdout?.on('data', (chunk: Buffer) => (stdout += chunk.toString()))
     child.stderr?.on('data', (chunk: Buffer) => (stderr += chunk.toString()))
-    child.on('error', reject)
-    child.on('close', (code) => resolvePromise({ code: code ?? 1, stdout, stderr }))
+    const { timeLimit } = options
+    const timer =
+      timeLimit &&
+      setTimeout(() => {
+        child.kill('SIGKILL')
+        // Not waited for: a program the killed one started can keep its output open, and 'close' then never comes.
+        child.stdout?.destroy()
+        child.stderr?.destroy()
+        child.unref()
+        reject(new Error(`${timeLimit.what} did not end in ${timeLimit.ms / 1000} s, and was stopped`))
+      }, timeLimit.ms)
+    child.on('error', (error) => {
+      clearTimeout(timer)
+      reject(error)
+    })
+    child.on('close', (code) => {
+      clearTimeout(timer)
+      resolvePromise({ code: code ?? 1, stdout, stderr })
+    })
   })
 
 /** The environment variables the Tauri signer reads its key or passphrase from, under its current and its older names. */

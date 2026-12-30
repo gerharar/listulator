@@ -454,7 +454,7 @@ describe('the real commands, as they are run (no shell, no token for what does n
   interface Call {
     command: string
     args: string[]
-    options: { env?: Record<string, string | undefined>; cwd?: string } | undefined
+    options: Parameters<Runner>[2]
   }
 
   function recorder(answer: (call: Call) => { code: number; stdout?: string; stderr?: string } = () => ({ code: 0 })) {
@@ -566,6 +566,22 @@ describe('the real commands, as they are run (no shell, no token for what does n
     expect(calls[0]!.args.join(' ')).not.toMatch(/taskkill|\/IM|Stop-Process -Name/)
     // `_?=<folder>` last: without it an NSIS uninstaller copies itself away, starts the copy and ends at once, so nothing waits for the uninstall.
     expect(calls[1]).toMatchObject({ command: `${INSTALL_DIR}\\uninstall.exe`, args: ['/S', `_?=${INSTALL_DIR}`] })
+  })
+
+  it('puts a time limit on every command, the installer’s and GitHub’s included (BL-149)', async () => {
+    const { calls, runner } = recorder(() => ({ code: 0, stdout: '[]' }))
+    const onRunner = host(runner)
+
+    await onRunner.publishedTags()
+    await onRunner.download(PREVIOUS, ['SHA256SUMS'], 'C:\\temp\\canary')
+    await onRunner.runInstaller('C:\\temp\\canary\\setup.exe')
+    await onRunner.fileVersion(EXE)
+    await onRunner.processes(INSTALL_DIR)
+    await onRunner.stopApp(INSTALL_DIR)
+    await onRunner.uninstall(INSTALL_DIR)
+
+    expect(calls).toHaveLength(7)
+    for (const call of calls) expect(call.options?.timeLimit).toEqual({ ms: expect.any(Number), what: expect.any(String) })
   })
 
   it('gives the uninstaller’s exit code, and 0 where there is none to run (BL-147)', async () => {

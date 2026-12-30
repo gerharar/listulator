@@ -326,6 +326,10 @@ const PROGRAM_ENVIRONMENT = new Set(
   ['ALLUSERSPROFILE', 'APPDATA', 'COMPUTERNAME', 'ComSpec', 'CommonProgramFiles', 'CommonProgramFiles(x86)', 'CommonProgramW6432', 'HOMEDRIVE', 'HOMEPATH', 'LOCALAPPDATA', 'NUMBER_OF_PROCESSORS', 'OS', 'PATH', 'PATHEXT', 'PROCESSOR_ARCHITECTURE', 'ProgramData', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432', 'PUBLIC', 'SystemDrive', 'SystemRoot', 'TEMP', 'TMP', 'USERDOMAIN', 'USERNAME', 'USERPROFILE', 'windir'].map((name) => name.toLowerCase()),
 )
 
+// BL-149: how long one command may take. Far above what a runner needs (seconds), far below the job's own limit.
+const PROGRAM_LIMIT_MS = 5 * 60_000
+const POWERSHELL_LIMIT_MS = 2 * 60_000
+
 /** The machine and the program (install, version, start, look, stop, uninstall), as the real Windows runner does them. */
 export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
   const { run, env } = deps
@@ -334,7 +338,8 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
   const powershell = win32.join(env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
   // PowerShell alone also gets the runner's prebuilt module cache: without it every start rebuilds one, 20 to 30 s a call (BL-291). It is a file path.
   const powershellEnvironment = { ...programEnvironment, PSModuleAnalysisCachePath: env['PSModuleAnalysisCachePath'] }
-  const ask = (script: string, extra: Record<string, string>) => run(powershell, ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...powershellEnvironment, ...extra } })
+  const ask = (what: string, script: string, extra: Record<string, string>) =>
+    run(powershell, ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...powershellEnvironment, ...extra }, timeLimit: { ms: POWERSHELL_LIMIT_MS, what } })
 
   return {
     installDir() {
@@ -348,11 +353,11 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
 
     async runInstaller(path) {
       // In the folder the installer is in, not in the checkout. PATH is passed on, and `npm run` puts the workspace's `node_modules/.bin` on it.
-      return (await run(path, ['/S'], { env: programEnvironment, cwd: win32.dirname(path) })).code
+      return (await run(path, ['/S'], { env: programEnvironment, cwd: win32.dirname(path), timeLimit: { ms: PROGRAM_LIMIT_MS, what: 'The installer' } })).code
     },
 
     async fileVersion(exe) {
-      const result = await ask(VERSION_SCRIPT, { CANARY_FILE: exe })
+      const result = await ask('Reading the program’s version', VERSION_SCRIPT, { CANARY_FILE: exe })
       const text = result.stdout.trim()
 
       return result.code === 0 && text !== '' ? text : undefined
@@ -361,7 +366,7 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
     startApp: (exe) => deps.spawnDetached(exe, programEnvironment, win32.dirname(exe)),
 
     async processes(installDir) {
-      const result = await ask(PROCESSES_SCRIPT, { CANARY_INSTALL_DIR: installDir })
+      const result = await ask('Listing the app’s processes', PROCESSES_SCRIPT, { CANARY_INSTALL_DIR: installDir })
       if (result.code !== 0) throw new Error(`PowerShell could not list the processes: ${(result.stderr || result.stdout).trim().slice(0, 200)}`)
       const text = result.stdout.trim()
 
@@ -369,7 +374,7 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
     },
 
     async stopApp(installDir) {
-      await ask(STOP_SCRIPT, { CANARY_INSTALL_DIR: installDir })
+      await ask('Stopping the app', STOP_SCRIPT, { CANARY_INSTALL_DIR: installDir })
     },
 
     async uninstall(installDir) {
@@ -377,7 +382,7 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
       // `_?=<folder>` last: without it an NSIS uninstaller copies itself away, starts the copy and ends at once, and nothing waits for the uninstall.
       if (!deps.exists(uninstaller)) return 0
 
-      return (await run(uninstaller, ['/S', `_?=${installDir}`], { env: programEnvironment, cwd: installDir })).code
+      return (await run(uninstaller, ['/S', `_?=${installDir}`], { env: programEnvironment, cwd: installDir, timeLimit: { ms: PROGRAM_LIMIT_MS, what: 'The uninstaller' } })).code
     },
 
     pause: (ms) => new Promise<void>((done) => setTimeout(done, ms)),
@@ -386,7 +391,8 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
 }
 
 export function createCanaryHost(deps: CanaryHostDeps): CanaryHost {
-  const { run } = deps
+  // Everything here asks GitHub (`gh`), so every call gets the limit; a caller's own options win.
+  const run: Runner = (command, args, options) => deps.run(command, args, { timeLimit: { ms: PROGRAM_LIMIT_MS, what: `${command} ${args.slice(0, 2).join(' ')}` }, ...options })
   // The token is for `gh` only (it gets the whole environment, the token in it): the program gets the list above.
   const gh = createGhHost(run, process.cwd())
 

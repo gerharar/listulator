@@ -907,6 +907,17 @@ describe('the runner that really starts programs', () => {
     await expect(nodeRunner(process.execPath, ['-e', '0'], { input: 'abc', inherit: true })).rejects.toThrow(/input/)
   })
 
+  // BL-149. The second program hands its output to a third that outlives it: the output never closes, and only the limit ends the wait.
+  it.each([
+    ['a program that never ends', 'setTimeout(() => {}, 20000)'],
+    ['a program whose output another one keeps open', 'require("node:child_process").spawn(process.execPath, ["-e", "setTimeout(() => {}, 4000)"], { stdio: "inherit" })'],
+  ])('stops waiting for %s at the limit it was given, and says what did not end', async (_name, script) => {
+    const started = Date.now()
+
+    await expect(nodeRunner(process.execPath, ['-e', script], { timeLimit: { ms: 1000, what: 'The test program' } })).rejects.toThrow('The test program did not end in 1 s, and was stopped')
+    expect(Date.now() - started).toBeLessThan(3000)
+  })
+
   it('reports a failing program’s exit code and its output instead of throwing', async () => {
     const result = await nodeRunner(process.execPath, ['-e', 'console.error("nope"); process.exit(3)'])
 
