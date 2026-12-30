@@ -151,6 +151,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
   )
   const railLayout = useRailLayout(railEntries.length, active)
   const placeId = useId()
+  const titleId = useId()
   const summary = summarizePreview(items, mediaType.defaultDurationMinutes)
   // Under eX-Zed the kind tags are as wide as the longest in the Preview (design's Tag card); Quantum draws them at a fixed 58px and is not asked.
   const kindChars = useMemo(() => (theme === 'exzed' ? kindColumnChars(items, mediaType.facets) : undefined), [theme, items, mediaType])
@@ -264,7 +265,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
         <div className="q-preview-top">
           <div className="q-preview-titles">
             <p className="q-kicker">{text.title}</p>
-            <h1 className="q-preview-title">
+            <h1 id={titleId} className="q-preview-title">
               {load.state === 'done' ? (
                 <>
                   {titleLead(source.title)}
@@ -321,7 +322,7 @@ export function PreviewLayer({ source, mediaType, onBuilt, active = true }: Prev
             />
           )}
           {railLayout.show && !railLayout.outside && railShut && <JumpRailStub onShow={() => setRailHidden(false)} />}
-          <div className="q-preview-body" ref={body} tabIndex={-1} onKeyDown={onBodyKeyDown} style={kindChars === undefined ? undefined : ({ '--kind-ch': kindChars } as CSSProperties)}>
+          <div className="q-preview-body" ref={body} tabIndex={-1} role="region" aria-labelledby={titleId} onKeyDown={onBodyKeyDown} style={kindChars === undefined ? undefined : ({ '--kind-ch': kindChars } as CSSProperties)}>
             {load.state === 'loading' && (
               <div className="q-preview-progress">
                 <Spinner label={text.loading} />

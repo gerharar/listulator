@@ -228,6 +228,12 @@ describe('Home and End in a long Preview (32.5b)', () => {
     await vi.waitFor(() => expect(live()).toBe('Bottom of the list'))
   })
 
+  it('names the scroller by the list’s title, as Home and End leave focus on it (BL-132)', async () => {
+    const { body } = await mount(films(3))
+
+    expect(screen.getByRole('region', { name: SOURCE.title })).toBe(body)
+  })
+
   it('Home goes back to the very top, from far away', async () => {
     const { body, scrollTo } = await mount(films(10_000, 100))
     await scrollTo(200_000)
