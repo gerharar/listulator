@@ -9,8 +9,8 @@ import { restoreConsumed, setItemsConsumed } from './consumed.js'
 import { createMediaTypeRegistry } from '../ingestion/mediaTypes.js'
 import { dropSourceCopy, refreshSourceCopy } from './sourceCopy.js'
 import { resetToSource, sortChronologically } from './reset.js'
-import { createList as createStoredList, deleteList, deleteListItem, findList, findListItems, reorderListItems } from './repository.js'
-import { restoreItemSet, restoreList, restoreListGroup, restoreOrder } from './restore.js'
+import { createList as createStoredList, createListItem, deleteList, deleteListItem, findList, findListItems, reorderListItems } from './repository.js'
+import { restoreItemSet, restoreList, restoreListGroup, restoreListItem, restoreOrder } from './restore.js'
 import { deleteListGroup, findListGroups, renameListGroup, reorderListGroups } from './groups.js'
 
 /**
@@ -587,6 +587,36 @@ describe('The source copy meets the write lock (the background writers, Phase 53
 })
 
 /** BL-177: an item gone and not remembered would be added back by the next check, which adds by itself (H-062). */
+describe('adding one item by hand, or undoing its removal, killed at any write (BL-288)', () => {
+  const byHand = (group: string) => async () => {
+    const listId = await aList()
+
+    return { listId, run: () => createListItem(harness.db, USER, listId, { title: 'One more', timeToConsumeMinutes: 5, group }) }
+  }
+
+  it('into a group that has items (the rows after it move down): all or nothing', async () => {
+    expect(await killedAtEveryWrite(byHand('Old 0'))).toBe(2)
+  })
+
+  it('into a new group: no empty group is left', async () => {
+    expect(await killedAtEveryWrite(byHand('New'))).toBe(2)
+  })
+
+  it('the Undo of a removal, whose group is gone too: the group, the item and the forgetting of the dismissal together', async () => {
+    const total = await killedAtEveryWrite(async () => {
+      const listId = await aList()
+      const [first] = (await findListItems(harness.db, USER, listId))!
+      const removed = (await deleteListItem(harness.db, USER, listId, first!.id))!
+      await harness.db.delete(listItems).where(eq(listItems.group, removed.item.group!)).run()
+      client(harness.db).prepare('DELETE FROM list_groups WHERE list_id = ? AND name = ?').run(listId, removed.item.group)
+
+      return { listId, run: () => restoreListItem(harness.db, USER, listId, removed) }
+    })
+
+    expect(total).toBe(3)
+  })
+})
+
 describe('deleting one item', () => {
   it('is all or nothing: a process that dies after the delete leaves the item and no dismissal', async () => {
     const listId = await aList()

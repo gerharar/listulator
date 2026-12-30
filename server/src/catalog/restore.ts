@@ -12,7 +12,7 @@ import {
   type ListGroup,
   type ListItem,
 } from '../db/schema.js'
-import { ensureListGroup, GroupNameError, groupsOf, missingGroups } from './groups.js'
+import { GroupNameError, groupsOf, missingGroups, planListGroup } from './groups.js'
 import { findList } from './repository.js'
 import { validYearPair } from './years.js'
 import {
@@ -94,23 +94,19 @@ export async function restoreListItem(
     .get()
   if (existing) return existing
 
-  // Its group may have been deleted while it was gone (an empty group can be).
-  const group = item.group ? (await ensureListGroup(db, listId, item.group)).name : null
+  // Its group may have been deleted while it was gone (an empty group can be). The group, the item and the forgetting of its
+  // dismissal are ONE transaction (BL-288).
+  const group = item.group ? await planListGroup(db, listId, item.group) : undefined
+  const results = await runAtomically(db, [
+    ...(group?.statements ?? []),
+    db
+      .insert(listItems)
+      .values({ ...itemRow(listId, item), group: group?.name ?? null })
+      .returning(),
+    ...(dismissalId ? [db.delete(dismissedItems).where(and(eq(dismissedItems.id, dismissalId), eq(dismissedItems.listId, listId)))] : []),
+  ])
 
-  const restored = await db
-    .insert(listItems)
-    .values({ ...itemRow(listId, item), group })
-    .returning()
-    .get()
-
-  if (dismissalId) {
-    await db
-      .delete(dismissedItems)
-      .where(and(eq(dismissedItems.id, dismissalId), eq(dismissedItems.listId, listId)))
-      .run()
-  }
-
-  return restored
+  return (results as unknown as ListItem[][])[group?.statements.length ?? 0]![0]
 }
 
 export async function restoreListGroup(

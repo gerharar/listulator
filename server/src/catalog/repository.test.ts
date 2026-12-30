@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, afterEach, describe, expect, it } from 'vitest'
-import { listItems, users } from '../db/schema.js'
+import { listGroups, listItems, users } from '../db/schema.js'
 import { createTestApp, type TestApp } from '../testing/harness.js'
 import {
   createList,
@@ -376,3 +376,29 @@ describe('catalog repository', () => {
   })
 })
 
+
+// BL-288: the group of a new item used to be made before the item was checked, so a refused one left it behind.
+describe('an item the list refuses, with a group it does not have yet', () => {
+  let harness: TestApp
+  beforeEach(() => {
+    harness = createTestApp()
+  })
+  afterEach(async () => {
+    await harness.cleanup()
+  })
+
+  it.each([
+    ['a year that does not fit its unknown digits', { year: 1999, yearUnk: 3 }],
+    ['a length below zero', { timeToConsumeMinutes: -1 }],
+    ['a note over the limit', { userNote: 'x'.repeat(100_000) }],
+  ])('leaves no group behind: %s', async (_name, bad) => {
+    await harness.app.ready()
+    const userId = harness.db.select().from(users).get()!.id
+    const list = await createList(harness.db, userId, { title: 'L', mediaType: 'movie' })
+
+    await expect(createListItem(harness.db, userId, list.id, { title: 'x', timeToConsumeMinutes: 1, group: 'New', ...bad })).rejects.toThrow()
+
+    expect(harness.db.select().from(listGroups).all()).toEqual([])
+    expect(harness.db.select().from(listItems).all()).toEqual([])
+  })
+})

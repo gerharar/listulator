@@ -64,18 +64,29 @@ export async function findListGroups(
   return await groupsOf(db, listId)
 }
 
-async function appendGroup(db: PortableDatabase, listId: string, name: string): Promise<ListGroup> {
+async function positionAtEnd(db: PortableDatabase, listId: string): Promise<number> {
   const highest = await db
     .select({ value: max(listGroups.orderIndex) })
     .from(listGroups)
     .where(eq(listGroups.listId, listId))
     .get()
 
-  return await db
-    .insert(listGroups)
-    .values({ listId, name, orderIndex: (highest?.value ?? -1) + 1 })
-    .returning()
-    .get()
+  return (highest?.value ?? -1) + 1
+}
+
+/** The insert of a new group, built and not run. Not async: a builder returned from an async function would run there and then. */
+const groupInsert = (db: PortableDatabase, listId: string, name: string, orderIndex: number) => db.insert(listGroups).values({ listId, name, orderIndex }).returning()
+
+async function appendGroup(db: PortableDatabase, listId: string, name: string): Promise<ListGroup> {
+  return await groupInsert(db, listId, name, await positionAtEnd(db, listId)).get()
+}
+
+/** `ensureListGroup` for a caller that writes in one transaction (BL-288): reads now, and hands back what has still to be written. */
+export async function planListGroup(db: PortableDatabase, listId: string, name: string) {
+  const existing = (await groupsOf(db, listId)).find((group) => sameName(group.name, name))
+  if (existing) return { name: existing.name, statements: [] }
+
+  return { name: name.trim(), statements: [groupInsert(db, listId, name.trim(), await positionAtEnd(db, listId))] }
 }
 
 /** A new group, empty, at the end. Refuses an empty or already-used name. */
@@ -324,12 +335,10 @@ export function seedGroupPositions(
  * with everything after it moved down one so the group stays contiguous
  * (BL-003). A group with no items yet, or no group at all, means the end of
  * the list.
+ *
+ * Reads only (BL-288): `statements` makes the room, and goes in the same transaction as the item's insert.
  */
-export async function placeNewItem(
-  db: PortableDatabase,
-  listId: string,
-  group: string | null,
-): Promise<number> {
+export async function placeNewItem(db: PortableDatabase, listId: string, group: string | null) {
   const endOfList = async (): Promise<number> => {
     const highest = await db
       .select({ value: max(listItems.orderIndex) })
@@ -340,21 +349,20 @@ export async function placeNewItem(
     return (highest?.value ?? -1) + 1
   }
 
-  if (!group) return await endOfList()
+  if (!group) return { orderIndex: await endOfList(), statements: [] }
 
   const last = await db
     .select({ value: max(listItems.orderIndex) })
     .from(listItems)
     .where(and(eq(listItems.listId, listId), eq(listItems.group, group)))
     .get()
-  if (last?.value === null || last?.value === undefined) return await endOfList()
+  if (last?.value === null || last?.value === undefined) return { orderIndex: await endOfList(), statements: [] }
 
   const position = last.value + 1
-  await db
+  const shift = db
     .update(listItems)
     .set({ orderIndex: sql`${listItems.orderIndex} + 1` })
     .where(and(eq(listItems.listId, listId), gte(listItems.orderIndex, position)))
-    .run()
 
-  return position
+  return { orderIndex: position, statements: [shift] }
 }

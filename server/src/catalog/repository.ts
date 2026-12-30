@@ -8,7 +8,7 @@ import { validMinutes } from './limits.js'
 import { InvalidYearError, validYearPair } from './years.js'
 import { listCanBeReset } from './resettable.js'
 import { pendingCounts } from './runtimes.js'
-import { ensureListGroup, findListGroups, placeNewItem } from './groups.js'
+import { ensureListGroup, findListGroups, placeNewItem, planListGroup } from './groups.js'
 import {
   toDismissalPayload,
   toGroupPayload,
@@ -499,11 +499,6 @@ export async function createListItem(
 ): Promise<ListItem | undefined> {
   if (!(await findList(db, userId, listId))) return undefined
 
-  // A label gets a group of its own the first time it is used (D3), spelled
-  // the way the list already spells it.
-  const label = input.group?.trim()
-  const group = label ? (await ensureListGroup(db, listId, label)).name : null
-
   // The year and its unknown digits must fit together (H-005), and the length is a typed one (H-006, H-007); checked before
   // anything is written.
   const year = validYearPair(input.year ?? null, input.yearUnk ?? 0)
@@ -511,27 +506,34 @@ export async function createListItem(
   if (validMinutes(input.timeToConsumeMinutes) === undefined) throw new InvalidMinutesError()
   const userNote = normalizeUserNote(input.userNote)
 
-  return await db
+  // A label gets a group of its own the first time it is used (D3), spelled the way the list already spells it. Its row, the room
+  // made for the item and the item itself are ONE transaction (BL-288).
+  const label = input.group?.trim()
+  const group = label ? await planListGroup(db, listId, label) : undefined
+  const place = input.orderIndex === undefined ? await placeNewItem(db, listId, group?.name ?? null) : { orderIndex: input.orderIndex, statements: [] }
+  const insert = db
     .insert(listItems)
     .values({
       listId,
       title: input.title,
       // At the end of its own group (BL-003), not `max + 1` of the whole list.
-      orderIndex: input.orderIndex ?? (await placeNewItem(db, listId, group)),
+      orderIndex: place.orderIndex,
       timeToConsumeMinutes: input.timeToConsumeMinutes,
       timeToConsumeIsEstimated: input.timeToConsumeIsEstimated ?? true,
       externalRef: input.externalRef ?? null,
       source: input.source ?? 'import',
       year: year.year,
       yearUnk: year.yearUnk,
-      group,
+      group: group?.name ?? null,
       tags: normalizeItemTags(input.tags),
       notes: input.notes ?? null,
       userNote,
       isNew: input.isNew ?? false,
     })
     .returning()
-    .get()
+  const results = await runAtomically(db, [...(group?.statements ?? []), ...place.statements, insert])
+
+  return (results.at(-1) as ListItem[])[0]
 }
 
 /** Mark all seen (10.17): clears every "new" marker on a list; returns how many. */
