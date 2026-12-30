@@ -118,9 +118,12 @@ async function compare(page: Page, layers: readonly Layer[], clip: { x: number; 
   // `near`, at a fractional scale: an engine may place a picture a screen pixel off and half-shade its edge rows. So each picture (all its copies together) may
   // settle one screen pixel from its place, and then up to 3% of the clip may differ. A picture of the wrong size differs in far more of it; at a whole scale
   // nothing may differ.
+  const allowed = 0.03 * seen.width * seen.height
   if (near && !Number.isInteger(ratio) && different > 0) {
     let drawn = layers
     for (const image of new Set(layers.map((layer) => layer.image))) {
+      // Once within the allowance the verdict cannot change, as the search only lowers the count; each try is a pass over every pixel (BL-282).
+      if (different <= allowed) break
       let best = drawn
       for (const dx of [-1, 0, 1]) {
         for (const dy of [-1, 0, 1]) {
@@ -131,7 +134,7 @@ async function compare(page: Page, layers: readonly Layer[], clip: { x: number; 
       }
       drawn = best
     }
-    if (different <= 0.03 * seen.width * seen.height) different = 0
+    if (different <= allowed) different = 0
   }
 
   return { different, shown }
