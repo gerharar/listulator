@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Page, Locator } from '@playwright/test'
 import { categoryColumnLabel, categoryLabel, copy, setActiveLanguage } from '../../src/locale/index.js'
 import { LANGUAGES, type Language } from '../../src/lib/preferences/language.js'
 
@@ -53,6 +53,8 @@ export interface IdentityState {
   keepPointer?: boolean
   /** A request is meant to stay unanswered (a screen's Loading): the page is never "network idle", so that wait is skipped. */
   pending?: boolean
+  /** What the screenshot covers with a flat box, for a drawing the engine does not paint the same way twice. The dump still reads it. */
+  mask?: (page: Page) => Locator[]
   /** Brings the app to the state. May return a function that undoes what it wrote. */
   setup(page: Page): Promise<(() => Promise<void>) | void>
 }
@@ -525,6 +527,8 @@ export const STATES: readonly IdentityState[] = [
   {
     id: 'tooltip',
     keepPointer: true,
+    // Quantum's skin hexagon, beside the hovered button: Chromium paints its slanted edge a few shades apart from one render to the next (BL-271).
+    mask: (page) => [page.locator('.q-appheader .q-hex')],
     setup: async (page) => {
       await home(page)
       await page.getByRole('button', { name: q.appHeader.settings }).hover()

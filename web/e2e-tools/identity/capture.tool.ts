@@ -171,7 +171,7 @@ for (const [themeName, theme] of themes) {
         try {
           if (state.keepPointer !== true) await page.mouse.move(0, 0)
           await settle(page, state.pending !== true, state.pending === true)
-          const picture = await page.screenshot({ caret: 'hide', animations: 'allow' })
+          const picture = await page.screenshot({ caret: 'hide', animations: 'allow', mask: state.mask?.(page) ?? [] })
           if (mode === 'fit') {
             const folder = join(fitOut!, `${size![0]}${noNotice ? '-dismissed' : ''}${LANGUAGE === 'en' ? '' : `-${LANGUAGE}`}`, themeName, skin, browserName)
             mkdirSync(folder, { recursive: true })
