@@ -335,14 +335,14 @@ export const de: Locale = {
       themeQuantum: 'Quantum',
       themeExzed: 'eX-Zed',
       themeMoebius: 'Moebius',
-      tape: 'Ecken mit Klebeband fixieren',
-      dashed: 'Stilvolle deaktivierte Elemente verwenden',
+      tape: 'Ecken festkleben',
+      dashed: 'Deaktivierte Elemente gestrichelt darstellen',
       headerFill: 'Kopfzeilen-Hintergrund',
       fills: { straight: 'Gerade', slant: 'Schräg', sun: 'Sonne' },
       themeChanged: (label: string): string => `Thema gewechselt: ${label}.`,
       skin: 'Farbschema',
       screen: 'Bildschirm',
-      fullscreen: 'Vollbild',
+      fullscreen: 'Zum Vollbild wechseln',
       reduceMotion: 'Weniger Animationen',
       /** Follows the owner's English (2026-10-28, "Enhance group arrows"); a draft for him to check (H-022). */
       markOpenGroups: 'Gruppenpfeile hervorheben',
@@ -352,8 +352,8 @@ export const de: Locale = {
       /** A draft after the canvas wording (H-024); de has no native review. */
       showTimeLeft: 'Verbleibende Zeit in „Meine Listen“ anzeigen',
       showTimeLeftTip: 'Die verbleibende Zeit ist oft geschätzt oder wird noch ermittelt; ausgeschaltet erscheint sie, wenn du auf den Fortschritt einer Liste zeigst',
-      peekBackground: 'Blick auf den Hintergrund',
-      peekBackgroundTip: 'Hältst du die rechte Maustaste auf dem Hintergrund gedrückt, wird alles davor ausgeblendet',
+      peekBackground: 'Blick auf den Hintergrund erlauben',
+      peekBackgroundTip: 'Halte die rechte Maustaste gedrückt, um den Hintergrund in Ruhe zu betrachten',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
       autoCheck: 'Neue Einträge beim Start hinzufügen',

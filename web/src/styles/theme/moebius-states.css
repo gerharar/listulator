@@ -1,6 +1,6 @@
 /*
  * Moebius's disabled and busy (71.6, design M-012: the States card). Two looks: faded (the default, Quantum's own rules, nothing here) and, with the theme's setting
- * "Use stylish disabled controls" (`mb-dashed` on the root, written by Settings in 72.1), dashed: a 2px dashed `text2` line with no fill, a dashed ink line inside a
+ * "Make disabled controls dashed" (`mb-dashed` on the root, written by Settings in 72.1), dashed: a 2px dashed `text2` line with no fill, a dashed ink line inside a
  * header button, and the busy list printed over. What is disabled, when, and what the pointer shows are the app's and the same both ways.
  * Inert unless `html` carries `theme-moebius`; all but the last rules also need `mb-dashed` (on by default, the owner 2026-12-30).
  */

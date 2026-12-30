@@ -355,7 +355,7 @@ describe('SettingsScreen', () => {
 
     expect(screen.getByText('Screen')).not.toBeNull()
     expect(screen.queryByText('Motion')).toBeNull()
-    expect(screen.queryByRole('checkbox', { name: 'Fullscreen' })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: 'Go fullscreen' })).toBeNull()
     expect(screen.getByRole('checkbox', { name: 'Reduce animation motion' })).not.toBeNull()
   })
 
@@ -366,9 +366,9 @@ describe('SettingsScreen', () => {
     try {
       renderSettings()
 
-      const box = screen.getByRole('checkbox', { name: 'Fullscreen' }) as HTMLInputElement
+      const box = screen.getByRole('checkbox', { name: 'Go fullscreen' }) as HTMLInputElement
       const boxes = screen.getAllByRole('checkbox').map((entry) => entry.closest('label')?.textContent)
-      expect(boxes.indexOf('Fullscreen')).toBe(boxes.indexOf('Reduce animation motion') - 1)
+      expect(boxes.indexOf('Go fullscreen')).toBe(boxes.indexOf('Reduce animation motion') - 1)
       // A launch restored into full screen shows ticked.
       await waitFor(() => expect(box.checked).toBe(true))
 
@@ -519,13 +519,13 @@ describe('SettingsScreen: Mark open and closed groups (H-022)', () => {
 })
 
 /** H-054, item 6 (task 67.4): Settings → Screen, last, on by default. */
-describe('SettingsScreen: Peek at the background (H-054)', () => {
+describe('SettingsScreen: Enable background peek (H-054)', () => {
   const label = en.quantum.settings.peekBackground
   const box = () => screen.getByRole('checkbox', { name: label }) as HTMLInputElement
 
   it('is worded as the design has it', () => {
-    expect(label).toBe('Peek at the background')
-    expect(en.quantum.settings.peekBackgroundTip).toBe('Hold the right mouse button on the background to hide everything in front of it')
+    expect(label).toBe('Enable background peek')
+    expect(en.quantum.settings.peekBackgroundTip).toBe('Take a good look at the background by holding the right mouse button')
   })
 
   it('is the last box of Screen, ticked by default', () => {
@@ -640,7 +640,7 @@ describe('SettingsScreen: Show time left in My Lists (H-024)', () => {
 
 /** H-031: the other Screen boxes have nothing to explain, so no (?); the one on Spectrum border (eX-Zed, THEME) has its own (?) since 57.10 and is under its own describe below. */
 describe('SettingsScreen: which options have a (?) (H-031)', () => {
-  it('only Enhance group arrows, Show time left in My Lists, Peek at the background and Check my lists at start do, and Tab reaches each right after its box', () => {
+  it('only Enhance group arrows, Show time left in My Lists, Enable background peek and Check my lists at start do, and Tab reaches each right after its box', () => {
     renderSettings()
 
     const names = screen.getAllByRole('button', { name: /^About / }).map((button) => button.getAttribute('aria-label'))
@@ -660,7 +660,7 @@ describe('SettingsScreen: Show Spectrum border (X-006, eX-Zed only)', () => {
 
   afterEach(() => document.documentElement.removeAttribute('data-border'))
 
-  it('is the first checkbox of the page under eX-Zed, in Theme under the chips (design’s answer 15 of 2026-11-13), and Screen ends with Peek at the background', () => {
+  it('is the first checkbox of the page under eX-Zed, in Theme under the chips (design’s answer 15 of 2026-11-13), and Screen ends with Enable background peek', () => {
     renderSettings({ theme: 'exzed' })
 
     const boxes = screenBoxes()

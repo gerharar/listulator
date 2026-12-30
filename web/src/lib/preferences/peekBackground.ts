@@ -2,7 +2,7 @@ import type { PreferencesStore } from './store.js'
 
 /**
  * Canvas H-054, item 6: whether the right button held on the background hides the app. The key `peekBackground` in the desktop's `preferences.json`,
- * or the same key in the browser's `localStorage`: the Settings → Screen checkbox "Peek at the background" reads and writes it. **On by default**:
+ * or the same key in the browser's `localStorage`: the Settings → Screen checkbox "Enable background peek" reads and writes it. **On by default**:
  * only a clear no turns it off.
  */
 export const PEEK_BACKGROUND_KEY = 'peekBackground'

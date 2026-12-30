@@ -53,7 +53,7 @@ describe('SkinPicture', () => {
     expect(picture()!.getAttribute('alt')).toBe('')
   })
 
-  it('shows with "Peek at the background" off: the picture belongs to the skin', async () => {
+  it('shows with "Enable background peek" off: the picture belongs to the skin', async () => {
     render(tree('dark-blue', false))
     await idle()
     await loaded()

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 
 /**
- * Task 71.6 (M-012: the States card), in both engines. The theme's setting "Use stylish disabled controls" is `mb-dashed` on the root (Settings writes it, 72.1); on is the default (the owner, 2026-12-30).
+ * Task 71.6 (M-012: the States card), in both engines. The theme's setting "Make disabled controls dashed" is `mb-dashed` on the root (Settings writes it, 72.1); on is the default (the owner, 2026-12-30).
  * What is disabled and the pointer are the app's and are the same both ways: only the drawing changes.
  */
 async function withList(page: Page, info: TestInfo, dashed: boolean, skin = 'moebius-01'): Promise<() => Promise<void>> {

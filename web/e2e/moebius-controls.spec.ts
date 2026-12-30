@@ -160,7 +160,7 @@ test('Settings: a checkbox is a 20px box keyed like the row’s, and ticked it i
   await page.addInitScript(() => localStorage.setItem('moebius.dashed', 'false'))
   await open(page)
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  const box = page.getByRole('checkbox', { name: 'Use stylish disabled controls' })
+  const box = page.getByRole('checkbox', { name: 'Make disabled controls dashed' })
   await expect(box).not.toBeChecked()
   const tick = () => box.evaluate((node) => {
     const after = getComputedStyle(node, '::after')
