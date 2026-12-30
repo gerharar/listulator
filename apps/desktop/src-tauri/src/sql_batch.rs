@@ -487,9 +487,10 @@ mod tests {
       assert_eq!(titles, vec!["Kept"], "the delete and the insert before the failure must be gone");
 
       // The lock went with the rollback: another connection writes at once instead of waiting out the 5 s of patience.
+      // The bound only has to fall short of that wait: a busy CI runner took 1.56 s over a free write (BL-270).
       let started = Instant::now();
       sqlx::query("INSERT INTO lists VALUES ('after', 'After')").execute(&pool).await.unwrap();
-      assert!(started.elapsed() < Duration::from_secs(1), "the write waited {:?} for a lock the failed batch should have let go", started.elapsed());
+      assert!(started.elapsed() < Duration::from_secs(4), "the write waited {:?} for a lock the failed batch should have let go", started.elapsed());
     });
   }
 
@@ -661,7 +662,7 @@ mod tests {
 
       let started = Instant::now();
       sqlx::query("INSERT INTO items VALUES ('c', 'l1', 3)").execute(&pool).await.unwrap();
-      assert!(started.elapsed() < Duration::from_secs(1), "the write waited {:?} for the lock", started.elapsed());
+      assert!(started.elapsed() < Duration::from_secs(4), "the write waited {:?} for the lock", started.elapsed());
       assert!(sqlx::query("INSERT INTO items VALUES ('d', 'nobody', 4)").execute(&pool).await.is_err(), "a pooled connection still refuses a child with no parent");
     });
   }
