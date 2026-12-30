@@ -137,7 +137,7 @@ test('a pre-Phase-10 install opens in one of the six skins, the light ones inclu
 
 const helpOf = (page: Page, label: string) => page.getByRole('button', { name: q.settings.aboutLabel(label), exact: true })
 
-test('Enhance group arrows has no tooltip on its label, and the other Screen boxes have no (?) (H-031; Show time left, Peek at the background and the Updates box have one)', async ({ page }) => {
+test('Enhance group arrows has no tooltip on its label, and the other Screen boxes have no (?) (H-031; Show time left, Enable background peek and the Updates box have one)', async ({ page }) => {
   await openHome(page)
   await openSettings(page)
   await settled(page)

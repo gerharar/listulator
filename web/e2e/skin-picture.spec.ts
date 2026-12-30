@@ -205,7 +205,7 @@ test('a picture that fails to load leaves the plain background', async ({ page }
   await expect(picture(page)).toHaveCount(0)
 })
 
-test('with "Peek at the background" off the picture is there and a right press does nothing', async ({
+test('with "Enable background peek" off the picture is there and a right press does nothing', async ({
   page,
 }) => {
   await open(page, { peekBackground: 'false' })

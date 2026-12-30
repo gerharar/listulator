@@ -1,8 +1,8 @@
 /*
  * Moebius's disabled and busy (71.6, design M-012: the States card). Two looks: faded (the default, Quantum's own rules, nothing here) and, with the theme's setting
- * "Use stylish disabled controls" (`mb-dashed` on the root, written by Settings in 72.1), dashed: a 2px dashed `text2` line with no fill, a dashed ink line inside a
+ * "Make disabled controls dashed" (`mb-dashed` on the root, written by Settings in 72.1), dashed: a 2px dashed `text2` line with no fill, a dashed ink line inside a
  * header button, and the busy list printed over. What is disabled, when, and what the pointer shows are the app's and the same both ways.
- * Inert unless `html` carries `theme-moebius` and `mb-dashed`.
+ * Inert unless `html` carries `theme-moebius`; all but the last rules also need `mb-dashed` (on by default, the owner 2026-12-30).
  */
 /* Nothing fades: the two looks the app reads are whole. */
 html.theme-moebius.mb-dashed {
@@ -23,6 +23,23 @@ html.theme-moebius.mb-dashed .q-appheader .q-icon-btn:disabled {
   color: color-mix(in srgb, var(--mb-ink) 40%, var(--mb-paper));
   outline: var(--line-w) dashed color-mix(in srgb, var(--mb-ink) 40%, var(--mb-paper));
   outline-offset: -6px;
+}
+
+/* In the dots (a window head, the update block) a button that cannot act keeps the window's ground, or the dots drown it (M-012, BL-293). */
+html.theme-moebius.mb-dashed
+  :is(.q-list-head, .q-home-head, .q-settings-head, .q-about-head, .q-vb-head, .q-preview-head, .q-create-head, .q-picker-head, .q-about-update-block)
+  :is(.q-btn, .q-icon-btn):disabled {
+  background: var(--c-surface-ground);
+}
+/* Faded: the button stays whole, and its ink and edge fade into the ground instead, as strongly as elsewhere. */
+html.theme-moebius:not(.mb-dashed)
+  :is(.q-list-head, .q-home-head, .q-settings-head, .q-about-head, .q-vb-head, .q-preview-head, .q-create-head, .q-picker-head, .q-about-update-block)
+  :is(.q-btn, .q-icon-btn):disabled {
+  --c-disabled-look: 1;
+  background: var(--c-surface-ground);
+  color: color-mix(in srgb, var(--c-icon-ink) 45%, var(--c-surface-ground));
+  border-color: color-mix(in srgb, var(--c-rule-line) 45%, var(--c-surface-ground));
+  box-shadow: none;
 }
 
 /* The ends button: a half at its end is faint, and the frame and its rule turn dashed. */

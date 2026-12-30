@@ -5,7 +5,7 @@ import { ru } from '../src/locale/ru.js'
 import { q, useHomeFixture } from './fixtures.js'
 
 /**
- * The setting "Peek at the background" (H-054, task 67.4), in both engines: last under Settings → Screen, on by default, kept over a reload; off, a
+ * The setting "Enable background peek" (H-054, task 67.4), in both engines: last under Settings → Screen, on by default, kept over a reload; off, a
  * right press on the background hides nothing. At 800 × 600, the smallest window, its line fits in every language.
  */
 /** What of the locale is needed to open Settings, in any language. */

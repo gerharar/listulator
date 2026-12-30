@@ -33,13 +33,13 @@ const stored = (page: Page) => page.evaluate(() => ['theme', 'moebiusSkin', 'moe
 test('choosing Moebius redraws the open Settings, which stays open, and shows its options and thirteen cards', async ({ page }) => {
   await open(page, { theme: 'quantum', moebiusSkin: 'moebius-03' })
   await openSettings(page)
-  await expect(page.getByRole('checkbox', { name: 'Tape up the corners' })).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'Tape the corners' })).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Moebius', exact: true }).click()
 
-  expect(await onPage(page)).toMatchObject({ classes: ['theme-moebius'], skin: 'moebius-03' })
-  await expect(page.getByRole('checkbox', { name: 'Tape up the corners' })).toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'Use stylish disabled controls' })).not.toBeChecked()
+  expect(await onPage(page)).toMatchObject({ classes: ['theme-moebius', 'mb-dashed'], skin: 'moebius-03' })
+  await expect(page.getByRole('checkbox', { name: 'Tape the corners' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Make disabled controls dashed' })).toBeChecked()
   await expect(page.locator('.q-mb-card')).toHaveText(NAMES)
   await expect(page.getByRole('button', { name: 'Hurlant', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('button', { name: 'Straight', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -77,17 +77,17 @@ test('a restart keeps the theme, the skin and all three options', async ({ page 
   await open(page)
   await openSettings(page)
   await page.getByRole('button', { name: 'Altair', exact: true }).click()
-  await page.getByRole('checkbox', { name: 'Tape up the corners' }).uncheck()
-  await page.getByRole('checkbox', { name: 'Use stylish disabled controls' }).check()
+  await page.getByRole('checkbox', { name: 'Tape the corners' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Make disabled controls dashed' }).uncheck()
   await page.getByRole('button', { name: 'Sun', exact: true }).click()
-  await expect.poll(() => stored(page)).toEqual(['moebius', 'moebius-12', 'false', 'true', 'sun'])
+  await expect.poll(() => stored(page)).toEqual(['moebius', 'moebius-12', 'false', 'false', 'sun'])
 
   await page.reload()
   await expect(page.locator('.q-appheader')).toBeVisible({ timeout: 15_000 })
 
-  expect(await onPage(page)).toEqual({ classes: ['theme-moebius', 'mb-dashed', 'ramp-sun'], skin: 'moebius-12', scheme: 'light', tape: 0 })
+  expect(await onPage(page)).toEqual({ classes: ['theme-moebius', 'ramp-sun'], skin: 'moebius-12', scheme: 'light', tape: 0 })
   await openSettings(page)
-  await expect(page.getByRole('checkbox', { name: 'Tape up the corners' })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Tape the corners' })).not.toBeChecked()
   await expect(page.getByRole('button', { name: 'Sun', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
@@ -96,9 +96,9 @@ test('the tape goes and comes back on the front window at once', async ({ page }
   await openSettings(page)
   await expect.poll(async () => (await onPage(page)).tape).toBeGreaterThan(0)
 
-  await page.getByRole('checkbox', { name: 'Tape up the corners' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Tape the corners' }).uncheck()
   expect((await onPage(page)).tape).toBe(0)
-  await page.getByRole('checkbox', { name: 'Tape up the corners' }).check()
+  await page.getByRole('checkbox', { name: 'Tape the corners' }).check()
   await expect.poll(async () => (await onPage(page)).tape).toBeGreaterThan(0)
 })
 
@@ -167,7 +167,8 @@ test('a list’s filter and half-typed Add row survive a change to Moebius, of i
     expect((await onPage(page)).skin).toBe('moebius-07')
     await kept()
     await choose('Quantum')
-    expect((await onPage(page)).classes).toEqual([])
+    // The option’s class stays under another theme, where no rule reads it.
+    expect((await onPage(page)).classes).toEqual(['mb-dashed'])
     await kept()
   } finally {
     await page.request.delete(`/api/lists/${id}`)

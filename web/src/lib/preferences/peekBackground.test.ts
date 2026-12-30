@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PEEK_BACKGROUND_KEY, resolvePeekBackground, setPeekBackground } from './peekBackground.js'
 import type { PreferencesStore } from './store.js'
 
-/** H-054 (task 67.4): the setting "Peek at the background", on unless clearly turned off. */
+/** H-054 (task 67.4): the setting "Enable background peek", on unless clearly turned off. */
 const holding = (value: unknown): PreferencesStore => ({ get: async () => value as string | undefined, set: async () => undefined })
 const broken: PreferencesStore = {
   get: async () => {
