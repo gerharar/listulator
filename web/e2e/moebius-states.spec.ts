@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 
 /**
- * Task 71.6 (M-012: the States card), in both engines. The theme's setting "Use stylish disabled controls" is `mb-dashed` on the root (Settings writes it, 72.1); off is the default.
+ * Task 71.6 (M-012: the States card), in both engines. The theme's setting "Use stylish disabled controls" is `mb-dashed` on the root (Settings writes it, 72.1); on is the default (the owner, 2026-12-30).
  * What is disabled and the pointer are the app's and are the same both ways: only the drawing changes.
  */
 async function withList(page: Page, info: TestInfo, dashed: boolean, skin = 'moebius-01'): Promise<() => Promise<void>> {
@@ -9,15 +9,15 @@ async function withList(page: Page, info: TestInfo, dashed: boolean, skin = 'moe
   const made = await page.request.post('/api/lists/from-file', { data: { yaml: `title: "${title}"\ncategory: game\nstatus: ongoing\nitems:\n  - { title: "Alpha", minutes: 30 }\n  - { title: "Beta", minutes: 30 }\n` } })
   expect(made.ok()).toBe(true)
   const { id } = (await made.json()) as { id: string }
-  await page.addInitScript((chosen) => {
+  await page.addInitScript(([chosen, stylish]) => {
     localStorage.setItem('theme', 'moebius')
-    localStorage.setItem('moebiusSkin', chosen)
+    localStorage.setItem('moebiusSkin', chosen!)
+    localStorage.setItem('moebius.dashed', stylish!)
     localStorage.setItem('reducedMotion', 'true')
-  }, skin)
+  }, [skin, String(dashed)])
   await page.goto('/')
   await page.locator('.q-home-row', { hasText: title }).click()
   await expect(page.locator('.q-item').first()).toBeVisible()
-  if (dashed) await page.locator('html').evaluate((node) => node.classList.add('mb-dashed'))
   return async () => void (await page.request.delete(`/api/lists/${id}`))
 }
 
