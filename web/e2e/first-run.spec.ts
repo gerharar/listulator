@@ -225,8 +225,12 @@ test('offline, the disabled Try A Sample List says what it needs when hovered (d
   const sample = page.getByRole('button', { name: q.vaultShelf.trySample })
   await expect(sample).toBeDisabled({ timeout: 15_000 })
   await expect(page.getByText(q.vaultShelf.offline)).toBeVisible()
-  await sample.hover()
-  await expect(page.getByRole('tooltip')).toHaveText(q.vaultShelf.needsConnectionTip, { timeout: 2000 })
+  // BL-169: a button that shifts from under the pointer during the tooltip's delay ends that hover for good, so hover again until it shows.
+  await expect(async () => {
+    await page.mouse.move(0, 0)
+    await sample.hover()
+    await expect(page.getByRole('tooltip')).toHaveText(q.vaultShelf.needsConnectionTip, { timeout: 2000 })
+  }).toPass({ timeout: 10_000 })
 })
 
 test('the first run offers Browse List Vault before Try A Sample List (H-020)', async ({ page }) => {
