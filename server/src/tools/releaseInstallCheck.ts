@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { win32 } from 'node:path'
 import { alreadyInstalledProblem, createProgramHost, installAndWatch, type CanaryHostDeps, type ProgramHost } from './releaseCanary.js'
 import { nodeRunner } from './releaseSign.js'
@@ -31,6 +31,8 @@ export interface InstallCheckHost extends ProgramHost {
   /** Where the build leaves the Windows installer of this version. */
   builtInstaller(version: string): string
   fileBytes(path: string): Promise<Buffer>
+  /** The names of the files beside the installer the build left. */
+  bundleFiles(installer: string): string[]
 }
 
 export interface ReleaseInstallCheckOptions {
@@ -65,9 +67,20 @@ export async function releaseInstallCheck(options: ReleaseInstallCheckOptions, h
 
     return { failures }
   }
-  log(`${win32.basename(installer)}  sha256 ${createHash('sha256').update(await host.fileBytes(installer)).digest('hex')} (the file that is uploaded, installed in place)`)
+  const name = win32.basename(installer)
+  const sha256 = async () => createHash('sha256').update(await host.fileBytes(installer)).digest('hex')
+  const before = await sha256()
+  log(`${name}  sha256 ${before} (the file that is uploaded, installed in place)`)
 
   await installAndWatch(host, installer, version, log, fail)
+
+  // What was tried is what is uploaded (BL-147): the installer ran in that folder, so the file and what stands beside it are looked at again.
+  const after = await sha256()
+  if (after === before) log(`${name}  sha256 ${after}, unchanged after the check`)
+  else fail(`${name} changed while it was tried: sha256 ${before} before, ${after} after`)
+  const files = host.bundleFiles(installer)
+  const programs = files.filter((file) => /\.exe$/i.test(file))
+  if (programs.length !== 1 || programs[0] !== name || !files.includes(`${name}.sig`)) fail(`The build's folder must hold ${name} and its signature, and no other .exe, after the check; it holds ${files.join(', ')}`)
 
   return { failures }
 }
@@ -75,6 +88,7 @@ export async function releaseInstallCheck(options: ReleaseInstallCheckOptions, h
 /** What the real host reads: the same as the canary's, and the folder of the checkout. */
 export interface InstallCheckHostDeps extends CanaryHostDeps {
   root: string
+  listDir(path: string): string[]
 }
 
 export function createInstallCheckHost(deps: InstallCheckHostDeps): InstallCheckHost {
@@ -91,6 +105,8 @@ export function createInstallCheckHost(deps: InstallCheckHostDeps): InstallCheck
     builtInstaller: (version) => win32.join(deps.root, 'apps', 'desktop', 'src-tauri', 'target', 'release', 'bundle', 'nsis', `Listulator_${version}_x64-setup.exe`),
 
     fileBytes: async (path) => deps.readFile(path),
+
+    bundleFiles: (installer) => deps.listDir(win32.dirname(installer)),
   }
 }
 
@@ -119,6 +135,7 @@ if (isRunDirectly(import.meta.url)) {
         throw new Error('release:install-check makes no folder')
       },
       removeDir: () => undefined,
+      listDir: (path) => readdirSync(path),
       root: process.cwd(),
     })
     const result = await releaseInstallCheck({ platform: process.platform, githubActions: process.env['GITHUB_ACTIONS'] === 'true' }, host, (line) => console.log(`ok    ${line}`))

@@ -40,6 +40,8 @@ const POLL_MS = 1000
  */
 const START_DEADLINE_S = 600
 const STAY_UP_S = 10
+/** How long, by the clock, a stopped app may take to leave the process list. */
+const STOP_DEADLINE_S = 30
 
 /** What the canary sees of the app: one process that runs from the install folder. */
 export interface CanaryProcess {
@@ -70,7 +72,8 @@ export interface CanaryHost {
   processes(installDir: string): Promise<CanaryProcess[]>
   /** Ends every process that runs from the install folder, by its path and by nothing else. */
   stopApp(installDir: string): Promise<void>
-  uninstall(installDir: string): Promise<void>
+  /** The uninstaller's exit code; 0 where there is none to run. */
+  uninstall(installDir: string): Promise<number>
   pause(ms: number): Promise<void>
   /** The time now in milliseconds, to say how long the wait for the window took. */
   now(): number
@@ -200,7 +203,26 @@ export async function installAndWatch(host: ProgramHost, installer: string, vers
   } finally {
     // The app is stopped first (so the uninstaller finds nothing running), then uninstalled.
     if (started || installed) await host.stopApp(installDir).catch(() => undefined)
-    if (installed) await host.uninstall(installDir).catch((error: unknown) => fail(`The uninstall failed: ${reason(error)}`))
+    // And seen to be gone: a stop that did nothing says nothing (BL-147).
+    if (started) await waitUntilStopped(host, installDir).then((left) => left !== undefined && fail(left), (error: unknown) => fail(`Could not tell whether the app stopped: ${reason(error)}`))
+    if (installed) {
+      await host.uninstall(installDir).then(
+        (code) => code !== 0 && fail(`The uninstaller ended with ${code}`),
+        (error: unknown) => fail(`The uninstall failed: ${reason(error)}`),
+      )
+    }
+  }
+}
+
+/** Nothing, or what is still running from the install folder after `STOP_DEADLINE_S`. */
+async function waitUntilStopped(host: ProgramHost, installDir: string): Promise<string | undefined> {
+  const stoppedAt = host.now()
+  for (;;) {
+    const running = await host.processes(installDir)
+    if (running.length === 0) return undefined
+    const seconds = Math.round((host.now() - stoppedAt) / 1000)
+    if (seconds >= STOP_DEADLINE_S) return `The app is still running ${seconds} s after it was stopped (process ${running.map((process) => process.id).join(', ')})`
+    await host.pause(POLL_MS)
   }
 }
 
@@ -353,7 +375,9 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
     async uninstall(installDir) {
       const uninstaller = win32.join(installDir, 'uninstall.exe')
       // `_?=<folder>` last: without it an NSIS uninstaller copies itself away, starts the copy and ends at once, and nothing waits for the uninstall.
-      if (deps.exists(uninstaller)) await run(uninstaller, ['/S', `_?=${installDir}`], { env: programEnvironment, cwd: installDir })
+      if (!deps.exists(uninstaller)) return 0
+
+      return (await run(uninstaller, ['/S', `_?=${installDir}`], { env: programEnvironment, cwd: installDir })).code
     },
 
     pause: (ms) => new Promise<void>((done) => setTimeout(done, ms)),

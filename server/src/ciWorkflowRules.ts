@@ -40,6 +40,8 @@ const MAX_CI_MINUTES = 90
 const CANARY_CRON = /^\d{1,2} \d{1,2} \* \* \*$/
 /** The Release run's Windows job tries the installer it built, as the last thing before it is uploaded (BL-120). */
 const INSTALL_CHECK = 'npm run release:install-check'
+/** The build's throw-away signing key is gone before the installer and the app run (BL-147). */
+const REMOVE_THROWAWAY_KEY = 'Remove-Item -LiteralPath "$env:RUNNER_TEMP/updater-throwaway.key"'
 /** The only commands a canary job runs; the first has no token, the other two are the ones that hold the workflow's read-only token. */
 const CANARY_INSTALL = 'npm ci --ignore-scripts'
 const CANARY_TOKEN_COMMANDS = ['npm run release:verify', 'npm run canary:install']
@@ -641,6 +643,9 @@ function releaseProblems(jobs: [string, Job][], steps: { job: string; step: Step
     else {
       if (upload === -1 || at !== upload - 1) problems.push(`job ${windowsName}: the install check is not the step right before the upload (nothing may change the installer after it was tried)`)
       if (building === -1 || at < building) problems.push(`job ${windowsName}: the install check runs before the installer is built`)
+      const lastBuild = own.findLastIndex((step) => /\btauri:build\b/.test(step.run ?? ''))
+      const removed = own.some((step, index) => index > lastBuild && index < at && step.run?.trim() === REMOVE_THROWAWAY_KEY && Object.keys(step).every((key) => ['name', 'shell', 'run'].includes(key)))
+      if (!removed) problems.push(`job ${windowsName} does not remove the throw-away key between the build and the install check (a step that runs exactly ${REMOVE_THROWAWAY_KEY})`)
       const keys = Object.keys(own[at]!).filter((key) => key !== 'name' && key !== 'run')
       if (keys.length > 0) problems.push(`job ${windowsName}: the install check step says more than a name and a run (${keys.join(', ')}): no condition, folder or environment may change what it does`)
     }

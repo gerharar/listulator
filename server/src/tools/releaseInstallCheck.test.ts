@@ -29,6 +29,14 @@ interface World {
   /** What the app's processes look like at each look, one look per second; the last one repeats. */
   samples: CanaryProcess[][]
   uninstallFails: boolean
+  uninstallCode: number
+  /** How many looks after the stop the app's process is still there. */
+  looksAfterStop: number
+  /** The installer's bytes differ when read again. */
+  installerChanges: boolean
+  /** What else is in the build's folder than the installer and its signature, or `false` for no signature. */
+  extraBundleFiles: string[]
+  signatureThere: boolean
   /** The version in package.json. */
   packageVersion: string
 }
@@ -41,6 +49,11 @@ const world = (over: Partial<World> = {}): World => ({
   version: VERSION,
   samples: [[], [NO_WINDOW_YET], [OPEN]],
   uninstallFails: false,
+  uninstallCode: 0,
+  looksAfterStop: 0,
+  installerChanges: false,
+  extraBundleFiles: [],
+  signatureThere: true,
   packageVersion: VERSION,
   ...over,
 })
@@ -52,6 +65,8 @@ function fake(w: World) {
   /** The fake clock: only a pause moves it. */
   let clock = 0
   let looks = 0
+  let reads = 0
+  let looksSinceStop: number | undefined
   let installed = w.alreadyInstalled
   const host: InstallCheckHost = {
     packageVersion: () => {
@@ -60,7 +75,8 @@ function fake(w: World) {
       return w.packageVersion
     },
     builtInstaller: (version) => `D:\\a\\listulator\\listulator\\apps\\desktop\\src-tauri\\target\\release\\bundle\\nsis\\Listulator_${version}_x64-setup.exe`,
-    fileBytes: async () => built,
+    fileBytes: async () => (reads++ > 0 && w.installerChanges ? Buffer.from('other bytes') : built),
+    bundleFiles: () => [`Listulator_${w.packageVersion}_x64-setup.exe`, ...(w.signatureThere ? [`Listulator_${w.packageVersion}_x64-setup.exe.sig`] : []), ...w.extraBundleFiles],
     installDir: () => INSTALL_DIR,
     exists: (path) => (path === INSTALL_DIR ? installed : path === EXE ? installed && w.exeThere : path.endsWith('_x64-setup.exe') ? w.installerBuilt : false),
     runInstaller: async (path) => {
@@ -80,15 +96,19 @@ function fake(w: World) {
     },
     processes: async () => {
       calls.push('look')
+      if (looksSinceStop !== undefined) return looksSinceStop++ < w.looksAfterStop ? [OPEN] : []
 
       return w.samples[Math.min(looks++, w.samples.length - 1)]!
     },
     stopApp: async () => {
       calls.push('stop')
+      looksSinceStop = 0
     },
     uninstall: async () => {
       calls.push('uninstall')
       if (w.uninstallFails) throw new Error('the uninstaller crashed')
+
+      return w.uninstallCode
     },
     pause: async (ms) => {
       pauses.push(ms)
@@ -148,7 +168,7 @@ describe('an installer that installs and runs', () => {
   it('waits for the window, then watches the app for ten seconds, one look a second', async () => {
     const { calls, pauses } = await check(world({ samples: [[], [NO_WINDOW_YET], [OPEN]] }))
 
-    expect(calls.filter((call) => call === 'look')).toHaveLength(2 + 1 + 10)
+    expect(calls.slice(0, calls.indexOf('stop')).filter((call) => call === 'look')).toHaveLength(2 + 1 + 10)
     expect(pauses.every((ms) => ms === 1000)).toBe(true)
   })
 
@@ -204,6 +224,34 @@ describe('what it refuses and what it reports', () => {
     expect(calls[calls.length - 1]).toBe('uninstall')
   })
 
+  // BL-147: what was tried is checked to be what is uploaded, and nothing is left behind.
+  it.each<[string, Partial<World>, RegExp]>([
+    ['an installer that changed while it was tried', { installerChanges: true }, /changed while it was tried/],
+    ['a second program in the build’s folder afterwards', { extraBundleFiles: ['other.exe'] }, /must hold Listulator_.*and no other \.exe/],
+    ['an installer whose signature is gone afterwards', { signatureThere: false }, /signature/],
+    ['an uninstaller that ends with an error', { uninstallCode: 2 }, /uninstaller ended with 2/],
+    ['an app that is still running after it was stopped', { looksAfterStop: Number.POSITIVE_INFINITY }, /still running \d+ s after it was stopped/],
+  ])('fails on %s', async (_name, over, expected) => {
+    const { result } = await check(world(over))
+
+    expect(result.failures).toEqual([expect.stringMatching(expected)])
+  })
+
+  it('gives a stopped app a moment to leave, and uninstalls only then', async () => {
+    const { result, calls } = await check(world({ looksAfterStop: 2 }))
+
+    expect(result.failures).toEqual([])
+    expect(calls.slice(calls.indexOf('stop'))).toEqual(['stop', 'look', 'look', 'look', 'uninstall'])
+  })
+
+  it('logs the installer’s SHA-256 again after it was tried', async () => {
+    const { log } = await check(world())
+    const hashes = log.filter((line) => /sha256 [0-9a-f]{64}/.test(line))
+
+    expect(hashes).toHaveLength(2)
+    expect(hashes[1]).toMatch(/unchanged/)
+  })
+
   it('reports an uninstall that fails as one more problem', async () => {
     const { result } = await check(world({ uninstallFails: true }))
 
@@ -238,6 +286,7 @@ describe('the real host', () => {
       readFile: (path) => Buffer.from(files[path] ?? ''),
       makeDir: () => '',
       removeDir: () => undefined,
+      listDir: (path) => Object.keys(files).filter((file) => file.startsWith(`${path}\\`)).map((file) => file.slice(path.length + 1)),
       root: 'D:\\a\\listulator\\listulator',
     })
 
@@ -246,6 +295,13 @@ describe('the real host', () => {
 
     expect(h.packageVersion()).toBe(VERSION)
     expect(h.builtInstaller(VERSION)).toBe(BUILT)
+  })
+
+  it('lists what the build left beside its installer', () => {
+    const h = host({ [BUILT]: 'x', [`${BUILT}.sig`]: 's' })
+    const name = `Listulator_${VERSION}_x64-setup.exe`
+
+    expect(h.bundleFiles(BUILT)).toEqual([name, `${name}.sig`])
   })
 
   it('refuses a package.json with no usable version', () => {

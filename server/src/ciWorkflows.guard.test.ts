@@ -174,6 +174,9 @@ jobs:
         run: |
           $expected = "Listulator_$($env:TAG.Substring(1))_x64-setup.exe"
           if (@($installers).Count -ne 1 -or $installers[0].Name -ne $expected) { throw 'wrong installer' }
+      - name: Remove the throw-away key
+        shell: pwsh
+        run: Remove-Item -LiteralPath "$env:RUNNER_TEMP/updater-throwaway.key"
       - name: The installer installs and starts
         run: npm run release:install-check
       - uses: actions/upload-artifact@${sha('b')} # v1
@@ -333,6 +336,8 @@ describe('the rules for the release workflow, proven on hostile workflows', () =
     ['a step between the install check and the upload', (t) => t.replace('      - name: The installer installs and starts\n        run: npm run release:install-check\n', '      - name: The installer installs and starts\n        run: npm run release:install-check\n      - name: Touch the installer\n        run: echo changed\n'), /not the step right before the upload/],
     ['an install check before the installer is built', (t) => t.replace('      - name: The installer installs and starts\n        run: npm run release:install-check\n', '').replace('      - name: Installer\n        shell: pwsh', '      - name: The installer installs and starts\n        run: npm run release:install-check\n      - name: Installer\n        shell: pwsh'), /before the installer is built/],
     ['an install check that runs only sometimes', (t) => t.replace('run: npm run release:install-check', 'if: false\n        run: npm run release:install-check'), /says more than a name and a run/],
+    ['a throw-away key that is still there when the installer runs', (t) => t.replace('run: Remove-Item -LiteralPath "$env:RUNNER_TEMP/updater-throwaway.key"', 'run: echo kept'), /does not remove the throw-away key/],
+    ['a throw-away key removed only sometimes', (t) => t.replace('run: Remove-Item', 'if: false\n        run: Remove-Item'), /does not remove the throw-away key/],
     ['an install check in another folder', (t) => t.replace('run: npm run release:install-check', 'working-directory: apps\n        run: npm run release:install-check'), /says more than a name and a run/],
     ['an install check with an environment', (t) => t.replace('run: npm run release:install-check', 'env:\n          NODE_OPTIONS: --require x.js\n        run: npm run release:install-check'), /says more than a name and a run/],
     ['an install check in the macOS job', (t) => t.replace('      - name: Throw-away key\n        run: npm run tauri -w @listulator/desktop -- signer generate --ci -w "$RUNNER_TEMP/updater-throwaway.key"\n      - name: Installer\n        env:', '      - name: Throw-away key\n        run: npm run tauri -w @listulator/desktop -- signer generate --ci -w "$RUNNER_TEMP/updater-throwaway.key"\n      - run: npm run release:install-check\n      - name: Installer\n        env:'), /outside the Windows build job/],

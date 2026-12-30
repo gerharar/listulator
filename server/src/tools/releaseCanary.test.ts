@@ -138,6 +138,7 @@ function fake(w: World): Fake {
     },
     processes: async () => {
       calls.push('look')
+      if (calls.includes('stop')) return []
       clock += w.lookMs ?? 0
       const sample = w.samples[Math.min(looks++, w.samples.length - 1)]!
 
@@ -148,6 +149,8 @@ function fake(w: World): Fake {
     },
     uninstall: async () => {
       calls.push('uninstall')
+
+      return 0
     },
     pause: async (ms) => {
       pauses.push(ms)
@@ -209,7 +212,7 @@ describe('a previous release that installs and runs', () => {
     const { calls, pauses } = await canary(world({ samples: [[], [NO_WINDOW_YET], [OPEN]] }))
 
     // Two looks to find it ready, then ten more of it staying up.
-    expect(calls.filter((call) => call === 'look')).toHaveLength(2 + 1 + 10)
+    expect(calls.slice(0, calls.indexOf('stop')).filter((call) => call === 'look')).toHaveLength(2 + 1 + 10)
     expect(pauses.every((ms) => ms === 1000)).toBe(true)
   })
 
@@ -563,6 +566,11 @@ describe('the real commands, as they are run (no shell, no token for what does n
     expect(calls[0]!.args.join(' ')).not.toMatch(/taskkill|\/IM|Stop-Process -Name/)
     // `_?=<folder>` last: without it an NSIS uninstaller copies itself away, starts the copy and ends at once, so nothing waits for the uninstall.
     expect(calls[1]).toMatchObject({ command: `${INSTALL_DIR}\\uninstall.exe`, args: ['/S', `_?=${INSTALL_DIR}`] })
+  })
+
+  it('gives the uninstaller’s exit code, and 0 where there is none to run (BL-147)', async () => {
+    expect(await host(recorder(() => ({ code: 2 })).runner).uninstall(INSTALL_DIR)).toBe(2)
+    expect(await host(recorder(() => ({ code: 2 })).runner, { exists: () => false }).uninstall(INSTALL_DIR)).toBe(0)
   })
 
   it('starts the program detached, with an environment that holds none of the runner’s credentials either: it is the published program, and it runs next to them', () => {
