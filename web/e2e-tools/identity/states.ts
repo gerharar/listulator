@@ -716,6 +716,8 @@ export const STATES: readonly IdentityState[] = [
       await handle.scrollIntoViewIfNeeded()
       const from = (await handle.boundingBox())!
       await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+      // The handle's tooltip listens for the press a moment after the pointer arrives: a press before that is missed, and the tooltip opens mid-drag (BL-266).
+      await page.waitForTimeout(100)
       await page.mouse.down()
       await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 12, { steps: 4 })
       await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 60, { steps: 6 })

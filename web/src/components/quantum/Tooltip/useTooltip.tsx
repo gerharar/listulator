@@ -73,8 +73,9 @@ export function useTooltip(text: TooltipText, options: TooltipOptions = {}): Too
       ...own,
       onPointerEnter: (event: PointerEvent<HTMLElement>) => {
         ;(own.onPointerEnter as ((e: PointerEvent<HTMLElement>) => void) | undefined)?.(event)
-        // A touch also sends a pointer-enter; it must not raise a tooltip nobody can dismiss.
-        if (enabled && event.pointerType !== 'touch' && showsFor(event.currentTarget, options.whenClipped)) {
+        // A touch also sends a pointer-enter; it must not raise a tooltip nobody can dismiss. With a button held the pointer is dragging, not hovering: a row
+        // that shifts under it enters and leaves in a few milliseconds, sooner than the leave is listened for, and the tooltip opened mid-drag (BL-266).
+        if (enabled && event.pointerType !== 'touch' && !(event.buttons > 0) && showsFor(event.currentTarget, options.whenClipped)) {
           activate({ anchor: options.anchorTo?.() ?? event.currentTarget, source: event.currentTarget, by: 'hover' })
         }
       },

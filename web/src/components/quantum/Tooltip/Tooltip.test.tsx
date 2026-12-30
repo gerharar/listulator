@@ -71,6 +71,21 @@ describe('Tooltip (11.19): the Button family’s own hover text', () => {
     expect(tooltip()).toBeNull()
   })
 
+  it('does not open while a mouse button is held: a drag passing over is no hover (BL-266)', async () => {
+    render(<Button title="Explains itself">Go</Button>)
+    const button = screen.getByRole('button')
+
+    fireEvent.pointerEnter(button, { pointerType: 'mouse', buttons: 1 })
+    await wait(TOOLTIP_DELAY_MS + 50)
+    expect(tooltip()).toBeNull()
+
+    // Let go and come back: an ordinary hover again.
+    fireEvent.pointerLeave(button)
+    fireEvent.pointerEnter(button, { pointerType: 'mouse', buttons: 0 })
+    await wait(TOOLTIP_DELAY_MS + 50)
+    expect(tooltip()?.textContent).toBe('Explains itself')
+  })
+
   it('does not open for a touch', async () => {
     render(<Button title="Explains itself">Go</Button>)
 
