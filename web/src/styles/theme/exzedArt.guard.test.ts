@@ -19,18 +19,21 @@ const css = read('styles/theme/exzed-art.css')
 const BUILT: readonly string[] = ['exzed-1d', 'exzed-1a', 'exzed-1b', 'exzed-1c', 'exzed-1e', 'exzed-1l']
 const PENDING: readonly string[] = []
 
-/** The sha256 of each committed file (the design system's, `1794405214-5c6f`; the geometry doc's table). */
+/**
+ * The sha256 of each committed file (the design system's, `1794405214-5c6f`; the geometry doc's table). Thirteen of Xen's and Ikigai's differ from it since 2026-12-30:
+ * the see-through black inside their shapes is solid, so the star field no longer shows through rock, sea and ground (the owner).
+ */
 const CHECKSUMS: Record<string, string> = {
   'red-bricks-wall.png': '66bbb9b143925916ddd94c5d0f40d35d8ae25d62a00158d8f141e6d28829298e',
   'red-bricks-cornice.png': 'b1e453e0984bc24c5cc422c431da0b9aac87c85bdf9f3897ce592c52da536c44',
   // X-056: the middle pieces of Xen's and Ikigai's scenes, seen during the hold.
   'xen-planet.png': 'e520cf461ae0f50ff8a6cb28c106569655563aead7c57259ada220329eb11def',
-  'xen-dome.png': 'b768d284fa2dad08dbf98a29e3f27a2ea8466f299fbfd91bf4c2c353392493ad',
-  'xen-dish.png': 'c553168ce9ed2ba61490c7e0c79b00bdeb07e04e9791cb2d3c7ccc3617ccaf15',
-  'xen-rocket.png': 'fef40e0c22dd5c490f00f3820833264c5c38f26947ee23f91565c5d3ce4c4d2e',
+  'xen-dome.png': '4b28dd57a287262cf9b2740a7ae4f203a675073ca95bdade4cc176335d1c98b9',
+  'xen-dish.png': 'd2cb12e886facdfd38503ff98827ad99d2cc7bbb0580473932bb11dbf9be639f',
+  'xen-rocket.png': 'b4faae9f38d458670c280cc3d116e2f4a3f9fa70fb0e2f94165983cf1e75d30a',
   'ikigai-sea-join.png': 'b9afbf92d8499a06f4a66a17c263c11b9ccd4de592e70de2a092fb15d4037915',
-  'ikigai-serpent.png': 'ff90acab788cfc528160ffe8e8aa9c52246b952188c02ccfbd9689d47caa31e1',
-  'ikigai-island.png': 'b133b1426cad567b0de6325ee4d97a453096fe7230124babdad2d8f30031f7fd',
+  'ikigai-serpent.png': 'eb94e1d7a25c82e7da438c3369d1bc94d9a5a4a27cf12615ee0b5bef4bb04272',
+  'ikigai-island.png': 'ebaac8c4476674ddfd17fa498ebf535c3616cd233080c6abe4baa7734b2689fc',
   'ikigai-balloon.png': '3073fa238aa73a44f52c7c43fcef412b25c32b30d3ecdae696188421a4d6acfa',
   // X-056: Lode's heart, seen during the hold (`design/peek/exzed/`).
   'lode-heart-6.png': 'ae65ba4018faf99815c769ccd7591cbc16868fce91481c1b3084b2d446ab825c',
@@ -43,18 +46,18 @@ const CHECKSUMS: Record<string, string> = {
   'grey-stones-separator.png': 'ba465841378928e93f0dee2993e25966c5dda97f4c949edcef06a19813585012',
   'side-stripes.png': '3f84960812faaf381a3bb952814a5efd6474cf961a9323626e8a770acaebf909',
   'star-tile.png': 'f7ae1278c261e40b2e742f28f1373830951e476d71b39b713df1e2f6d5d91833',
-  'space-left.png': '568ea30ab75d05e3f0b6e96fad2e7b0d076529bfbcdc9abecccb6fa91bd48b09',
-  'space-right.png': '6d03c7820a7a6fd8ce1687929cf52ed7991343b5a309deaa4f631415de925d52',
+  'space-left.png': 'dff2d8afb5d3265d5d091f872de33177ec929b939faf677afe90ea785c2df8d2',
+  'space-right.png': '4e4df19afb3d1ea74b6aa8aa474cb88edf0e9f71cdf8cde72a07a3ecf2d1362e',
   'space-parapet.png': '9db6134a9c433f7fe50d2f9cfdf74bed5938819fa3d31868a3259647c1e25d9b',
   // The bridge tiles (50.14, design's answer 11 of 2026-11-12, design system `1794480646-542f`): the ground and the sea out to the app's box edge.
   // X-061: one ground for both sides, at rest and in the hold (`design/peek/exzed/`).
-  'space-ground.png': '8d354068910ded218545b31e9938507f6980f96a41d75ee9bf3870bd130e1561',
-  'island-sea-left.png': '32a931f4f21fafcd901741610afba4e5c96c2d1a30f19a08ff7c21b3f99f76bd',
-  'island-sea-right.png': '7886b333b8558dc72e93999aeb5465e79898b08ddadbfe65a580469a1a5ad73a',
-  'island-shore-left.png': '2fe3cc62b9fc759ea53866c80272e7c3111aa2abad79ca5a15e3db048b2d3cad',
-  'island-shore-right.png': 'de13ded20f5a1b3797cd36315994dcd65b8c8d6a6c26f94d5d25c8fd9af0dd76',
+  'space-ground.png': '833c76250f7e5170775c7e4fafe20663ed60a44c5d8dc026e14576d1b3a047fa',
+  'island-sea-left.png': 'd485942464c203daedf8943974afdd3c62606d0c18dd38e53eb4e133b8dd0e12',
+  'island-sea-right.png': '1d10a12431b10d74526a02eb4d7c4db51f7329861d89dcc44cb117827bad5195',
+  'island-shore-left.png': 'd3d3fe67e2493f5c93a8416225a8b6bf03a17cbf1322a1b142141f7695e15daa',
+  'island-shore-right.png': 'e1a0042f6c988da2862bd509f9efdea9a68acc1172c05759bc4194782691fa49',
   'island-cornice.png': '8d45ece53bbb4dc0a67a79e5a7a1f52cbcbddf9b280b84699c487f2554b40ec2',
-  'island-waves.png': 'a2145dfff7e3f238375fbd5426129d3a3b820e443a327e1a7e8828f023bd0f4d',
+  'island-waves.png': '2079cc02557879dcf9dc9551d4e8f4d2f5996f52143f565c1732723773cc79f0',
   // The Spectrum border beyond the app (50.6): not a skin's picture, the five dark skins' alike.
   'border-stripes.png': '483dee562bc8cb1f8365b57edcf4e83c8c6d1f8babea632daf4f4b44fff62904',
   // Choose Your Fighter's bottom scene (50.8): the picker's, not a skin's.
