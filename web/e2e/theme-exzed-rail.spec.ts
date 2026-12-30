@@ -187,6 +187,8 @@ for (const skin of SKINS) {
     await edge(acc!, 'on hover the rule is the highlight')
     await page.mouse.down()
     await page.mouse.move(r.x + r.width + 40, r.y + 200)
+    // The drag widens the rail a render later: an edge measured before that is inside the widened rail by the time it is pictured (BL-235).
+    await expect.poll(async () => (await box(rail)).width).toBeGreaterThan(r.width)
     await edge(acc!, 'while dragging it stays the highlight')
     await page.mouse.up()
     await page.mouse.move(0, 0)
