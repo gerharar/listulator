@@ -378,8 +378,8 @@ export const en = {
       themeQuantum: 'Quantum',
       themeExzed: 'eX-Zed',
       themeMoebius: 'Moebius',
-      tape: 'Tape up the corners',
-      dashed: 'Use stylish disabled controls',
+      tape: 'Tape the corners',
+      dashed: 'Make disabled controls dashed',
       headerFill: 'Header background',
       fills: { straight: 'Straight', slant: 'Slant', sun: 'Sun' },
       themeChanged: (label: string): string => `Switched to the ${label} theme`,
@@ -387,7 +387,7 @@ export const en = {
       /** The group with full screen and reduced motion (owner, 2026-10-05: was "Motion"). */
       screen: 'Screen',
       /** Desktop only (17.7): the window's own state, so it shows full screen however it was entered. */
-      fullscreen: 'Fullscreen',
+      fullscreen: 'Go fullscreen',
       reduceMotion: 'Reduce animation motion',
       /** The group triangle's line (H-022): the canvas's wording (owner, 2026-10-28). The tooltip's words are the canvas's too. */
       markOpenGroups: 'Enhance group arrows',
@@ -398,8 +398,8 @@ export const en = {
       showTimeLeft: 'Show time left in My Lists',
       showTimeLeftTip: "Time left is often estimated or still being looked up; off, it shows when you point at a list's progress",
       /** H-054, item 6: the design's words (owner, 2026-12-25). */
-      peekBackground: 'Peek at the background',
-      peekBackgroundTip: 'Hold the right mouse button on the background to hide everything in front of it',
+      peekBackground: 'Enable background peek',
+      peekBackgroundTip: 'Take a good look at the background by holding the right mouse button',
       /** 58.8, the start-up check (the owner's request of 2026-12-10). The label is a working title; the owner words it. */
       updates: 'Updates',
       autoCheck: 'Add new items to my lists at start',
