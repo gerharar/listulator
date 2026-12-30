@@ -4,6 +4,11 @@
   flex-direction: column;
   gap: 10px;
 }
+/* Focus starts on the card (BL-203). It is not a control, so it takes no ring. */
+.q-info:focus,
+.q-info:focus-visible {
+  outline: none;
+}
 .q-info .q-kicker {
   margin: 0;
 }

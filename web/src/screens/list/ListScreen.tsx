@@ -297,6 +297,11 @@ function ListView({
   // A jump asks for a scroll once the group it opened has rendered.
   const [jumpTo, setJumpTo] = useState<{ id: string; n: number } | null>(null)
   const [popover, setPopover] = useState<OpenPopover | null>(null)
+  // Leaving the note card by the keyboard goes back where it came from (BL-203); a click elsewhere keeps what was clicked.
+  const leaveNoteCard = (anchor: HTMLElement) => {
+    setPopover(null)
+    anchor.focus()
+  }
   const [groupDelete, setGroupDelete] = useState<{ group: ListGroup; anchor: HTMLElement } | null>(null)
   const [pulseIds, setPulseIds] = useState<ReadonlySet<string>>(new Set())
   // eX-Zed only: which step of its fade the pulsing rows are at (none once they are paper again).
@@ -1264,9 +1269,10 @@ function ListView({
         />
       )}
       {popover?.kind === 'info' && popoverItem && (
-        <Popover open anchorEl={popover.anchor} onDismiss={() => setPopover(null)} width={320} from="row">
+        <Popover open anchorEl={popover.anchor} onDismiss={() => setPopover(null)} onEscape={() => leaveNoteCard(popover.anchor)} width={320} from="row" label={popoverItem.title}>
           <ItemInfoCard
             item={popoverItem}
+            onLeave={() => leaveNoteCard(popover.anchor)}
             onEditNote={() => setPopover({ kind: 'edit', itemId: popoverItem.id, anchor: popover.anchor, focusNote: true })}
           />
         </Popover>

@@ -31,7 +31,7 @@ const CURATOR = 'Prequel to the series. Fine to watch any time before season 2.'
 const MINE = 'Skipped the first time.\nMira says it is better than season 2.'
 
 function renderCard(item: Partial<ListItem>, onEditNote = vi.fn()) {
-  render(<ItemInfoCard item={{ ...ITEM, ...item }} onEditNote={onEditNote} />)
+  render(<ItemInfoCard item={{ ...ITEM, ...item }} onEditNote={onEditNote} onLeave={vi.fn()} />)
   return onEditNote
 }
 
