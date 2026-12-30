@@ -259,6 +259,9 @@ describe('the rules for the release workflow, proven on hostile workflows', () =
 
   const hostile: [string, (text: string) => string, RegExp][] = [
     ['a branch trigger as well', (t) => t.replace("    tags: ['v*']", "    tags: ['v*']\n    branches: [main]"), /not only by a pushed v\* tag/],
+    // BL-119: a release build reads no cache that another run, on `main`, can write.
+    ['setup-node restoring the npm cache', (t) => t.replace('    steps:\n', `    steps:\n      - uses: actions/setup-node@${sha('b')} # v1\n        with:\n          cache: npm\n`), /uses a cache/],
+    ['the cache action', (t) => t.replace('    steps:\n', `    steps:\n      - uses: actions/cache/restore@${sha('b')} # v1\n        with:\n          path: x\n          key: y\n`), /uses a cache/],
     ['a push to any branch instead of a tag', (t) => t.replace("    tags: ['v*']", '    branches: [main]'), /not only by a pushed v\* tag/],
     ['a pull request trigger as well', (t) => t.replace('  push:', '  pull_request:\n  push:'), /not only by a pushed v\* tag/],
     ['a button with a debug input', (t) => t.replace('  push:', '  workflow_dispatch:\n    inputs:\n      debug:\n        type: boolean\n  push:'), /not only by a pushed v\* tag/],

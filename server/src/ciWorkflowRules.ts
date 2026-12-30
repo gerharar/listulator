@@ -582,6 +582,11 @@ function releaseProblems(jobs: [string, Job][], steps: { job: string; step: Step
   if (publish !== undefined && !waits(publish, 'attest')) problems.push('job publish does not wait for attest')
 
   const runs = steps.filter(({ step }) => step.run !== undefined).map(({ job, step }) => ({ job, run: step.run! }))
+  // BL-119: what a release builds is what gets signed, so it reads no cache. A run on `main` (the canary runs released apps there) can write one.
+  for (const { job, step } of steps) {
+    if (step.uses?.startsWith('actions/cache') || step.with?.['cache'] !== undefined) problems.push(`job ${job}: uses a cache (another run can write what a release build restores)`)
+  }
+
   // Every job that builds an installer checks, before building, that the tag is a release of main at this version.
   for (const [name] of jobs.filter(([name]) => name !== 'publish' && name !== 'attest')) {
     const own = runs.filter(({ job }) => job === name)
