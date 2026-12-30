@@ -1,4 +1,5 @@
 import { and, count, eq, gt, inArray, isNotNull, lte, notExists, or, sql } from 'drizzle-orm'
+import { batches } from './batches.js'
 import type { PortableDatabase } from '../db/client.js'
 import { validMinutes } from './limits.js'
 import { itemRuntimes, listItems, lists, listSnapshots } from '../db/schema.js'
@@ -14,20 +15,6 @@ import { itemRuntimes, listItems, lists, listSnapshots } from '../db/schema.js'
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000
-
-/**
- * Rows per statement. SQLite refuses a statement binding more than 32,766
- * values, and a longer one is slower per row through the desktop's SQL plugin
- * (DECISIONS "15.0", BL-049): a lookup of thousands of refs goes in chunks.
- */
-const CHUNK = 500
-
-function chunks<T>(items: readonly T[]): T[][] {
-  const out: T[][] = []
-  for (let start = 0; start < items.length; start += CHUNK) out.push(items.slice(start, start + CHUNK))
-
-  return out
-}
 
 export interface RuntimeRow {
   ref: string
@@ -47,7 +34,7 @@ export async function recordRuntimes(
 ): Promise<void> {
   const expiresAt = new Date(now.getTime() + ttlDays * DAY_MS)
 
-  for (const batch of chunks(rows)) {
+  for (const batch of batches(rows)) {
     await db
       .insert(itemRuntimes)
       .values(batch.map((row) => ({ ref: row.ref, minutes: validMinutes(row.minutes) ?? null, fetchedAt: now, expiresAt })))
@@ -74,7 +61,7 @@ export async function knownRuntimes(
 ): Promise<Map<string, number | null>> {
   const known = new Map<string, number | null>()
 
-  for (const batch of chunks([...new Set(refs)])) {
+  for (const batch of batches([...new Set(refs)])) {
     const found = await db
       .select({ ref: itemRuntimes.ref, minutes: itemRuntimes.minutes })
       .from(itemRuntimes)

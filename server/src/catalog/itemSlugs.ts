@@ -1,4 +1,5 @@
 import { and, eq, isNotNull, notExists, or, sql } from 'drizzle-orm'
+import { batches } from './batches.js'
 import type { PortableDatabase } from '../db/client.js'
 import { itemSlugs, listItems } from '../db/schema.js'
 
@@ -9,16 +10,6 @@ import { itemSlugs, listItems } from '../db/schema.js'
  * games asks a handful of statements, never one per item.
  */
 
-/** Rows per statement: SQLite refuses one binding more than 32,766 values (see `runtimes.ts`, BL-049). */
-const CHUNK = 500
-
-function chunks<T>(items: readonly T[]): T[][] {
-  const out: T[][] = []
-  for (let start = 0; start < items.length; start += CHUNK) out.push(items.slice(start, start + CHUNK))
-
-  return out
-}
-
 export interface SlugRow {
   ref: string
   /** Null: the source was asked and has no page slug for it. */
@@ -27,7 +18,7 @@ export interface SlugRow {
 
 /** Remembers answers, replacing any earlier one for the same ref. */
 export async function recordSlugs(db: PortableDatabase, rows: readonly SlugRow[], now: Date): Promise<void> {
-  for (const batch of chunks(rows)) {
+  for (const batch of batches(rows)) {
     await db
       .insert(itemSlugs)
       .values(batch.map((row) => ({ ref: row.ref, slug: row.slug, fetchedAt: now })))

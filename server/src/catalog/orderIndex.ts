@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
+import { batches } from './batches.js'
 import type { PortableDatabase } from '../db/client.js'
 import { listGroups, listItems } from '../db/schema.js'
 
@@ -12,16 +13,6 @@ import { listGroups, listItems } from '../db/schema.js'
 export interface Position {
   id: string
   orderIndex: number
-}
-
-/** Three bound values a row (the `WHEN`, the `THEN`, the `IN`): far under SQLite's limit. */
-const BATCH = 500
-
-/** Rows in batches of 500, for any statement that takes a list of ids or rows (also the bulk done / not done, H-026). */
-export function batches<T>(rows: readonly T[]): T[][] {
-  const result: T[][] = []
-  for (let start = 0; start < rows.length; start += BATCH) result.push(rows.slice(start, start + BATCH))
-  return result
 }
 
 function positionCase(id: SQLiteColumn, rows: readonly Position[]): SQL {

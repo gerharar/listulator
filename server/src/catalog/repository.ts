@@ -1,4 +1,5 @@
 import { and, asc, count, eq, getTableColumns, inArray, or, sql, type SQL } from 'drizzle-orm'
+import { batches } from './batches.js'
 import type { PortableDatabase } from '../db/client.js'
 import { normalizeItemTags } from './facets.js'
 import { InvalidMinutesError } from './durations.js'
@@ -32,7 +33,7 @@ import {
   type ListStatus,
 } from '../db/schema.js'
 import { runAtomically } from '../db/atomic.js'
-import { batches, itemPositionStatements } from './orderIndex.js'
+import { itemPositionStatements } from './orderIndex.js'
 
 /**
  * Data access for lists and their items.

@@ -1,3 +1,4 @@
+import { batches } from './batches.js'
 import { withListLock } from './listLock.js'
 import { and, eq, gte, inArray, sql } from 'drizzle-orm'
 import type { PortableDatabase } from '../db/client.js'
@@ -34,7 +35,7 @@ export type {
   ListRestore,
   OrderRestore,
 } from './restorePayloads.js'
-import { batches, groupPositionStatements, itemPositionStatements } from './orderIndex.js'
+import { groupPositionStatements, itemPositionStatements } from './orderIndex.js'
 import { runAtomically } from '../db/atomic.js'
 
 /**

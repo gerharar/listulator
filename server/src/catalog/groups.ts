@@ -1,9 +1,10 @@
 import { and, asc, eq, gte, isNotNull, max, sql } from 'drizzle-orm'
+import { batches } from './batches.js'
 import { runAtomically } from '../db/atomic.js'
 import type { PortableDatabase } from '../db/client.js'
 import { dismissalTitleKey, dismissedItems, listGroups, listItems, lists, type ListGroup } from '../db/schema.js'
 import { toGroupPayload, toItemPayload, type GroupRestore } from './restorePayloads.js'
-import { batches, groupPositionStatements, itemPositionStatements, movedOnly, setGroupPositions } from './orderIndex.js'
+import { groupPositionStatements, itemPositionStatements, movedOnly, setGroupPositions } from './orderIndex.js'
 import { yearSortKey } from './years.js'
 
 /**

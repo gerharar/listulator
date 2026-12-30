@@ -3,7 +3,7 @@ import type { PortableDatabase } from '../db/client.js'
 import { runAtomically } from '../db/atomic.js'
 import { listItems } from '../db/schema.js'
 import { withListLock } from './listLock.js'
-import { batches } from './orderIndex.js'
+import { batches } from './batches.js'
 import { findList } from './repository.js'
 import type { ConsumedRestore } from './restorePayloads.js'
 

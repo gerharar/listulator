@@ -1,4 +1,5 @@
 import { and, between, eq, sql } from 'drizzle-orm'
+import { batches } from './batches.js'
 import { runAtomically } from '../db/atomic.js'
 import type { PortableDatabase } from '../db/client.js'
 import { listGroups, listItems, type List, type ListItem } from '../db/schema.js'
@@ -110,13 +111,6 @@ export function itemFromFile(item: FileItem, defaultMinutes: number): BulkItemIn
     ...(item.notes !== undefined ? { notes: item.notes } : {}),
     source: 'import',
   }
-}
-
-const chunksOf = <T>(items: readonly T[]): T[][] => {
-  const out: T[][] = []
-  for (let start = 0; start < items.length; start += CHUNK) out.push(items.slice(start, start + CHUNK))
-
-  return out
 }
 
 interface Run {
@@ -263,9 +257,9 @@ export function itemWriteStatements(db: PortableDatabase, plan: ItemWritePlan, o
 export function itemWriteStatements(db: PortableDatabase, plan: ItemWritePlan, options: { returning: true }): WriteStatements<ReturningInsert>
 export function itemWriteStatements(db: PortableDatabase, plan: ItemWritePlan, options: { returning: false }): WriteStatements<PlainInsert>
 export function itemWriteStatements(db: PortableDatabase, plan: ItemWritePlan, { returning }: { returning: boolean }): WriteStatements<PlainInsert | ReturningInsert> {
-  const groups = chunksOf(plan.newGroups).map((batch) => insertGroups(db, plan.listId, batch))
+  const groups = batches(plan.newGroups, CHUNK).map((batch) => insertGroups(db, plan.listId, batch))
   const shifts = plan.shifts.map((run) => shiftRun(db, plan.listId, run))
-  const items = chunksOf(plan.rows).map((batch) => {
+  const items = batches(plan.rows, CHUNK).map((batch) => {
     return returning ? insertItemsReturning(db, batch) : insertItems(db, batch)
   })
 
