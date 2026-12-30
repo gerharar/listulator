@@ -526,6 +526,25 @@ describe('the real commands, as they are run (no shell, no token for what does n
     expect(looks.calls[0]!.args.join(' ')).not.toContain('Listulator')
   })
 
+  // BL-291: without it every PowerShell start on a runner rebuilds its module cache (about 20 to 30 s a call).
+  it('hands PowerShell the runner’s module analysis cache, and neither the installer nor the app', async () => {
+    const { calls, runner } = recorder()
+    const spawned: { path: string; env: Record<string, string | undefined>; cwd: string }[] = []
+    const cache = 'C:\\PSModuleAnalysisCachePath\\ModuleAnalysisCache'
+    const onRunner = createCanaryHost({ run: runner, env: { ...ENV, PSModuleAnalysisCachePath: cache }, exists: () => true, spawnDetached: (path, env, cwd) => void spawned.push({ path, env, cwd }), readFile: () => Buffer.from('bytes'), makeDir: () => 'C:\\temp\\canary', removeDir: () => undefined })
+
+    await onRunner.fileVersion(EXE)
+    await onRunner.processes(INSTALL_DIR)
+    await onRunner.stopApp(INSTALL_DIR)
+    await onRunner.runInstaller('C:\\temp\\canary\\setup.exe')
+    await onRunner.uninstall(INSTALL_DIR)
+    onRunner.startApp(EXE)
+
+    expect(calls.map((call) => [call.command === POWERSHELL, call.options?.env?.['PSModuleAnalysisCachePath']])).toEqual([[true, cache], [true, cache], [true, cache], [false, undefined], [false, undefined]])
+    expect(spawned[0]!.env['PSModuleAnalysisCachePath']).toBeUndefined()
+    for (const call of calls) expectNoRunnerCredentials(call.options?.env)
+  })
+
   it('reads no processes as an empty list, and a PowerShell that fails as a failure', async () => {
     expect(await host(recorder(() => ({ code: 0, stdout: '' })).runner).processes(INSTALL_DIR)).toEqual([])
     expect(await host(recorder(() => ({ code: 0, stdout: '[]' })).runner).processes(INSTALL_DIR)).toEqual([])

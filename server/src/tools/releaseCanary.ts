@@ -310,7 +310,9 @@ export function createProgramHost(deps: CanaryHostDeps): ProgramHost {
   // Everything the installer, the app and PowerShell are given is this list, never the whole environment (and never the token).
   const programEnvironment: Record<string, string | undefined> = Object.fromEntries(Object.entries(env).filter(([name]) => PROGRAM_ENVIRONMENT.has(name.toLowerCase())))
   const powershell = win32.join(env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
-  const ask = (script: string, extra: Record<string, string>) => run(powershell, ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...programEnvironment, ...extra } })
+  // PowerShell alone also gets the runner's prebuilt module cache: without it every start rebuilds one, 20 to 30 s a call (BL-291). It is a file path.
+  const powershellEnvironment = { ...programEnvironment, PSModuleAnalysisCachePath: env['PSModuleAnalysisCachePath'] }
+  const ask = (script: string, extra: Record<string, string>) => run(powershell, ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...powershellEnvironment, ...extra } })
 
   return {
     installDir() {
