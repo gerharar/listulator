@@ -5,10 +5,10 @@ import { isRunDirectly } from '../../server/src/tools/runDirectly.js'
 
 /**
  * Generates the Quantum token CSS from `design-system/tokens.json` (task
- * 10.3, D9). The output is never hand-edited and never committed — it's
- * regenerated at dev/build time (see the `predev`/`prebuild` scripts in
- * `package.json`), so `tokens.json` is the only place a value can drift
- * from.
+ * 10.3, D9). The output is committed and never hand-edited. It is regenerated
+ * by hand (`npm run tokens:generate`) when `tokens.json` changes; no dev start
+ * or build writes it (`tokenFiles.guard.test.ts`), and its test fails when it
+ * no longer matches `tokens.json`.
  *
  * The scope selector is a parameter (D9): `.q-root` during the transition,
  * `html` since cutover (task 10.32). Passing a new scope needs no other

@@ -5,8 +5,6 @@
   "type": "module",
   "scripts": {
     "tokens:generate": "tsx scripts/generateTokens.ts && tsx scripts/generateExzedTokens.ts && tsx scripts/generateMoebiusTokens.ts",
-    "predev": "npm run tokens:generate",
-    "prebuild": "npm run tokens:generate",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

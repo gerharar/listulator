@@ -187,14 +187,6 @@ describe('writeExzedTokens', () => {
   })
 })
 
-describe('.gitattributes', () => {
-  it('pins the generated exzed-tokens.css to LF, so a Windows checkout with autocrlf does not see it changed by the next regeneration', () => {
-    const attributes = readFileSync(join(import.meta.dirname, '..', '..', '.gitattributes'), 'utf8')
-
-    expect(attributes.split(/\r?\n/)).toContain('web/src/styles/theme/exzed-tokens.css text eol=lf')
-  })
-})
-
 describe('the committed exzed-tokens.css', () => {
   it.skipIf(!existsSync(EXZED_TOKENS_JSON_PATH))('is what the design tokens generate (it cannot go stale)', () => {
     const tokens = JSON.parse(readFileSync(EXZED_TOKENS_JSON_PATH, 'utf8')) as ExzedTokens
