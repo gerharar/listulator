@@ -64,6 +64,26 @@ for (const dashed of [false, true]) {
     await remove()
   })
 
+  // M-012 (design's answer, BL-293): in a window head's dots a button that cannot act keeps the window's ground.
+  test(`${look}: a disabled button in a window head keeps the ground under it`, async ({ page }, info) => {
+    const remove = await withList(page, info, dashed)
+    const button = page.locator('.q-list-head .q-icon-btn').last()
+    await disable(button)
+    await page.mouse.move(0, 0)
+
+    const ground = await colour(page, 'var(--c-surface-ground)')
+    const [opacity, border, background] = await style(button, 'opacity', 'border-top-style', 'background-color')
+    expect([opacity, border, background]).toEqual(['1', dashed ? 'dashed' : 'solid', ground])
+    if (!dashed) {
+      // The ink and the edge fade into the ground instead of the whole button.
+      expect(await style(button, 'color', 'border-top-color')).toEqual([
+        await colour(page, 'color-mix(in srgb, var(--c-icon-ink) 45%, var(--c-surface-ground))'),
+        await colour(page, 'color-mix(in srgb, var(--c-rule-line) 45%, var(--c-surface-ground))'),
+      ])
+    }
+    await remove()
+  })
+
   test(`${look}: a list being rewritten`, async ({ page }, info) => {
     const remove = await withList(page, info, dashed)
     const hold = page.locator('.q-list-cols')
